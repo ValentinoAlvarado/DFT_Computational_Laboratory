@@ -106,10 +106,25 @@ def render(quality: str = "h", fps: int = 60) -> Path:
 
     paths = build_reference_portrait()
     models = [fit_fourier_contour(path, sample_count=1024) for path in paths]
-    metrics = [
-        contour_error_metrics(path, model, order=18, validation_count=2048)
-        for path, model in zip(paths, models, strict=True)
-    ]
+    orders = (1, 2, 4, 8, 12, 18)
+    metrics_by_order = {}
+    for order in orders:
+        per_contour = [
+            contour_error_metrics(
+                path,
+                model,
+                order=order,
+                validation_count=2048,
+                include_model_diagnostics=(order == orders[-1]),
+            )
+            for path, model in zip(paths, models, strict=True)
+        ]
+        metrics_by_order[str(order)] = {
+            "per_contour": per_contour,
+            "mean_rmse": float(np.mean([item["rmse"] for item in per_contour])),
+            "maximum_error": float(max(item["max_error"] for item in per_contour)),
+        }
+    metrics = metrics_by_order[str(orders[-1])]["per_contour"]
     data = drawing_to_json(
         paths, models,
         source_metadata={
@@ -132,7 +147,8 @@ def render(quality: str = "h", fps: int = 60) -> Path:
         "closed_path_count": sum(path.closed for path in paths),
         "open_path_count": sum(not path.closed for path in paths),
         "maximum_fourier_order": 18,
-        "per_contour_metrics": metrics,
+        "fourier_error_evolution_by_order": metrics_by_order,
+        "per_contour_metrics_at_maximum_order": metrics,
         "mean_fourier_rmse": float(np.mean([item["rmse"] for item in metrics])),
         "maximum_contour_error": float(max(item["max_error"] for item in metrics)),
         "limitations": [

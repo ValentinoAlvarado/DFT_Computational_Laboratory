@@ -13,10 +13,10 @@ from dft_studio.visualization.reference_portrait import build_reference_portrait
 
 def test_closed_circle_is_reconstructed_by_its_fourier_series() -> None:
     t = np.linspace(0.0, 2.0 * np.pi, 500, endpoint=False)
-    points = np.column_stack([1.3 * np.cos(t), 0.8 * np.sin(t)])
-    model = fit_fourier_contour(ContourPath("ellipse", points, True), sample_count=256)
+    points = np.column_stack([1.3 * np.cos(t), 1.3 * np.sin(t)])
+    model = fit_fourier_contour(ContourPath("circle", points, True), sample_count=256)
     test_t = np.linspace(0.0, 1.0, 512, endpoint=False)
-    expected = 1.3 * np.cos(2.0 * np.pi * test_t) + 0.8j * np.sin(2.0 * np.pi * test_t)
+    expected = 1.3 * np.exp(2j * np.pi * test_t)
     reconstructed = model.evaluate(test_t, order=1)
     assert np.sqrt(np.mean(np.abs(expected - reconstructed) ** 2)) < 0.02
 

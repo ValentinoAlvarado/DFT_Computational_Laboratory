@@ -253,7 +253,7 @@ class FourierPortraitDrawingPilot(MovingCameraScene):
             self.add(endpoint, trail, chain, active_label, harmonic_label)
             self.play(
                 phase.animate.set_value(1.0), order.animate.set_value(float(MAX_ORDER)),
-                run_time=0.50, rate_func=linear,
+                run_time=0.68, rate_func=linear,
             )
             self.add(_reference_curve(model, order=MAX_ORDER))
             self.remove(endpoint, trail, chain, active_label, harmonic_label)

@@ -163,19 +163,29 @@ def contour_error_metrics(
     *,
     order: int,
     validation_count: int = 2048,
-) -> dict[str, float | int | str | bool]:
+    include_model_diagnostics: bool = True,
+) -> dict[str, float | int | str | bool | None]:
     """Measure Fourier truncation and resampling sensitivity independently."""
     reference = resample_polyline(
         path.points, count=validation_count, closed=path.closed, endpoint=not path.closed
     )
     parameters = np.linspace(0.0, 1.0, validation_count, endpoint=not path.closed)
     reconstructed = np.asarray(model.evaluate(parameters, order=order), dtype=np.complex128)
-    full = np.asarray(model.evaluate(parameters), dtype=np.complex128)
-    higher = fit_fourier_contour(path, sample_count=model.sample_count * 2)
-    sensitivity = np.asarray(higher.evaluate(parameters, order=order), dtype=np.complex128)
     error = np.abs(reference - reconstructed)
-    full_error = np.abs(reference - full)
-    delta = np.abs(sensitivity - reconstructed)
+    full_rmse = None
+    sensitivity_rmse = None
+    sensitivity_max = None
+    if include_model_diagnostics:
+        full = np.asarray(model.evaluate(parameters), dtype=np.complex128)
+        higher = fit_fourier_contour(path, sample_count=model.sample_count * 2)
+        sensitivity = np.asarray(
+            higher.evaluate(parameters, order=order), dtype=np.complex128
+        )
+        full_error = np.abs(reference - full)
+        delta = np.abs(sensitivity - reconstructed)
+        full_rmse = float(np.sqrt(np.mean(full_error**2)))
+        sensitivity_rmse = float(np.sqrt(np.mean(delta**2)))
+        sensitivity_max = float(np.max(delta))
     return {
         "path_id": path.path_id,
         "closed": path.closed,
@@ -183,9 +193,9 @@ def contour_error_metrics(
         "sample_count": int(model.sample_count),
         "rmse": float(np.sqrt(np.mean(error**2))),
         "max_error": float(np.max(error)),
-        "full_order_rmse": float(np.sqrt(np.mean(full_error**2))),
-        "resampling_sensitivity_rmse": float(np.sqrt(np.mean(delta**2))),
-        "resampling_sensitivity_max": float(np.max(delta)),
+        "full_order_rmse": full_rmse,
+        "resampling_sensitivity_rmse": sensitivity_rmse,
+        "resampling_sensitivity_max": sensitivity_max,
     }
 
 
