@@ -85,24 +85,22 @@ class MovingAverageNotches(Scene):
             )
             markers.add(marker)
         self.play(Create(markers), run_time=2)
+        self.wait(2)
 
-        footer = (
-            VGroup(
-                Text(
-                    "Las muescas coinciden con ceros sobre el círculo unidad.",
-                    font_size=19,
-                ),
-                MathTex(
-                    r"\omega=\frac{\pi}{4},\quad\frac{\pi}{2},"
-                    r"\quad\frac{3\pi}{4},\quad\pi"
-                ).scale(0.62),
-                Text(
-                    "Modelo sintético S1; no implementa el estimador adaptativo L-TPAS.",
-                    font_size=16,
-                ),
-            )
-            .arrange(DOWN, buff=0.10)
-            .to_edge(DOWN, buff=0.18)
-        )
-        self.play(FadeIn(footer))
+        self.play(FadeOut(VGroup(axes, response_graph, markers, title)), run_time=1.5)
+        end_card = VGroup(
+            Text("MUESCAS DE LA RESPUESTA FIR", font_size=34, color=YELLOW),
+            Text("Ceros en el círculo unidad:", font_size=24),
+            MathTex(
+                r"\omega=\frac{\pi}{4},\quad\frac{\pi}{2},"
+                r"\quad\frac{3\pi}{4},\quad\pi"
+            ).scale(0.95),
+            Text("Las muescas aparecen en esas frecuencias.", font_size=22),
+            Text(
+                "Modelo sintético S1; no implementa el estimador adaptativo L-TPAS.",
+                font_size=18,
+            ),
+        ).arrange(DOWN, buff=0.24)
+        end_card.scale_to_fit_width(12.2)
+        self.play(FadeIn(end_card), run_time=2)
         self.wait(5)
