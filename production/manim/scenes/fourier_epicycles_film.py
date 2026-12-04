@@ -284,14 +284,14 @@ class FourierEpicyclesFilm(ThreeDScene):
             lambda: _head_tail(
                 phase.get_value(),
                 (cb[0] - 0.23, cb[1] - 0.22, 0.0),
-                0.90,
+                1.55,
                 order.get_value(),
-                small=True,
+                small=False,
             )
         )
         axis_label_b = Text(
-            "k (integer)  |  coefficient magnitude (a.u.)",
-            font_size=10,
+            "k={0,+1,-2,+3,+5,-6,+8}  |  |c_k| (a.u.)",
+            font_size=9,
             color=MUTED,
         ).move_to([cb[0], cb[1] - 1.34, 0.0])
         view_b = VGroup(frame_b, vector_chain, axis_label_b)
@@ -457,18 +457,31 @@ class FourierEpicyclesFilm(ThreeDScene):
         self.wait(1.5)
 
         # 03 / 00:11–00:15 — macro: modulus is radius, argument is phase.
-        self.move_camera(zoom=2.9, frame_center=ORIGIN, run_time=0.5)
+        self.play(FadeOut(caption), run_time=0.2)
+        caption = _caption(
+            self,
+            "03 / POLAR DECOMPOSITION",
+            r"c_3=|c_3|e^{j\phi_3}",
+        )
+        self.move_camera(zoom=2.65, frame_center=ORIGIN, run_time=0.5)
         magnitude = abs(coefficient)
         angle = float(np.angle(coefficient))
         circle = Circle(radius=magnitude * scale, color="#65758D", stroke_width=1.7)
         radius_guide = DashedLine(ORIGIN, vector_end, dash_length=0.075, color=GOLD, stroke_width=2)
         phase_arc = Arc(radius=0.66, start_angle=0.0, angle=angle, color=GOLD, stroke_width=5)
         polar_labels = VGroup(
-            MathTex(r"|c_3|=0.344", color=CYAN).scale(0.62).move_to([-1.8, -1.05, 0]),
+            MathTex(r"|c_3|=0.344", color=CYAN).scale(0.62).move_to([-0.72, -1.05, 0]),
             MathTex(r"\phi_3=2.191\ \mathrm{rad}", color=GOLD).scale(0.58).move_to([1.45, 1.05, 0]),
         )
-        self.play(FadeIn(circle), Create(radius_guide), Create(phase_arc), FadeIn(polar_labels),
-                  run_time=1.5, rate_func=smooth)
+        self.play(
+            FadeIn(caption),
+            FadeIn(circle),
+            Create(radius_guide),
+            Create(phase_arc),
+            FadeIn(polar_labels),
+            run_time=1.5,
+            rate_func=smooth,
+        )
         self.wait(2.0)
 
         # 04 / 00:15–00:21 — signed rotation in two synchronized views.
@@ -549,9 +562,11 @@ class FourierEpicyclesFilm(ThreeDScene):
             FadeOut(positive_arrow),
             FadeOut(negative_arrow),
             FadeOut(pair_labels),
+            FadeOut(angular_labels),
             run_time=0.4,
         )
         pair_phase.set_value(0.75)
+        self.move_camera(zoom=1.65, frame_center=ORIGIN, run_time=0.4)
         pair_origin = np.array([-1.30, -0.15, 0.0])
         pair_scale = 5.2
 
@@ -611,9 +626,9 @@ class FourierEpicyclesFilm(ThreeDScene):
         chain_trace = TracedPath(
             lambda: chain_endpoint.get_center(),
             stroke_color=GOLD,
-            stroke_width=4.0,
-            dissipating_time=2.3,
-            stroke_opacity=[0.0, 0.96],
+            stroke_width=2.4,
+            dissipating_time=1.15,
+            stroke_opacity=[0.0, 0.55],
         )
         caption = _caption(
             self,
@@ -630,7 +645,7 @@ class FourierEpicyclesFilm(ThreeDScene):
                 chain_origin,
             )
             self.move_camera(
-                zoom=1.24,
+                zoom=1.42,
                 frame_center=target,
                 run_time=0.84,
                 added_anims=[chain_phase.animate.set_value(target_phase)],
@@ -657,7 +672,7 @@ class FourierEpicyclesFilm(ThreeDScene):
         # 08 / 00:44–00:54 — four motivated dolly-ins; each view takes the frame.
         for center in ((-3.32, 1.72, 0), (3.32, 1.72, 0),
                        (-3.32, -1.72, 0), (3.32, -1.72, 0)):
-            self.move_camera(zoom=2.02, frame_center=center, run_time=1.8)
+            self.move_camera(zoom=2.14, frame_center=center, run_time=1.8)
             self.play(phase_sync.animate.increment_value(0.16), run_time=0.4, rate_func=linear)
         self.move_camera(zoom=1.0, frame_center=ORIGIN, run_time=1.2)
 
@@ -741,21 +756,50 @@ class FourierEpicyclesFilm(ThreeDScene):
             SAMPLES_T, SAMPLES_Z, (-3.2, 0.0, 0.0), 1.32, CYAN, 3.4
         )
         spectrum = VGroup()
+        spectrum_labels = VGroup()
         spectrum_origin = np.array([1.80, -1.55, 0.0])
+        spectrum.add(
+            Line(
+                [-1.0, spectrum_origin[1], 0],
+                [6.2, spectrum_origin[1], 0],
+                color="#71839C",
+                stroke_width=1.0,
+            )
+        )
         for harmonic, coefficient in COMPLEX_CONTOUR_COEFFICIENTS.items():
             x = spectrum_origin[0] + harmonic * 0.43
+            color = _color_for_harmonic(harmonic)
             spectrum.add(
                 Line(
                     [x, spectrum_origin[1], 0],
                     [x, spectrum_origin[1] + abs(coefficient) * 3.7, 0],
-                    color=_color_for_harmonic(harmonic),
+                    color=color,
                     stroke_width=5,
                 )
             )
+            harmonic_label = "0" if harmonic == 0 else f"{harmonic:+d}"
+            spectrum_labels.add(
+                Text(harmonic_label, font_size=15, color=color).move_to(
+                    [x, spectrum_origin[1] - 0.28, 0]
+                )
+            )
+        spectrum_labels.add(
+            Text(
+                "harmonic index k  |  magnitude |c_k| (a.u.)",
+                font_size=15,
+                color=MUTED,
+            ).move_to([3.15, -2.55, 0])
+        )
         final_caption = _caption(
             self, "11 / SYNTHESIS",
             r"z(t)\longleftrightarrow\{c_k\},\qquad \operatorname{RMSE}(8)=0",
         )
-        self.play(FadeIn(final_caption), Create(final_curve), Create(spectrum),
-                  run_time=2.6, rate_func=smooth)
+        self.play(
+            FadeIn(final_caption),
+            Create(final_curve),
+            Create(spectrum),
+            FadeIn(spectrum_labels),
+            run_time=2.6,
+            rate_func=smooth,
+        )
         self.wait(2.7)
