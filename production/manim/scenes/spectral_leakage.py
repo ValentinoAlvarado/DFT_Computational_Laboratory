@@ -9,8 +9,10 @@ from manim import (
     Create,
     FadeIn,
     FadeOut,
+    MathTex,
     Scene,
     Text,
+    VGroup,
     Write,
 )
 
