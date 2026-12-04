@@ -1,0 +1,27 @@
+name: one-time-delete-bootstrap-branch
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/one-time-delete-bootstrap-branch.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  delete-obsolete-branch:
+    if: github.event.head_commit.message == 'ops: remove obsolete bootstrap branch'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Delete merged bootstrap branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method DELETE "repos/${GITHUB_REPOSITORY}/git/refs/heads/bootstrap%2Ffoundation"
+          if gh api "repos/${GITHUB_REPOSITORY}/branches/bootstrap%2Ffoundation" >/dev/null 2>&1; then
+            echo "bootstrap/foundation still exists after deletion" >&2
+            exit 1
+          fi
+          echo "Deleted bootstrap/foundation successfully."
