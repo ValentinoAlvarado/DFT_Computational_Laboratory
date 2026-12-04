@@ -14,6 +14,7 @@ from manim import (
     MathTex,
     Scene,
     Text,
+    VGroup,
     Write,
 )
 
@@ -48,30 +49,42 @@ class ZPlaneStability(Scene):
         inside_value = 0.72 + 0.20j
         outside_value = 1.12 + 0.25j
         inside = Dot(plane.n2p(inside_value), color=GREEN)
-        inside_label = MathTex(r"|p_1|\approx0.75<1").scale(0.68).next_to(inside, DOWN, buff=0.16)
+        inside_label = MathTex(r"|p_1|\approx0.75<1").scale(0.68).next_to(
+            inside, DOWN, buff=0.16
+        )
         self.play(FadeIn(inside), FadeIn(inside_label), run_time=2)
         self.wait(2)
 
         outside = Dot(plane.n2p(outside_value), color=RED)
-        outside_label = MathTex(r"|p_2|\approx1.15>1").scale(0.68).next_to(outside, UP, buff=0.16)
+        outside_label = MathTex(r"|p_2|\approx1.15>1").scale(0.68).next_to(
+            outside, UP, buff=0.16
+        )
         self.play(FadeIn(outside), FadeIn(outside_label), run_time=2)
         self.wait(2)
-        self.play(FadeOut(inside_label), FadeOut(outside_label))
 
-        roc_rule = (
-            MathTex(r"\text{Estabilidad BIBO: la ROC debe contener }|z|=1")
-            .scale(0.72)
-            .to_edge(DOWN)
-            .shift(UP * 0.48)
+        self.play(
+            FadeOut(
+                VGroup(
+                    plane,
+                    unit_circle,
+                    inside,
+                    outside,
+                    inside_label,
+                    outside_label,
+                    title,
+                )
+            ),
+            run_time=1.5,
         )
-        causal_rule = (
-            MathTex(r"\text{Para sistemas causales racionales: }|p_i|<1\quad\forall i")
-            .scale(0.72)
-            .next_to(roc_rule, UP, buff=0.22)
-        )
-        caveat = Text(
-            "Sin especificar la ROC, los polos por sí solos no determinan la estabilidad.",
-            font_size=19,
-        ).to_edge(DOWN)
-        self.play(Write(roc_rule), Write(causal_rule), FadeIn(caveat), run_time=3)
-        self.wait(4)
+
+        end_card = VGroup(
+            Text("ESTABILIDAD BIBO", font_size=36, color=YELLOW),
+            Text("La ROC debe contener el círculo unidad:", font_size=24),
+            MathTex(r"\{z:|z|=1\}\subseteq\mathrm{ROC}").scale(0.95),
+            Text("Para sistemas causales racionales:", font_size=23),
+            MathTex(r"|p_i|<1\quad\forall i").scale(0.95),
+            Text("Sin especificar la ROC, los polos no bastan.", font_size=21),
+        ).arrange(DOWN, buff=0.20)
+        end_card.scale_to_fit_width(12.2)
+        self.play(FadeIn(end_card), run_time=2)
+        self.wait(5)
