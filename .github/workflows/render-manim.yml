@@ -1,0 +1,102 @@
+name: render-manim
+
+on:
+  push:
+    branches:
+      - bootstrap/foundation
+    paths:
+      - ".github/workflows/render-manim.yml"
+      - "production/manim/**"
+      - "src/dft_studio/experiments/**"
+      - "src/dft_studio/signals/**"
+      - "pyproject.toml"
+      - "uv.lock"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/render-manim.yml"
+      - "production/manim/**"
+      - "src/dft_studio/experiments/**"
+      - "src/dft_studio/signals/**"
+      - "pyproject.toml"
+      - "uv.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manim-render-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    name: Render scientific films (1080p)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install system render dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            ffmpeg \
+            pkg-config \
+            libcairo2-dev \
+            libpango1.0-dev \
+            dvisvgm \
+            texlive-latex-extra \
+            texlive-fonts-recommended \
+            texlive-science
+
+      - name: Install locked project and Manim dependencies
+        run: uv sync --locked --extra cinema
+
+      - name: Render DFT orthogonality film
+        run: >-
+          uv run --locked manim -qh
+          --media_dir outputs/manim
+          production/manim/scenes/dft_orthogonality.py
+          DFTOrthogonality
+
+      - name: Render spectral leakage film
+        run: >-
+          uv run --locked manim -qh
+          --media_dir outputs/manim
+          production/manim/scenes/spectral_leakage.py
+          SpectralLeakage
+
+      - name: Render Z-plane stability film
+        run: >-
+          uv run --locked manim -qh
+          --media_dir outputs/manim
+          production/manim/scenes/z_plane_stability.py
+          ZPlaneStability
+
+      - name: Render moving-average FIR notches film
+        run: >-
+          uv run --locked manim -qh
+          --media_dir outputs/manim
+          production/manim/scenes/moving_average_notches.py
+          MovingAverageNotches
+
+      - name: Upload MP4 films
+        uses: actions/upload-artifact@v4
+        with:
+          name: dft-studio-scientific-films-1080p
+          path: outputs/manim/videos/**/*.mp4
+          if-no-files-found: error
+          retention-days: 30
