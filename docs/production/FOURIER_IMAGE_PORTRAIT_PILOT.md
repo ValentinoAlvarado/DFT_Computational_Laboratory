@@ -28,9 +28,11 @@ The current pilot's reproducible source pipeline is:
 7. Compute \(c_k=N^{-1}\sum_n z_n e^{-j2\pi kn/N}\) using the FFT.
 8. Reconstruct with \(z_K(t)=\sum_{|k|\le K}c_ke^{j2\pi kt}\).
 9. Store coefficients, topology, sampling settings and error-by-order diagnostics in JSON.
-10. Render separate camera passes and inspect the complete master and contact sheet.
+10. For raster input, record extraction parameters, source hash, topology warnings and simplification error.
+11. Export independent vector paths and store coefficients, topology, sampling settings and error-by-order diagnostics in JSON.
+12. Render separate camera passes and inspect the complete master and contact sheet.
 
-The current authored-vector pilot uses 320 samples per source path and maximum harmonic order \(K=40\). Raster-image ingestion is a separate next-stage adapter: grayscale conversion, segmentation/edge extraction, path tracing, denoising and manual topology correction must be verified before claiming that arbitrary raster photographs are automatically vectorized. The present proof does not report raster-extraction error.
+The current authored-vector pilot uses 320 samples per source path and maximum harmonic order \(K=40\). The same preparation command also accepts raster line art (PNG, JPEG and other Pillow-readable formats). Its raster path converts to grayscale, optionally blurs, applies Otsu or a fixed threshold, estimates foreground polarity, removes small connected components, thins strokes with Zhang–Suen, traces the pixel graph into independent branches, simplifies with RDP and resamples by arclength. It exports the resulting paths as SVG and records source hash, threshold, dimensions, branch counts and simplification error. This is a centerline extractor for high-contrast line art, not a general-purpose photograph-to-vector engine. Crossings, merged junctions and ambiguous branches can change skeleton topology and require manual correction before rendering.
 
 ## Mathematical conventions
 
@@ -78,7 +80,7 @@ The preparation report and manifest distinguish:
 
 - **Fourier truncation error:** difference between the resampled source path and its finite-order Fourier reconstruction.
 - **Resampling deviation:** source vertices relative to the arclength-resampled polyline.
-- **Raster extraction error:** not available in this SVG-authored pilot and must not be inferred from Fourier error.
+- **Raster extraction / simplification error:** measured in source pixels from raster skeleton paths to simplified paths; it is recorded separately and is not inferred from the Fourier residual.
 
 Metrics are stored per contour and per harmonic order. The report also records an aggregate RMSE weighted by periodic sample count. This value is in model coordinates, not pixels. It does not establish perceptual similarity or aesthetic approval.
 
@@ -87,11 +89,12 @@ Metrics are stored per contour and per harmonic order. The report also records a
 ~~~bash
 uv sync --locked --extra dev --extra cinema
 uv run python production/manim/prepare_fourier_image.py
+uv run python production/manim/prepare_fourier_image.py --input path/to/line-art.png --output outputs/RASTER_LINE_ART
 uv run pytest
 uv run python production/manim/render_fourier_image_pilot.py --quality h --fps 60
 ~~~
 
-The renderer verifies both source passes and the composite with FFprobe. The contact sheet is a screening aid; it does not replace viewing the complete MP4 at full resolution.
+The renderer verifies both source passes and the composite with FFprobe. The contact sheet is a screening aid; it does not replace viewing the complete MP4 at full resolution. The default pilot source remains the authored SVG so the 20-second cinematic test is deterministic; raster ingestion is independently exercised with synthetic-image unit tests and can be run on a real reference through the command above.
 
 ## Acceptance gates
 
