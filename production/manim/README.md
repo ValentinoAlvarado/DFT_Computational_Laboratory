@@ -1,3 +1,7 @@
+> **LEGACY / DOCUMENTACIÓN HISTÓRICA.** Este archivo describe la generación anterior de 30 minutos, 48 clips y ocho capítulos. No es la especificación vigente de DFT-STUDIO.
+> La fuente canónica actual es README.md, junto con production/manifests/scene_manifest.json y el storyboard production/storyboard/DFT_STUDIO_49MIN_41_PLANES.md.
+> Conserva este archivo como procedencia histórica; no uses sus recuentos ni sus comandos como instrucciones actuales.
+
 # DFT-STUDIO — Scientific Film Production
 
 ## Production target

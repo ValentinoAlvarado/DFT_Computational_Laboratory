@@ -41,3 +41,23 @@ La escena contrasta RMSE muestreado y Parseval para \(K\in\{0,1,2,3,5,6,8\}\).
 
 ## Alcance
 Los coeficientes son sintéticos, no mediciones. Parseval se comprueba para el modelo finito especificado; no detecta energía fuera del espectro seleccionado. \(\operatorname{RMSE}(8)=0\) solo afirma que este ejemplo no tiene más armónicos no nulos.
+
+
+## Activación continua durante la animación
+
+Para evitar una aparición abrupta de los armónicos, la animación interpola su activación mediante
+
+\[
+\alpha_k(\kappa)=\operatorname{clip}(1+\kappa-|k|,0,1),
+\qquad
+z_{\kappa}(t)=\sum_k\alpha_k(\kappa)c_ke^{jk\omega_0t}.
+\]
+
+El error correspondiente es
+
+\[
+\operatorname{RMSE}_{\alpha}(\kappa)
+=\left(\sum_k|1-\alpha_k(\kappa)|^2|c_k|^2\right)^{1/2}.
+\]
+
+Para valores enteros \(\kappa=K\), esta expresión coincide con el RMSE del truncamiento duro \(|k|\le K\). Para valores fraccionarios representa la transición ponderada y no debe etiquetarse como un truncamiento entero. La curva representada debe ser densa y calcularse con la misma función usada por el marcador móvil.

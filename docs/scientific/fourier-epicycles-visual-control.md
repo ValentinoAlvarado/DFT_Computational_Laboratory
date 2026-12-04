@@ -48,3 +48,8 @@ La segunda pasada confirmó que los cuatro paneles actualizan fase y orden y que
 La tercera pasada asigna caption independiente a la descomposición polar, recoloca el módulo, elimina expresamente los rótulos de 04 al cortar, aumenta la escala del vector-chain B, estrecha el campo de los takeovers y rotula los índices \(k\) de las barras espectrales. El travelling de la cadena conserva una estela de menor opacidad y duración para que no domine la composición.
 
 **Estado de la tercera pasada:** pendiente de render e inspección completa. No se declara aprobación por el resultado del segundo render.
+
+
+## Naturaleza de la composición simultánea
+
+La implementación revisada compone cuatro paneles dinámicos dentro de una única instancia de ThreeDScene y una única cámara global. Los cuatro paneles comparten fase y orden de armónicos y se actualizan en vivo. Esto se clasifica como **multivista sincronizada**, no como cuatro cámaras independientes ni como cuatro render passes. La aceptación de multicámara real queda pendiente de una arquitectura de captura independiente y sincronización por fotograma.

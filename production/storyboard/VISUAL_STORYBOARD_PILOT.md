@@ -1,3 +1,6 @@
+> **LEGACY / PROTOTIPO HISTÓRICO.** Este storyboard corresponde al piloto Fourier anterior y no define el montaje vigente.
+> Para la producción actual consulta FOURIER_EPICYCLES_FILM_PILOT.md y production/manifests/scene_manifest.json.
+
 # DFT-STUDIO — Visual Pilot: complex Fourier epicycles
 
 **Prototype:** signed harmonics, progressive truncation and endpoint tracing  
