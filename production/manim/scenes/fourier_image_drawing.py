@@ -63,6 +63,7 @@ def _reference_curve(
     )
     curve = VMobject()
     curve.set_points_as_corners(points)
+    curve.set_stroke(color=model.color, width=2.8, opacity=0.96)
     return curve
 
 
@@ -105,7 +106,9 @@ def _target_curve(path: ContourPath) -> VMobject:
 
 def _epicycle_chain(model: FourierContour, parameter: float, order: int) -> VGroup:
     terms = model.ordered_terms(order)
-    full_norm = sum(abs(value) for _, value in model.ordered_terms())
+    harmonic_norm = sum(abs(value) for _, value in model.ordered_terms())
+    drift_norm = max(abs(model.start), abs(model.end)) if not model.closed else 0.0
+    full_norm = harmonic_norm + drift_norm
     scale = CHAIN_RADIUS / max(full_norm, 1e-9)
     position = np.array([CHAIN_CENTER[0] - 0.20, CHAIN_CENTER[1], 0.0])
     group = VGroup()
@@ -151,8 +154,10 @@ def _dominant_term_label(model: FourierContour, order: int) -> str:
     if not terms:
         return "k = 0  ·  componente constante"
     harmonic, coefficient = max(terms, key=lambda item: abs(item[1]))
+    angular_frequency = 2.0 * np.pi * harmonic
     return (
-        f"k = {harmonic:+d}  ·  |c_k| = {abs(coefficient):.3f}  ·  "
+        f"k = {harmonic:+d}  ·  ω_k = {angular_frequency:+.2f}/T  ·  "
+        f"|c_k| = {abs(coefficient):.3f}  ·  "
         f"arg(c_k) = {np.angle(coefficient):+.2f} rad"
     )
 
