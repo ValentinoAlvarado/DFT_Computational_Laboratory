@@ -1,39 +1,24 @@
-name: dft-studio-visual-quality-gate
+name: dft-studio-full-pilot-render
 
 on:
-  push:
-    branches: ["main"]
-    paths:
-      - ".github/workflows/render-manim.yml"
-      - "src/dft_studio/visualization/**"
-      - "src/dft_studio/validation/**"
-      - "production/manifests/**"
-      - "production/manim/**"
-      - "production/storyboard/**"
-      - "production/audio/**"
-      - "docs/scientific/**"
-  pull_request:
-    branches: ["main"]
-    paths:
-      - ".github/workflows/render-manim.yml"
-      - "src/dft_studio/visualization/**"
-      - "src/dft_studio/validation/**"
-      - "production/manifests/**"
-      - "production/manim/**"
-      - "production/storyboard/**"
-      - "production/audio/**"
-      - "docs/scientific/**"
   workflow_dispatch:
+    inputs:
+      render_full_pilot:
+        description: "Explicitly authorize the current 72-second Fourier pilot render"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: dft-studio-visual-gate-\${{ github.ref }}
+  group: dft-studio-full-pilot
   cancel-in-progress: true
 
 jobs:
   validate-and-render-film-pilot:
+    if: inputs.render_full_pilot
     name: Numerical checks and 1080p60 Fourier film pilot
     runs-on: ubuntu-24.04
     timeout-minutes: 45
