@@ -37,13 +37,14 @@ def prepare(source: Path, output: Path, samples: int, order: int) -> Path:
     )
     shutil.copy2(source, output / "reference_input.svg")
 
+    metrics = json.loads(manifest.read_text(encoding="utf-8"))["traces"]
+    metrics_by_id = {entry["id"]: entry for entry in metrics}
     squared = 0.0
     count = 0
     maximum = 0.0
     max_path_rmse = 0.0
     for trace in traces:
-        metrics = json.loads(manifest.read_text(encoding="utf-8"))["traces"]
-        item = next(entry for entry in metrics if entry["id"] == trace.contour_id)
+        item = metrics_by_id[trace.contour_id]
         final = item["fourier_error_by_order"][str(trace.max_harmonic)]
         squared += final["rmse"] ** 2 * trace.periodic_sample_count
         count += trace.periodic_sample_count
