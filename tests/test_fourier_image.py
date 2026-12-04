@@ -24,16 +24,12 @@ def test_fft_recovers_a_single_complex_harmonic() -> None:
 
 
 def test_open_stroke_reflection_does_not_create_a_closing_chord() -> None:
-    points = np.array(
-        [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [1.0, 2.0]]
-    )
+    points = np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [1.0, 2.0]])
     periodic = periodic_extension(points, closed=False)
     coefficients = calculate_fourier_coefficients(periodic, 3)
 
     assert np.allclose(evaluate_fourier(coefficients, 0.0), 0.0j, atol=1e-12)
-    assert np.allclose(
-        evaluate_fourier(coefficients, 0.5), 1.0 + 2.0j, atol=1e-12
-    )
+    assert np.allclose(evaluate_fourier(coefficients, 0.5), 1.0 + 2.0j, atol=1e-12)
     assert len(periodic) == 6
 
 
@@ -54,12 +50,7 @@ def test_uniform_resampling_preserves_open_endpoints_and_closed_topology() -> No
 def test_svg_loader_preserves_23_independent_paths() -> None:
     from pathlib import Path
 
-    asset = (
-        Path(__file__).parents[1]
-        / "assets"
-        / "illustrations"
-        / "portrait_line_art.svg"
-    )
+    asset = Path(__file__).parents[1] / "assets" / "illustrations" / "portrait_line_art.svg"
     contours, view_box = load_svg_contours(asset)
 
     assert view_box == (0.0, 0.0, 720.0, 760.0)
@@ -80,9 +71,7 @@ def test_fourier_trace_reports_independent_contour_and_harmonic_error() -> None:
 
     assert trace.closed
     assert trace.periodic_sample_count == 128
-    assert np.isclose(
-        evaluate_fourier(trace.coefficients, 0.0), 1.0 + 0j, atol=1e-10
-    )
+    assert np.isclose(evaluate_fourier(trace.coefficients, 0.0), 1.0 + 0j, atol=1e-10)
     assert trace.resampling_error_max < 0.001
 
 
@@ -97,6 +86,5 @@ def test_fourier_coefficients_are_finite_for_each_trace() -> None:
     assert not trace.closed
     assert trace.draw_end == 0.5
     assert all(
-        np.isfinite(value.real) and np.isfinite(value.imag)
-        for value in trace.coefficients.values()
+        np.isfinite(value.real) and np.isfinite(value.imag) for value in trace.coefficients.values()
     )
