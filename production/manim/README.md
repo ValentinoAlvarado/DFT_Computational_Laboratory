@@ -1,33 +1,36 @@
-# Manim scientific films
+# DFT-STUDIO Scientific Film — 30 minutes
 
-The repository contains four Manim scenes. GitHub Actions renders them in **1080p (high-quality preset)** and publishes the MP4 files as the workflow artifact `dft-studio-scientific-films-1080p`.
+## Especificación
 
-## Render locally
+- Película principal: 30:00.
+- 48 clips independientes de 37,5 segundos.
+- 8 capítulos de 3:45.
+- 1920×1080, 60 fps, H.264, yuv420p.
+- Render Manim con preset high quality (-qh).
+- Ensamblado FFmpeg por concat con stream copy.
 
-Install the optional cinema dependency into the existing project environment:
+## Alcance científico
+
+La película recorre fundamentos matemáticos, teoremas de DFT, FFT, análisis espectral, aplicaciones eléctricas, plasma, diagnóstico cuaterniónico, BCI, radar, imagen médica, óptica, EDP, grafos y Transformada Z.
+
+DFT/FFT, DTFT, QFT, GFT, métodos de Fourier espacial y Transformada Z se mantienen diferenciados. Los casos S1 son simulaciones sintéticas; R2 son reimplementaciones verificables. Las extensiones y lagunas documentales se identifican explícitamente.
+
+## Renderizar en el entorno del proyecto
 
     uv sync --locked --extra cinema
+    uv run python production/manim/render_course.py --validate-only
+    uv run python production/manim/render_course.py
 
-Render a scene:
+## Entregables
 
-    uv run --locked manim -qh --media_dir outputs/manim production/manim/scenes/dft_orthogonality.py DFTOrthogonality
+- outputs/DFT_STUDIO_30MIN/final/DFT_STUDIO_SCIENTIFIC_FILM_30MIN_1080P60.mp4
+- outputs/DFT_STUDIO_30MIN/chapters/ (ocho MP4)
+- outputs/DFT_STUDIO_30MIN/clips/ (48 MP4)
+- outputs/DFT_STUDIO_30MIN/DFT_STUDIO_48_INDIVIDUAL_CLIPS_1080P60.zip
+- outputs/DFT_STUDIO_30MIN/storyboard/NARRATION_SCRIPT.md
 
-Render all four films from PowerShell:
+## Audio
 
-    uv run --locked manim -qh --media_dir outputs/manim production/manim/scenes/dft_orthogonality.py DFTOrthogonality
-    uv run --locked manim -qh --media_dir outputs/manim production/manim/scenes/spectral_leakage.py SpectralLeakage
-    uv run --locked manim -qh --media_dir outputs/manim production/manim/scenes/z_plane_stability.py ZPlaneStability
-    uv run --locked manim -qh --media_dir outputs/manim production/manim/scenes/moving_average_notches.py MovingAverageNotches
+El MP4 renderizado es una película visual sin voz sintética. Se entrega un guion sincronizado para grabación y mezcla posterior.
 
-MP4 files are written under `outputs/manim/videos/`.
-
-## Films
-
-1. **DFTOrthogonality** — roots of unity and vector cancellation.
-2. **SpectralLeakage** — a synthetic off-bin tone, finite observation and zero-padding grid.
-3. **ZPlaneStability** — illustrative pole locations relative to the unit circle.
-4. **MovingAverageNotches** — frequency response of a generic cascaded FIR moving-average filter.
-
-## Scientific scope
-
-These are explanatory synthetic films, not reproductions of the cited research cases and not measured experimental data. Rendering validates that Manim can execute the scenes; it does not by itself constitute mathematical peer review or scientific validation of every statement. In particular, the Z-plane scene is an illustrative stability concept, not a complete treatment of ROC-dependent stability conditions.
+El script valida el catálogo antes de renderizar y comprueba con FFprobe la duración de cada clip y los 1800 segundos de la película final.
