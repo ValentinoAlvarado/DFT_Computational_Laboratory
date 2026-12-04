@@ -27,20 +27,28 @@ class MovingAverageNotches(Scene):
     def construct(self):
         result = run_moving_average_cascade_experiment()
         title = Text("FIR DE PROMEDIO MÓVIL EN CASCADA", font_size=34).to_edge(UP)
-        definition = MathTex(
-            r"H_L(z)=\frac{1}{L}\sum_{n=0}^{L-1}z^{-n}"
-            r"=\frac{1}{L}\frac{1-z^{-L}}{1-z^{-1}}"
-        ).scale(0.76).next_to(title, DOWN, buff=0.22)
+        definition = (
+            MathTex(
+                r"H_L(z)=\frac{1}{L}\sum_{n=0}^{L-1}z^{-n}"
+                r"=\frac{1}{L}\frac{1-z^{-L}}{1-z^{-1}}"
+            )
+            .scale(0.76)
+            .next_to(title, DOWN, buff=0.22)
+        )
         self.play(Write(title), Write(definition), run_time=3)
         self.wait(3)
         self.play(FadeOut(definition))
 
         lengths = ", ".join(str(length) for length in result.stage_lengths)
-        cascade = MathTex(
-            rf"H(z)=H_{{{result.stage_lengths[0]}}}(z)"
-            rf"H_{{{result.stage_lengths[1]}}}(z)"
-            rf"H_{{{result.stage_lengths[2]}}}(z)"
-        ).scale(0.85).next_to(title, DOWN, buff=0.22)
+        cascade = (
+            MathTex(
+                rf"H(z)=H_{{{result.stage_lengths[0]}}}(z)"
+                rf"H_{{{result.stage_lengths[1]}}}(z)"
+                rf"H_{{{result.stage_lengths[2]}}}(z)"
+            )
+            .scale(0.85)
+            .next_to(title, DOWN, buff=0.22)
+        )
         stage_note = Text(
             f"Longitudes de etapa: {lengths}",
             font_size=21,
@@ -78,10 +86,14 @@ class MovingAverageNotches(Scene):
             markers.add(marker)
         self.play(Create(markers), run_time=2)
 
-        explanation = Text(
-            "Los ceros sobre el círculo unidad producen muescas en la respuesta.",
-            font_size=20,
-        ).to_edge(DOWN).shift(UP * 0.28)
+        explanation = (
+            Text(
+                "Los ceros sobre el círculo unidad producen muescas en la respuesta.",
+                font_size=20,
+            )
+            .to_edge(DOWN)
+            .shift(UP * 0.28)
+        )
         scope = Text(
             "Demostración sintética S1: no es el estimador adaptativo L-TPAS.",
             font_size=18,
