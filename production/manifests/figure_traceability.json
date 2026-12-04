@@ -491,12 +491,38 @@
         "Gao et al. (2022), DOI 10.3389/fnhum.2022.815163"
       ],
       "source_locator": "[227–260, 419]",
-      "source_verification_status": "pending_primary_source_audit",
+      "source_verification_status": "verified_partial",
       "reproduction_status": "not_assessed",
       "raw_data_status": "not_assessed",
       "equation_convention_status": "pending",
       "units_status": "pending",
-      "implementation_status": "not_started"
+      "implementation_status": "not_started",
+      "source_verification_date": "2026-12-04",
+      "primary_source_verification": {
+        "doi": "10.3389/fnhum.2022.815163",
+        "publisher_url": "https://www.frontiersin.org/articles/10.3389/fnhum.2022.815163/full",
+        "sections": [
+          "2.2.1",
+          "2.3.1",
+          "Results: feature matrix and BETA accuracy/ITR",
+          "Table 2",
+          "Figure 6"
+        ],
+        "verified_facts": [
+          "BETA dataset: 70 subjects and 40 targets/classes.",
+          "BETA data are downsampled to 250 Hz; nine parietal/occipital electrodes are used for this method.",
+          "Feature matrix dimensions are 80 × 9.",
+          "At a 1.0 s time window, the paper reports 89.99% mean accuracy and ITR 167.36 bit/min in the narrative.",
+          "Figure 6 is a confusion matrix from one of the ten-fold cross-validation folds, not an aggregate matrix."
+        ],
+        "conventions_and_caveats": [
+          "The article text writes bit/min while Table 2 labels the ITR column bpm; reproduce the source's unit convention explicitly.",
+          "The 80 × 9 feature map is a model input, not a raw EEG tensor.",
+          "Zero-padding changes spectral sampling density; it does not add observation duration or new measured frequencies."
+        ],
+        "reproduction_status": "not_assessed",
+        "raw_dataset_status": "BETA benchmark is external to the article PDF; no dataset downloaded in this task."
+      }
     },
     {
       "figure_id": "[8.b]",
@@ -509,12 +535,44 @@
         "Qiu & Jettanasen (2026), DOI 10.3390/computation14020036"
       ],
       "source_locator": "[734–765]",
-      "source_verification_status": "pending_primary_source_audit",
+      "source_verification_status": "verified_partial",
       "reproduction_status": "not_assessed",
       "raw_data_status": "not_assessed",
       "equation_convention_status": "pending",
       "units_status": "pending",
-      "implementation_status": "not_started"
+      "implementation_status": "not_started",
+      "source_verification_date": "2026-12-04",
+      "primary_source_verification": {
+        "doi": "10.3390/computation14020036",
+        "publisher_url": "https://www.mdpi.com/2079-3197/14/2/36",
+        "sections": [
+          "2. Mathematical Model, Eqs. (16)–(17)",
+          "4.1 Vibration Test",
+          "4.3 Wavelet Data Processing",
+          "6. PSD Identification",
+          "Tables 6–7",
+          "Data Availability Statement"
+        ],
+        "verified_facts": [
+          "The real-vehicle acceleration test uses 512 Hz sampling and 20 km/h vehicle speed.",
+          "The PSD-comparison simulation uses 512 Hz and a 60 s time interval.",
+          "The db4 wavelet is decomposed over three levels; the low-frequency approximation spans 0–32 Hz and covers the stated 0–26.7 Hz target band.",
+          "Surrogate optimization uses 30 Latin-hypercube initial samples for three design variables, an RBF surrogate, 200 iterations, at most 500 function evaluations and tolerance 1×10^-4.",
+          "Table 6 identifies Ga=0, Gs=32×10^-6 m/cycle and Ge=0.8819×10^-6 m^3/cycle.",
+          "Table 7 reports relative RMS acceleration errors of +1.15% (unsprung) and −7.39% (sprung), and dominant-frequency error −14.97%."
+        ],
+        "equation_correction": {
+          "equation_17": "G_q(f) = (2/T) |X_g(f)|^2",
+          "correction": "The storyboard's 1/T coefficient is missing a factor of two under the article's stated one-sided road-PSD convention.",
+          "normalization": "T denotes total sampling time."
+        },
+        "limitations": [
+          "Do not claim all spectral/time-domain metrics are within 15%: Table 7 includes −38.14% for a peak acceleration and +53.95% for the sprung-mass maximum PSD.",
+          "The data availability statement says original contributions are included in the article and further inquiries should be directed to the corresponding author; raw binary acceleration records are not supplied as a downloadable dataset there.",
+          "The road-profile reconstruction is obtained from an identified PSD and IFFT; distinguish measured vehicle acceleration records from reconstructed road input."
+        ],
+        "reproduction_status": "not_assessed"
+      }
     },
     {
       "figure_id": "[8.c]",
@@ -527,12 +585,33 @@
         "Wang et al. (2026), DOI 10.1016/j.ymssp.2025.113600"
       ],
       "source_locator": "[262–272, 772–795]",
-      "source_verification_status": "pending_primary_source_audit",
+      "source_verification_status": "verified_partial",
       "reproduction_status": "not_assessed",
       "raw_data_status": "not_assessed",
       "equation_convention_status": "pending",
       "units_status": "pending",
-      "implementation_status": "not_started"
+      "implementation_status": "not_started",
+      "source_verification_date": "2026-12-04",
+      "primary_source_verification": {
+        "doi": "10.1016/j.ymssp.2025.113600",
+        "publisher_url": "https://www.sciencedirect.com/science/article/pii/S0888327025013019",
+        "sections": [
+          "4.2 Controller implementation",
+          "6.1 Experimental configuration",
+          "Table 5"
+        ],
+        "verified_facts": [
+          "The sensor sampling frequency is f0=100 Hz.",
+          "Controller damping-update frequency is evaluated at 100 Hz, 10 Hz and 1 Hz.",
+          "For STFT, stored signal duration TR=10 s, Hamming-window duration TD=2 s and overlap TO=0 s; stated frequency resolution Δf=0.39 Hz.",
+          "The value fs=1.64 Hz (ωs=10.31 rad/s) in Section 6.1 is the suspension natural frequency, not the sensor sampling frequency.",
+          "The test uses an MR damper; measured damping limits are approximately 2000–4000 N/(m/s), with operating current 0–0.5 A.",
+          "At 1 Hz controller execution, the authors report improvements of at least 31.6% SMA, 46.3% SWS and 20.7% DTD over five classical semi-active strategies."
+        ],
+        "storyboard_correction": "Replace the ambiguous fs=1.64 Hz label with fn=1.64 Hz (ωn=10.31 rad/s) and explicitly label f0=100 Hz as sensor sampling. 1 Hz is controller execution/update rate, not sampling rate.",
+        "reproduction_status": "not_assessed",
+        "raw_dataset_status": "Data available on request according to the publisher record; no raw test files downloaded."
+      }
     },
     {
       "figure_id": "[8.d]",
