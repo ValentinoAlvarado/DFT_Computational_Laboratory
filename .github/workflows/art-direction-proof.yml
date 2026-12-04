@@ -47,9 +47,8 @@ jobs:
 
       - name: Install native render dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg pkg-config libcairo2-dev libpango1.0-dev \
-            dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
+          sudo apt-get install -y --no-install-recommends ffmpeg pkg-config libcairo2-dev \
+            libpango1.0-dev dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
 
       - name: Install locked project and cinema dependencies
         run: uv sync --locked --extra dev --extra cinema
