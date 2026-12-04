@@ -62,10 +62,10 @@ class MovingAverageNotches(Scene):
             x_range=[0, np.pi, np.pi / 4],
             y_range=[-100, 5, 20],
             x_length=10.8,
-            y_length=4.2,
+            y_length=4.0,
             tips=False,
-            x_axis_config={"include_numbers": True},
-        ).shift(DOWN * 0.25)
+            x_axis_config={"include_numbers": False},
+        ).shift(UP * 0.05)
         response_graph = axes.plot_line_graph(
             x_values=result.omega_rad_per_sample,
             y_values=magnitude_db,
@@ -86,17 +86,19 @@ class MovingAverageNotches(Scene):
             markers.add(marker)
         self.play(Create(markers), run_time=2)
 
-        explanation = (
+        footer = VGroup(
             Text(
-                "Los ceros sobre el círculo unidad producen muescas en la respuesta.",
-                font_size=20,
-            )
-            .to_edge(DOWN)
-            .shift(UP * 0.28)
-        )
-        scope = Text(
-            "Demostración sintética S1: no es el estimador adaptativo L-TPAS.",
-            font_size=18,
-        ).to_edge(DOWN)
-        self.play(FadeIn(explanation), FadeIn(scope))
-        self.wait(4)
+                "Las muescas coinciden con ceros sobre el círculo unidad.",
+                font_size=19,
+            ),
+            MathTex(
+                r"\omega=\frac{\pi}{4},\quad\frac{\pi}{2},"
+                r"\quad\frac{3\pi}{4},\quad\pi"
+            ).scale(0.62),
+            Text(
+                "Modelo sintético S1; no implementa el estimador adaptativo L-TPAS.",
+                font_size=16,
+            ),
+        ).arrange(DOWN, buff=0.10).to_edge(DOWN, buff=0.18)
+        self.play(FadeIn(footer))
+        self.wait(5)
