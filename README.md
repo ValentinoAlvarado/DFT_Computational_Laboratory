@@ -19,6 +19,15 @@ Render the cinematic low-resolution prototype and dense inspection frames:
     uv sync --extra dev --extra cinema
     uv run python production/manim/preview_prototypes.py --prototype fourier-epicycles --quality m
 
+
+Validate the engineering art direction before rebuilding the full Fourier pilot:
+
+    uv run python production/manim/render_art_direction_proof.py --quality h --fps 60
+
+This renders four independent 1080p60 camera passes on the same 12-second timeline,
+then composes the synchronized four-view master with FFmpeg. Review the individual
+camera passes and the four-camera contact sheet before authorizing further production.
+
 A successful render is not visual approval. Review the entire MP4 and its dense contact sheet for continuous motion, trail dissipation, camera stability, composition and final-frame integrity before increasing render quality or implementing additional scenes.
 
 ## Numerical foundation
