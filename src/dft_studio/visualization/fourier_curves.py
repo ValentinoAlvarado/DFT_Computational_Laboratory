@@ -139,9 +139,7 @@ def analyze_periodic_curve(
 
     harmonics = range(-max_harmonic, max_harmonic + 1)
     coefficients = {
-        harmonic: complex(
-            np.mean(samples * np.exp(-2j * np.pi * harmonic * parameters))
-        )
+        harmonic: complex(np.mean(samples * np.exp(-2j * np.pi * harmonic * parameters)))
         for harmonic in harmonics
     }
 

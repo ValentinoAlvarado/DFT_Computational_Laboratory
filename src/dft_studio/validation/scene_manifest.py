@@ -8,10 +8,7 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_MANIFEST = (
-    Path(__file__).resolve().parents[3]
-    / "production"
-    / "manifests"
-    / "scene_manifest.json"
+    Path(__file__).resolve().parents[3] / "production" / "manifests" / "scene_manifest.json"
 )
 
 
@@ -70,9 +67,7 @@ def validate_manifest(manifest: dict[str, Any]) -> None:
         ]
         if len(contained_scenes) != len(act.get("scene_ids", [])):
             errors.append(f"{act_id}: references an unknown scene.")
-        expected_duration = sum(
-            scene.get("duration_seconds", 0) for scene in contained_scenes
-        )
+        expected_duration = sum(scene.get("duration_seconds", 0) for scene in contained_scenes)
         if act.get("duration_seconds") != expected_duration:
             errors.append(f"{act_id}: duration does not equal its scene durations.")
         expected_end = cursor + expected_duration
@@ -100,9 +95,7 @@ def validate_manifest(manifest: dict[str, Any]) -> None:
         ]
         if len(contained_planes) != len(scene.get("plane_ids", [])):
             errors.append(f"{scene_id}: references an unknown plane.")
-        expected_duration = sum(
-            plane.get("duration_seconds", 0) for plane in contained_planes
-        )
+        expected_duration = sum(plane.get("duration_seconds", 0) for plane in contained_planes)
         if scene.get("duration_seconds") != expected_duration:
             errors.append(f"{scene_id}: duration does not equal its plane durations.")
         expected_end = cursor + expected_duration
