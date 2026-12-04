@@ -7,7 +7,6 @@ import numpy as np
 from manim import (
     Arrow,
     Circle,
-    DashedLine,
     Dot,
     FadeIn,
     FadeOut,
@@ -108,7 +107,8 @@ def make_endpoint(
     tracker: ValueTracker,
     order_tracker: ValueTracker,
 ) -> Dot:
-    marker = Dot(point(complex(evaluate_fourier(trace.coefficients, 0.0))), radius=0.045, color=ACTIVE)
+    initial = complex(evaluate_fourier(trace.coefficients, 0.0))
+    marker = Dot(point(initial), radius=0.045, color=ACTIVE)
 
     def move(mobject: Dot) -> None:
         coefficients = active_coefficients(trace, int(order_tracker.get_value()))
@@ -131,7 +131,7 @@ class FourierPortraitMainCamera(MovingCameraScene):
             Line([0, -3.55, 0], [0, 3.55, 0], color=GRID, stroke_width=0.7).set_opacity(0.35),
         )
         heading = Text("FOURIER IMAGE SYNTHESIS", font_size=22, color=SIGNAL)
-        heading.to_corner(axes.get_corner(np.array([-1.0, 1.0, 0.0])) * 0 + np.array([-1.0, 1.0, 0.0]), buff=0.28)
+        heading.to_corner(np.array([-1.0, 1.0, 0.0]), buff=0.28)
         formula = MathTex(r"z_K(t)=\sum_{|k|\leq K}c_ke^{j2\pi kt}", color=SIGNAL).scale(0.58)
         formula.to_edge(np.array([1.0, -1.0, 0.0]), buff=0.28)
         self.add(axes, heading, formula)
@@ -197,7 +197,8 @@ class FourierPortraitMainCamera(MovingCameraScene):
         self.wait(0.4)
         target = VGroup(*(target_path(item, color=SIGNAL, opacity=0.27) for item in traces))
         comparison = Text(
-            f"TARGET / RECONSTRUCTION     |     {total_trace_count} TRACES     |     K = {MAX_HARMONIC}",
+            "TARGET / RECONSTRUCTION  |  "
+            f"{total_trace_count} TRACES  |  K = {MAX_HARMONIC}",
             font_size=14,
             color="#A9BAC8",
         ).to_edge(np.array([0.0, -1.0, 0.0]), buff=0.24)
@@ -260,21 +261,31 @@ class FourierPortraitEpicycleCamera(MovingCameraScene):
             Text("Re", font_size=14, color="#9DB0C1").move_to([5.3, -0.22, 0]),
             Text("Im", font_size=14, color="#9DB0C1").move_to([0.22, 3.05, 0]),
         )
-        title = Text("VECTOR SYNTHESIS / ACTIVE CONTOUR", font_size=18, color=SIGNAL).to_edge(np.array([0.0, 1.0, 0.0]), buff=0.26)
+        title = Text(
+            "VECTOR SYNTHESIS / ACTIVE CONTOUR",
+            font_size=18,
+            color=SIGNAL,
+        ).to_edge(np.array([0.0, 1.0, 0.0]), buff=0.26)
         equation = MathTex(r"v_k(t)=c_ke^{j2\pi kt}", color=SIGNAL).scale(0.65)
         equation.move_to([-4.1, 2.45, 0])
         build_label = always_redraw(
-            lambda: MathTex(rf"K={int(order.get_value())}", color=ZERO).scale(0.70).move_to([4.7, 2.45, 0])
+            lambda: MathTex(
+                rf"K={int(order.get_value())}", color=ZERO
+            ).scale(0.70).move_to([4.7, 2.45, 0])
         )
         chain = always_redraw(
             lambda: self.chain_geometry(trace, phase.get_value(), int(order.get_value()))
         )
         endpoint = always_redraw(
             lambda: Dot(
-                point(complex(evaluate_fourier(
-                    {k: v for k, v in trace.coefficients.items() if abs(k) <= int(order.get_value())},
-                    phase.get_value(),
-                ))),
+                point(
+                    complex(
+                        evaluate_fourier(
+                            active_coefficients(trace, int(order.get_value())),
+                            phase.get_value(),
+                        )
+                    )
+                ),
                 radius=0.085,
                 color=TRAIL,
             )
