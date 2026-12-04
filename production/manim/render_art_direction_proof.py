@@ -1,4 +1,7 @@
-"""Render and validate the 12-second four-camera art-direction proof."""
+"""Render and validate the 12-second four-camera art-direction proof.
+
+The CI entry point assumes native libraries are installed by its workflow.
+"""
 
 from __future__ import annotations
 
