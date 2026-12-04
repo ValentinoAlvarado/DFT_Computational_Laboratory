@@ -31,7 +31,7 @@ The mathematical definitions, conventions, algorithms, examples and applications
 
 ## Intellectual property
 
-The project follows a **mixed** strategy. Not all files are automatically open source. See [IP_POLICY.md](IP_POLICY.md) when available. No blanket open-source license is granted by this repository's initial scaffold; component-specific licensing must be explicit.
+The project follows a **mixed** strategy. Not all files are automatically open source. See [IP_POLICY.md](IP_POLICY.md). No blanket open-source license is granted by this repository's initial scaffold; component-specific licensing must be explicit.
 
 ## Status
 
