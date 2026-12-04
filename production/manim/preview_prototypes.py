@@ -63,6 +63,8 @@ def render_prototype(prototype: str, *, quality: str = "l") -> Path:
         "-m",
         "manim",
         f"-q{quality}",
+        "--fps",
+        "30",
         "--disable_caching",
         "--media_dir",
         str(media_dir),
@@ -99,7 +101,7 @@ def render_prototype(prototype: str, *, quality: str = "l") -> Path:
             "-i",
             str(preview_video),
             "-vf",
-            "fps=1/2,scale=480:-1,tile=4x4:padding=14:margin=14",
+            "fps=1/2,scale=480:-1,tile=5x4:padding=14:margin=14",
             "-frames:v",
             "1",
             str(contact_sheet),
@@ -127,7 +129,7 @@ def main() -> None:
         "--quality",
         choices=("l", "m"),
         default="l",
-        help="Manim preview quality: low (480p) or medium (720p).",
+        help="Manim preview resolution: low (480p) or medium (720p), both rendered at 30 FPS.",
     )
     args = parser.parse_args()
     render_prototype(args.prototype, quality=args.quality)
