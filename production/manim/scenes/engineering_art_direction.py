@@ -11,6 +11,8 @@ from collections.abc import Mapping
 
 import numpy as np
 from manim import (
+    DOWN,
+    LEFT,
     ORIGIN,
     UP,
     Arc,
@@ -22,9 +24,9 @@ from manim import (
     MathTex,
     MovingCameraScene,
     Text,
-    VMobject,
-    VGroup,
     ValueTracker,
+    VGroup,
+    VMobject,
     always_redraw,
     interpolate_color,
     linear,
