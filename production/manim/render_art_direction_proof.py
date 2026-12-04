@@ -151,7 +151,7 @@ def render_proof(quality: str, fps: int) -> Path:
     filter_parts.append(
         f"[v0][v1][v2][v3]xstack=inputs=4:"
         f"layout=0_0|{width // 2}_0|0_{height // 2}|{width // 2}_{height // 2}:"
-        "fill=#07111D[v]"
+        "fill=0x07111D[v]"
     )
     run(
         [
