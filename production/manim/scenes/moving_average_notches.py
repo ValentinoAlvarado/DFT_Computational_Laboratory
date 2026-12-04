@@ -86,19 +86,23 @@ class MovingAverageNotches(Scene):
             markers.add(marker)
         self.play(Create(markers), run_time=2)
 
-        footer = VGroup(
-            Text(
-                "Las muescas coinciden con ceros sobre el círculo unidad.",
-                font_size=19,
-            ),
-            MathTex(
-                r"\omega=\frac{\pi}{4},\quad\frac{\pi}{2},"
-                r"\quad\frac{3\pi}{4},\quad\pi"
-            ).scale(0.62),
-            Text(
-                "Modelo sintético S1; no implementa el estimador adaptativo L-TPAS.",
-                font_size=16,
-            ),
-        ).arrange(DOWN, buff=0.10).to_edge(DOWN, buff=0.18)
+        footer = (
+            VGroup(
+                Text(
+                    "Las muescas coinciden con ceros sobre el círculo unidad.",
+                    font_size=19,
+                ),
+                MathTex(
+                    r"\omega=\frac{\pi}{4},\quad\frac{\pi}{2},"
+                    r"\quad\frac{3\pi}{4},\quad\pi"
+                ).scale(0.62),
+                Text(
+                    "Modelo sintético S1; no implementa el estimador adaptativo L-TPAS.",
+                    font_size=16,
+                ),
+            )
+            .arrange(DOWN, buff=0.10)
+            .to_edge(DOWN, buff=0.18)
+        )
         self.play(FadeIn(footer))
         self.wait(5)
