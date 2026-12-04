@@ -39,7 +39,7 @@ def locate_video(media_dir: Path, scene_name: str) -> Path:
     return matches[0]
 
 
-def render_prototype(prototype: str, *, quality: str = "l") -> Path:
+def render_prototype(prototype: str, *, quality: str = "m") -> Path:
     if shutil.which("ffmpeg") is None:
         raise RuntimeError("ffmpeg is required to create inspection frames.")
 
@@ -86,7 +86,7 @@ def render_prototype(prototype: str, *, quality: str = "l") -> Path:
             "-i",
             str(preview_video),
             "-vf",
-            "fps=1/2,scale=960:-1",
+            "fps=2,scale=960:-1",
             frame_pattern,
         ],
         env=env,
@@ -101,7 +101,7 @@ def render_prototype(prototype: str, *, quality: str = "l") -> Path:
             "-i",
             str(preview_video),
             "-vf",
-            "fps=1/2,scale=480:-1,tile=5x4:padding=14:margin=14",
+            "fps=2,scale=320:-1,tile=7x9:padding=12:margin=12",
             "-frames:v",
             "1",
             str(contact_sheet),
@@ -128,8 +128,8 @@ def main() -> None:
     parser.add_argument(
         "--quality",
         choices=("l", "m"),
-        default="l",
-        help="Manim preview resolution: low (480p) or medium (720p), both rendered at 30 FPS.",
+        default="m",
+        help="Manim review resolution: medium (720p), rendered at 30 FPS.",
     )
     args = parser.parse_args()
     render_prototype(args.prototype, quality=args.quality)
