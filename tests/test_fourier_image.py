@@ -21,12 +21,12 @@ def test_fft_recovers_a_single_complex_harmonic() -> None:
     assert abs(coefficients[-7]) < 1e-12
 
 def test_open_stroke_reflection_does_not_create_a_closing_chord() -> None:
-    points = np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 2.0]])
+    points = np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [1.0, 2.0]])
     periodic = periodic_extension(points, closed=False)
-    coeffs = calculate_fourier_coefficients(periodic, 2)
+    coeffs = calculate_fourier_coefficients(periodic, 3)
     assert np.allclose(evaluate_fourier(coeffs, 0.0), 0.0j, atol=1e-12)
     assert np.allclose(evaluate_fourier(coeffs, 0.5), 1.0 + 2.0j, atol=1e-12)
-    assert len(periodic) == 4
+    assert len(periodic) == 6
 
 def test_uniform_resampling_preserves_open_endpoints_and_closed_topology() -> None:
     path = np.array([[0, 0], [1, 0], [1, 2]], dtype=float)
