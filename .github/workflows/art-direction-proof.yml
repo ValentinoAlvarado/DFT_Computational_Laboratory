@@ -45,8 +45,9 @@ jobs:
         with:
           enable-cache: true
 
-      - name: Install native render dependencies
+      - name: Refresh package indexes and install native render dependencies
         run: |
+          sudo apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
           sudo apt-get install -y --no-install-recommends ffmpeg pkg-config libcairo2-dev \
             libpango1.0-dev dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
 
