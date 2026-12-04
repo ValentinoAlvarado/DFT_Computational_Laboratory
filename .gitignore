@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+.env
+.env.*
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local and generated data
+data/input/*
+!data/input/.gitkeep
+data/derived/*
+!data/derived/.gitkeep
+outputs/*
+!outputs/.gitkeep
+
+# Secrets
+*.pem
+*.key
+secrets/
