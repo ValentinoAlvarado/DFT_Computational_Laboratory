@@ -205,6 +205,7 @@ dependencies = [
 [package.optional-dependencies]
 cinema = [
     { name = "manim" },
+    { name = "pillow" },
 ]
 dev = [
     { name = "pytest" },
@@ -215,6 +216,7 @@ dev = [
 requires-dist = [
     { name = "manim", marker = "extra == 'cinema'", specifier = ">=0.22.1" },
     { name = "numpy", specifier = ">=1.26" },
+    { name = "pillow", marker = "extra == 'cinema'", specifier = ">=10.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.11" },
 ]
