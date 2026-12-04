@@ -89,17 +89,23 @@ class SpectralLeakage(Scene):
             line_color=YELLOW,
         )
         self.play(Create(padded), run_time=3)
-        grid_note = Text(
-            f"Δf original = {result.original_bin_spacing_hz:.0f} Hz   |   "
-            f"Δf con padding = {result.zero_padded_bin_spacing_hz:.0f} Hz",
-            font_size=21,
-        ).to_edge(DOWN).shift(UP * 0.35)
+        grid_note = (
+            Text(
+                f"Δf original = {result.original_bin_spacing_hz:.0f} Hz   |   "
+                f"Δf con padding = {result.zero_padded_bin_spacing_hz:.0f} Hz",
+                font_size=21,
+            )
+            .to_edge(DOWN)
+            .shift(UP * 0.35)
+        )
         interpretation = Text(
             "El padding densifica la malla; no aumenta Tobs ni la resolución física.",
             font_size=19,
         ).to_edge(DOWN)
-        tone_note = MathTex(
-            rf"f_0={result.tone_frequency_hz:.0f}\,\mathrm{{Hz}}"
-        ).scale(0.7).next_to(title, DOWN, buff=0.08)
+        tone_note = (
+            MathTex(rf"f_0={result.tone_frequency_hz:.0f}\,\mathrm{{Hz}}")
+            .scale(0.7)
+            .next_to(title, DOWN, buff=0.08)
+        )
         self.play(FadeIn(tone_note), FadeIn(grid_note), FadeIn(interpretation))
         self.wait(4)
