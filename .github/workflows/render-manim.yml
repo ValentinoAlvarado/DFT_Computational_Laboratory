@@ -1,0 +1,72 @@
+name: render-scientific-film-30min
+
+on:
+  push:
+    branches:
+      - bootstrap/foundation
+    paths:
+      - ".github/workflows/render-manim.yml"
+      - "production/manim/**"
+      - "production/storyboard/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dft-studio-30min-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate film catalogue and scene syntax
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Validate the 48-clip storyboard
+        run: |
+          python production/manim/render_course.py --validate-only
+          python -m compileall -q production/manim
+
+  render:
+    name: Render 48 clips and assemble the 30-minute feature
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install render dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg pkg-config libcairo2-dev libpango1.0-dev dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
+      - name: Install locked project and Manim
+        run: uv sync --locked --extra cinema
+      - name: Render clips and assemble chapters and feature
+        run: uv run --locked python production/manim/render_course.py
+      - name: Upload final feature and chapters
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFT-STUDIO-30MIN-FEATURE-1080P60
+          path: |
+            outputs/DFT_STUDIO_30MIN/final/*.mp4
+            outputs/DFT_STUDIO_30MIN/chapters/*.mp4
+            outputs/DFT_STUDIO_30MIN/storyboard/*
+            outputs/DFT_STUDIO_30MIN/DELIVERY_MANIFEST.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload 48 individual clips
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFT-STUDIO-48-INDIVIDUAL-CLIPS-1080P60
+          path: outputs/DFT_STUDIO_30MIN/DFT_STUDIO_48_INDIVIDUAL_CLIPS_1080P60.zip
+          if-no-files-found: error
+          retention-days: 30
