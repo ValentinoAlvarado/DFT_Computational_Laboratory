@@ -112,17 +112,13 @@ def analyze_periodic_curve(
     parameters = np.arange(sample_count, dtype=np.float64) / sample_count
     samples = np.asarray(curve(parameters), dtype=np.complex128)
     if samples.shape != parameters.shape:
-        raise ValueError(
-            "curve(t) must return one complex value for every parameter value."
-        )
+        raise ValueError("curve(t) must return one complex value for every parameter value.")
     if not np.all(np.isfinite(samples.real)) or not np.all(np.isfinite(samples.imag)):
         raise ValueError("curve(t) returned non-finite complex samples.")
 
     harmonics = range(-max_harmonic, max_harmonic + 1)
     coefficients = {
-        harmonic: complex(
-            np.mean(samples * np.exp(-2j * np.pi * harmonic * parameters))
-        )
+        harmonic: complex(np.mean(samples * np.exp(-2j * np.pi * harmonic * parameters)))
         for harmonic in harmonics
     }
 

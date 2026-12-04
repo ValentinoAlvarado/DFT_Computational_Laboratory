@@ -7,9 +7,6 @@ No experimental dataset or publication-specific result is represented.
 from __future__ import annotations
 
 import numpy as np
-from dft_visuals.composition.safe_frame import assert_within_frame
-from dft_visuals.fourier.epicycles import build_epicycle_chain
-from dft_visuals.geometry.complex_plane import complex_curve_points
 from manim import (
     DEGREES,
     DOWN,
@@ -32,6 +29,9 @@ from manim import (
 )
 
 from dft_studio.visualization.fourier_curves import analyze_periodic_curve
+from dft_visuals.composition.safe_frame import assert_within_frame
+from dft_visuals.fourier.epicycles import build_epicycle_chain
+from dft_visuals.geometry.complex_plane import complex_curve_points
 
 CURVE_COEFFICIENTS = {
     1: 1.10,
