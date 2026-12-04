@@ -36,9 +36,10 @@ A successful render is not visual approval. Review the entire MP4 and its dense 
 The first image-led proof is a 20-second original line-art portrait drawn by separate Fourier epicycle traces. Closed contours use periodic coefficients; open strokes use a reflected periodic extension and are drawn only over their forward half-period. The main portrait and the independent epicycle close-up are rendered as separate camera passes and synchronized in a single 1080p60 master.
 
     uv run python production/manim/prepare_fourier_image.py
+    uv run python production/manim/prepare_fourier_image.py --input path/to/line-art.png --output outputs/RASTER_LINE_ART
     uv run python production/manim/render_fourier_image_pilot.py --quality h --fps 60
 
-See docs/production/FOURIER_IMAGE_PORTRAIT_PILOT.md for topology, coefficient conventions, diagnostics and acceptance gates. The current proof consumes an authored SVG. General raster extraction (segmentation, topology correction and path cleanup) is a separate stage and is not claimed as complete by this vector-source pilot. Render success does not constitute visual approval.
+See docs/production/FOURIER_IMAGE_PORTRAIT_PILOT.md for topology, coefficient conventions, diagnostics and acceptance gates. The preparation command accepts SVG paths or raster line art. Raster input uses grayscale segmentation, Otsu/fixed thresholding, small-component cleanup, Zhang–Suen centerlines, pixel-graph tracing, RDP simplification and arclength resampling; it exports independent SVG paths and a source/error manifest. Crossings and merged junctions may require manual topology correction, so this is not claimed as an automatic photo-to-vector system. The default 20-second film pilot uses an authored SVG for a controlled reference case. Render success does not constitute visual approval.
 
 ## Numerical foundation
 
