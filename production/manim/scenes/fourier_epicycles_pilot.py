@@ -12,6 +12,7 @@ from dft_visuals.fourier.epicycles import build_epicycle_chain
 from dft_visuals.geometry.complex_plane import complex_curve_points
 from manim import (
     DOWN,
+    LEFT,
     UL,
     UR,
     Create,
