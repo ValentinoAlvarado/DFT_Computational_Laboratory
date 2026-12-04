@@ -1,0 +1,73 @@
+name: dft-studio-fourier-image-pilot
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/fourier-image-pilot.yml"
+      - "src/dft_studio/visualization/fourier_drawing.py"
+      - "src/dft_studio/visualization/reference_portrait.py"
+      - "tests/test_fourier_drawing.py"
+      - "production/manim/scenes/fourier_image_drawing.py"
+      - "production/manim/render_fourier_image_pilot.py"
+      - "production/geometry/**"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/fourier-image-pilot.yml"
+      - "src/dft_studio/visualization/fourier_drawing.py"
+      - "src/dft_studio/visualization/reference_portrait.py"
+      - "tests/test_fourier_drawing.py"
+      - "production/manim/scenes/fourier_image_drawing.py"
+      - "production/manim/render_fourier_image_pilot.py"
+      - "production/geometry/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dft-studio-fourier-image-pilot
+  cancel-in-progress: true
+
+jobs:
+  portrait-pilot:
+    name: Fourier portrait drawing — 20-second 1080p60 pilot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install native render dependencies
+        run: |
+          sudo apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
+          sudo apt-get install -y --no-install-recommends ffmpeg pkg-config libcairo2-dev libpango1.0-dev dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
+      - name: Install locked project
+        run: uv sync --locked --extra dev --extra cinema
+      - name: Validate Fourier image model and style
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run pytest
+          uv run python -m compileall -q src/dft_studio production/manim production/geometry
+      - name: Render and validate the portrait pilot
+        run: uv run python production/manim/render_fourier_image_pilot.py --quality h --fps 60
+      - name: Upload pilot, vector target and numerical report
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFT-STUDIO-FOURIER-PORTRAIT-PILOT-1080P60
+          path: |
+            outputs/DFT_STUDIO_FOURIER_IMAGE_PILOT/*.mp4
+            outputs/DFT_STUDIO_FOURIER_IMAGE_PILOT/*.png
+            outputs/DFT_STUDIO_FOURIER_IMAGE_PILOT/*.json
+            outputs/DFT_STUDIO_FOURIER_IMAGE_PILOT/*.svg
+          if-no-files-found: error
+          retention-days: 30

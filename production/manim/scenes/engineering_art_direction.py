@@ -380,7 +380,7 @@ class ArtDirectionTrajectoryCamera(CameraPassBase):
         for index in range(segment_count):
             segment = Line(ORIGIN, ORIGIN, stroke_width=3.0).set_opacity(0.0)
 
-            def update_segment(mobject, _dt, segment_index=index) -> None:
+            def update_segment(mobject, dt, segment_index=index) -> None:
                 current = tracker.get_value()
                 interval = trail_window / segment_count
                 start = current - trail_window + segment_index * interval
