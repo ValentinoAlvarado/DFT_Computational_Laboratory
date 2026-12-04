@@ -283,8 +283,8 @@ class FourierEpicyclesFilm(ThreeDScene):
         vector_chain = always_redraw(
             lambda: _head_tail(
                 phase.get_value(),
-                (cb[0] - 0.23, cb[1] - 0.22, 0.0),
-                1.55,
+                (cb[0] - 0.23, cb[1] + 0.45, 0.0),
+                1.35,
                 order.get_value(),
                 small=False,
             )
@@ -536,17 +536,24 @@ class FourierEpicyclesFilm(ThreeDScene):
             FadeIn(angular_labels),
             run_time=1.2,
         )
-        # The camera follows the positive and negative vector tips in sequence.
-        for harmonic, target_phase in (
-            (2, 0.20), (2, 0.40), (-2, 0.58), (-2, 0.75)
-        ):
-            center = positive_center if harmonic > 0 else negative_center
-            vector = coefficient_vector(
-                REAL_SIGNAL_COEFFICIENTS, harmonic, target_phase
+        # Track the midpoint of both rotating tips so the conjugate pair stays
+        # in the same composition while the camera follows their shared motion.
+        for target_phase in (0.20, 0.40, 0.58, 0.75):
+            positive_value = coefficient_vector(
+                REAL_SIGNAL_COEFFICIENTS, 2, target_phase
             )
-            target = center + np.array([vector.real, vector.imag, 0.0]) * 3.45
+            negative_value = coefficient_vector(
+                REAL_SIGNAL_COEFFICIENTS, -2, target_phase
+            )
+            positive_tip = positive_center + np.array(
+                [positive_value.real, positive_value.imag, 0.0]
+            ) * 3.45
+            negative_tip = negative_center + np.array(
+                [negative_value.real, negative_value.imag, 0.0]
+            ) * 3.45
+            target = 0.5 * (positive_tip + negative_tip)
             self.move_camera(
-                zoom=1.12,
+                zoom=1.50,
                 frame_center=target,
                 run_time=0.85,
                 added_anims=[pair_phase.animate.set_value(target_phase)],
