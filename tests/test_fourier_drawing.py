@@ -32,11 +32,12 @@ def test_open_curve_keeps_distinct_endpoints_without_a_closing_chord() -> None:
 
 
 def test_arc_length_resampling_does_not_duplicate_closed_endpoint() -> None:
-    points = np.array([[0.0, 0.0], [9.0, 0.0], [9.0, 1.0], [0.0, 1.0]])
+    angle = np.linspace(0.0, 2.0 * np.pi, 512, endpoint=False)
+    points = np.column_stack([2.0 * np.cos(angle), 2.0 * np.sin(angle)])
     samples = resample_polyline(points, count=128, closed=True)
     assert abs(samples[0] - samples[-1]) > 0.01
     distances = np.abs(np.roll(samples, -1) - samples)
-    assert np.max(distances) / np.min(distances) < 1.2
+    assert np.max(distances) / np.min(distances) < 1.02
 
 
 def test_portrait_contains_independent_open_and_closed_strokes() -> None:
