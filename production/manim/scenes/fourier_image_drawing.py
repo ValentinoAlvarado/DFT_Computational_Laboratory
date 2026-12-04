@@ -3,8 +3,22 @@ from __future__ import annotations
 
 import numpy as np
 from manim import (
-    Arrow, Circle, DashedLine, Dot, FadeIn, Line, MathTex, MovingCameraScene,
-    Rectangle, Text, TracedPath, ValueTracker, VGroup, VMobject, always_redraw, linear,
+    Arrow,
+    Circle,
+    DashedLine,
+    Dot,
+    FadeIn,
+    Line,
+    MathTex,
+    MovingCameraScene,
+    Rectangle,
+    Text,
+    TracedPath,
+    ValueTracker,
+    VGroup,
+    VMobject,
+    always_redraw,
+    linear,
 )
 
 from dft_studio.visualization.fourier_drawing import FourierContour, fit_fourier_contour
@@ -104,8 +118,14 @@ def _technical_grid() -> VGroup:
     for y in np.arange(-4.0, 4.1, 0.5):
         group.add(Line([-7.2, y, 0], [7.2, y, 0], color=GRID, stroke_width=0.45).set_opacity(0.22))
     group.add(
-        Arrow([-7.0, -3.72, 0], [7.0, -3.72, 0], buff=0, color=MUTED, stroke_width=0.8).set_opacity(0.45),
-        Arrow([-6.7, -4.0, 0], [-6.7, 4.0, 0], buff=0, color=MUTED, stroke_width=0.8).set_opacity(0.45),
+        Arrow(
+            [-7.0, -3.72, 0], [7.0, -3.72, 0],
+            buff=0, color=MUTED, stroke_width=0.8,
+        ).set_opacity(0.45),
+        Arrow(
+            [-6.7, -4.0, 0], [-6.7, 4.0, 0],
+            buff=0, color=MUTED, stroke_width=0.8,
+        ).set_opacity(0.45),
     )
     return group
 
@@ -118,8 +138,12 @@ def _panels() -> VGroup:
     labels = VGroup(
         Text("RECONSTRUCCIÓN / TRAZADO", font_size=15, color=MUTED).move_to([-3.75, 3.48, 0]),
         Text("CADENA DE EPICICLOS", font_size=15, color=MUTED).move_to([3.65, 3.48, 0]),
-        MathTex(r"z_K(t)=\\sum_{k=-K}^{K}c_ke^{j2\\pi kt}", color=SIGNAL).scale(0.52).move_to([3.65, -3.10, 0]),
-        MathTex(r"z_K(t)=\\boldsymbol{\\phi}(t)^T\\mathbf c", color=GOLD).scale(0.48).move_to([3.65, -3.48, 0]),
+        MathTex(
+            r"z_K(t)=\sum_{k=-K}^{K}c_ke^{j2\pi kt}", color=SIGNAL,
+        ).scale(0.52).move_to([3.65, -3.10, 0]),
+        MathTex(
+            r"z_K(t)=\boldsymbol{\phi}(t)^T\mathbf c", color=GOLD,
+        ).scale(0.48).move_to([3.65, -3.48, 0]),
     )
     return VGroup(left, right, labels)
 
@@ -134,8 +158,12 @@ class FourierPortraitDrawingPilot(MovingCameraScene):
         self.camera.frame.set(width=14.8).move_to([0.0, 0.0, 0.0])
         self.add(_technical_grid(), _panels())
 
-        title = Text("FOURIER IMAGE SYNTHESIS", font_size=23, color=SIGNAL).move_to([0.0, 3.82, 0])
-        subtitle = Text("UNA IMAGEN EMERGE DE SUS ARMÓNICOS", font_size=12, color=MUTED).move_to([0.0, 3.48, 0])
+        title = Text(
+            "FOURIER IMAGE SYNTHESIS", font_size=23, color=SIGNAL,
+        ).move_to([0.0, 3.82, 0])
+        subtitle = Text(
+            "UNA IMAGEN EMERGE DE SUS ARMÓNICOS", font_size=12, color=MUTED,
+        ).move_to([0.0, 3.48, 0])
         self.play(FadeIn(title), FadeIn(subtitle), run_time=1.0, rate_func=linear)
 
         active_model = models[0]
@@ -157,7 +185,9 @@ class FourierPortraitDrawingPilot(MovingCameraScene):
         chain = always_redraw(
             lambda: _epicycle_chain(active_model, phase.get_value(), int(order.get_value()))
         )
-        active_label = Text("CONTORNO 01 / SILUETA", font_size=13, color=GOLD).move_to([3.65, 2.98, 0])
+        active_label = Text(
+            "CONTORNO 01 / SILUETA", font_size=13, color=GOLD,
+        ).move_to([3.65, 2.98, 0])
         frequency_label = always_redraw(
             lambda: Text(
                 f"K = {int(order.get_value()):02d}   ·   t = {phase.get_value():.2f} T",
@@ -243,7 +273,7 @@ class FourierPortraitDrawingPilot(MovingCameraScene):
             final_point, np.array([final_point[0], -3.72, 0.0]),
             color=GOLD, stroke_width=1.0, dash_length=0.08,
         ).set_opacity(0.68)
-        matrix_equation = MathTex(r"\\mathbf z=\\mathbf\\Phi\\mathbf c", color=GOLD).scale(0.55)
+        matrix_equation = MathTex(r"\mathbf z=\mathbf\Phi\mathbf c", color=GOLD).scale(0.55)
         matrix_equation.move_to([3.65, -3.82, 0])
         self.add(projection, matrix_equation)
         self.wait(1.1)

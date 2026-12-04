@@ -6,8 +6,12 @@ import json
 from pathlib import Path
 
 from dft_studio.visualization.fourier_drawing import (
-    contour_error_metrics, drawing_to_json, extract_raster_contours,
-    fit_fourier_contour, save_drawing_json, write_drawing_svg,
+    contour_error_metrics,
+    drawing_to_json,
+    extract_raster_contours,
+    fit_fourier_contour,
+    save_drawing_json,
+    write_drawing_svg,
 )
 
 

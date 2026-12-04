@@ -1,8 +1,8 @@
 """Fourier reconstruction for independent open strokes and closed image contours."""
 from __future__ import annotations
 
-from dataclasses import dataclass
 import json
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -343,14 +343,15 @@ def write_drawing_svg(
     minimum = np.min(all_points, axis=0) - padding
     maximum = np.max(all_points, axis=0) + padding
     width, height = maximum - minimum
+    view_box = (
+        f"{minimum[0]:.5f} {minimum[1]:.5f} "
+        f"{width:.5f} {height:.5f}"
+    )
     lines = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{minimum[0]:.5f} {minimum[1]:.5f} {width:.5f} {height:.5f}">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{view_box}">',
         '<g fill="none" stroke-linecap="round" stroke-linejoin="round">',
     ]
     for path in paths:
-        coordinates = " ".join(
-            f"{x:.5f},{y:.5f}" for x, y in path.points
-        )
         move = path.points[0]
         body = " ".join(
             f"L {x:.5f} {y:.5f}" for x, y in path.points[1:]

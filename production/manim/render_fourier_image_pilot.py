@@ -4,6 +4,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+
+import numpy as np
 import shutil
 import subprocess
 import sys
@@ -81,7 +83,9 @@ def render(quality: str = "h", fps: int = 60) -> Path:
     if abs(metadata["fps"] - fps) > 0.01:
         raise RuntimeError(f"Wrong frame rate: {metadata}.")
     if not 15.0 <= metadata["duration_seconds"] <= 25.0:
-        raise RuntimeError(f"Pilot duration must be 15–25 seconds; got {metadata['duration_seconds']}.")
+        raise RuntimeError(
+            f"Pilot duration must be 15–25 seconds; got {metadata['duration_seconds']}."
+        )
     run(
         [
             "ffmpeg", "-hide_banner", "-y", "-i", str(destination),
@@ -92,7 +96,10 @@ def render(quality: str = "h", fps: int = 60) -> Path:
     )
 
     from dft_studio.visualization.fourier_drawing import (
-        contour_error_metrics, drawing_to_json, fit_fourier_contour, save_drawing_json,
+        contour_error_metrics,
+        drawing_to_json,
+        fit_fourier_contour,
+        save_drawing_json,
         write_drawing_svg,
     )
     from dft_studio.visualization.reference_portrait import build_reference_portrait
@@ -129,7 +136,10 @@ def render(quality: str = "h", fps: int = 60) -> Path:
         "mean_fourier_rmse": float(np.mean([item["rmse"] for item in metrics])),
         "maximum_contour_error": float(max(item["max_error"] for item in metrics)),
         "limitations": [
-            "The first pilot uses an authored anonymous vector portrait because no external reference image was supplied to the repository.",
+            (
+                "The first pilot uses an authored anonymous vector portrait because no "
+                "external reference image was supplied to the repository."
+            ),
             "Raster extraction error cannot be measured without ground-truth vector geometry.",
             "The synthetic reference is not claimed to be an image-extraction result.",
         ],
@@ -151,5 +161,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    import numpy as np
     main()
