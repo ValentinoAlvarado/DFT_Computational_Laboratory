@@ -73,7 +73,7 @@ class FourierEpicyclesPilot(ThreeDScene):
             "EPICICLOS: UNA CURVA COMO SUMA DE ARMÓNICOS",
             font_size=27,
             weight="BOLD",
-        ).to_edge(UP, buff=0.22)
+        ).to_edge(UP, buff=0.36)
         coefficient_formula = MathTex(
             r"c_k=\frac{1}{T}\int_0^T z(t)e^{-jk\omega_0t}\,dt,"
             r"\qquad \omega_0=\frac{2\pi}{T}"
