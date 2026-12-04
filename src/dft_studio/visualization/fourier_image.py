@@ -344,9 +344,7 @@ def write_fourier_manifest(
         payload["traces"].append(
             {
                 "id": trace.contour_id,
-                "topology": (
-                    "closed-periodic" if trace.closed else "open-reflection-periodic"
-                ),
+                "topology": ("closed-periodic" if trace.closed else "open-reflection-periodic"),
                 "category": trace.category,
                 "color": trace.color,
                 "sample_count": trace.sample_count,
@@ -355,8 +353,7 @@ def write_fourier_manifest(
                 "draw_end": trace.draw_end,
                 "resampling_error_max_model_units": trace.resampling_error_max,
                 "coefficients": {
-                    str(k): [float(v.real), float(v.imag)]
-                    for k, v in trace.coefficients.items()
+                    str(k): [float(v.real), float(v.imag)] for k, v in trace.coefficients.items()
                 },
                 "fourier_error_by_order": order_error_metrics(
                     trace.points, trace.coefficients, draw_end=1.0
