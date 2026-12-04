@@ -24,7 +24,6 @@ from manim import (
 
 from dft_studio.visualization.fourier_image import (
     FourierTrace,
-    VectorContour,
     build_fourier_trace,
     evaluate_fourier,
     load_svg_contours,
@@ -48,29 +47,16 @@ ERROR = "#F18AA4"
 
 def load_traces() -> tuple[list[FourierTrace], tuple[float, float, float, float]]:
     contours, view_box = load_svg_contours(REFERENCE)
-    x0, y0, width, height = view_box
-    scale = 7.0 / height
-    cx, cy = x0 + width / 2.0, y0 + height / 2.0
-    traces: list[FourierTrace] = []
-    for item in contours:
-        points = np.asarray(item.points, dtype=float).copy()
-        # Center and flip SVG's downward-positive y axis into the complex plane.
-        points[:, 0] = (points[:, 0] - cx) * scale
-        points[:, 1] = (cy - points[:, 1]) * scale
-        transformed = VectorContour(
-            contour_id=item.contour_id,
-            points=points,
-            closed=item.closed,
-            category=item.category,
-            color=item.color,
+    traces = [
+        build_fourier_trace(
+            item,
+            view_box=view_box,
+            target_extent=7.0,
+            sample_count=SAMPLES,
+            max_harmonic=MAX_HARMONIC,
         )
-        traces.append(
-            build_fourier_trace(
-                transformed,
-                sample_count=SAMPLES,
-                max_harmonic=MAX_HARMONIC,
-            )
-        )
+        for item in contours
+    ]
     return traces, view_box
 
 
