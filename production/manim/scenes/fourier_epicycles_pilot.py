@@ -1,7 +1,8 @@
-"""Scene-specific prototype for complex Fourier epicycles.
+"""Cinematic Fourier-epicycle pilot.
 
-All visible typography is mathematical notation, a figure reference, or a
-compact scalar metric. The target curve and its coefficients are synthetic S1.
+Continuous harmonic motion, layered luminous trails and restrained depth.
+Only mathematical notation, figure IDs and computed metrics appear on screen.
+The signal is a deterministic synthetic S1 complex Fourier polynomial.
 """
 
 from __future__ import annotations
@@ -11,22 +12,26 @@ from dft_visuals.composition.safe_frame import assert_within_frame
 from dft_visuals.fourier.epicycles import build_epicycle_chain
 from dft_visuals.geometry.complex_plane import complex_curve_points
 from manim import (
-    DOWN,
+    DEGREES,
     LEFT,
     UL,
     UR,
+    Arc,
+    Circle,
     Create,
     Dot,
-    FadeOut,
+    FadeIn,
     MathTex,
-    NumberPlane,
     ThreeDScene,
     TracedPath,
+    Transform,
     ValueTracker,
+    VGroup,
     VMobject,
     always_redraw,
     config,
     linear,
+    smooth,
 )
 
 from dft_studio.visualization.fourier_curves import analyze_periodic_curve
@@ -42,8 +47,8 @@ CURVE_COEFFICIENTS = {
     26: 0.050 + 0.025j,
     32: 0.030 - 0.022j,
 }
-CURVE_SCALE = 1.0
-CURVE_CENTER = (0.0, -0.1, 0.0)
+CURVE_SCALE = 1.28
+CURVE_CENTER = (-0.66, 0.0, 0.0)
 HARMONIC_ORDERS = (1, 3, 9, 32)
 
 
@@ -59,27 +64,96 @@ def _metric_label(order: int, rms_error: float) -> MathTex:
     return (
         MathTex(
             rf"K={order},\quad \operatorname{{RMSE}}={rms_error:.4f}",
-            color="#E8B44D",
+            color="#FFC477",
         )
         .scale(0.58)
-        .to_corner(UR, buff=0.35)
+        .to_corner(UR, buff=0.36)
+    )
+
+
+def _figure_label(figure: str) -> MathTex:
+    return MathTex(rf"\text{{{figure}}}", color="#F3F5FA").scale(0.70).to_corner(
+        UL, buff=0.36
     )
 
 
 def _mode_label(order: int) -> MathTex:
-    """Label the harmonic group introduced at each truncation step."""
     labels = {
         1: r"k=0,\,+1",
         3: r"k=-2",
         9: r"k=+4,\,+6",
         32: r"k=+11,\,+19,\,+26,\,+32",
     }
-    scale = 0.34 if order == 32 else 0.40
-    return MathTex(labels[order], color="#AAB7C4").scale(scale)
+    scale = 0.34 if order == 32 else 0.41
+    label = MathTex(labels[order], color="#AFC5D9").scale(scale)
+    label.next_to(_figure_label("[2.a]"), direction=-1, buff=0.16)
+    label.align_to(_figure_label("[2.a]"), LEFT)
+    return label
 
 
 class FourierEpicyclesPilot(ThreeDScene):
-    """Signed harmonics, endpoint tracing, order refinement and Parseval error."""
+    """Signed harmonic rotation, progressive morphing and dissipating endpoint."""
+
+    def _ambient_field(self) -> VGroup:
+        """Create a restrained atmospheric field with slow parallax particles."""
+        atmosphere = VGroup()
+        for radius, color, opacity in (
+            (4.7, "#102039", 0.045),
+            (3.7, "#14304A", 0.052),
+            (2.7, "#193C55", 0.060),
+        ):
+            disc = Circle(radius=radius)
+            disc.set_fill(color, opacity=opacity)
+            disc.set_stroke(color=color, opacity=0.0, width=0.0)
+            disc.set_z_index(-20)
+            atmosphere.add(disc)
+
+        rng = np.random.default_rng(23)
+        particles = VGroup()
+        for index in range(82):
+            x = rng.uniform(-7.0, 7.0)
+            y = rng.uniform(-3.9, 3.9)
+            z = rng.uniform(-2.8, -1.8)
+            radius = float(rng.uniform(0.008, 0.022))
+            opacity = float(rng.uniform(0.12, 0.42))
+            color = "#9BCDE1" if index % 5 else "#C6A9FF"
+            particle = Dot(
+                np.array([x, y, z]),
+                radius=radius,
+                color=color,
+            ).set_opacity(opacity)
+            velocity = np.array(
+                [rng.uniform(-0.012, 0.012), rng.uniform(0.006, 0.020), 0.0]
+            )
+            particle.add_updater(
+                lambda mob, dt, drift=velocity: mob.shift(drift * dt)
+            )
+            particles.add(particle)
+        atmosphere.add(particles)
+        atmosphere.set_z_index(-20)
+        return atmosphere
+
+    def _directional_guides(self) -> VGroup:
+        """Sparse curved filaments replace the Cartesian instrument grid."""
+        guides = VGroup(
+            Arc(radius=3.18, start_angle=0.18, angle=1.42, color="#355A7B"),
+            Arc(radius=3.18, start_angle=3.38, angle=1.18, color="#355A7B"),
+            Arc(radius=3.72, start_angle=4.08, angle=1.35, color="#2A4968"),
+            Arc(radius=3.72, start_angle=1.18, angle=0.92, color="#2A4968"),
+        )
+        for guide in guides:
+            guide.set_stroke(width=0.85, opacity=0.38)
+        guides.set_z_index(-5)
+        return guides
+
+    @staticmethod
+    def _endpoint_marker(point: np.ndarray) -> VGroup:
+        """Layered point of light with a soft aura and a crisp luminous core."""
+        return VGroup(
+            Dot(point, radius=0.19, color="#50DDF4").set_opacity(0.10),
+            Dot(point, radius=0.105, color="#65E6F4").set_opacity(0.28),
+            Dot(point, radius=0.046, color="#FFFFFF").set_opacity(1.0),
+        )
 
     def construct(self) -> None:
         analysis = analyze_periodic_curve(
@@ -106,33 +180,30 @@ class FourierEpicyclesPilot(ThreeDScene):
         if closure > 1e-12:
             raise RuntimeError(f"Fourier contour does not close: {closure:.3e}")
 
-        self.set_camera_orientation(phi=0, theta=-90, zoom=1.0)
-        self.camera.background_color = "#05070C"
-
-        plane = NumberPlane(
-            x_range=[-3.5, 3.5, 1],
-            y_range=[-2.5, 2.5, 1],
-            x_length=10.5,
-            y_length=7.5,
-            background_line_style={
-                "stroke_opacity": 0.13,
-                "stroke_color": "#526274",
-            },
-            axis_config={
-                "stroke_opacity": 0.42,
-                "stroke_color": "#9AA8B8",
-            },
+        self.set_camera_orientation(
+            phi=2.0 * DEGREES,
+            theta=-88.0 * DEGREES,
+            zoom=1.0,
         )
+        self.camera.background_color = "#050914"
+
+        atmosphere = self._ambient_field()
+        guides = self._directional_guides()
 
         source_points = complex_curve_points(
-            analysis.samples[::4],
+            analysis.samples[::3],
             scale=CURVE_SCALE,
             center=CURVE_CENTER,
         )
         source_points.append(source_points[0])
         source = VMobject()
         source.set_points_smoothly(source_points)
-        source.set_stroke("#657487", width=2.0, opacity=0.48)
+        source.set_stroke("#4C789D", width=2.3, opacity=0.42)
+        source.set_z_index(-1)
+
+        source_glow = source.copy()
+        source_glow.set_stroke("#4DD9ED", width=17.0, opacity=0.045)
+        source_glow.set_z_index(-2)
 
         full_chain, _ = build_epicycle_chain(
             analysis.coefficients,
@@ -142,56 +213,59 @@ class FourierEpicyclesPilot(ThreeDScene):
             max_order=32,
         )
         assert_within_frame(
-            plane,
-            frame_width=config.frame_width,
-            frame_height=config.frame_height,
-            margin=0.2,
-            name="complex plane",
-        )
-        assert_within_frame(
             source,
             frame_width=config.frame_width,
             frame_height=config.frame_height,
-            margin=0.25,
+            margin=0.32,
             name="target contour",
         )
         assert_within_frame(
             full_chain,
             frame_width=config.frame_width,
             frame_height=config.frame_height,
-            margin=0.25,
+            margin=0.32,
             name="full epicycle chain",
         )
 
-        figure_label = MathTex(r"\text{[2.a]}", color="#F4F1E8").scale(0.68)
-        figure_label.to_corner(UL, buff=0.35)
+        figure_label = _figure_label("[2.a]")
+        mode_label = _mode_label(1)
+        metric = _metric_label(1, metrics[1])
         formula = MathTex(
             r"z_K(t)=\sum_{|k|\leq K}c_ke^{j2\pi kt}",
-            color="#F4F1E8",
-        ).scale(0.60)
-        formula.to_edge(DOWN, buff=0.30)
-        metric = _metric_label(1, metrics[1])
-        mode_label = _mode_label(1).next_to(
-            figure_label, DOWN, buff=0.16, aligned_edge=LEFT
-        )
-
+            color="#EDF4FA",
+        ).scale(0.59)
+        formula.to_edge(DOWN, buff=0.34)
         for item, name in (
             (figure_label, "figure reference"),
-            (formula, "series equation"),
+            (mode_label, "signed harmonic label"),
             (metric, "RMSE metric"),
-            (mode_label, "signed harmonic labels"),
+            (formula, "Fourier equation"),
         ):
             assert_within_frame(
                 item,
                 frame_width=config.frame_width,
                 frame_height=config.frame_height,
-                margin=0.25,
+                margin=0.28,
                 name=name,
             )
             self.add_fixed_in_frame_mobjects(item)
 
         parameter = ValueTracker(0.0)
         order_tracker = ValueTracker(1.0)
+        pulse = ValueTracker(0.0)
+
+        orbital_bloom = always_redraw(
+            lambda: Circle(
+                radius=2.55 + 0.12 * np.sin(2.0 * np.pi * pulse.get_value()),
+                color="#4CCCE7",
+            )
+            .set_stroke(
+                width=1.1,
+                opacity=0.10 + 0.045 * np.sin(2.0 * np.pi * pulse.get_value()),
+            )
+            .move_to(CURVE_CENTER)
+            .set_z_index(-4)
+        )
 
         chain = always_redraw(
             lambda: build_epicycle_chain(
@@ -199,79 +273,92 @@ class FourierEpicyclesPilot(ThreeDScene):
                 parameter.get_value(),
                 scale=CURVE_SCALE,
                 center=CURVE_CENTER,
-                max_order=int(order_tracker.get_value()),
+                max_order=order_tracker.get_value(),
                 show_radii=True,
                 show_vectors=True,
             )[0]
         )
         endpoint = always_redraw(
-            lambda: Dot(
+            lambda: self._endpoint_marker(
                 build_epicycle_chain(
                     analysis.coefficients,
                     parameter.get_value(),
                     scale=CURVE_SCALE,
                     center=CURVE_CENTER,
-                    max_order=int(order_tracker.get_value()),
+                    max_order=order_tracker.get_value(),
                     show_radii=False,
                     show_vectors=False,
-                )[1],
-                radius=0.06,
-                color="#FFFFFF",
+                )[1]
             )
         )
 
-        self.play(Create(plane), run_time=1.0)
-        self.play(Create(source), run_time=1.2)
-        self.add(chain, endpoint)
+        trace_halo = TracedPath(
+            lambda: endpoint.get_center(),
+            stroke_color="#47CFE8",
+            stroke_width=13.0,
+            dissipating_time=3.7,
+            stroke_opacity=[0.0, 0.18],
+        )
+        trace_core = TracedPath(
+            lambda: endpoint.get_center(),
+            stroke_color="#EAFBFF",
+            stroke_width=3.6,
+            dissipating_time=2.55,
+            stroke_opacity=[0.0, 0.96],
+        )
 
-        trace = None
-        for index, order in enumerate(HARMONIC_ORDERS):
-            if index:
-                self.play(
-                    FadeOut(trace),
-                    order_tracker.animate.set_value(float(order)),
-                    parameter.animate.set_value(0.0),
-                    run_time=0.9,
-                )
-                new_figure = r"\text{[2.b]}" if order == 3 else r"\text{[2.c]}"
-                figure_label.become(
-                    MathTex(new_figure, color="#F4F1E8")
-                    .scale(0.68)
-                    .to_corner(UL, buff=0.35)
-                )
-                metric.become(_metric_label(order, metrics[order]))
-                mode_label.become(
-                    _mode_label(order).next_to(
-                        figure_label, DOWN, buff=0.16, aligned_edge=LEFT
-                    )
-                )
+        self.add(atmosphere, guides, orbital_bloom)
+        self.play(FadeIn(atmosphere, run_time=1.25), run_time=1.25)
+        self.play(
+            Create(source_glow),
+            Create(source),
+            run_time=2.0,
+            rate_func=smooth,
+        )
+        self.add(chain, trace_halo, trace_core, endpoint)
 
-            trace = TracedPath(
-                lambda: endpoint.get_center(),
-                stroke_color="#59C3C3" if index < 3 else "#83C77B",
-                stroke_width=4.0,
-            )
-            self.add(trace)
+        self.play(
+            parameter.animate.set_value(1.0),
+            pulse.animate.set_value(1.0),
+            run_time=3.8,
+            rate_func=linear,
+        )
+
+        stages = (
+            (3, "[2.b]", 2.0, 3.8),
+            (9, "[2.c]", 3.0, 4.2),
+            (32, "[2.c]", 5.0, 5.6),
+        )
+        for order, figure, end_parameter, duration in stages:
             self.play(
-                parameter.animate.set_value(1.0),
-                run_time=3.0,
+                order_tracker.animate.set_value(float(order)),
+                Transform(figure_label, _figure_label(figure)),
+                Transform(mode_label, _mode_label(order)),
+                Transform(metric, _metric_label(order, metrics[order])),
+                run_time=1.0,
+                rate_func=smooth,
+            )
+            self.play(
+                parameter.animate.set_value(end_parameter),
+                pulse.animate.increment_value(1.0),
+                run_time=duration,
                 rate_func=linear,
             )
 
-        self.wait(0.35)
         self.move_camera(
-            phi=62 * np.pi / 180,
-            theta=-58 * np.pi / 180,
-            run_time=1.8,
+            phi=7.0 * DEGREES,
+            theta=-83.0 * DEGREES,
+            run_time=2.6,
         )
-        self.wait(0.5)
-        self.move_camera(phi=0, theta=-90, run_time=1.3)
-        self.wait(0.35)
         self.play(
-            FadeOut(trace),
-            FadeOut(chain),
-            FadeOut(endpoint),
-            FadeOut(source),
-            FadeOut(plane),
-            run_time=0.7,
+            parameter.animate.set_value(6.0),
+            pulse.animate.increment_value(1.0),
+            run_time=3.0,
+            rate_func=linear,
         )
+        self.move_camera(
+            phi=2.0 * DEGREES,
+            theta=-88.0 * DEGREES,
+            run_time=1.5,
+        )
+        self.wait(1.15)
