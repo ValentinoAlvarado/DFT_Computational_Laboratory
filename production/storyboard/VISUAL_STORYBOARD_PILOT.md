@@ -17,10 +17,10 @@ The coefficient set is synthetic and explicitly non-real. No conjugate symmetry 
 ## Screen language
 
 The frame contains only:
-- the complex-plane grid;
-- the target contour and its reconstructed contour;
-- rotating coefficient vectors and their radius circles;
-- the moving endpoint and its trace;
+- a restrained atmospheric field with sparse parallax particles and curved depth filaments;
+- the target contour and its progressively refined reconstruction;
+- luminous rotating coefficient vectors and partial direction arcs;
+- the moving endpoint, layered glow and a continuously dissipating trail;
 - the defining Fourier equation;
 - the compact figure reference;
 - the truncation order \(K\) and computed \(\operatorname{RMSE}(K)\).
@@ -33,7 +33,8 @@ There are no slide titles, subtitles, paragraphs, slogans or explanatory panels.
 2. \`[2.b]\`: concatenate the vectors head-to-tail; the endpoint traces the partial contour.
 3. \`[2.c]\`: compare the reconstructions for \(K=1,3,9,32\), with the sampled RMSE and the Parseval prediction shown using the same coefficient normalization.
 4. The full finite polynomial closes after one normalized period. This is an exact property of this finite synthetic series, not a universal finite-term reconstruction claim.
-5. A short 3D camera reveal follows the planar demonstration; mathematical labels remain camera-fixed.
+5. A restrained oblique camera reveal adds depth without flattening the complex plane; mathematical labels remain camera-fixed.
+6. Harmonics fade into the chain continuously across the order transitions; the moving endpoint never snaps between shapes.
 
 ## Numerical contract
 
@@ -46,4 +47,4 @@ There are no slide titles, subtitles, paragraphs, slogans or explanatory panels.
 
 ## Acceptance
 
-Reject overlap, clipping, detached endpoints, incorrect signed rotation, an RMSE/Parseval mismatch, a non-closing trace, or any explanatory prose appearing in the frame. A successful render is not visual approval; inspect the entire MP4 and critical frames.
+Reject overlap, clipping, detached endpoints, incorrect signed rotation, abrupt harmonic pop-in, a hard-ended trail, an RMSE/Parseval mismatch, a non-closing trace, an edge-on camera, a blank final frame, or any explanatory prose appearing in the frame. A successful render is not visual approval; inspect the entire MP4 and critical frames.

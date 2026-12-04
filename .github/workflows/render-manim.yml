@@ -32,7 +32,7 @@ concurrency:
 
 jobs:
   validate-and-preview:
-    name: Numerical tests, 49-minute manifest and visual pilot
+    name: Numerical tests, 49-minute manifest and cinematic pilot
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -72,13 +72,13 @@ jobs:
       - name: Validate the canonical 49-minute, 41-plane timeline
         run: uv run python -m dft_studio.validation.scene_manifest
 
-      - name: Render low-resolution prototype and inspection frames
+      - name: Render cinematic low-resolution prototype and inspection frames
         run: uv run python production/manim/preview_prototypes.py --prototype fourier-epicycles --quality l
 
-      - name: Upload prototype, extracted frames and contact sheet
+      - name: Upload cinematic prototype, dense extracted frames and contact sheet
         uses: actions/upload-artifact@v4
         with:
-          name: DFT-STUDIO-EPICYCLES-49MIN-PREVIEW
+          name: DFT-STUDIO-EPICYCLES-CINEMATIC-PREVIEW
           path: |
             outputs/DFT_STUDIO_VISUAL_PROTOTYPES/fourier-epicycles/*.mp4
             outputs/DFT_STUDIO_VISUAL_PROTOTYPES/fourier-epicycles/*.png

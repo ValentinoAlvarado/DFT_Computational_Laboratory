@@ -20,11 +20,11 @@
 
 ## Visual prototype — Fourier epicycles
 
-- Independent Manim scene using only mathematical notation, figure references, axes and computed scalar metrics on screen.
-- Signed positive/negative harmonics; the selected curve is complex-valued and does not assume conjugate symmetry.
-- Progressive orders \(K=1,3,9,32\), a moving endpoint and traced contour.
+- Independent Manim scene using mathematical notation, figure references and computed scalar metrics on screen; the Cartesian graph-paper grid is removed.
+- Signed positive/negative harmonics; a restrained atmospheric field, sparse parallax particles, luminous vectors and partial directional arcs support the complex-valued curve without a machine-dashboard look.
+- Progressive orders \(K=1,3,9,32\) with continuous harmonic activation, a layered endpoint glow and two dissipating trace layers.
 - Sampled RMSE is checked against the Parseval prediction for the same finite coefficient set.
-- The scene is a prototype for P04–P06, not a completed four-minute scene.
+- The scene is a prototype for P04–P06, not a completed four-minute scene. Visual acceptance remains pending full MP4 inspection; the final contour must not disappear.
 
 ## Not yet implemented or approved
 

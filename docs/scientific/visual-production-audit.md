@@ -47,3 +47,12 @@ It is a visual prototype for planes P04–P06, not a completed four-minute scene
 3. Fourier pilot renders independently.
 4. Extracted frames/contact sheet are reviewed for clipping, overlap, scale and trajectory continuity.
 5. The full preview MP4 is watched before the pilot is marked approved.
+
+
+## Cinematic revision of the Fourier pilot
+
+The previous preview is rejected as a visual reference. It relied on graph paper, small static composition, thin mechanical-looking circles, a severe camera rotation and a full-scene FadeOut. The revised direction removes the Cartesian grid, uses sparse moving particles and curved depth filaments, increases the scale of the complex contour, layers vector light, introduces harmonic activation continuously, and uses a two-layer endpoint trail with finite dissipation time. The camera orbit is deliberately small. The final contour remains visible after the trail fades; the film must not end on a blank image.
+
+The preview generator now extracts one frame every 0.5 seconds and makes a denser 4×4 contact sheet. It also removes stale frame PNGs before rendering so inspection cannot accidentally include frames from an earlier version.
+
+This revision still requires review of the complete MP4. It is not visual approval until the whole animation and dense contact sheet have been inspected.

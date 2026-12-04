@@ -14,12 +14,12 @@ The canonical timeline is \`production/manifests/scene_manifest.json\`. Validate
     uv run python -m dft_studio.validation.scene_manifest
     uv run pytest
 
-Render only the selected visual prototype and inspection frames:
+Render the cinematic low-resolution prototype and dense inspection frames:
 
     uv sync --extra dev --extra cinema
     uv run python production/manim/preview_prototypes.py --prototype fourier-epicycles --quality l
 
-A preview is not approval. Review the MP4, contact sheet and extracted frames before increasing render quality or implementing additional scenes.
+A successful render is not visual approval. Review the entire MP4 and its dense contact sheet for continuous motion, trail dissipation, camera stability, composition and final-frame integrity before increasing render quality or implementing additional scenes.
 
 ## Numerical foundation
 
