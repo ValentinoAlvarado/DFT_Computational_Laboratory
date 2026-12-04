@@ -1,0 +1,80 @@
+name: dft-studio-art-direction-proof
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/art-direction-proof.yml"
+      - "src/dft_studio/visualization/curve_sampling.py"
+      - "tests/test_curve_sampling.py"
+      - "production/manim/scenes/engineering_art_direction.py"
+      - "production/manim/render_art_direction_proof.py"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/art-direction-proof.yml"
+      - "src/dft_studio/visualization/curve_sampling.py"
+      - "tests/test_curve_sampling.py"
+      - "production/manim/scenes/engineering_art_direction.py"
+      - "production/manim/render_art_direction_proof.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dft-studio-art-direction-proof
+  cancel-in-progress: true
+
+jobs:
+  art-direction-proof:
+    name: Four independent camera passes — 12-second art-direction proof
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install native render dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg pkg-config libcairo2-dev libpango1.0-dev \
+            dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
+
+      - name: Install locked project and cinema dependencies
+        run: uv sync --locked --extra dev --extra cinema
+
+      - name: Validate adaptive curve sampling and project quality
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run pytest
+          uv run python -m compileall -q src/dft_studio production/manim
+
+      - name: Render four independent 1080p60 camera passes and synchronized composite
+        run: |
+          uv run python production/manim/render_art_direction_proof.py \
+            --quality h --fps 60
+
+      - name: Upload camera passes, synchronized master and inspection sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFT-STUDIO-ENGINEERING-ART-DIRECTION-PROOF-1080P60
+          path: |
+            outputs/DFT_STUDIO_ART_DIRECTION_PROOF/*.mp4
+            outputs/DFT_STUDIO_ART_DIRECTION_PROOF/*.png
+            outputs/DFT_STUDIO_ART_DIRECTION_PROOF/*.json
+            outputs/DFT_STUDIO_ART_DIRECTION_PROOF/camera_passes/*.mp4
+            production/storyboard/ENGINEERING_ART_DIRECTION_PROOF.md
+          if-no-files-found: error
+          retention-days: 30
