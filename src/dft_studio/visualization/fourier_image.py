@@ -102,12 +102,12 @@ def calculate_fourier_coefficients(samples: ComplexArray, max_harmonic: int) -> 
     values = np.asarray(samples, dtype=np.complex128)
     if values.ndim != 1 or len(values) < 4:
         raise ValueError("Fourier input must be a one-dimensional sequence of >=4 samples")
-    if isinstance(max_harmonic, bool) or max_harmonic < 0 or max_harmonic >= len(values) // 2:
-        raise ValueError("max_harmonic must be below the Nyquist index")
+    if isinstance(max_harmonic, bool) or max_harmonic < 0 or max_harmonic > len(values) // 2:
+        raise ValueError("max_harmonic must not exceed the Nyquist index")
     spectrum = np.fft.fft(values) / len(values)
     result: dict[int, complex] = {}
     for index in range(len(values)):
-        harmonic = index if index <= len(values) // 2 else index - len(values)
+        harmonic = index if index < (len(values) + 1) // 2 else index - len(values)
         if abs(harmonic) <= max_harmonic:
             result[harmonic] = complex(spectrum[index])
     return result
@@ -172,7 +172,7 @@ def build_fourier_trace(
 ) -> FourierTrace:
     sampled = resample_uniform(contour.points, sample_count, closed=contour.closed)
     periodic = periodic_extension(sampled, closed=contour.closed)
-    max_allowed = len(periodic) // 2 - 1
+    max_allowed = len(periodic) // 2
     order = min(max_harmonic, max_allowed)
     coefficients = calculate_fourier_coefficients(periodic, order)
     return FourierTrace(
