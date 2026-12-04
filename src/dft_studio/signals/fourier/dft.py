@@ -27,9 +27,7 @@ def dft(signal: ArrayLike, *, axis: int = -1, norm: Norm = "backward") -> NDArra
     return np.asarray(np.fft.fft(array, axis=axis, norm=norm), dtype=np.complex128)
 
 
-def idft(
-    spectrum: ArrayLike, *, axis: int = -1, norm: Norm = "backward"
-) -> NDArray[np.complex128]:
+def idft(spectrum: ArrayLike, *, axis: int = -1, norm: Norm = "backward") -> NDArray[np.complex128]:
     """Compute the inverse DFT using the matching NumPy normalization."""
     array = _validate_axis_array(spectrum, axis)
     if norm not in {"backward", "ortho", "forward"}:
