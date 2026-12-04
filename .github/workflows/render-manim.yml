@@ -10,6 +10,7 @@ on:
       - "production/manifests/**"
       - "production/manim/**"
       - "production/storyboard/**"
+      - "production/audio/**"
       - "docs/scientific/**"
   pull_request:
     branches: ["main"]
@@ -20,6 +21,7 @@ on:
       - "production/manifests/**"
       - "production/manim/**"
       - "production/storyboard/**"
+      - "production/audio/**"
       - "docs/scientific/**"
   workflow_dispatch:
 
@@ -31,8 +33,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate-and-preview:
-    name: Numerical tests, 49-minute manifest and cinematic pilot
+  validate-and-render-film-pilot:
+    name: Numerical checks and 1080p60 Fourier film pilot
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -55,33 +57,41 @@ jobs:
           sudo apt-get install -y ffmpeg pkg-config libcairo2-dev libpango1.0-dev \
             dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
 
-      - name: Install locked project, development and Manim dependencies
+      - name: Install locked project and cinema dependencies
         run: uv sync --locked --extra dev --extra cinema
 
-      - name: Lint and formatting
+      - name: Lint, format and test the scientific model
         run: |
           uv run ruff check .
           uv run ruff format --check .
+          uv run pytest
 
-      - name: Run numerical unit tests
-        run: uv run pytest
-
-      - name: Compile scene modules
+      - name: Compile numerical code and Manim scenes
         run: uv run python -m compileall -q src/dft_studio production/manim
 
-      - name: Validate the canonical 49-minute, 41-plane timeline
+      - name: Validate the 49-minute course manifest without rendering the course
         run: uv run python -m dft_studio.validation.scene_manifest
 
-      - name: Render cinematic 720p prototype and half-second inspection frames
-        run: uv run python production/manim/preview_prototypes.py --prototype fourier-epicycles --quality m
+      - name: Render only the Fourier multishot film pilot at 1080p60
+        run: |
+          uv run python production/manim/preview_prototypes.py \
+            --prototype fourier-epicycles-film --quality h --fps 60
 
-      - name: Upload 720p cinematic prototype, half-second frames and contact sheet
+      - name: Upload picture master, camera-cut stills, narration and reports
         uses: actions/upload-artifact@v4
         with:
-          name: DFT-STUDIO-EPICYCLES-CINEMATIC-720P-PREVIEW
+          name: DFT-STUDIO-FOURIER-EPICYCLES-FILM-PILOT-1080P60
           path: |
-            outputs/DFT_STUDIO_VISUAL_PROTOTYPES/fourier-epicycles/*.mp4
-            outputs/DFT_STUDIO_VISUAL_PROTOTYPES/fourier-epicycles/*.png
-            outputs/DFT_STUDIO_VISUAL_PROTOTYPES/fourier-epicycles/frames/*.png
+            outputs/DFT_STUDIO_VISUAL_PROTOTYPES/fourier-epicycles-film/*.mp4
+            outputs/DFT_STUDIO_VISUAL_PROTOTYPES/fourier-epicycles-film/*.json
+            outputs/DFT_STUDIO_VISUAL_PROTOTYPES/fourier-epicycles-film/*.png
+            outputs/DFT_STUDIO_VISUAL_PROTOTYPES/fourier-epicycles-film/frames/*.png
+            outputs/DFT_STUDIO_VISUAL_PROTOTYPES/fourier-epicycles-film/camera_shots/*.png
+            production/audio/fourier_epicycles_film_es.md
+            production/audio/fourier_epicycles_film_es.srt
+            production/storyboard/FOURIER_EPICYCLES_FILM_PILOT.md
+            production/storyboard/fourier_epicycles_camera_shots.csv
+            docs/scientific/fourier-epicycles-mathematical-control.md
+            docs/scientific/fourier-epicycles-visual-control.md
           if-no-files-found: error
           retention-days: 30
