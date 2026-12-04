@@ -37,6 +37,7 @@ from manim import (
     linear,
     smooth,
 )
+
 from dft_studio.visualization.fourier_movie import (
     COMPLEX_CONTOUR_COEFFICIENTS,
     ERROR_ORDERS,
@@ -127,7 +128,7 @@ def _head_tail(
     group = VGroup()
     position = 0j
     base = np.asarray(origin, dtype=float)
-    for harmonic, coefficient in sorted(
+    for harmonic, _coefficient in sorted(
         COMPLEX_CONTOUR_COEFFICIENTS.items(),
         key=lambda item: (abs(item[0]), item[0] < 0),
     ):
@@ -349,7 +350,11 @@ class FourierEpicyclesFilm(ThreeDScene):
                     np.abs(
                         complex_contour(SAMPLES_T)
                         - evaluate_fourier(
-                            {k: v for k, v in COMPLEX_CONTOUR_COEFFICIENTS.items() if abs(k) <= order},
+                            {
+                                k: v
+                                for k, v in COMPLEX_CONTOUR_COEFFICIENTS.items()
+                                if abs(k) <= order
+                            },
                             SAMPLES_T,
                         )
                     ) ** 2
@@ -386,7 +391,13 @@ class FourierEpicyclesFilm(ThreeDScene):
         self.wait(0.5)
 
         # 02 / 00:06–00:11 — cut and dolly into one coefficient.
-        self.play(FadeOut(caption), FadeOut(full_curve), FadeOut(endpoint), FadeOut(trace), run_time=0.4)
+        self.play(
+            FadeOut(caption),
+            FadeOut(full_curve),
+            FadeOut(endpoint),
+            FadeOut(trace),
+            run_time=0.4,
+        )
         self.move_camera(zoom=2.0, frame_center=ORIGIN, run_time=0.7)
         coefficient = COMPLEX_CONTOUR_COEFFICIENTS[3]
         scale = 3.15
@@ -397,10 +408,25 @@ class FourierEpicyclesFilm(ThreeDScene):
         )
         vector = Arrow(ORIGIN, vector_end, buff=0, color=CYAN, stroke_width=7)
         tip = Dot(vector_end, radius=0.075, color=INK)
-        coefficient_text = MathTex(r"c_3", color=GOLD).scale(0.75).next_to(vector_end, UP, buff=0.12)
-        caption = _caption(self, "02 / COEFFICIENT", r"c_k=\operatorname{Re}(c_k)+j\operatorname{Im}(c_k)")
-        self.play(FadeIn(caption), Create(axes), Create(vector), FadeIn(tip), FadeIn(coefficient_text),
-                  run_time=2.4, rate_func=smooth)
+        coefficient_text = (
+            MathTex(r"c_3", color=GOLD)
+            .scale(0.75)
+            .next_to(vector_end, UP, buff=0.12)
+        )
+        caption = _caption(
+            self,
+            "02 / COEFFICIENT",
+            r"c_k=\operatorname{Re}(c_k)+j\operatorname{Im}(c_k)",
+        )
+        self.play(
+            FadeIn(caption),
+            Create(axes),
+            Create(vector),
+            FadeIn(tip),
+            FadeIn(coefficient_text),
+            run_time=2.4,
+            rate_func=smooth,
+        )
         self.wait(1.5)
 
         # 03 / 00:11–00:15 — macro: modulus is radius, argument is phase.
@@ -440,14 +466,26 @@ class FourierEpicyclesFilm(ThreeDScene):
         )
         caption = _caption(self, "04 / SIGNED ROTATION", r"\omega_k=k\omega_0")
         self.add(positive_arrow, negative_arrow)
-        self.play(FadeIn(caption), Create(positive_circle), Create(negative_circle), FadeIn(pair_labels),
-                  run_time=1.2)
+        self.play(
+            FadeIn(caption),
+            Create(positive_circle),
+            Create(negative_circle),
+            FadeIn(pair_labels),
+            run_time=1.2,
+        )
         self.play(pair_phase.animate.set_value(0.75), run_time=3.4, rate_func=linear)
         self.wait(0.5)
 
         # 05 / 00:21–00:27 — Hermitian pair: imaginary components cancel.
-        self.play(FadeOut(caption), FadeOut(positive_circle), FadeOut(negative_circle),
-                  FadeOut(positive_arrow), FadeOut(negative_arrow), FadeOut(pair_labels), run_time=0.4)
+        self.play(
+            FadeOut(caption),
+            FadeOut(positive_circle),
+            FadeOut(negative_circle),
+            FadeOut(positive_arrow),
+            FadeOut(negative_arrow),
+            FadeOut(pair_labels),
+            run_time=0.4,
+        )
         pair_phase.set_value(0.75)
         pair_origin = np.array([-1.0, -0.15, 0.0])
         pair_scale = 3.6
@@ -466,13 +504,22 @@ class FourierEpicyclesFilm(ThreeDScene):
             )
 
         hermitian_pair = always_redraw(hermitian_geometry)
-        hermitian_formula = MathTex(r"c_{-k}=\overline{c_k}", color=INK).scale(0.78).move_to([0, 1.55, 0])
+        hermitian_formula = (
+            MathTex(r"c_{-k}=\overline{c_k}", color=INK)
+            .scale(0.78)
+            .move_to([0, 1.55, 0])
+        )
         hermitian_residual = MathTex(
             r"\max_k|c_{-k}-\overline{c_k}|=0", color=GOLD
         ).scale(0.59).move_to([0, -1.68, 0])
         caption = _caption(self, "05 / REAL-SIGNAL CHECK", r"x(t)\in\mathbb{R}")
         self.add(hermitian_pair)
-        self.play(FadeIn(caption), FadeIn(hermitian_formula), FadeIn(hermitian_residual), run_time=1.5)
+        self.play(
+            FadeIn(caption),
+            FadeIn(hermitian_formula),
+            FadeIn(hermitian_residual),
+            run_time=1.5,
+        )
         self.play(pair_phase.animate.set_value(1.35), run_time=3.5, rate_func=linear)
         self.wait(0.6)
 
@@ -499,7 +546,11 @@ class FourierEpicyclesFilm(ThreeDScene):
             dissipating_time=2.3,
             stroke_opacity=[0.0, 0.92],
         )
-        caption = _caption(self, "06 / HEAD-TO-TAIL SUM", r"z_K(t)=\sum_{k=-K}^{K}c_ke^{jk\omega_0t}")
+        caption = _caption(
+            self,
+            "06 / HEAD-TO-TAIL SUM",
+            r"z_K(t)=\sum_{k=-K}^{K}c_ke^{jk\omega_0t}",
+        )
         self.add(chain, chain_endpoint, chain_trace)
         self.play(FadeIn(caption), run_time=0.5)
         self.play(chain_phase.animate.set_value(0.78), run_time=4.2, rate_func=linear)
@@ -507,7 +558,13 @@ class FourierEpicyclesFilm(ThreeDScene):
         self.wait(1.2)
 
         # 07 / 00:34–00:44 — four live, synchronized views.
-        self.play(FadeOut(caption), FadeOut(chain), FadeOut(chain_endpoint), FadeOut(chain_trace), run_time=0.4)
+        self.play(
+            FadeOut(caption),
+            FadeOut(chain),
+            FadeOut(chain_endpoint),
+            FadeOut(chain_trace),
+            run_time=0.4,
+        )
         self.move_camera(zoom=1.0, frame_center=ORIGIN, run_time=0.4)
         phase_sync, order_sync = ValueTracker(0.0), ValueTracker(1.0)
         panel_a, panel_b, panel_c, panel_d = self._four_views(phase_sync, order_sync)
