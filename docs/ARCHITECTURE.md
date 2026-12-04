@@ -1,47 +1,26 @@
-# DFT-STUDIO — Initial Architecture
+# DFT-STUDIO architecture
 
-## Product boundary
+## Current boundary
 
-DFT-STUDIO has a multidomain architectural direction. Its first implementation is deliberately narrower: support the computational and audiovisual work for a presentation centered on the Discrete Fourier Transform (DFT), with a limited complementary treatment of the Z-transform.
+The current increment is a numerical foundation for DFT and discrete-time LTI/Z-transform work, source-traceable experiments, and draft Manim production. It is not a general physics simulator, web service or SaaS.
 
-The initial milestone is not a general physics simulator, a universal mathematical platform, a web service, or a SaaS product.
+## Responsibilities
+
+- src/dft_studio/signals/fourier: finite DFT operations and spectral estimators.
+- src/dft_studio/signals/z_transform: finite-sequence Z evaluation and causal LTI operations in z^-1 coefficient form.
+- src/dft_studio/experiments: deterministic, explicitly labelled synthetic experiment runners.
+- tests: numerical invariants, edge cases and API behaviour.
+- docs/scientific: conventions, evidence status and case-study boundaries.
+- production/manim: scene code only. Numerical calculations remain in the package.
 
 ## Scientific authority
 
-Mathematical definitions, notation, transform conventions, algorithms, examples, physical interpretations, and application claims for the presentation must be extracted from and checked against the owner's research corpus in NotebookLM and its underlying sources.
+Definitions, notation, algorithms, physical interpretations and publication claims must be checked against the research corpus and primary sources. The second NotebookLM audit is a candidate specification, not blanket validation of every formula it reports.
 
-The software implementation must follow an approved technical specification. It must not silently choose conventions or invent claims to fill gaps.
+## Deferred
 
-Terminology must be checked against the source material. In the signal-processing context, distinguish the Z-transform (Transformada Z) from unrelated uses of the word zeta.
+Symbolic inverse Z-transform, automatic ROC inference, general IIR design, the publication-specific naval THD estimator, the Tokamak MSE fitting routine, quaternion spectral processing, case-specific dataset reproduction and final film renders are not implemented. They require source-level equation review and independent validation.
 
-## Current code boundary
+## Design rules
 
-The initial package provides only:
-
-- Installable Python package metadata.
-- A minimal command-line entry point.
-- Automated test and quality-check configuration.
-
-No DFT or Z-transform algorithm is implemented in this bootstrap commit. That work follows the NotebookLM-backed specification and an explicit implementation task.
-
-## Growth rule
-
-Add a module only when a validated requirement needs it. Do not create empty placeholders for future disciplines.
-
-Keep these responsibilities separate as the project grows:
-
-- Reusable package code under src/dft_studio/.
-- Experiment definitions and run metadata under experiments/.
-- Input and derived data under data/.
-- Audiovisual project files under production/.
-- Generated outputs under outputs/.
-- Automated checks under tests/.
-
-## Design constraints
-
-- One project virtual environment.
-- Cohesive modules and typed interfaces.
-- Object-oriented design where it provides meaningful boundaries.
-- Pure functions are appropriate for stateless calculations.
-- Scientific outputs must be traceable to source, configuration, code revision, and execution.
-- External research tools such as NotebookLM and Mendeley remain outside the repository.
+Keep normalization, units and frequency conventions explicit. Do not infer an ROC from finite numeric evaluation. Do not treat zero-padding as extra observation time. Do not classify synthetic signals as experimental data. Add modules only for validated requirements.

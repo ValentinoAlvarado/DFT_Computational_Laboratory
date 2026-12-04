@@ -8,13 +8,11 @@ version = "0.1.0"
 description = "Scientific computing and scientific cinema laboratory"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
-dev = [
-    "pytest>=8.0",
-    "ruff>=0.11",
-]
+dev = ["pytest>=8.0", "ruff>=0.11"]
+cinema = ["manim>=0.22.1"]
 
 [project.scripts]
 dft-studio = "dft_studio.cli:main"
@@ -34,7 +32,7 @@ pythonpath = ["src"]
 line-length = 100
 target-version = "py311"
 src = ["src", "tests"]
-exclude = [".venv", "build", "dist", "outputs", "data"]
+exclude = [".venv", "build", "dist", "outputs", "data", "media"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
