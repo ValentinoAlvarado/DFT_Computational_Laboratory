@@ -169,8 +169,7 @@ def smooth_order_weights(
     if not np.isfinite(order) or order < 0.0:
         raise ValueError("order must be finite and non-negative.")
     return {
-        int(harmonic): complex(value)
-        * float(np.clip(order + 1.0 - abs(int(harmonic)), 0.0, 1.0))
+        int(harmonic): complex(value) * float(np.clip(order + 1.0 - abs(int(harmonic)), 0.0, 1.0))
         for harmonic, value in coefficients.items()
     }
 
