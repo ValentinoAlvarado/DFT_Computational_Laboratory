@@ -61,10 +61,14 @@ class DFTOrthogonality(Scene):
         self.play(FadeIn(note))
         self.wait(2)
 
-        identity = MathTex(
-            r"\sum_{n=0}^{N-1}e^{-j2\pi mn/N}=0",
-            r"\qquad m\not\equiv0\pmod N",
-        ).scale(0.78).to_edge(DOWN)
+        identity = (
+            MathTex(
+                r"\sum_{n=0}^{N-1}e^{-j2\pi mn/N}=0",
+                r"\qquad m\not\equiv0\pmod N",
+            )
+            .scale(0.78)
+            .to_edge(DOWN)
+        )
         self.play(FadeOut(note), Write(identity), run_time=2)
         explanation = Text(
             "La suma vectorial se cancela: esta es la ortogonalidad de las raíces.",
