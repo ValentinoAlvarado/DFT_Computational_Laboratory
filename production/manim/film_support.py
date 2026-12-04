@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from manim import (
+from manim import (  # noqa: I001
     BLUE,
     BLUE_D,
     BLUE_E,
