@@ -27,6 +27,7 @@ from manim import (
     Line,
     MathTex,
     Rectangle,
+    Text,
     ThreeDScene,
     TracedPath,
     ValueTracker,
@@ -421,7 +422,7 @@ class FourierEpicyclesFilm(ThreeDScene):
         self.play(FadeOut(caption), FadeOut(axes), FadeOut(vector), FadeOut(tip),
                   FadeOut(coefficient_text), FadeOut(circle), FadeOut(radius_guide),
                   FadeOut(phase_arc), FadeOut(polar_labels), run_time=0.6)
-        self.move_camera(zoom=1.0, frame_center=ORIGIN, run_time=0.6)
+        self.move_camera(zoom=1.0, frame_center=ORIGIN, run_time=0.3)
         pair_phase = ValueTracker(0.0)
         positive_circle = Circle(radius=1.1, color="#596A82").move_to([-3, 0, 0])
         negative_circle = Circle(radius=1.1, color="#596A82").move_to([3, 0, 0])
@@ -441,7 +442,7 @@ class FourierEpicyclesFilm(ThreeDScene):
         self.add(positive_arrow, negative_arrow)
         self.play(FadeIn(caption), Create(positive_circle), Create(negative_circle), FadeIn(pair_labels),
                   run_time=1.2)
-        self.play(pair_phase.animate.set_value(0.75), run_time=3.7, rate_func=linear)
+        self.play(pair_phase.animate.set_value(0.75), run_time=3.4, rate_func=linear)
         self.wait(0.5)
 
         # 05 / 00:21–00:27 — Hermitian pair: imaginary components cancel.
@@ -478,7 +479,7 @@ class FourierEpicyclesFilm(ThreeDScene):
         # 06 / 00:27–00:34 — travelling shot follows the head-to-tail chain.
         self.play(FadeOut(caption), FadeOut(hermitian_formula), FadeOut(hermitian_residual),
                   FadeOut(hermitian_pair), run_time=0.4)
-        self.move_camera(zoom=1.0, frame_center=ORIGIN, run_time=0.6)
+        self.move_camera(zoom=1.0, frame_center=ORIGIN, run_time=0.4)
         chain_phase = ValueTracker(0.0)
         chain = always_redraw(
             lambda: _head_tail(chain_phase.get_value(), (-2.45, -0.35, 0), 2.05, 8.0)
@@ -500,20 +501,20 @@ class FourierEpicyclesFilm(ThreeDScene):
         )
         caption = _caption(self, "06 / HEAD-TO-TAIL SUM", r"z_K(t)=\sum_{k=-K}^{K}c_ke^{jk\omega_0t}")
         self.add(chain, chain_endpoint, chain_trace)
-        self.play(FadeIn(caption), run_time=0.6)
+        self.play(FadeIn(caption), run_time=0.5)
         self.play(chain_phase.animate.set_value(0.78), run_time=4.2, rate_func=linear)
-        self.move_camera(zoom=1.22, frame_center=chain_endpoint_position(), run_time=0.4)
+        self.move_camera(zoom=1.22, frame_center=chain_endpoint_position(), run_time=0.3)
         self.wait(1.2)
 
         # 07 / 00:34–00:44 — four live, synchronized views.
         self.play(FadeOut(caption), FadeOut(chain), FadeOut(chain_endpoint), FadeOut(chain_trace), run_time=0.4)
-        self.move_camera(zoom=1.0, frame_center=ORIGIN, run_time=0.6)
+        self.move_camera(zoom=1.0, frame_center=ORIGIN, run_time=0.4)
         phase_sync, order_sync = ValueTracker(0.0), ValueTracker(1.0)
         panel_a, panel_b, panel_c, panel_d = self._four_views(phase_sync, order_sync)
         panels = VGroup(panel_a, panel_b, panel_c, panel_d)
-        self.play(FadeIn(panels), run_time=1.3, rate_func=smooth)
+        self.play(FadeIn(panels), run_time=1.0, rate_func=smooth)
         self.play(phase_sync.animate.set_value(2.4), order_sync.animate.set_value(8.0),
-                  run_time=8.7, rate_func=linear)
+                  run_time=8.2, rate_func=linear)
 
         # 08 / 00:44–00:54 — four motivated dolly-ins; each view takes the frame.
         for center in ((-3.32, 1.72, 0), (3.32, 1.72, 0),
@@ -544,16 +545,16 @@ class FourierEpicyclesFilm(ThreeDScene):
             )
         caption = _caption(self, "09 / GEOMETRIC TO SPECTRAL", r"c_k=\int_0^1z(t)e^{-j2\pi kt}\,dt")
         self.play(FadeIn(caption), Create(curve_3d), Create(connectors), Create(spectrum_3d),
-                  run_time=2.1, rate_func=smooth)
+                  run_time=2.5, rate_func=smooth)
         self.move_camera(phi=61 * DEGREES, theta=-57 * DEGREES, zoom=1.18,
                          frame_center=ORIGIN, run_time=1.6)
-        self.wait(0.9)
+        self.wait(1.5)
 
         # 10 / 01:00–01:06 — RMSE curve and its Parseval expression.
         self.play(FadeOut(caption), FadeOut(curve_3d), FadeOut(connectors), FadeOut(spectrum_3d),
                   run_time=0.4)
         self.move_camera(phi=0.01 * DEGREES, theta=-90 * DEGREES,
-                         zoom=1.0, frame_center=ORIGIN, run_time=0.7)
+                         zoom=1.0, frame_center=ORIGIN, run_time=0.5)
         error_center = (0.0, -0.25, 0.0)
         error_width, error_height = 8.4, 3.8
         xlim, ylim = (0.0, 8.0), (0.0, 1.0)
@@ -590,14 +591,14 @@ class FourierEpicyclesFilm(ThreeDScene):
         self.add(error_marker)
         self.play(FadeIn(caption), Create(axes), Create(error_path), FadeIn(error_dots),
                   run_time=1.3, rate_func=smooth)
-        self.play(final_order.animate.set_value(8.0), run_time=3.3, rate_func=smooth)
-        self.wait(1.0)
+        self.play(final_order.animate.set_value(8.0), run_time=3.0, rate_func=smooth)
+        self.wait(0.8)
 
         # 11 / 01:06–01:12 — final synthesis; retain the mathematical image.
         self.play(FadeOut(caption), FadeOut(axes), FadeOut(error_path), FadeOut(error_dots),
-                  FadeOut(error_marker), run_time=0.4)
+                  FadeOut(error_marker), run_time=0.3)
         self.move_camera(phi=0.01 * DEGREES, theta=-90 * DEGREES,
-                         zoom=1.0, frame_center=ORIGIN, run_time=0.5)
+                         zoom=1.0, frame_center=ORIGIN, run_time=0.4)
         final_curve = _curve(
             SAMPLES_T, SAMPLES_Z, (-3.05, -0.05, 0.0), 1.05, CYAN, 3.0
         )
@@ -618,5 +619,5 @@ class FourierEpicyclesFilm(ThreeDScene):
             r"z(t)\longleftrightarrow\{c_k\},\qquad \operatorname{RMSE}(8)=0",
         )
         self.play(FadeIn(final_caption), Create(final_curve), Create(spectrum),
-                  run_time=2.8, rate_func=smooth)
+                  run_time=2.6, rate_func=smooth)
         self.wait(2.7)
