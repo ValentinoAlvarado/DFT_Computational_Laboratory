@@ -56,3 +56,8 @@ The previous preview is rejected as a visual reference. It relied on graph paper
 The preview generator now extracts one frame every 0.5 seconds and makes a denser 4×4 contact sheet. It also removes stale frame PNGs before rendering so inspection cannot accidentally include frames from an earlier version.
 
 This revision still requires review of the complete MP4. It is not visual approval until the whole animation and dense contact sheet have been inspected.
+
+
+## Final review-render settings
+
+The review master is now rendered at 1280×720 / 30 FPS. Frame extraction uses FFmpeg \`fps=2\`, i.e. one frame every 0.5 s, not one frame every two seconds. The contact sheet is a 7×9 grid. The composition was enlarged and the target contour's cyan stroke/glow were strengthened after inspection showed the object was too small and too dim against the atmospheric field.

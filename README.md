@@ -17,7 +17,7 @@ The canonical timeline is \`production/manifests/scene_manifest.json\`. Validate
 Render the cinematic low-resolution prototype and dense inspection frames:
 
     uv sync --extra dev --extra cinema
-    uv run python production/manim/preview_prototypes.py --prototype fourier-epicycles --quality l
+    uv run python production/manim/preview_prototypes.py --prototype fourier-epicycles --quality m
 
 A successful render is not visual approval. Review the entire MP4 and its dense contact sheet for continuous motion, trail dissipation, camera stability, composition and final-frame integrity before increasing render quality or implementing additional scenes.
 
