@@ -44,6 +44,7 @@ class FourierTrace:
     periodic_sample_count: int
     max_harmonic: int
     resampling_error_max: float
+    source_points: ComplexArray
 
     @property
     def draw_end(self) -> float:
@@ -176,9 +177,38 @@ def build_fourier_trace(
     *,
     sample_count: int = 320,
     max_harmonic: int = 40,
+    view_box: tuple[float, float, float, float] | None = None,
+    target_extent: float = 7.0,
 ) -> FourierTrace:
-    sampled = resample_uniform(contour.points, sample_count, closed=contour.closed)
-    periodic = periodic_extension(sampled, closed=contour.closed)
+    source_points = np.asarray(contour.points, dtype=np.float64)
+    if view_box is not None:
+        x0, y0, width, height = view_box
+        if width <= 0 or height <= 0 or target_extent <= 0:
+            raise ValueError("view_box and target_extent must be positive.")
+        scale = target_extent / max(width, height)
+        normalized = np.column_stack(
+            (
+                (source_points[:, 0] - (x0 + width / 2.0)) * scale,
+                -(
+                    source_points[:, 1] - (y0 + height / 2.0)
+                ) * scale,
+            )
+        )
+    else:
+        normalized = source_points.copy()
+    normalized_contour = VectorContour(
+        contour_id=contour.contour_id,
+        points=normalized,
+        closed=contour.closed,
+        category=contour.category,
+        color=contour.color,
+    )
+    sampled = resample_uniform(
+        normalized_contour.points,
+        sample_count,
+        closed=normalized_contour.closed,
+    )
+    periodic = periodic_extension(sampled, closed=normalized_contour.closed)
     max_allowed = len(periodic) // 2
     order = min(max_harmonic, max_allowed)
     coefficients = calculate_fourier_coefficients(periodic, order)
@@ -193,7 +223,11 @@ def build_fourier_trace(
         periodic_sample_count=len(periodic),
         max_harmonic=order,
         resampling_error_max=maximum_resampling_deviation(
-            contour.points, sampled, closed=contour.closed
+            normalized_contour.points, sampled, closed=normalized_contour.closed
+        ),
+        source_points=np.asarray(
+            normalized_contour.points[:, 0] + 1j * normalized_contour.points[:, 1],
+            dtype=np.complex128,
         ),
     )
 
@@ -326,10 +360,15 @@ def write_fourier_manifest(
     source_path: str | Path,
     view_box: tuple[float, float, float, float],
     requested_max_harmonic: int,
+    source_metadata: dict[str, Any] | None = None,
+    simplification_errors: dict[str, float] | None = None,
 ) -> Path:
     payload: dict[str, Any] = {
         "schema": "dft-studio/fourier-image-traces/v1",
-        "source": str(source_path),
+        "source": {
+            "path": str(source_path),
+            **(source_metadata or {}),
+        },
         "view_box": list(view_box),
         "sample_count_per_trace": traces[0].sample_count if traces else 0,
         "requested_max_harmonic": requested_max_harmonic,
@@ -341,6 +380,19 @@ def write_fourier_manifest(
         "traces": [],
     }
     for trace in traces:
+        source_xy = np.column_stack(
+            (trace.source_points.real, trace.source_points.imag)
+        )
+        sensitivity: dict[str, float] = {}
+        for requested_count in (48, 96, 128, 192, 256, 384):
+            minimum = 3 if trace.closed else 2
+            count = max(requested_count, minimum)
+            resampled = resample_uniform(
+                source_xy, count, closed=trace.closed
+            )
+            sensitivity[str(count)] = maximum_resampling_deviation(
+                source_xy, resampled, closed=trace.closed
+            )
         payload["traces"].append(
             {
                 "id": trace.contour_id,
@@ -352,6 +404,10 @@ def write_fourier_manifest(
                 "max_harmonic": trace.max_harmonic,
                 "draw_end": trace.draw_end,
                 "resampling_error_max_model_units": trace.resampling_error_max,
+                "resampling_sensitivity_by_count_model_units": sensitivity,
+                "simplification_error_max_px": (simplification_errors or {}).get(
+                    trace.contour_id
+                ),
                 "coefficients": {
                     str(k): [float(v.real), float(v.imag)] for k, v in trace.coefficients.items()
                 },
