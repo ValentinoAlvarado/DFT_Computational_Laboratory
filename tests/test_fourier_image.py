@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 from dft_studio.visualization.fourier_image import (
     VectorContour,
@@ -10,6 +11,12 @@ from dft_studio.visualization.fourier_image import (
     load_svg_contours,
     periodic_extension,
     resample_uniform,
+)
+from dft_studio.visualization.raster_contours import (
+    RasterExtractionConfig,
+    extract_raster_contours,
+    trace_skeleton_paths,
+    zhang_suen_thinning,
 )
 
 
@@ -59,6 +66,22 @@ def test_svg_loader_preserves_23_independent_paths() -> None:
     assert sum(not item.closed for item in contours) == 15
 
 
+def test_fourier_trace_uses_shared_viewbox_normalization() -> None:
+    points = np.array([[0.0, 0.0], [100.0, 0.0], [100.0, 100.0], [0.0, 100.0]])
+    source = VectorContour("square", points, True)
+    trace = build_fourier_trace(
+        source,
+        view_box=(0.0, 0.0, 100.0, 100.0),
+        target_extent=8.0,
+        sample_count=128,
+        max_harmonic=20,
+    )
+
+    assert np.max(np.abs(trace.points.real)) <= 4.0 + 1e-9
+    assert np.max(np.abs(trace.points.imag)) <= 4.0 + 1e-9
+    assert len(trace.source_points) == 4
+
+
 def test_fourier_trace_reports_independent_contour_and_harmonic_error() -> None:
     t = np.linspace(0.0, 2 * np.pi, 256, endpoint=False)
     points = np.column_stack((np.cos(t), np.sin(t)))
@@ -88,3 +111,42 @@ def test_fourier_coefficients_are_finite_for_each_trace() -> None:
     assert all(
         np.isfinite(value.real) and np.isfinite(value.imag) for value in trace.coefficients.values()
     )
+
+
+def test_skeletonizer_and_graph_tracer_preserve_an_open_stroke() -> None:
+    mask = np.zeros((80, 100), dtype=np.uint8)
+    mask[20:61, 50] = 1
+    skeleton = zhang_suen_thinning(mask)
+    paths = trace_skeleton_paths(skeleton, min_path_length_px=10)
+
+    assert len(paths) == 1
+    points, closed = paths[0]
+    assert not closed
+    assert len(points) >= 30
+
+
+def test_raster_extraction_keeps_independent_open_and_closed_contours(tmp_path) -> None:
+    pytest.importorskip("PIL")
+    from PIL import Image, ImageDraw
+
+    image = Image.new("L", (220, 180), 255)
+    drawing = ImageDraw.Draw(image)
+    drawing.ellipse((31, 36, 99, 140), outline=0, width=5)
+    drawing.line((130, 45, 185, 125), fill=0, width=5)
+    image_path = tmp_path / "line_art.png"
+    image.save(image_path)
+
+    contours, metadata = extract_raster_contours(
+        image_path,
+        config=RasterExtractionConfig(
+            min_component_area=3,
+            min_path_length_px=10,
+            simplify_epsilon_px=0.5,
+        ),
+    )
+
+    assert len(contours) >= 2
+    assert metadata["contour_count"] == len(contours)
+    assert metadata["closed_contours"] >= 1
+    assert metadata["open_contours"] >= 1
+    assert "junction_warning" in metadata
