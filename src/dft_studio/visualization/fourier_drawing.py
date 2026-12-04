@@ -1,4 +1,5 @@
 """Fourier reconstruction for independent open strokes and closed image contours."""
+
 from __future__ import annotations
 
 import json
@@ -127,9 +128,16 @@ def fit_fourier_contour(path: ContourPath, *, sample_count: int = 1024) -> Fouri
         np.fft.fftfreq(sample_count, d=1.0 / sample_count)
     ).astype(np.int64)
     return FourierContour(
-        path.path_id, path.closed, start, end, frequencies,
-        np.asarray(coefficients, dtype=np.complex128), sample_count,
-        path.group, path.role, path.color,
+        path.path_id,
+        path.closed,
+        start,
+        end,
+        frequencies,
+        np.asarray(coefficients, dtype=np.complex128),
+        sample_count,
+        path.group,
+        path.role,
+        path.color,
     )
 
 
@@ -162,9 +170,7 @@ def contour_error_metrics(
     reference = resample_polyline(
         path.points, count=validation_count, closed=path.closed, endpoint=not path.closed
     )
-    parameters = np.linspace(
-        0.0, 1.0, validation_count, endpoint=not path.closed
-    )
+    parameters = np.linspace(0.0, 1.0, validation_count, endpoint=not path.closed)
     reconstructed = np.asarray(model.evaluate(parameters, order=order), dtype=np.complex128)
     full = np.asarray(model.evaluate(parameters), dtype=np.complex128)
     higher = fit_fourier_contour(path, sample_count=model.sample_count * 2)
@@ -190,11 +196,15 @@ def measure_simplification_error(
 ) -> dict[str, float]:
     """Estimate geometric loss from simplification, not from Fourier truncation."""
     raw = resample_polyline(
-        original.points, count=sample_count, closed=original.closed,
+        original.points,
+        count=sample_count,
+        closed=original.closed,
         endpoint=not original.closed,
     )
     reduced = resample_polyline(
-        simplified.points, count=sample_count, closed=simplified.closed,
+        simplified.points,
+        count=sample_count,
+        closed=simplified.closed,
         endpoint=not simplified.closed,
     )
     forward = point_to_polyline_distance(raw, reduced, closed=simplified.closed)
@@ -231,21 +241,14 @@ def extract_raster_contours(
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
     if blur_kernel < 1 or blur_kernel % 2 == 0:
         raise ValueError("blur_kernel must be a positive odd integer.")
-    filtered = (
-        cv2.GaussianBlur(gray, (blur_kernel, blur_kernel), 0)
-        if blur_kernel > 1 else gray
-    )
+    filtered = cv2.GaussianBlur(gray, (blur_kernel, blur_kernel), 0) if blur_kernel > 1 else gray
     if mode == "canny":
         segmented = cv2.Canny(filtered, canny_low, canny_high)
     elif mode == "threshold":
-        _, segmented = cv2.threshold(
-            filtered, threshold, 255, cv2.THRESH_BINARY_INV
-        )
+        _, segmented = cv2.threshold(filtered, threshold, 255, cv2.THRESH_BINARY_INV)
     else:
         raise ValueError("mode must be either canny or threshold.")
-    raw_contours, _hierarchy = cv2.findContours(
-        segmented, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE
-    )
+    raw_contours, _hierarchy = cv2.findContours(segmented, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
     paths: list[ContourPath] = []
     simplification: dict[str, dict[str, float]] = {}
     for contour in raw_contours:
@@ -261,9 +264,7 @@ def extract_raster_contours(
             continue
         path_id = f"raster_{len(paths):03d}"
         raw_path = ContourPath(path_id, raw_points, True, "raster", "raw-boundary")
-        path = ContourPath(
-            path_id, simplified_points, True, "raster", "extracted-boundary"
-        )
+        path = ContourPath(path_id, simplified_points, True, "raster", "extracted-boundary")
         paths.append(path)
         simplification[path_id] = measure_simplification_error(raw_path, path)
     paths.sort(
@@ -333,7 +334,10 @@ def drawing_to_json(
 
 
 def write_drawing_svg(
-    paths: list[ContourPath], destination: str | Path, *, stroke_width: float = 2.4,
+    paths: list[ContourPath],
+    destination: str | Path,
+    *,
+    stroke_width: float = 2.4,
     padding: float = 20.0,
 ) -> Path:
     """Export a target SVG with separate path elements and preserved open endpoints."""
@@ -343,19 +347,14 @@ def write_drawing_svg(
     minimum = np.min(all_points, axis=0) - padding
     maximum = np.max(all_points, axis=0) + padding
     width, height = maximum - minimum
-    view_box = (
-        f"{minimum[0]:.5f} {minimum[1]:.5f} "
-        f"{width:.5f} {height:.5f}"
-    )
+    view_box = f"{minimum[0]:.5f} {minimum[1]:.5f} {width:.5f} {height:.5f}"
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{view_box}">',
         '<g fill="none" stroke-linecap="round" stroke-linejoin="round">',
     ]
     for path in paths:
         move = path.points[0]
-        body = " ".join(
-            f"L {x:.5f} {y:.5f}" for x, y in path.points[1:]
-        )
+        body = " ".join(f"L {x:.5f} {y:.5f}" for x, y in path.points[1:])
         close = " Z" if path.closed else ""
         lines.append(
             f'<path d="M {move[0]:.5f} {move[1]:.5f} {body}{close}" '
@@ -370,7 +369,5 @@ def write_drawing_svg(
 def save_drawing_json(data: dict[str, Any], destination: str | Path) -> Path:
     target = Path(destination)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(
-        json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
+    target.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return target

@@ -1,4 +1,5 @@
 """Extract independent raster contours and prepare Fourier coefficient data."""
+
 from __future__ import annotations
 
 import argparse
@@ -31,9 +32,13 @@ def main() -> None:
     args = parser.parse_args()
 
     paths, source_metadata = extract_raster_contours(
-        args.input, mode=args.mode, canny_low=args.canny_low,
-        canny_high=args.canny_high, threshold=args.threshold,
-        blur_kernel=args.blur_kernel, min_perimeter=args.min_perimeter,
+        args.input,
+        mode=args.mode,
+        canny_low=args.canny_low,
+        canny_high=args.canny_high,
+        threshold=args.threshold,
+        blur_kernel=args.blur_kernel,
+        min_perimeter=args.min_perimeter,
         simplify_epsilon_px=args.simplify_epsilon,
     )
     if not paths:
@@ -60,8 +65,10 @@ def main() -> None:
                     "Unavailable unless a corresponding ground-truth vector drawing is supplied."
                 ),
             },
-            indent=2, ensure_ascii=False,
-        ) + "\n",
+            indent=2,
+            ensure_ascii=False,
+        )
+        + "\n",
         encoding="utf-8",
     )
     print(f"Prepared {len(paths)} independent contours in {args.output_dir}")
