@@ -1,0 +1,622 @@
+"""Multishot mathematical film pilot for complex Fourier epicycles.
+
+A sequence of motivated camera setups, a synchronized four-view section, and
+an explicit separation between real-signal Hermitian symmetry and a complex
+closed contour. Narration is supplied separately and is not muxed into video.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+from dft_visuals.geometry.complex_plane import complex_to_point
+from manim import (
+    DEGREES,
+    DOWN,
+    LEFT,
+    ORIGIN,
+    RIGHT,
+    UP,
+    Arc,
+    Arrow,
+    Circle,
+    Create,
+    DashedLine,
+    Dot,
+    FadeIn,
+    FadeOut,
+    Line,
+    MathTex,
+    Rectangle,
+    ThreeDScene,
+    TracedPath,
+    ValueTracker,
+    VGroup,
+    VMobject,
+    always_redraw,
+    linear,
+    smooth,
+)
+from dft_studio.visualization.fourier_movie import (
+    COMPLEX_CONTOUR_COEFFICIENTS,
+    ERROR_ORDERS,
+    REAL_SIGNAL_COEFFICIENTS,
+    coefficient_vector,
+    complex_contour,
+    error_curve,
+    evaluate_fourier,
+    hermitian_symmetry_residual,
+    parseval_truncation_rmse,
+    real_signal,
+    smooth_order_rmse,
+    smooth_order_weights,
+)
+
+BG = "#080D18"
+PANEL_BG = "#101A2B"
+INK = "#F2F0E9"
+MUTED = "#9AA8BC"
+CYAN = "#67D6E5"
+CORAL = "#F18A79"
+GOLD = "#E6B96D"
+VIOLET = "#A89BE9"
+POSITIVE = "#66D3E1"
+NEGATIVE = "#E79C6C"
+SAMPLES_T = np.linspace(0.0, 1.0, 721, endpoint=False)
+SAMPLES_Z = complex_contour(SAMPLES_T)
+ERROR_X, ERROR_Y = error_curve(COMPLEX_CONTOUR_COEFFICIENTS)
+ERROR_ORDERS_ARRAY = np.asarray(ERROR_ORDERS, dtype=float)
+
+
+def _point(value: complex, scale: float, center: tuple[float, float, float]) -> np.ndarray:
+    return complex_to_point(value, scale=scale, center=center)
+
+
+def _path(
+    points: list[np.ndarray] | np.ndarray,
+    color: str,
+    width: float = 2.5,
+    opacity: float = 1.0,
+) -> VMobject:
+    result = VMobject()
+    result.set_points_smoothly(np.asarray(points, dtype=float))
+    result.set_stroke(color=color, width=width, opacity=opacity)
+    return result
+
+
+def _curve(
+    parameters: np.ndarray,
+    values: np.ndarray,
+    center: tuple[float, float, float],
+    scale: float,
+    color: str,
+    width: float,
+    opacity: float = 1.0,
+) -> VMobject:
+    points = [_point(complex(value), scale, center) for value in values]
+    points.append(points[0])
+    return _path(points, color, width, opacity)
+
+
+def _map(
+    x: float,
+    y: float,
+    center: tuple[float, float, float],
+    width: float,
+    height: float,
+    xlim: tuple[float, float],
+    ylim: tuple[float, float],
+) -> np.ndarray:
+    cx, cy, cz = center
+    px = cx - width / 2 + (x - xlim[0]) / (xlim[1] - xlim[0]) * width
+    py = cy - height / 2 + (y - ylim[0]) / (ylim[1] - ylim[0]) * height
+    return np.array([px, py, cz], dtype=float)
+
+
+def _color_for_harmonic(harmonic: int) -> str:
+    return GOLD if harmonic == 0 else (POSITIVE if harmonic > 0 else NEGATIVE)
+
+
+def _head_tail(
+    parameter: float,
+    origin: tuple[float, float, float],
+    scale: float,
+    order: float = 8.0,
+    small: bool = False,
+) -> VGroup:
+    group = VGroup()
+    position = 0j
+    base = np.asarray(origin, dtype=float)
+    for harmonic, coefficient in sorted(
+        COMPLEX_CONTOUR_COEFFICIENTS.items(),
+        key=lambda item: (abs(item[0]), item[0] < 0),
+    ):
+        activation = float(np.clip(order + 1.0 - abs(harmonic), 0.0, 1.0))
+        if activation <= 1e-3:
+            continue
+        vector = coefficient_vector(
+            COMPLEX_CONTOUR_COEFFICIENTS, harmonic, parameter
+        ) * activation
+        start = base + np.array([position.real * scale, position.imag * scale, 0.0])
+        position += vector
+        end = base + np.array([position.real * scale, position.imag * scale, 0.0])
+        width = 2.5 if small else 4.0
+        if np.linalg.norm(end - start) > 0.055:
+            group.add(
+                Arrow(
+                    start,
+                    end,
+                    buff=0,
+                    color=_color_for_harmonic(harmonic),
+                    stroke_width=width,
+                    max_tip_length_to_length_ratio=0.22,
+                )
+            )
+        else:
+            group.add(Line(start, end, color=_color_for_harmonic(harmonic), stroke_width=width))
+        group.add(Dot(end, radius=0.018 if small else 0.033, color=_color_for_harmonic(harmonic)))
+    endpoint = base + np.array([position.real * scale, position.imag * scale, 0.0])
+    group.add(Dot(endpoint, radius=0.035 if small else 0.07, color=INK))
+    return group
+
+
+def _caption(scene: ThreeDScene, tag: str, formula: str) -> VGroup:
+    label = MathTex(rf"\text{{{tag}}}", color=GOLD).scale(0.46)
+    equation = MathTex(formula, color=INK).scale(0.58)
+    group = VGroup(label, equation).arrange(RIGHT, buff=0.30).to_edge(UP, buff=0.24)
+    scene.add_fixed_in_frame_mobjects(group)
+    return group
+
+
+def _panel_frame(
+    center: tuple[float, float, float],
+    tag: str,
+    title: str,
+    formula: str,
+    width: float = 6.42,
+    height: float = 3.02,
+) -> VGroup:
+    cx, cy, cz = center
+    background = Rectangle(width=width, height=height).move_to([cx, cy, cz])
+    background.set_fill(PANEL_BG, opacity=0.9)
+    background.set_stroke("#42546B", width=1.0, opacity=0.9)
+    tag_text = MathTex(rf"\text{{{tag}}}", color=GOLD).scale(0.47)
+    heading = Text(title, font_size=18, color=INK)
+    header = VGroup(tag_text, heading).arrange(RIGHT, buff=0.16)
+    header.move_to([cx - 0.65, cy + 1.18, cz])
+    equation = MathTex(formula, color=MUTED).scale(0.34)
+    equation.move_to([cx + 1.90, cy + 1.18, cz])
+    return VGroup(background, header, equation)
+
+
+class FourierEpicyclesFilm(ThreeDScene):
+    """Eleven motivated shots; no fixed central illustration."""
+
+    def _four_views(
+        self,
+        phase: ValueTracker,
+        order: ValueTracker,
+    ) -> tuple[VGroup, VGroup, VGroup, VGroup]:
+        centers = {
+            "A": (-3.32, 1.72, 0.0),
+            "B": (3.32, 1.72, 0.0),
+            "C": (-3.32, -1.72, 0.0),
+            "D": (3.32, -1.72, 0.0),
+        }
+        w, h = 5.66, 1.46
+
+        # A: time-domain real and imaginary components with a shared playhead.
+        ca = centers["A"]
+        frame_a = _panel_frame(ca, "A", "Signal in time", r"x(t),\,y(t)")
+        plot_a = (ca[0], ca[1] - 0.38, 0.0)
+        xlim, ylim = (0.0, 1.0), (-1.8, 1.8)
+        real_path = _path(
+            [
+                _map(float(t), float(v.real), plot_a, w, h, xlim, ylim)
+                for t, v in zip(SAMPLES_T, SAMPLES_Z, strict=True)
+            ],
+            CYAN,
+            2.1,
+        )
+        imag_path = _path(
+            [
+                _map(float(t), float(v.imag), plot_a, w, h, xlim, ylim)
+                for t, v in zip(SAMPLES_T, SAMPLES_Z, strict=True)
+            ],
+            CORAL,
+            2.1,
+        )
+        baseline = Line(
+            _map(0.0, 0.0, plot_a, w, h, xlim, ylim),
+            _map(1.0, 0.0, plot_a, w, h, xlim, ylim),
+            color="#65748A",
+            stroke_width=0.8,
+        )
+        playhead = always_redraw(
+            lambda: Line(
+                _map(float(phase.get_value() % 1.0), -1.8, plot_a, w, h, xlim, ylim),
+                _map(float(phase.get_value() % 1.0), 1.8, plot_a, w, h, xlim, ylim),
+                color=GOLD,
+                stroke_width=1.4,
+            )
+        )
+        signal_point = always_redraw(
+            lambda: VGroup(
+                Dot(
+                    _map(
+                        float(phase.get_value() % 1.0),
+                        float(complex_contour(np.asarray([phase.get_value()]))[0].real),
+                        plot_a, w, h, xlim, ylim,
+                    ),
+                    radius=0.045,
+                    color=CYAN,
+                ),
+                Dot(
+                    _map(
+                        float(phase.get_value() % 1.0),
+                        float(complex_contour(np.asarray([phase.get_value()]))[0].imag),
+                        plot_a, w, h, xlim, ylim,
+                    ),
+                    radius=0.045,
+                    color=CORAL,
+                ),
+            )
+        )
+        view_a = VGroup(frame_a, baseline, real_path, imag_path, playhead, signal_point)
+
+        # B: signed vectors rebuilt continuously from the same phase and order.
+        cb = centers["B"]
+        frame_b = _panel_frame(cb, "B", "Harmonic vectors", r"v_k(t)=c_ke^{jk\omega_0t}")
+        vector_chain = always_redraw(
+            lambda: _head_tail(
+                phase.get_value(),
+                (cb[0] - 2.55, cb[1] - 0.50, 0.0),
+                1.48,
+                order.get_value(),
+                small=True,
+            )
+        )
+        view_b = VGroup(frame_b, vector_chain)
+
+        # C: the exact target remains dim; the active truncated curve morphs.
+        cc = centers["C"]
+        frame_c = _panel_frame(cc, "C", "Complex-plane contour", r"z_K(t)=\sum_{|k|\leq K}v_k(t)")
+        contour_center = (cc[0], cc[1] - 0.15, 0.0)
+        target = _curve(SAMPLES_T, SAMPLES_Z, contour_center, 0.72, "#8290A5", 1.5, 0.36)
+
+        def active_curve() -> VMobject:
+            coefficients = smooth_order_weights(COMPLEX_CONTOUR_COEFFICIENTS, order.get_value())
+            parameters = SAMPLES_T[::3]
+            values = evaluate_fourier(coefficients, parameters)
+            return _curve(parameters, values, contour_center, 0.72, CYAN, 2.7)
+
+        reconstruction = always_redraw(active_curve)
+        moving_endpoint = always_redraw(
+            lambda: Dot(
+                _point(
+                    complex(
+                        evaluate_fourier(
+                            smooth_order_weights(COMPLEX_CONTOUR_COEFFICIENTS, order.get_value()),
+                            np.asarray([phase.get_value()]),
+                        )[0]
+                    ),
+                    0.72,
+                    contour_center,
+                ),
+                radius=0.065,
+                color=INK,
+            )
+        )
+        view_c = VGroup(frame_c, target, reconstruction, moving_endpoint)
+
+        # D: numerical error follows the same continuously changing K.
+        cd = centers["D"]
+        frame_d = _panel_frame(cd, "D", "Truncation error", r"\operatorname{RMSE}(K)")
+        plot_d = (cd[0], cd[1] - 0.40, 0.0)
+        dxlim, dylim = (0.0, 8.0), (0.0, 1.0)
+        dpoints = [
+            _map(float(k), float(e), plot_d, 5.5, 1.45, dxlim, dylim)
+            for k, e in zip(ERROR_ORDERS_ARRAY, ERROR_Y, strict=True)
+        ]
+        error_path = _path(dpoints, GOLD, 2.6)
+        error_samples = VGroup(*[Dot(p, radius=0.035, color=GOLD) for p in dpoints])
+        error_marker = always_redraw(
+            lambda: Dot(
+                _map(
+                    float(order.get_value()),
+                    smooth_order_rmse(COMPLEX_CONTOUR_COEFFICIENTS, order.get_value()),
+                    plot_d, 5.5, 1.45, dxlim, dylim,
+                ),
+                radius=0.075,
+                color=INK,
+            )
+        )
+        view_d = VGroup(frame_d, error_path, error_samples, error_marker)
+        return view_a, view_b, view_c, view_d
+
+    def construct(self) -> None:
+        # Independent mathematical gates.
+        hermitian_residual = hermitian_symmetry_residual(REAL_SIGNAL_COEFFICIENTS)
+        real_values = real_signal(np.linspace(0.0, 1.0, 2048, endpoint=False))
+        if hermitian_residual > 1e-12 or np.max(np.abs(real_values.imag)) > 1e-12:
+            raise RuntimeError("Hermitian symmetry failed for the real-signal example.")
+        endpoints = complex_contour(np.asarray([0.0, 1.0]))
+        if abs(endpoints[0] - endpoints[1]) > 1e-12:
+            raise RuntimeError("The complex Fourier contour is not closed.")
+        for order in ERROR_ORDERS:
+            measured = np.sqrt(
+                np.mean(
+                    np.abs(
+                        complex_contour(SAMPLES_T)
+                        - evaluate_fourier(
+                            {k: v for k, v in COMPLEX_CONTOUR_COEFFICIENTS.items() if abs(k) <= order},
+                            SAMPLES_T,
+                        )
+                    ) ** 2
+                )
+            )
+            predicted = parseval_truncation_rmse(COMPLEX_CONTOUR_COEFFICIENTS, order)
+            if not np.isclose(measured, predicted, atol=1e-12):
+                raise RuntimeError(f"Parseval mismatch at K={order}.")
+
+        self.camera.background_color = BG
+        self.set_camera_orientation(phi=0.01 * DEGREES, theta=-90 * DEGREES, zoom=1.0)
+
+        # 01 / 00:00–00:06 — establishing shot of the closed contour.
+        phase = ValueTracker(0.0)
+        caption = _caption(self, "01 / ESTABLISHING", r"z(t)=\sum_kc_ke^{jk\omega_0t}")
+        full_curve = _curve(SAMPLES_T, SAMPLES_Z, (0.0, 0.0, 0.0), 2.05, CYAN, 3.2)
+        endpoint = always_redraw(
+            lambda: Dot(
+                _point(complex_contour(np.asarray([phase.get_value()]))[0], 2.05, (0, 0, 0)),
+                radius=0.085,
+                color=INK,
+            )
+        )
+        trace = TracedPath(
+            lambda: endpoint.get_center(),
+            stroke_color=GOLD,
+            stroke_width=3.0,
+            dissipating_time=1.8,
+            stroke_opacity=[0.0, 0.85],
+        )
+        self.add(endpoint, trace)
+        self.play(FadeIn(caption), Create(full_curve), run_time=3.0, rate_func=smooth)
+        self.play(phase.animate.set_value(0.75), run_time=2.5, rate_func=linear)
+        self.wait(0.5)
+
+        # 02 / 00:06–00:11 — cut and dolly into one coefficient.
+        self.play(FadeOut(caption), FadeOut(full_curve), FadeOut(endpoint), FadeOut(trace), run_time=0.4)
+        self.move_camera(zoom=2.0, frame_center=ORIGIN, run_time=0.7)
+        coefficient = COMPLEX_CONTOUR_COEFFICIENTS[3]
+        scale = 3.15
+        vector_end = _point(coefficient, scale, (0.0, 0.0, 0.0))
+        axes = VGroup(
+            Line(LEFT * 2.3, RIGHT * 2.3, color="#53647A", stroke_width=1.2),
+            Line(DOWN * 1.8, UP * 1.8, color="#53647A", stroke_width=1.2),
+        )
+        vector = Arrow(ORIGIN, vector_end, buff=0, color=CYAN, stroke_width=7)
+        tip = Dot(vector_end, radius=0.075, color=INK)
+        coefficient_text = MathTex(r"c_3", color=GOLD).scale(0.75).next_to(vector_end, UP, buff=0.12)
+        caption = _caption(self, "02 / COEFFICIENT", r"c_k=\operatorname{Re}(c_k)+j\operatorname{Im}(c_k)")
+        self.play(FadeIn(caption), Create(axes), Create(vector), FadeIn(tip), FadeIn(coefficient_text),
+                  run_time=2.4, rate_func=smooth)
+        self.wait(1.5)
+
+        # 03 / 00:11–00:15 — macro: modulus is radius, argument is phase.
+        self.move_camera(zoom=2.9, frame_center=ORIGIN, run_time=0.5)
+        magnitude = abs(coefficient)
+        angle = float(np.angle(coefficient))
+        circle = Circle(radius=magnitude * scale, color="#65758D", stroke_width=1.7)
+        radius_guide = DashedLine(ORIGIN, vector_end, dash_length=0.075, color=GOLD, stroke_width=2)
+        phase_arc = Arc(radius=0.66, start_angle=0.0, angle=angle, color=GOLD, stroke_width=5)
+        polar_labels = VGroup(
+            MathTex(r"|c_3|=0.344", color=CYAN).scale(0.62).move_to([-1.8, -1.05, 0]),
+            MathTex(r"\phi_3=2.191\ \mathrm{rad}", color=GOLD).scale(0.58).move_to([1.45, 1.05, 0]),
+        )
+        self.play(FadeIn(circle), Create(radius_guide), Create(phase_arc), FadeIn(polar_labels),
+                  run_time=1.5, rate_func=smooth)
+        self.wait(2.0)
+
+        # 04 / 00:15–00:21 — signed rotation in two synchronized views.
+        self.play(FadeOut(caption), FadeOut(axes), FadeOut(vector), FadeOut(tip),
+                  FadeOut(coefficient_text), FadeOut(circle), FadeOut(radius_guide),
+                  FadeOut(phase_arc), FadeOut(polar_labels), run_time=0.6)
+        self.move_camera(zoom=1.0, frame_center=ORIGIN, run_time=0.6)
+        pair_phase = ValueTracker(0.0)
+        positive_circle = Circle(radius=1.1, color="#596A82").move_to([-3, 0, 0])
+        negative_circle = Circle(radius=1.1, color="#596A82").move_to([3, 0, 0])
+
+        def rotating_arrow(harmonic: int, center: np.ndarray, color: str) -> Arrow:
+            v = coefficient_vector(REAL_SIGNAL_COEFFICIENTS, harmonic, pair_phase.get_value())
+            return Arrow(center, center + np.array([v.real, v.imag, 0.0]) * 3.45,
+                         buff=0, color=color, stroke_width=5)
+
+        positive_arrow = always_redraw(lambda: rotating_arrow(2, np.array([-3.0, 0, 0]), POSITIVE))
+        negative_arrow = always_redraw(lambda: rotating_arrow(-2, np.array([3.0, 0, 0]), NEGATIVE))
+        pair_labels = VGroup(
+            MathTex(r"k=+2", color=POSITIVE).scale(0.65).move_to([-3, -1.62, 0]),
+            MathTex(r"k=-2", color=NEGATIVE).scale(0.65).move_to([3, -1.62, 0]),
+        )
+        caption = _caption(self, "04 / SIGNED ROTATION", r"\omega_k=k\omega_0")
+        self.add(positive_arrow, negative_arrow)
+        self.play(FadeIn(caption), Create(positive_circle), Create(negative_circle), FadeIn(pair_labels),
+                  run_time=1.2)
+        self.play(pair_phase.animate.set_value(0.75), run_time=3.7, rate_func=linear)
+        self.wait(0.5)
+
+        # 05 / 00:21–00:27 — Hermitian pair: imaginary components cancel.
+        self.play(FadeOut(caption), FadeOut(positive_circle), FadeOut(negative_circle),
+                  FadeOut(positive_arrow), FadeOut(negative_arrow), FadeOut(pair_labels), run_time=0.4)
+        pair_phase.set_value(0.75)
+        pair_origin = np.array([-1.0, -0.15, 0.0])
+        pair_scale = 3.6
+
+        def hermitian_geometry() -> VGroup:
+            vp = coefficient_vector(REAL_SIGNAL_COEFFICIENTS, 2, pair_phase.get_value())
+            vm = coefficient_vector(REAL_SIGNAL_COEFFICIENTS, -2, pair_phase.get_value())
+            start = pair_origin
+            middle = start + np.array([vp.real, vp.imag, 0.0]) * pair_scale
+            end = middle + np.array([vm.real, vm.imag, 0.0]) * pair_scale
+            return VGroup(
+                Arrow(start, middle, buff=0, color=POSITIVE, stroke_width=5),
+                Arrow(middle, end, buff=0, color=NEGATIVE, stroke_width=5),
+                Arrow(start, end, buff=0, color=GOLD, stroke_width=3),
+                DashedLine(start, np.array([end[0], start[1], 0]), color="#7E8EA4"),
+            )
+
+        hermitian_pair = always_redraw(hermitian_geometry)
+        hermitian_formula = MathTex(r"c_{-k}=\overline{c_k}", color=INK).scale(0.78).move_to([0, 1.55, 0])
+        hermitian_residual = MathTex(
+            r"\max_k|c_{-k}-\overline{c_k}|=0", color=GOLD
+        ).scale(0.59).move_to([0, -1.68, 0])
+        caption = _caption(self, "05 / REAL-SIGNAL CHECK", r"x(t)\in\mathbb{R}")
+        self.add(hermitian_pair)
+        self.play(FadeIn(caption), FadeIn(hermitian_formula), FadeIn(hermitian_residual), run_time=1.5)
+        self.play(pair_phase.animate.set_value(1.35), run_time=3.5, rate_func=linear)
+        self.wait(0.6)
+
+        # 06 / 00:27–00:34 — travelling shot follows the head-to-tail chain.
+        self.play(FadeOut(caption), FadeOut(hermitian_formula), FadeOut(hermitian_residual),
+                  FadeOut(hermitian_pair), run_time=0.4)
+        self.move_camera(zoom=1.0, frame_center=ORIGIN, run_time=0.6)
+        chain_phase = ValueTracker(0.0)
+        chain = always_redraw(
+            lambda: _head_tail(chain_phase.get_value(), (-2.45, -0.35, 0), 2.05, 8.0)
+        )
+
+        def chain_endpoint_position() -> np.ndarray:
+            return _point(complex_contour(np.asarray([chain_phase.get_value()]))[0],
+                          2.05, (-2.45, -0.35, 0))
+
+        chain_endpoint = always_redraw(
+            lambda: Dot(chain_endpoint_position(), radius=0.085, color=INK)
+        )
+        chain_trace = TracedPath(
+            lambda: chain_endpoint.get_center(),
+            stroke_color=GOLD,
+            stroke_width=3.8,
+            dissipating_time=2.3,
+            stroke_opacity=[0.0, 0.92],
+        )
+        caption = _caption(self, "06 / HEAD-TO-TAIL SUM", r"z_K(t)=\sum_{k=-K}^{K}c_ke^{jk\omega_0t}")
+        self.add(chain, chain_endpoint, chain_trace)
+        self.play(FadeIn(caption), run_time=0.6)
+        self.play(chain_phase.animate.set_value(0.78), run_time=4.2, rate_func=linear)
+        self.move_camera(zoom=1.22, frame_center=chain_endpoint_position(), run_time=0.4)
+        self.wait(1.2)
+
+        # 07 / 00:34–00:44 — four live, synchronized views.
+        self.play(FadeOut(caption), FadeOut(chain), FadeOut(chain_endpoint), FadeOut(chain_trace), run_time=0.4)
+        self.move_camera(zoom=1.0, frame_center=ORIGIN, run_time=0.6)
+        phase_sync, order_sync = ValueTracker(0.0), ValueTracker(1.0)
+        panel_a, panel_b, panel_c, panel_d = self._four_views(phase_sync, order_sync)
+        panels = VGroup(panel_a, panel_b, panel_c, panel_d)
+        self.play(FadeIn(panels), run_time=1.3, rate_func=smooth)
+        self.play(phase_sync.animate.set_value(2.4), order_sync.animate.set_value(8.0),
+                  run_time=8.7, rate_func=linear)
+
+        # 08 / 00:44–00:54 — four motivated dolly-ins; each view takes the frame.
+        for center in ((-3.32, 1.72, 0), (3.32, 1.72, 0),
+                       (-3.32, -1.72, 0), (3.32, -1.72, 0)):
+            self.move_camera(zoom=2.02, frame_center=center, run_time=1.8)
+            self.play(phase_sync.animate.increment_value(0.16), run_time=0.4, rate_func=linear)
+        self.move_camera(zoom=1.0, frame_center=ORIGIN, run_time=1.2)
+
+        # 09 / 00:54–01:00 — oblique 3D bridge from contour to spectral stems.
+        self.play(FadeOut(panels), run_time=0.4)
+        curve_center_3d = (-1.1, 0.0, -0.85)
+        curve_points_3d = [_point(v, 1.72, curve_center_3d) for v in SAMPLES_Z[::3]]
+        curve_points_3d.append(curve_points_3d[0])
+        curve_3d = _path(curve_points_3d, CYAN, 3.0)
+        spectrum_3d = VGroup()
+        connectors = VGroup()
+        for harmonic, coefficient in COMPLEX_CONTOUR_COEFFICIENTS.items():
+            x = harmonic * 0.48
+            height = abs(coefficient) * 3.15
+            color = _color_for_harmonic(harmonic)
+            spectrum_3d.add(
+                Line([x, 0, 0.78], [x, height, 0.78], color=color, stroke_width=6),
+                Dot([x, height, 0.78], radius=0.055, color=color),
+            )
+            connectors.add(
+                DashedLine([x, 0, -0.82], [x, 0, 0.70], color="#70839D",
+                           stroke_width=1.0, dash_length=0.07)
+            )
+        caption = _caption(self, "09 / GEOMETRIC TO SPECTRAL", r"c_k=\int_0^1z(t)e^{-j2\pi kt}\,dt")
+        self.play(FadeIn(caption), Create(curve_3d), Create(connectors), Create(spectrum_3d),
+                  run_time=2.1, rate_func=smooth)
+        self.move_camera(phi=61 * DEGREES, theta=-57 * DEGREES, zoom=1.18,
+                         frame_center=ORIGIN, run_time=1.6)
+        self.wait(0.9)
+
+        # 10 / 01:00–01:06 — RMSE curve and its Parseval expression.
+        self.play(FadeOut(caption), FadeOut(curve_3d), FadeOut(connectors), FadeOut(spectrum_3d),
+                  run_time=0.4)
+        self.move_camera(phi=0.01 * DEGREES, theta=-90 * DEGREES,
+                         zoom=1.0, frame_center=ORIGIN, run_time=0.7)
+        error_center = (0.0, -0.25, 0.0)
+        error_width, error_height = 8.4, 3.8
+        xlim, ylim = (0.0, 8.0), (0.0, 1.0)
+        axes = VGroup(
+            Line(_map(0, 0, error_center, error_width, error_height, xlim, ylim),
+                 _map(8, 0, error_center, error_width, error_height, xlim, ylim),
+                 color="#71839C", stroke_width=1.4),
+            Line(_map(0, 0, error_center, error_width, error_height, xlim, ylim),
+                 _map(0, 1, error_center, error_width, error_height, xlim, ylim),
+                 color="#71839C", stroke_width=1.4),
+        )
+        error_points = [
+            _map(float(k), float(e), error_center, error_width, error_height, xlim, ylim)
+            for k, e in zip(ERROR_X, ERROR_Y, strict=True)
+        ]
+        error_path = _path(error_points, GOLD, 3.6)
+        error_dots = VGroup(*[Dot(p, radius=0.06, color=GOLD) for p in error_points])
+        final_order = ValueTracker(1.0)
+        error_marker = always_redraw(
+            lambda: Dot(
+                _map(
+                    final_order.get_value(),
+                    smooth_order_rmse(COMPLEX_CONTOUR_COEFFICIENTS, final_order.get_value()),
+                    error_center, error_width, error_height, xlim, ylim,
+                ),
+                radius=0.10,
+                color=INK,
+            )
+        )
+        caption = _caption(
+            self, "10 / TRUNCATION AND PARSEVAL",
+            r"\operatorname{RMSE}(K)=\left(\sum_{|k|>K}|c_k|^2\right)^{1/2}",
+        )
+        self.add(error_marker)
+        self.play(FadeIn(caption), Create(axes), Create(error_path), FadeIn(error_dots),
+                  run_time=1.3, rate_func=smooth)
+        self.play(final_order.animate.set_value(8.0), run_time=3.3, rate_func=smooth)
+        self.wait(1.0)
+
+        # 11 / 01:06–01:12 — final synthesis; retain the mathematical image.
+        self.play(FadeOut(caption), FadeOut(axes), FadeOut(error_path), FadeOut(error_dots),
+                  FadeOut(error_marker), run_time=0.4)
+        self.move_camera(phi=0.01 * DEGREES, theta=-90 * DEGREES,
+                         zoom=1.0, frame_center=ORIGIN, run_time=0.5)
+        final_curve = _curve(
+            SAMPLES_T, SAMPLES_Z, (-3.05, -0.05, 0.0), 1.05, CYAN, 3.0
+        )
+        spectrum = VGroup()
+        spectrum_origin = np.array([1.30, -1.55, 0.0])
+        for harmonic, coefficient in COMPLEX_CONTOUR_COEFFICIENTS.items():
+            x = spectrum_origin[0] + harmonic * 0.43
+            spectrum.add(
+                Line(
+                    [x, spectrum_origin[1], 0],
+                    [x, spectrum_origin[1] + abs(coefficient) * 3.7, 0],
+                    color=_color_for_harmonic(harmonic),
+                    stroke_width=5,
+                )
+            )
+        final_caption = _caption(
+            self, "11 / SYNTHESIS",
+            r"z(t)\longleftrightarrow\{c_k\},\qquad \operatorname{RMSE}(8)=0",
+        )
+        self.play(FadeIn(final_caption), Create(final_curve), Create(spectrum),
+                  run_time=2.8, rate_func=smooth)
+        self.wait(2.7)
