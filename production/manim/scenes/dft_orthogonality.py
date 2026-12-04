@@ -1,6 +1,7 @@
 import numpy as np
 from manim import (
     DOWN,
+    TAU,
     UP,
     Arrow,
     ComplexPlane,
@@ -8,7 +9,6 @@ from manim import (
     LaggedStart,
     MathTex,
     Scene,
-    TAU,
     Text,
     VGroup,
     Write,
