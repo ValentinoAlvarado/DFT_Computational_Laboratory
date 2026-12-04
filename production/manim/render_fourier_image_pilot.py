@@ -94,7 +94,10 @@ def render(quality: str, fps: int) -> Path:
         shutil.copy2(candidates[0], destination)
         details = probe(destination)
         if (details["width"], details["height"]) != (width, height):
-            raise RuntimeError(f"{scene}: incorrect resolution {details['width']}x{details['height']}")
+            raise RuntimeError(
+                f"{scene}: incorrect resolution "
+                f"{details['width']}x{details['height']}"
+            )
         if abs(float(details["fps"]) - fps) > 0.01:
             raise RuntimeError(f"{scene}: incorrect frame rate {details['fps']}")
         if abs(float(details["duration"]) - DURATION) > 0.08:
@@ -142,7 +145,10 @@ def render(quality: str, fps: int) -> Path:
         "duration_seconds": DURATION,
         "resolution": f"{width}x{height}",
         "fps": fps,
-        "architecture": "two independent MovingCameraScene passes, synchronized by a shared 20s timeline",
+        "architecture": (
+            "two independent MovingCameraScene passes, "
+            "synchronized by a shared 20s timeline"
+        ),
         "main_camera": metadata[SCENES[0]],
         "epicycle_detail_camera": metadata[SCENES[1]],
         "master": master_info,
