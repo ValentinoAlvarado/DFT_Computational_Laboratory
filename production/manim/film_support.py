@@ -9,6 +9,7 @@ from manim import (
     BLUE_D,
     BLUE_E,
     DEGREES,
+    DOWN,
     GREEN,
     PURPLE,
     RED,

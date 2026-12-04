@@ -1,6 +1,6 @@
-from manim import ThreeDScene
-
 from film_support import render_clip
+
+from manim import ThreeDScene
 
 
 class C05_01(ThreeDScene):
