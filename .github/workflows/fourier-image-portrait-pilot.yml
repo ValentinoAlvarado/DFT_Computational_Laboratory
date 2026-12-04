@@ -1,0 +1,88 @@
+name: dft-studio-fourier-image-portrait-pilot
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/fourier-image-portrait-pilot.yml"
+      - "src/dft_studio/visualization/fourier_image.py"
+      - "tests/test_fourier_image.py"
+      - "assets/illustrations/portrait_line_art.svg"
+      - "production/manim/prepare_fourier_image.py"
+      - "production/manim/render_fourier_image_pilot.py"
+      - "production/manim/scenes/fourier_image_portrait.py"
+      - "docs/production/FOURIER_IMAGE_PORTRAIT_PILOT.md"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/fourier-image-portrait-pilot.yml"
+      - "src/dft_studio/visualization/fourier_image.py"
+      - "tests/test_fourier_image.py"
+      - "assets/illustrations/portrait_line_art.svg"
+      - "production/manim/prepare_fourier_image.py"
+      - "production/manim/render_fourier_image_pilot.py"
+      - "production/manim/scenes/fourier_image_portrait.py"
+      - "docs/production/FOURIER_IMAGE_PORTRAIT_PILOT.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dft-studio-fourier-image-portrait-pilot
+  cancel-in-progress: true
+
+jobs:
+  portrait-pilot:
+    name: Fourier portrait reconstruction — independent cameras
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install native rendering dependencies
+        run: |
+          sudo apt-get update \
+            -o Acquire::Retries=3 \
+            -o Acquire::http::Timeout=30 \
+            -o Acquire::https::Timeout=30
+          sudo apt-get install -y --no-install-recommends ffmpeg pkg-config libcairo2-dev \
+            libpango1.0-dev dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
+
+      - name: Install locked project and cinema dependencies
+        run: uv sync --locked --extra dev --extra cinema
+
+      - name: Validate code, numerical pipeline and test suite
+        run: |
+          uv run ruff check .
+          uv run pytest
+          uv run python -m compileall -q src/dft_studio production/manim
+
+      - name: Prepare Fourier coefficients and per-contour diagnostics
+        run: uv run python production/manim/prepare_fourier_image.py
+
+      - name: Render and verify both 1080p60 camera passes
+        run: uv run python production/manim/render_fourier_image_pilot.py --quality h --fps 60
+
+      - name: Upload video, diagnostics and contact sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFT-STUDIO-FOURIER-IMAGE-PORTRAIT-PILOT-1080P60
+          path: |
+            outputs/DFT_STUDIO_FOURIER_IMAGE_PILOT/**
+            outputs/FOURIER_IMAGE_PIPELINE/**
+            assets/illustrations/portrait_line_art.svg
+            docs/production/FOURIER_IMAGE_PORTRAIT_PILOT.md
+          if-no-files-found: error
+          retention-days: 30
