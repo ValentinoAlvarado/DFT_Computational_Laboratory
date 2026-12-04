@@ -33,7 +33,11 @@ def run_moving_average_cascade_experiment(
         for length in stage_lengths
     ):
         raise ValueError("stage_lengths must contain positive integers")
-    if isinstance(frequency_points, bool) or not isinstance(frequency_points, int) or frequency_points < 2:
+    if (
+        isinstance(frequency_points, bool)
+        or not isinstance(frequency_points, int)
+        or frequency_points < 2
+    ):
         raise ValueError("frequency_points must be an integer greater than one")
     coefficients = moving_average_cascade_coefficients(stage_lengths)
     omega = np.linspace(0.0, np.pi, frequency_points)

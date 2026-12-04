@@ -1,5 +1,18 @@
 import numpy as np
-from manim import Arrow, ComplexPlane, Create, LaggedStart, MathTex, Scene, TAU, Text, UP, VGroup, Write
+from manim import (
+    DOWN,
+    UP,
+    Arrow,
+    ComplexPlane,
+    Create,
+    LaggedStart,
+    MathTex,
+    Scene,
+    TAU,
+    Text,
+    VGroup,
+    Write,
+)
 
 
 class DFTOrthogonality(Scene):

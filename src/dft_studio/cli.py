@@ -41,7 +41,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             "tone_frequency_hz": result.tone_frequency_hz,
             "original_bin_spacing_hz": result.original_bin_spacing_hz,
             "zero_padded_bin_spacing_hz": result.zero_padded_bin_spacing_hz,
-            "note": "Zero-padding densifies the sampled frequency grid; it does not extend observation time.",
+            "note": (
+                "Zero-padding densifies the sampled frequency grid; "
+                "it does not extend observation time."
+            ),
         }
         print(json.dumps(payload, indent=2))
     elif args.command == "demo-moving-average":
@@ -55,6 +58,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             "stage_lengths": result.stage_lengths,
             "coefficient_count": int(result.coefficients.size),
             "unit_circle_zero_count": int(result.unit_circle_zeros.size),
-            "note": "Generic moving-average cascade; not the complete naval THD estimator.",
+            "note": "Generic moving-average cascade; not the full naval THD estimator.",
         }, indent=2))
     return 0

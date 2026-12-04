@@ -1,5 +1,5 @@
 import numpy as np
-from manim import Axes, BLUE, Create, DOWN, Scene, Text, UP, Write
+from manim import BLUE, DOWN, UP, Axes, Create, MathTex, Scene, Text, Write
 
 from dft_studio.experiments.moving_average_cascade import (
     run_moving_average_cascade_experiment,

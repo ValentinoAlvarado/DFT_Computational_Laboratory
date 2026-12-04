@@ -1,4 +1,4 @@
-from manim import Axes, Create, DOWN, Scene, Text, UP, VMobject, Write
+from manim import DOWN, UP, Axes, Create, Scene, Text, VMobject, Write
 
 from dft_studio.experiments.spectral_leakage import run_spectral_leakage_experiment
 
@@ -17,7 +17,7 @@ class SpectralLeakage(Scene):
         points = [
             axes.c2p(float(freq), float(magnitude))
             for freq, magnitude in zip(
-                result.boxcar_frequency_hz, result.boxcar_magnitude
+                result.boxcar_frequency_hz, result.boxcar_magnitude, strict=True
             )
         ]
         graph = VMobject().set_points_as_corners(points)
