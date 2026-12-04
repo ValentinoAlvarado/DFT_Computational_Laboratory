@@ -4,6 +4,7 @@ Closed contours use periodic Fourier coefficients. Open strokes are extended by
 reflection (forward, then backward) and are drawn only over the forward half of
 that period, so no artificial closing segment is shown.
 """
+
 from __future__ import annotations
 
 import json
@@ -82,10 +83,12 @@ def resample_uniform(points: FloatArray, count: int, *, closed: bool) -> FloatAr
     if cumulative[-1] <= 1e-12:
         raise ValueError("contour has zero length")
     targets = np.linspace(0.0, cumulative[-1], count, endpoint=not closed)
-    return np.column_stack((
-        np.interp(targets, cumulative, chain[:, 0]),
-        np.interp(targets, cumulative, chain[:, 1]),
-    )).astype(np.float64)
+    return np.column_stack(
+        (
+            np.interp(targets, cumulative, chain[:, 0]),
+            np.interp(targets, cumulative, chain[:, 1]),
+        )
+    ).astype(np.float64)
 
 
 def periodic_extension(points: FloatArray, *, closed: bool) -> ComplexArray:
@@ -205,7 +208,7 @@ def _parse_svg_path(data: str, *, curve_steps: int = 24) -> tuple[FloatArray, bo
 
     def read(count: int) -> list[float]:
         nonlocal index
-        raw = tokens[index:index + count]
+        raw = tokens[index : index + count]
         if len(raw) != count:
             raise ValueError("malformed SVG path data")
         try:
@@ -263,7 +266,12 @@ def _parse_svg_path(data: str, *, curve_steps: int = 24) -> tuple[FloatArray, bo
             if relative:
                 p1, p2, p3 = p1 + p0, p2 + p0, p3 + p0
             for u in np.linspace(1.0 / curve_steps, 1.0, curve_steps):
-                q = (1-u)**3*p0 + 3*(1-u)**2*u*p1 + 3*(1-u)*u**2*p2 + u**3*p3
+                q = (
+                    (1 - u) ** 3 * p0
+                    + 3 * (1 - u) ** 2 * u * p1
+                    + 3 * (1 - u) * u**2 * p2
+                    + u**3 * p3
+                )
                 points.append((float(q[0]), float(q[1])))
             current = p3
         elif op == "Q":
@@ -274,7 +282,7 @@ def _parse_svg_path(data: str, *, curve_steps: int = 24) -> tuple[FloatArray, bo
             if relative:
                 p1, p2 = p1 + p0, p2 + p0
             for u in np.linspace(1.0 / curve_steps, 1.0, curve_steps):
-                q = (1-u)**2*p0 + 2*(1-u)*u*p1 + u**2*p2
+                q = (1 - u) ** 2 * p0 + 2 * (1 - u) * u * p1 + u**2 * p2
                 points.append((float(q[0]), float(q[1])))
             current = p2
         else:
@@ -297,13 +305,15 @@ def load_svg_contours(
             continue
         points, parsed_closed = _parse_svg_path(path_data)
         closed = parsed_closed or path_data.rstrip().upper().endswith("Z")
-        contours.append(VectorContour(
-            contour_id=element.attrib.get("id", f"trace_{index:03d}"),
-            points=points,
-            closed=closed,
-            category=element.attrib.get("data-category", "detail"),
-            color=element.attrib.get("stroke", root.attrib.get("stroke", "#55CDE0")),
-        ))
+        contours.append(
+            VectorContour(
+                contour_id=element.attrib.get("id", f"trace_{index:03d}"),
+                points=points,
+                closed=closed,
+                category=element.attrib.get("data-category", "detail"),
+                color=element.attrib.get("stroke", root.attrib.get("stroke", "#55CDE0")),
+            )
+        )
     if not contours:
         raise ValueError(f"no SVG path elements found in {source}")
     return contours, view_box  # type: ignore[return-value]
@@ -331,24 +341,28 @@ def write_fourier_manifest(
         "traces": [],
     }
     for trace in traces:
-        payload["traces"].append({
-            "id": trace.contour_id,
-            "topology": "closed-periodic" if trace.closed else "open-reflection-periodic",
-            "category": trace.category,
-            "color": trace.color,
-            "sample_count": trace.sample_count,
-            "periodic_sample_count": trace.periodic_sample_count,
-            "max_harmonic": trace.max_harmonic,
-            "draw_end": trace.draw_end,
-            "resampling_error_max_model_units": trace.resampling_error_max,
-            "coefficients": {
-                str(k): [float(v.real), float(v.imag)]
-                for k, v in trace.coefficients.items()
-            },
-            "fourier_error_by_order": order_error_metrics(
-                trace.points, trace.coefficients, draw_end=1.0
-            ),
-        })
+        payload["traces"].append(
+            {
+                "id": trace.contour_id,
+                "topology": (
+                    "closed-periodic" if trace.closed else "open-reflection-periodic"
+                ),
+                "category": trace.category,
+                "color": trace.color,
+                "sample_count": trace.sample_count,
+                "periodic_sample_count": trace.periodic_sample_count,
+                "max_harmonic": trace.max_harmonic,
+                "draw_end": trace.draw_end,
+                "resampling_error_max_model_units": trace.resampling_error_max,
+                "coefficients": {
+                    str(k): [float(v.real), float(v.imag)]
+                    for k, v in trace.coefficients.items()
+                },
+                "fourier_error_by_order": order_error_metrics(
+                    trace.points, trace.coefficients, draw_end=1.0
+                ),
+            }
+        )
     target = Path(destination)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
