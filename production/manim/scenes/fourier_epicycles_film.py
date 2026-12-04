@@ -334,15 +334,31 @@ class FourierEpicyclesFilm(ThreeDScene):
 
         # D: numerical error follows the same continuously changing K.
         cd = centers["D"]
-        frame_d = _panel_frame(cd, "D", "Truncation error", r"\operatorname{RMSE}(K)")
+        frame_d = _panel_frame(
+            cd, "D", "Activation error", r"\operatorname{RMSE}_{\alpha}(\kappa)"
+        )
         plot_d = (cd[0], cd[1] - 0.40, 0.0)
         dxlim, dylim = (0.0, 8.0), (0.0, 1.0)
+        dense_orders_d = np.linspace(0.0, 8.0, 161)
+        dense_errors_d = np.asarray(
+            [
+                smooth_order_rmse(COMPLEX_CONTOUR_COEFFICIENTS, float(order_value))
+                for order_value in dense_orders_d
+            ],
+            dtype=float,
+        )
         dpoints = [
+            _map(float(k), float(e), plot_d, 5.5, 1.45, dxlim, dylim)
+            for k, e in zip(dense_orders_d, dense_errors_d, strict=True)
+        ]
+        integer_error_points_d = [
             _map(float(k), float(e), plot_d, 5.5, 1.45, dxlim, dylim)
             for k, e in zip(ERROR_ORDERS_ARRAY, ERROR_Y, strict=True)
         ]
         error_path = _path(dpoints, GOLD, 2.6)
-        error_samples = VGroup(*[Dot(p, radius=0.035, color=GOLD) for p in dpoints])
+        error_samples = VGroup(
+            *[Dot(p, radius=0.035, color=GOLD) for p in integer_error_points_d]
+        )
         error_marker = always_redraw(
             lambda: Dot(
                 _map(
@@ -355,7 +371,7 @@ class FourierEpicyclesFilm(ThreeDScene):
             )
         )
         axis_label_d = Text(
-            "K (order)  |  RMSE (a.u.)",
+            "κ (activation)  |  RMSEα (a.u.)",
             font_size=11,
             color=MUTED,
         ).move_to([cd[0], cd[1] - 1.34, 0.0])
@@ -435,6 +451,23 @@ class FourierEpicyclesFilm(ThreeDScene):
         )
         vector = Arrow(ORIGIN, vector_end, buff=0, color=CYAN, stroke_width=7)
         tip = Dot(vector_end, radius=0.075, color=INK)
+        projection_foot = np.array([vector_end[0], 0.0, 0.0])
+        real_projection = DashedLine(
+            ORIGIN, projection_foot, color=CORAL, stroke_width=2.0, dash_length=0.09
+        )
+        imag_projection = DashedLine(
+            projection_foot, vector_end, color=GOLD, stroke_width=2.0, dash_length=0.09
+        )
+        real_component_label = (
+            MathTex(r"\operatorname{Re}(c_3)", color=CORAL)
+            .scale(0.48)
+            .next_to(projection_foot, DOWN, buff=0.10)
+        )
+        imag_component_label = (
+            MathTex(r"\operatorname{Im}(c_3)", color=GOLD)
+            .scale(0.48)
+            .next_to(vector_end, LEFT, buff=0.12)
+        )
         coefficient_text = (
             MathTex(r"c_3", color=GOLD)
             .scale(0.75)
@@ -448,8 +481,12 @@ class FourierEpicyclesFilm(ThreeDScene):
         self.play(
             FadeIn(caption),
             Create(axes),
+            Create(real_projection),
+            Create(imag_projection),
             Create(vector),
             FadeIn(tip),
+            FadeIn(real_component_label),
+            FadeIn(imag_component_label),
             FadeIn(coefficient_text),
             run_time=2.4,
             rate_func=smooth,
@@ -486,7 +523,9 @@ class FourierEpicyclesFilm(ThreeDScene):
 
         # 04 / 00:15–00:21 — signed rotation in two synchronized views.
         self.play(FadeOut(caption), FadeOut(axes), FadeOut(vector), FadeOut(tip),
-                  FadeOut(coefficient_text), FadeOut(circle), FadeOut(radius_guide),
+                  FadeOut(coefficient_text), FadeOut(real_projection),
+                  FadeOut(imag_projection), FadeOut(real_component_label),
+                  FadeOut(imag_component_label), FadeOut(circle), FadeOut(radius_guide),
                   FadeOut(phase_arc), FadeOut(polar_labels), run_time=0.6)
         self.move_camera(zoom=1.0, frame_center=ORIGIN, run_time=0.3)
         pair_phase = ValueTracker(0.0)
@@ -726,12 +765,26 @@ class FourierEpicyclesFilm(ThreeDScene):
                  _map(0, 1, error_center, error_width, error_height, xlim, ylim),
                  color="#71839C", stroke_width=1.4),
         )
+        dense_orders = np.linspace(0.0, 8.0, 321)
+        dense_errors = np.asarray(
+            [
+                smooth_order_rmse(COMPLEX_CONTOUR_COEFFICIENTS, float(order_value))
+                for order_value in dense_orders
+            ],
+            dtype=float,
+        )
         error_points = [
+            _map(float(k), float(e), error_center, error_width, error_height, xlim, ylim)
+            for k, e in zip(dense_orders, dense_errors, strict=True)
+        ]
+        integer_error_points = [
             _map(float(k), float(e), error_center, error_width, error_height, xlim, ylim)
             for k, e in zip(ERROR_X, ERROR_Y, strict=True)
         ]
         error_path = _path(error_points, GOLD, 3.6)
-        error_dots = VGroup(*[Dot(p, radius=0.06, color=GOLD) for p in error_points])
+        error_dots = VGroup(
+            *[Dot(p, radius=0.06, color=GOLD) for p in integer_error_points]
+        )
         final_order = ValueTracker(1.0)
         error_marker = always_redraw(
             lambda: Dot(
@@ -745,8 +798,8 @@ class FourierEpicyclesFilm(ThreeDScene):
             )
         )
         caption = _caption(
-            self, "10 / TRUNCATION AND PARSEVAL",
-            r"\operatorname{RMSE}(K)=\left(\sum_{|k|>K}|c_k|^2\right)^{1/2}",
+            self, "10 / ACTIVATION AND PARSEVAL",
+            r"\operatorname{RMSE}_{\alpha}(\kappa)",
         )
         self.add(error_marker)
         self.play(FadeIn(caption), Create(axes), Create(error_path), FadeIn(error_dots),
