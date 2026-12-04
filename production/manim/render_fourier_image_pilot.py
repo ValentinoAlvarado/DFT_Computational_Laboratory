@@ -4,13 +4,13 @@ from __future__ import annotations
 import argparse
 import json
 import os
-
-import numpy as np
 import shutil
 import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
+
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 SCENE = Path(__file__).resolve().parent / "scenes" / "fourier_image_drawing.py"
