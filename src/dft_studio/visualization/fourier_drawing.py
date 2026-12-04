@@ -124,9 +124,7 @@ def fit_fourier_contour(path: ContourPath, *, sample_count: int = 1024) -> Fouri
         t = np.arange(sample_count, dtype=np.float64) / sample_count
         residual = sampled - (start + (end - start) * t)
     coefficients = np.fft.fft(residual) / sample_count
-    frequencies = np.rint(
-        np.fft.fftfreq(sample_count, d=1.0 / sample_count)
-    ).astype(np.int64)
+    frequencies = np.rint(np.fft.fftfreq(sample_count, d=1.0 / sample_count)).astype(np.int64)
     return FourierContour(
         path.path_id,
         path.closed,

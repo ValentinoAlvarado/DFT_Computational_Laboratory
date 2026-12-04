@@ -51,7 +51,8 @@ def build_reference_portrait(*, samples_per_segment: int = 42) -> list[ContourPa
     n = samples_per_segment
     return [
         _cubic_path(
-            "face_outline", (-0.05, 3.38),
+            "face_outline",
+            (-0.05, 3.38),
             [
                 ((-0.70, 3.76), (-1.48, 3.35), (-1.73, 2.72)),
                 ((-1.94, 2.12), (-1.83, 1.32), (-1.66, 0.58)),
@@ -69,7 +70,8 @@ def build_reference_portrait(*, samples_per_segment: int = 42) -> list[ContourPa
             samples_per_segment=n,
         ),
         _cubic_path(
-            "hair_cap", (-1.70, 0.78),
+            "hair_cap",
+            (-1.70, 0.78),
             [
                 ((-2.10, 1.75), (-2.02, 2.90), (-1.25, 3.55)),
                 ((-0.65, 4.08), (0.55, 4.05), (1.27, 3.55)),
@@ -82,7 +84,8 @@ def build_reference_portrait(*, samples_per_segment: int = 42) -> list[ContourPa
             samples_per_segment=n,
         ),
         _cubic_path(
-            "left_ear", (-1.66, 0.75),
+            "left_ear",
+            (-1.66, 0.75),
             [
                 ((-2.05, 0.96), (-2.18, 0.48), (-2.06, 0.02)),
                 ((-1.98, -0.40), (-1.76, -0.58), (-1.59, -0.30)),
@@ -95,7 +98,8 @@ def build_reference_portrait(*, samples_per_segment: int = 42) -> list[ContourPa
             samples_per_segment=n,
         ),
         _cubic_path(
-            "right_ear", (1.66, 0.75),
+            "right_ear",
+            (1.66, 0.75),
             [
                 ((2.05, 0.96), (2.18, 0.48), (2.06, 0.02)),
                 ((1.98, -0.40), (1.76, -0.58), (1.59, -0.30)),
@@ -108,7 +112,8 @@ def build_reference_portrait(*, samples_per_segment: int = 42) -> list[ContourPa
             samples_per_segment=n,
         ),
         _cubic_path(
-            "left_brow", (-1.22, 1.16),
+            "left_brow",
+            (-1.22, 1.16),
             [((-0.98, 1.36), (-0.62, 1.37), (-0.30, 1.20))],
             closed=False,
             group="expression",
@@ -117,7 +122,8 @@ def build_reference_portrait(*, samples_per_segment: int = 42) -> list[ContourPa
             samples_per_segment=n,
         ),
         _cubic_path(
-            "right_brow", (0.30, 1.20),
+            "right_brow",
+            (0.30, 1.20),
             [((0.62, 1.37), (0.98, 1.36), (1.22, 1.16))],
             closed=False,
             group="expression",
@@ -126,7 +132,8 @@ def build_reference_portrait(*, samples_per_segment: int = 42) -> list[ContourPa
             samples_per_segment=n,
         ),
         _cubic_path(
-            "left_eye", (-1.18, 0.72),
+            "left_eye",
+            (-1.18, 0.72),
             [
                 ((-0.96, 0.98), (-0.56, 0.98), (-0.34, 0.72)),
                 ((-0.58, 0.48), (-0.94, 0.48), (-1.18, 0.72)),
@@ -138,7 +145,8 @@ def build_reference_portrait(*, samples_per_segment: int = 42) -> list[ContourPa
             samples_per_segment=n,
         ),
         _cubic_path(
-            "right_eye", (0.34, 0.72),
+            "right_eye",
+            (0.34, 0.72),
             [
                 ((0.56, 0.98), (0.96, 0.98), (1.18, 0.72)),
                 ((0.94, 0.48), (0.58, 0.48), (0.34, 0.72)),
@@ -150,7 +158,8 @@ def build_reference_portrait(*, samples_per_segment: int = 42) -> list[ContourPa
             samples_per_segment=n,
         ),
         _cubic_path(
-            "left_iris", (-0.90, 0.71),
+            "left_iris",
+            (-0.90, 0.71),
             [
                 ((-0.90, 0.84), (-0.72, 0.84), (-0.72, 0.71)),
                 ((-0.72, 0.58), (-0.90, 0.58), (-0.90, 0.71)),
@@ -162,7 +171,8 @@ def build_reference_portrait(*, samples_per_segment: int = 42) -> list[ContourPa
             samples_per_segment=n,
         ),
         _cubic_path(
-            "right_iris", (0.72, 0.71),
+            "right_iris",
+            (0.72, 0.71),
             [
                 ((0.72, 0.84), (0.90, 0.84), (0.90, 0.71)),
                 ((0.90, 0.58), (0.72, 0.58), (0.72, 0.71)),
@@ -174,7 +184,8 @@ def build_reference_portrait(*, samples_per_segment: int = 42) -> list[ContourPa
             samples_per_segment=n,
         ),
         _cubic_path(
-            "nose", (0.04, 0.98),
+            "nose",
+            (0.04, 0.98),
             [
                 ((0.04, 0.45), (0.27, 0.03), (0.30, -0.30)),
                 ((0.30, -0.43), (0.12, -0.49), (-0.16, -0.38)),
@@ -186,7 +197,8 @@ def build_reference_portrait(*, samples_per_segment: int = 42) -> list[ContourPa
             samples_per_segment=n,
         ),
         _cubic_path(
-            "mouth_outline", (-0.62, -0.91),
+            "mouth_outline",
+            (-0.62, -0.91),
             [
                 ((-0.32, -0.70), (-0.12, -0.68), (0.00, -0.77)),
                 ((0.12, -0.68), (0.32, -0.70), (0.62, -0.91)),
@@ -200,7 +212,8 @@ def build_reference_portrait(*, samples_per_segment: int = 42) -> list[ContourPa
             samples_per_segment=n,
         ),
         _cubic_path(
-            "mouth_crease", (-0.42, -0.94),
+            "mouth_crease",
+            (-0.42, -0.94),
             [((-0.18, -0.88), (0.18, -0.88), (0.42, -0.94))],
             closed=False,
             group="expression",
@@ -209,7 +222,8 @@ def build_reference_portrait(*, samples_per_segment: int = 42) -> list[ContourPa
             samples_per_segment=n,
         ),
         _cubic_path(
-            "left_neck", (-0.70, -1.48),
+            "left_neck",
+            (-0.70, -1.48),
             [((-0.72, -1.95), (-0.78, -2.34), (-0.95, -2.57))],
             closed=False,
             group="neck",
@@ -218,7 +232,8 @@ def build_reference_portrait(*, samples_per_segment: int = 42) -> list[ContourPa
             samples_per_segment=n,
         ),
         _cubic_path(
-            "right_neck", (0.70, -1.48),
+            "right_neck",
+            (0.70, -1.48),
             [((0.72, -1.95), (0.78, -2.34), (0.95, -2.57))],
             closed=False,
             group="neck",
@@ -227,7 +242,8 @@ def build_reference_portrait(*, samples_per_segment: int = 42) -> list[ContourPa
             samples_per_segment=n,
         ),
         _cubic_path(
-            "collar", (-1.36, -3.12),
+            "collar",
+            (-1.36, -3.12),
             [
                 ((-1.18, -2.70), (-0.72, -2.54), (-0.48, -2.55)),
                 ((-0.20, -2.62), (0.20, -2.62), (0.48, -2.55)),
