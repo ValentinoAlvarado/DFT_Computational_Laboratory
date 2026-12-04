@@ -65,6 +65,18 @@ def _metric_label(order: int, rms_error: float) -> MathTex:
     )
 
 
+def _mode_label(order: int) -> MathTex:
+    """Label the harmonic group introduced at each truncation step."""
+    labels = {
+        1: r"k=0,\,+1",
+        3: r"k=-2",
+        9: r"k=+4,\,+6",
+        32: r"k=+11,\,+19,\,+26,\,+32",
+    }
+    scale = 0.34 if order == 32 else 0.40
+    return MathTex(labels[order], color="#AAB7C4").scale(scale)
+
+
 class FourierEpicyclesPilot(ThreeDScene):
     """Signed harmonics, endpoint tracing, order refinement and Parseval error."""
 
@@ -158,10 +170,9 @@ class FourierEpicyclesPilot(ThreeDScene):
         ).scale(0.60)
         formula.to_edge(DOWN, buff=0.30)
         metric = _metric_label(1, metrics[1])
-        mode_label = MathTex(
-            r"k=+1,\qquad k=-2",
-            color="#AAB7C4",
-        ).scale(0.52).next_to(figure_label, DOWN, buff=0.16)
+        mode_label = _mode_label(1).next_to(
+            figure_label, DOWN, buff=0.16, aligned_edge=LEFT
+        )
 
         for item, name in (
             (figure_label, "figure reference"),
@@ -228,6 +239,11 @@ class FourierEpicyclesPilot(ThreeDScene):
                     .to_corner(UL, buff=0.35)
                 )
                 metric.become(_metric_label(order, metrics[order]))
+                mode_label.become(
+                    _mode_label(order).next_to(
+                        figure_label, DOWN, buff=0.16, aligned_edge=LEFT
+                    )
+                )
 
             trace = TracedPath(
                 lambda: endpoint.get_center(),
