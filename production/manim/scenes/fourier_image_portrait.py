@@ -94,11 +94,12 @@ def category_order(traces: list[FourierTrace]) -> list[str]:
     return [name for name in order if any(item.category == name for item in traces)]
 
 
-def active_coefficients(trace: FourierTrace, order: int) -> dict[int, complex]:
+def active_coefficients(trace: FourierTrace, order: float) -> dict[int, complex]:
+    """Continuously activate harmonics with a shared spectral-order tracker."""
     return {
-        harmonic: coefficient
+        harmonic: coefficient * float(np.clip(order + 1.0 - abs(harmonic), 0.0, 1.0))
         for harmonic, coefficient in trace.coefficients.items()
-        if abs(harmonic) <= order
+        if order + 1.0 - abs(harmonic) > 1e-3
     }
 
 
@@ -111,7 +112,7 @@ def make_endpoint(
     marker = Dot(point(initial), radius=0.045, color=ACTIVE)
 
     def move(mobject: Dot) -> None:
-        coefficients = active_coefficients(trace, int(order_tracker.get_value()))
+        coefficients = active_coefficients(trace, order_tracker.get_value())
         value = complex(evaluate_fourier(coefficients, tracker.get_value()))
         mobject.move_to(point(value))
 
@@ -155,12 +156,6 @@ class FourierPortraitMainCamera(MovingCameraScene):
                 color="#93A9BC",
             ).to_corner(np.array([-1.0, 1.0, 0.0]), buff=0.28)
             self.add(label)
-            # Increase the shared truncation order before leaving a trail.
-            self.play(
-                order_tracker.animate.set_value(MAX_HARMONIC),
-                run_time=0.9,
-                rate_func=linear,
-            )
             trails = [
                 TracedPath(
                     marker.get_center,
@@ -175,6 +170,7 @@ class FourierPortraitMainCamera(MovingCameraScene):
                 tracker.animate.set_value(trace.draw_end)
                 for tracker, trace in zip(trackers, selected, strict=True)
             ]
+            animations.append(order_tracker.animate.set_value(MAX_HARMONIC))
             if category == "detail":
                 animations.append(
                     self.camera.frame.animate.set(width=8.5).move_to([0.0, 0.65, 0.0])
@@ -185,7 +181,7 @@ class FourierPortraitMainCamera(MovingCameraScene):
                 )
             self.play(
                 *animations,
-                run_time=stage_times[category] - 0.9,
+                run_time=stage_times[category],
                 rate_func=linear,
             )
             self.remove(*markers, label)
@@ -215,18 +211,21 @@ class FourierPortraitMainCamera(MovingCameraScene):
 class FourierPortraitEpicycleCamera(MovingCameraScene):
     """A synchronized close-up exposes the head-to-tail vector sum of one contour."""
 
-    def chain_geometry(self, trace: FourierTrace, phase: float, order: int) -> VGroup:
+    def chain_geometry(self, trace: FourierTrace, phase: float, order: float) -> VGroup:
         group = VGroup()
         position = 0j
         ordered = sorted(trace.coefficients, key=lambda k: (abs(k), k < 0))
         for harmonic in ordered:
-            if abs(harmonic) > order:
+            activation = float(np.clip(order + 1.0 - abs(harmonic), 0.0, 1.0))
+            if activation <= 1e-3:
                 continue
             coefficient = trace.coefficients[harmonic]
-            vector = coefficient * np.exp(2j * np.pi * harmonic * phase)
+            vector = coefficient * activation * np.exp(
+                2j * np.pi * harmonic * phase
+            )
             start, end = position, position + vector
             color = ZERO if harmonic == 0 else (POSITIVE if harmonic > 0 else NEGATIVE)
-            radius = abs(coefficient)
+            radius = abs(coefficient) * activation
             if radius > 0.015:
                 circle = Circle(radius=radius, color=color, stroke_width=0.75)
                 circle.move_to(point(start))
@@ -266,22 +265,26 @@ class FourierPortraitEpicycleCamera(MovingCameraScene):
             font_size=18,
             color=SIGNAL,
         ).to_edge(np.array([0.0, 1.0, 0.0]), buff=0.26)
-        equation = MathTex(r"v_k(t)=c_ke^{j2\pi kt}", color=SIGNAL).scale(0.65)
-        equation.move_to([-4.1, 2.45, 0])
+        equation = MathTex(
+            r"v_k(t)=c_ke^{j2\pi kt}",
+            r"\qquad z_K(t)=\boldsymbol{\phi}(t)^T\mathbf c",
+            color=SIGNAL,
+        ).scale(0.52)
+        equation.move_to([-3.95, 2.45, 0])
         build_label = always_redraw(
             lambda: MathTex(
-                rf"K={int(order.get_value())}", color=ZERO
+                rf"\kappa={order.get_value():.1f}", color=ZERO
             ).scale(0.70).move_to([4.7, 2.45, 0])
         )
         chain = always_redraw(
-            lambda: self.chain_geometry(trace, phase.get_value(), int(order.get_value()))
+            lambda: self.chain_geometry(trace, phase.get_value(), order.get_value())
         )
         endpoint = always_redraw(
             lambda: Dot(
                 point(
                     complex(
                         evaluate_fourier(
-                            active_coefficients(trace, int(order.get_value())),
+                            active_coefficients(trace, order.get_value()),
                             phase.get_value(),
                         )
                     )
@@ -299,7 +302,8 @@ class FourierPortraitEpicycleCamera(MovingCameraScene):
         )
         coefficient = trace.coefficients[1]
         coefficient_label = MathTex(
-            rf"k=+1,\quad |c_1|={abs(coefficient):.3f},\quad \arg(c_1)={np.angle(coefficient):.2f}",
+            rf"k=+1,\quad |c_1|={abs(coefficient):.3f},\quad "
+            rf"\arg(c_1)={np.angle(coefficient):.2f},\quad \omega_1=2\pi",
             color=POSITIVE,
         ).scale(0.43).to_edge(np.array([0.0, -1.0, 0.0]), buff=0.22)
         self.add(axes, title, equation, build_label, chain, endpoint, trail, coefficient_label)
