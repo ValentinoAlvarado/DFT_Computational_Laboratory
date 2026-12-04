@@ -47,6 +47,10 @@ def render_prototype(prototype: str, *, quality: str = "l") -> Path:
     media_dir = OUTPUT / "manim_media"
     prototype_dir = OUTPUT / prototype
     frame_dir = prototype_dir / "frames"
+    prototype_dir.mkdir(parents=True, exist_ok=True)
+    if frame_dir.exists():
+        for stale_frame in frame_dir.glob("frame_*.png"):
+            stale_frame.unlink()
     frame_dir.mkdir(parents=True, exist_ok=True)
 
     env = dict(os.environ)
@@ -80,7 +84,7 @@ def render_prototype(prototype: str, *, quality: str = "l") -> Path:
             "-i",
             str(preview_video),
             "-vf",
-            "fps=1/4,scale=960:-1",
+            "fps=1/2,scale=960:-1",
             frame_pattern,
         ],
         env=env,
@@ -95,7 +99,7 @@ def render_prototype(prototype: str, *, quality: str = "l") -> Path:
             "-i",
             str(preview_video),
             "-vf",
-            "fps=1/4,scale=640:-1,tile=3x3:padding=14:margin=14",
+            "fps=1/2,scale=480:-1,tile=4x4:padding=14:margin=14",
             "-frames:v",
             "1",
             str(contact_sheet),

@@ -13,6 +13,7 @@ from dft_visuals.fourier.epicycles import build_epicycle_chain
 from dft_visuals.geometry.complex_plane import complex_curve_points
 from manim import (
     DEGREES,
+    DOWN,
     LEFT,
     UL,
     UR,
@@ -86,7 +87,7 @@ def _mode_label(order: int) -> MathTex:
     }
     scale = 0.34 if order == 32 else 0.41
     label = MathTex(labels[order], color="#AFC5D9").scale(scale)
-    label.next_to(_figure_label("[2.a]"), direction=-1, buff=0.16)
+    label.next_to(_figure_label("[2.a]"), direction=DOWN, buff=0.16)
     label.align_to(_figure_label("[2.a]"), LEFT)
     return label
 
