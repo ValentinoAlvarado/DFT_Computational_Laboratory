@@ -113,7 +113,9 @@ def calculate_fourier_coefficients(samples: ComplexArray, max_harmonic: int) -> 
     return result
 
 
-def evaluate_fourier(coefficients: dict[int, complex], parameter: float | FloatArray) -> ComplexArray:
+def evaluate_fourier(
+    coefficients: dict[int, complex], parameter: float | FloatArray
+) -> ComplexArray:
     t = np.asarray(parameter, dtype=np.float64)
     result = np.zeros(t.shape, dtype=np.complex128)
     for harmonic, coefficient in coefficients.items():
@@ -142,7 +144,9 @@ def order_error_metrics(
     return output
 
 
-def maximum_resampling_deviation(original: FloatArray, sampled: FloatArray, *, closed: bool) -> float:
+def maximum_resampling_deviation(
+    original: FloatArray, sampled: FloatArray, *, closed: bool
+) -> float:
     """Approximate one-sided vertex-to-polyline deviation in source coordinates."""
     source = _deduplicate(original, closed=closed)
     target = _deduplicate(sampled, closed=closed)
@@ -201,9 +205,13 @@ def _parse_svg_path(data: str, *, curve_steps: int = 24) -> tuple[FloatArray, bo
 
     def read(count: int) -> list[float]:
         nonlocal index
-        values = [float(item) for item in tokens[index:index + count]]
-        if len(values) != count or any(re.fullmatch(r"[A-Za-z]", x) for x in tokens[index:index + count]):
+        raw = tokens[index:index + count]
+        if len(raw) != count:
             raise ValueError("malformed SVG path data")
+        try:
+            values = [float(item) for item in raw]
+        except ValueError as error:
+            raise ValueError("malformed SVG path data") from error
         index += count
         return values
 
@@ -229,7 +237,7 @@ def _parse_svg_path(data: str, *, curve_steps: int = 24) -> tuple[FloatArray, bo
                 target += current
             current = target
             start = target.copy()
-            points.append((float(x + (start[0] - x if relative else 0)), float(y + (start[1] - y if relative else 0))))
+            points.append((float(current[0]), float(current[1])))
             command = "l" if relative else "L"
         elif op == "L":
             x, y = read(2)
@@ -274,7 +282,9 @@ def _parse_svg_path(data: str, *, curve_steps: int = 24) -> tuple[FloatArray, bo
     return np.asarray(points, dtype=np.float64), closed
 
 
-def load_svg_contours(path: str | Path) -> tuple[list[VectorContour], tuple[float, float, float, float]]:
+def load_svg_contours(
+    path: str | Path,
+) -> tuple[list[VectorContour], tuple[float, float, float, float]]:
     source = Path(path)
     root = ET.parse(source).getroot()
     view_box = tuple(float(v) for v in root.attrib.get("viewBox", "0 0 100 100").split())
