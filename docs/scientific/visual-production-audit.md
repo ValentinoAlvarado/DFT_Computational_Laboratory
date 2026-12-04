@@ -1,35 +1,49 @@
-# DFT-STUDIO — Visual production audit and acceptance gates
+# DFT-STUDIO — Visual production audit
 
-**Current target:** `main` at commit `99e5af6` and pilot render workflow `47405448836`.  
-**Scope:** repository code, catalogue, storyboard, workflow and downloadable prototype frames.
+**Canonical target:** *EL ESPECTRO Y EL PLANO COMPLEJO*, 49:00, six acts, ten scenes and 41 timed planes.
 
-## Executive finding
+## Current repository finding
 
-The 48-record catalogue is not equivalent to 48 independently art-directed animations. The chapter modules delegate to one generic renderer and should not be treated as approved cinematographic scenes.
+The repository has two different production generations. The legacy 48-clip / 30-minute catalogue and eight chapter wrappers remain in the tree for provenance, but they delegate to the generic \`film_support.render_clip()\` layout. They are not the canonical 49-minute production and must not be used to render the new film.
 
-The Fourier epicycles pilot now has an independent scene, numerical Fourier-curve analysis, complex-plane mapping, epicycle geometry, safe-frame checks and a preview pipeline. The workflow completed successfully and published a preview MP4 plus seven inspection frames and a contact sheet. However, visual inspection of the contact sheet reveals remaining issues: the long oblique camera angle compresses the curve; the upper equation and status indicator collide; the plane and epicycle geometry are too small relative to the frame. Therefore the pilot is **NOT APPROVED** at this revision.
+The new source of truth is \`production/manifests/scene_manifest.json\`. It defines all six acts, ten scenes, 41 planes, figure IDs and their exact durations. \`src/dft_studio/validation/scene_manifest.py\` checks the IDs, membership, contiguous intervals and all timing sums against exactly 2940 seconds / 176400 frames at 60 FPS.
 
-## Corrections for the next preview
+## Pilot status
 
-- Use a frontal orthographic layout for the mathematical construction; reserve 3D tilt for a short transition after the planar demonstration.
-- Separate title, formula and truncation-status zones; never overlay status text on the coefficient equation.
-- Enlarge the mathematical plane and curve, and show individual signed vectors, radius circles and endpoint distinctly.
-- Animate the truncated reconstruction first, then grow omitted harmonic amplitudes continuously.
-- Keep all typography fixed to the camera while world geometry moves.
-- Close with a visual morph from the curve to a concise mathematical statement.
+The Fourier epicycle pilot is a separate Manim scene with:
+- signed positive/negative harmonics;
+- a deterministic complex-valued synthetic contour (S1);
+- progressive reconstructions at \(K=1,3,9,32\);
+- a moving endpoint and trace;
+- computed sampled RMSE and a Parseval prediction from the same coefficients;
+- an orthographic construction followed by a short 3D reveal;
+- mathematical labels and figure IDs only.
 
-## Scientific scope
+It is a visual prototype for planes P04–P06, not a completed four-minute scene. The prior revision failed the quality gate because of a missing \`UR\` import and Ruff line-length findings. This revision removes prose titles/subtitles/conclusion cards and rewrites the composition around mathematical objects. The next workflow run must demonstrate lint, tests, the manifest validator, Manim rendering and uploaded inspection frames before any visual approval.
 
-The pilot curve is a deterministic finite Fourier polynomial with active harmonics \(1,-2,4,6\). The full-order numerical residual is expected to be at roundoff level; it is not evidence of universal convergence or experimental reproduction. The scene is S1 synthetic geometry.
+## Scientific caveats carried forward
 
-The applications in the catalogue remain coverage labels until they receive separate, method-faithful scenes. Preserve S1/R2 only where the research register supports them. Document classes [A]/[B]/[C] must be imported from their authoritative source mapping, never guessed.
+- The synthetic Fourier polynomial is finite and closes by construction. Its residual does not establish a universal Fourier convergence claim.
+- The source coefficients are complex and do not have conjugate symmetry. Do not use a real-signal symmetry argument for this example.
+- A value of RMSE is derived from the numerical samples. Its Parseval counterpart is valid for the same finite coefficient model and normalization.
+- The DPSS multitaper variance reduction is not labelled as an exact \(1/K\) law.
+- \(z=e^{sT_s}\) is periodic in \(\operatorname{Im}s\), hence not globally injective. Do not call it a global one-to-one conformal coordinate change.
+- The zero of the MAF at \(z=1\) is cancelled; \(H_{\mathrm{MAF}}(1)=1\).
+- Von Neumann stability is spatial Fourier-mode analysis, not a Z-transform application.
+- [A]/[B]/[C] classifications are kept distinct from S1/R2. The figure register records storyboard classifications but leaves primary-source verification and reproduction status pending.
 
-## Acceptance gate
+## Not approved / not implemented
 
-1. Numerical unit tests pass.
-2. Manim scene imports and renders independently.
-3. Preview video plays completely.
-4. Contact sheet and frames show no overlaps, clipping, oblique compression or detached vectors.
-5. Formula matches the computation, including signed negative harmonics.
-6. The endpoint trace and full curve close continuously.
-7. No 48-clip feature render is triggered until a scene-specific preview is visually approved.
+- No preview from the current revision has yet been inspected.
+- No FFT butterfly, exact Dirichlet-versus-sinc, DPSS/multitaper, Z-plane/ROC or scientific 3D application pilot is approved.
+- The 41-plane traceability register is structurally initialized, not yet complete at equation/page/units/raw-data level.
+- The generic \`film_support.py\` renderer is not accepted as the final visual direction.
+- The 49-minute film, six acts, ten scenes, individual planes, narration synchronization and final exports do not yet exist.
+
+## Next acceptance gate
+
+1. Python quality and unit tests pass.
+2. 49-minute manifest validates exactly.
+3. Fourier pilot renders independently.
+4. Extracted frames/contact sheet are reviewed for clipping, overlap, scale and trajectory continuity.
+5. The full preview MP4 is watched before the pilot is marked approved.

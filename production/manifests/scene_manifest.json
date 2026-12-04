@@ -1,0 +1,849 @@
+{
+  "schema_version": "1.0.0",
+  "work": {
+    "title": "EL ESPECTRO Y EL PLANO COMPLEJO",
+    "subtitle": "Geometría, análisis armónico, operadores espectrales y aplicaciones de la DFT y la Transformada Z",
+    "language": "es",
+    "target_duration_seconds": 2940,
+    "target_timecode": "49:00",
+    "final_frame_rate": 60,
+    "final_resolution": "1920x1080",
+    "delivery_codec": "H.264 / yuv420p",
+    "act_count": 6,
+    "scene_count": 10,
+    "plane_count": 41,
+    "total_frames": 176400,
+    "screen_policy": "mathematical_objects_only",
+    "narration_policy": "independent_voiceover_track"
+  },
+  "acts": [
+    {
+      "id": "ACT-I",
+      "title": "Intuición, continuo y epiciclos",
+      "start_seconds": 0,
+      "end_seconds": 450,
+      "duration_seconds": 450,
+      "scene_ids": [
+        "SC01",
+        "SC02"
+      ]
+    },
+    {
+      "id": "ACT-II",
+      "title": "Discretización, DTFT, DFT y Parseval",
+      "start_seconds": 450,
+      "end_seconds": 810,
+      "duration_seconds": 360,
+      "scene_ids": [
+        "SC03"
+      ]
+    },
+    {
+      "id": "ACT-III",
+      "title": "FFT, fuga, zero-padding, Welch y Slepian/DPSS",
+      "start_seconds": 810,
+      "end_seconds": 1380,
+      "duration_seconds": 570,
+      "scene_ids": [
+        "SC04",
+        "SC05"
+      ]
+    },
+    {
+      "id": "ACT-IV",
+      "title": "Plano Z, ROC y sistemas LTI",
+      "start_seconds": 1380,
+      "end_seconds": 1740,
+      "duration_seconds": 360,
+      "scene_ids": [
+        "SC06"
+      ]
+    },
+    {
+      "id": "ACT-V",
+      "title": "Fronteras físicas e ingenieriles",
+      "start_seconds": 1740,
+      "end_seconds": 2760,
+      "duration_seconds": 1020,
+      "scene_ids": [
+        "SC07",
+        "SC08",
+        "SC09"
+      ]
+    },
+    {
+      "id": "ACT-VI",
+      "title": "Límites fundamentales y lagunas del corpus",
+      "start_seconds": 2760,
+      "end_seconds": 2940,
+      "duration_seconds": 180,
+      "scene_ids": [
+        "SC10"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "SC01",
+      "act_id": "ACT-I",
+      "title": "Del espacio funcional al contorno complejo",
+      "start_seconds": 0,
+      "end_seconds": 210,
+      "duration_seconds": 210,
+      "plane_ids": [
+        "P01",
+        "P02",
+        "P03"
+      ]
+    },
+    {
+      "id": "SC02",
+      "act_id": "ACT-I",
+      "title": "Epiciclos complejos",
+      "start_seconds": 210,
+      "end_seconds": 450,
+      "duration_seconds": 240,
+      "plane_ids": [
+        "P04",
+        "P05",
+        "P06"
+      ]
+    },
+    {
+      "id": "SC03",
+      "act_id": "ACT-II",
+      "title": "Muestreo, DTFT, raíces de la unidad y DFT",
+      "start_seconds": 450,
+      "end_seconds": 810,
+      "duration_seconds": 360,
+      "plane_ids": [
+        "P07",
+        "P08",
+        "P09",
+        "P10"
+      ]
+    },
+    {
+      "id": "SC04",
+      "act_id": "ACT-III",
+      "title": "FFT, fuga espectral y Welch",
+      "start_seconds": 810,
+      "end_seconds": 1140,
+      "duration_seconds": 330,
+      "plane_ids": [
+        "P11",
+        "P12",
+        "P13",
+        "P14"
+      ]
+    },
+    {
+      "id": "SC05",
+      "act_id": "ACT-III",
+      "title": "Slepian, DPSS y multitaper",
+      "start_seconds": 1140,
+      "end_seconds": 1380,
+      "duration_seconds": 240,
+      "plane_ids": [
+        "P15",
+        "P16",
+        "P17"
+      ]
+    },
+    {
+      "id": "SC06",
+      "act_id": "ACT-IV",
+      "title": "Plano Z, ROC y sistemas LTI",
+      "start_seconds": 1380,
+      "end_seconds": 1740,
+      "duration_seconds": 360,
+      "plane_ids": [
+        "P18",
+        "P19",
+        "P20",
+        "P21"
+      ]
+    },
+    {
+      "id": "SC07",
+      "act_id": "ACT-V",
+      "title": "Energía, fusión y máquinas eléctricas",
+      "start_seconds": 1740,
+      "end_seconds": 2070,
+      "duration_seconds": 330,
+      "plane_ids": [
+        "P22",
+        "P23",
+        "P24",
+        "P25",
+        "P26"
+      ]
+    },
+    {
+      "id": "SC08",
+      "act_id": "ACT-V",
+      "title": "Bioseñales, control e imagen computacional",
+      "start_seconds": 2070,
+      "end_seconds": 2490,
+      "duration_seconds": 420,
+      "plane_ids": [
+        "P27",
+        "P28",
+        "P29",
+        "P30",
+        "P31",
+        "P32",
+        "P33",
+        "P34"
+      ]
+    },
+    {
+      "id": "SC09",
+      "act_id": "ACT-V",
+      "title": "EDP, metamateriales, von Neumann y grafos",
+      "start_seconds": 2490,
+      "end_seconds": 2760,
+      "duration_seconds": 270,
+      "plane_ids": [
+        "P35",
+        "P36",
+        "P37",
+        "P38",
+        "P39"
+      ]
+    },
+    {
+      "id": "SC10",
+      "act_id": "ACT-VI",
+      "title": "Límites fundamentales y lagunas",
+      "start_seconds": 2760,
+      "end_seconds": 2940,
+      "duration_seconds": 180,
+      "plane_ids": [
+        "P40",
+        "P41"
+      ]
+    }
+  ],
+  "planes": [
+    {
+      "id": "P01",
+      "scene_id": "SC01",
+      "figure_id": "[1.a]",
+      "title": "Aproximación en L²",
+      "visual_family": "functional_analysis",
+      "duration_seconds": 60,
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P02",
+      "scene_id": "SC01",
+      "figure_id": "[1.b]",
+      "title": "Contorno complejo y residuos",
+      "visual_family": "complex_analysis",
+      "duration_seconds": 75,
+      "start_seconds": 60,
+      "end_seconds": 135,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P03",
+      "scene_id": "SC01",
+      "figure_id": "[1.c]",
+      "title": "Polo real y límite del contorno",
+      "visual_family": "complex_analysis",
+      "duration_seconds": 75,
+      "start_seconds": 135,
+      "end_seconds": 210,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P04",
+      "scene_id": "SC02",
+      "figure_id": "[2.a]",
+      "title": "Fasores de frecuencia con signo",
+      "visual_family": "signed_harmonics",
+      "duration_seconds": 80,
+      "start_seconds": 210,
+      "end_seconds": 290,
+      "evidence_classes": [
+        "B"
+      ],
+      "reproduction_status": "S1_prototype_only",
+      "production_status": "prototype_only"
+    },
+    {
+      "id": "P05",
+      "scene_id": "SC02",
+      "figure_id": "[2.b]",
+      "title": "Cadena de epiciclos complejos",
+      "visual_family": "epicycle_geometry",
+      "duration_seconds": 80,
+      "start_seconds": 290,
+      "end_seconds": 370,
+      "evidence_classes": [
+        "B"
+      ],
+      "reproduction_status": "S1_prototype_only",
+      "production_status": "prototype_only"
+    },
+    {
+      "id": "P06",
+      "scene_id": "SC02",
+      "figure_id": "[2.c]",
+      "title": "Truncamiento y error RMSE",
+      "visual_family": "fourier_truncation",
+      "duration_seconds": 80,
+      "start_seconds": 370,
+      "end_seconds": 450,
+      "evidence_classes": [
+        "B"
+      ],
+      "reproduction_status": "S1_prototype_only",
+      "production_status": "prototype_only"
+    },
+    {
+      "id": "P07",
+      "scene_id": "SC03",
+      "figure_id": "[3.a]",
+      "title": "Muestreo y cilindro DTFT",
+      "visual_family": "sampling_geometry",
+      "duration_seconds": 90,
+      "start_seconds": 450,
+      "end_seconds": 540,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P08",
+      "scene_id": "SC03",
+      "figure_id": "[3.b]",
+      "title": "Polígono de raíces de la unidad",
+      "visual_family": "unit_circle",
+      "duration_seconds": 90,
+      "start_seconds": 540,
+      "end_seconds": 630,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P09",
+      "scene_id": "SC03",
+      "figure_id": "[3.c]",
+      "title": "Matriz DFT y unitariedad",
+      "visual_family": "fourier_matrix",
+      "duration_seconds": 90,
+      "start_seconds": 630,
+      "end_seconds": 720,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P10",
+      "scene_id": "SC03",
+      "figure_id": "[3.d]",
+      "title": "Convolución circular y lineal",
+      "visual_family": "circular_convolution",
+      "duration_seconds": 90,
+      "start_seconds": 720,
+      "end_seconds": 810,
+      "evidence_classes": [
+        "B"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P11",
+      "scene_id": "SC04",
+      "figure_id": "[4.a]",
+      "title": "Mariposa Cooley–Tukey radix-2",
+      "visual_family": "fft_butterfly",
+      "duration_seconds": 75,
+      "start_seconds": 810,
+      "end_seconds": 885,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P12",
+      "scene_id": "SC04",
+      "figure_id": "[4.b]",
+      "title": "Dirichlet exacto frente a sinc",
+      "visual_family": "spectral_leakage",
+      "duration_seconds": 90,
+      "start_seconds": 885,
+      "end_seconds": 975,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P13",
+      "scene_id": "SC04",
+      "figure_id": "[4.c]",
+      "title": "Zero-padding y resolución Rayleigh",
+      "visual_family": "resolution",
+      "duration_seconds": 75,
+      "start_seconds": 975,
+      "end_seconds": 1050,
+      "evidence_classes": [
+        "B"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P14",
+      "scene_id": "SC04",
+      "figure_id": "[4.d]",
+      "title": "Welch y PSD de un bit",
+      "visual_family": "power_spectral_density",
+      "duration_seconds": 90,
+      "start_seconds": 1050,
+      "end_seconds": 1140,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P15",
+      "scene_id": "SC05",
+      "figure_id": "[5.a]",
+      "title": "Operadores de concentración temporal y espectral",
+      "visual_family": "dpss_operators",
+      "duration_seconds": 80,
+      "start_seconds": 1140,
+      "end_seconds": 1220,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P16",
+      "scene_id": "SC05",
+      "figure_id": "[5.b]",
+      "title": "Autovalores y transición DPSS",
+      "visual_family": "dpss_eigenspectrum",
+      "duration_seconds": 80,
+      "start_seconds": 1220,
+      "end_seconds": 1300,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P17",
+      "scene_id": "SC05",
+      "figure_id": "[5.c]",
+      "title": "Multitaper de Thomson",
+      "visual_family": "multitaper",
+      "duration_seconds": 80,
+      "start_seconds": 1300,
+      "end_seconds": 1380,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P18",
+      "scene_id": "SC06",
+      "figure_id": "[6.a]",
+      "title": "Mapeo exponencial y bilineal",
+      "visual_family": "complex_mapping",
+      "duration_seconds": 90,
+      "start_seconds": 1380,
+      "end_seconds": 1470,
+      "evidence_classes": [
+        "C",
+        "B"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P19",
+      "scene_id": "SC06",
+      "figure_id": "[6.b]",
+      "title": "ROC y estabilidad BIBO",
+      "visual_family": "z_transform",
+      "duration_seconds": 90,
+      "start_seconds": 1470,
+      "end_seconds": 1560,
+      "evidence_classes": [
+        "C"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P20",
+      "scene_id": "SC06",
+      "figure_id": "[6.c]",
+      "title": "Respuesta frecuencial sobre el círculo unidad",
+      "visual_family": "z_transform",
+      "duration_seconds": 90,
+      "start_seconds": 1560,
+      "end_seconds": 1650,
+      "evidence_classes": [
+        "C"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P21",
+      "scene_id": "SC06",
+      "figure_id": "[6.d]",
+      "title": "Cascada de tres filtros MAF",
+      "visual_family": "moving_average_filter",
+      "duration_seconds": 90,
+      "start_seconds": 1650,
+      "end_seconds": 1740,
+      "evidence_classes": [
+        "A",
+        "B"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P22",
+      "scene_id": "SC07",
+      "figure_id": "[7.a]",
+      "title": "Micro-red naval: ST-FFT, MAF y THD",
+      "visual_family": "naval_power_quality",
+      "duration_seconds": 75,
+      "start_seconds": 1740,
+      "end_seconds": 1815,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P23",
+      "scene_id": "SC07",
+      "figure_id": "[7.b]",
+      "title": "Tokamak DIII-D: polarimetría MSE",
+      "visual_family": "tokamak_mse",
+      "duration_seconds": 75,
+      "start_seconds": 1815,
+      "end_seconds": 1890,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P24",
+      "scene_id": "SC07",
+      "figure_id": "[7.c]",
+      "title": "QFT y Stokes en cojinetes",
+      "visual_family": "quaternion_fourier",
+      "duration_seconds": 60,
+      "start_seconds": 1890,
+      "end_seconds": 1950,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P25",
+      "scene_id": "SC07",
+      "figure_id": "[7.d]",
+      "title": "Generador síncrono y sensores FBG",
+      "visual_family": "fbg_generator",
+      "duration_seconds": 60,
+      "start_seconds": 1950,
+      "end_seconds": 2010,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P26",
+      "scene_id": "SC07",
+      "figure_id": "[7.e]",
+      "title": "PMSM multirresonante",
+      "visual_family": "multiresonant_drive",
+      "duration_seconds": 60,
+      "start_seconds": 2010,
+      "end_seconds": 2070,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P27",
+      "scene_id": "SC08",
+      "figure_id": "[8.a]",
+      "title": "EEG-SSVEP y zero-padding",
+      "visual_family": "eeg_ssvep",
+      "duration_seconds": 50,
+      "start_seconds": 2070,
+      "end_seconds": 2120,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P28",
+      "scene_id": "SC08",
+      "figure_id": "[8.b]",
+      "title": "Espectro de carretera y wavelets",
+      "visual_family": "road_spectrum",
+      "duration_seconds": 50,
+      "start_seconds": 2120,
+      "end_seconds": 2170,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P29",
+      "scene_id": "SC08",
+      "figure_id": "[8.c]",
+      "title": "Suspensión semiactiva magnetorreológica",
+      "visual_family": "mr_suspension",
+      "duration_seconds": 50,
+      "start_seconds": 2170,
+      "end_seconds": 2220,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P30",
+      "scene_id": "SC08",
+      "figure_id": "[8.d]",
+      "title": "Reconstrucción fMRI BGRAPPA",
+      "visual_family": "bgrappa",
+      "duration_seconds": 50,
+      "start_seconds": 2220,
+      "end_seconds": 2270,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P31",
+      "scene_id": "SC08",
+      "figure_id": "[8.e]",
+      "title": "MIMO-SAR 3D a 0,1 THz",
+      "visual_family": "mimo_sar",
+      "duration_seconds": 55,
+      "start_seconds": 2270,
+      "end_seconds": 2325,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P32",
+      "scene_id": "SC08",
+      "figure_id": "[8.f]",
+      "title": "Tomografía de difracción FBP",
+      "visual_family": "diffraction_tomography",
+      "duration_seconds": 50,
+      "start_seconds": 2325,
+      "end_seconds": 2375,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P33",
+      "scene_id": "SC08",
+      "figure_id": "[8.g]",
+      "title": "CDI, beamstop y SVD",
+      "visual_family": "coherent_diffraction_imaging",
+      "duration_seconds": 55,
+      "start_seconds": 2375,
+      "end_seconds": 2430,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P34",
+      "scene_id": "SC08",
+      "figure_id": "[8.h]",
+      "title": "RASM y difracción óptica",
+      "visual_family": "rasm",
+      "duration_seconds": 60,
+      "start_seconds": 2430,
+      "end_seconds": 2490,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P35",
+      "scene_id": "SC09",
+      "figure_id": "[9.a]",
+      "title": "NLSE y Split-Step Fourier",
+      "visual_family": "nlse",
+      "duration_seconds": 55,
+      "start_seconds": 2490,
+      "end_seconds": 2545,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P36",
+      "scene_id": "SC09",
+      "figure_id": "[9.b]",
+      "title": "TDSE con masa variable y PML",
+      "visual_family": "tdse",
+      "duration_seconds": 55,
+      "start_seconds": 2545,
+      "end_seconds": 2600,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P37",
+      "scene_id": "SC09",
+      "figure_id": "[9.c]",
+      "title": "Maxwell y metamateriales Drude",
+      "visual_family": "maxwell_drude",
+      "duration_seconds": 55,
+      "start_seconds": 2600,
+      "end_seconds": 2655,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P38",
+      "scene_id": "SC09",
+      "figure_id": "[9.d]",
+      "title": "Estabilidad de von Neumann",
+      "visual_family": "von_neumann",
+      "duration_seconds": 50,
+      "start_seconds": 2655,
+      "end_seconds": 2705,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P39",
+      "scene_id": "SC09",
+      "figure_id": "[9.e]",
+      "title": "Fourier y Hilbert en grafos dirigidos",
+      "visual_family": "graph_fourier",
+      "duration_seconds": 55,
+      "start_seconds": 2705,
+      "end_seconds": 2760,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P40",
+      "scene_id": "SC10",
+      "figure_id": "[10.a]",
+      "title": "Incertidumbre y mal condicionamiento",
+      "visual_family": "uncertainty_conditioning",
+      "duration_seconds": 90,
+      "start_seconds": 2760,
+      "end_seconds": 2850,
+      "evidence_classes": [
+        "A"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    },
+    {
+      "id": "P41",
+      "scene_id": "SC10",
+      "figure_id": "[10.b]",
+      "title": "Síntesis de espacios espectrales y lagunas",
+      "visual_family": "final_synthesis",
+      "duration_seconds": 90,
+      "start_seconds": 2850,
+      "end_seconds": 2940,
+      "evidence_classes": [
+        "A",
+        "B",
+        "C"
+      ],
+      "reproduction_status": "not_assessed",
+      "production_status": "not_started"
+    }
+  ]
+}

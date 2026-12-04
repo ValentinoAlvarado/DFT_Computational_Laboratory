@@ -1,45 +1,41 @@
 # Implementation status
 
-## Numerical foundation implemented
+## Numerical foundation
 
-- Finite DFT and inverse DFT with backward, orthonormal and forward normalization.
+- Finite DFT and inverse DFT with explicit normalization conventions.
 - DFT matrix and frequency-bin construction.
 - Windowed periodogram and Welch PSD with explicit density/spectrum scaling.
 - Numerical finite-support Z-transform evaluation.
 - Causal LTI difference-equation filtering and rational response on the unit circle.
-- Generic moving-average FIR coefficients, cascade response and nontrivial zeros.
+- Moving-average FIR coefficients, cascade response and nontrivial unit-circle zeros.
 - S1 synthetic experiments for off-bin spectral leakage and a moving-average cascade.
-- Fourier analysis for periodic complex parametric curves, including signed harmonic coefficients, reconstruction and truncation RMS error.
+- Fourier analysis of complex periodic curves, signed coefficient recovery, reconstruction, sampled truncation RMS and its finite-model Parseval prediction.
 
-## Visual pilot implemented; render review pending
+## Canonical production timeline
 
-- Independent Fourier epicycle scene with signed rotating vectors.
-- Progressive endpoint trace and higher-harmonic morph.
-- Restrained 3D camera orbit with camera-fixed mathematical typography.
-- Safe-frame checks for titles, equations and status labels.
-- Low-resolution prototype renderer, sampled inspection frames and contact sheet.
-- Unit tests for coefficient recovery, orthogonal truncation error and invalid inputs.
+- New machine-readable manifest: six acts, ten scenes, 41 planes, 2940 seconds and 176400 frames at 60 FPS.
+- A validator checks IDs, scene/act membership, gap-free intervals and the exact sum of plane durations.
+- The figure register preserves the storyboard's [A]/[B]/[C] labels while keeping source verification and S1/R2 reproduction status explicitly pending.
+- The former 48-clip / 30-minute catalogue is legacy material. It is not the source of truth for the 49-minute film and its generic renderer is not an accepted production path.
 
-The pilot is source-complete but is not considered visually accepted until its MP4 and extracted frames have been inspected.
+## Visual prototype — Fourier epicycles
 
-## Existing production limitations
+- Independent Manim scene using only mathematical notation, figure references, axes and computed scalar metrics on screen.
+- Signed positive/negative harmonics; the selected curve is complex-valued and does not assume conjugate symmetry.
+- Progressive orders \(K=1,3,9,32\), a moving endpoint and traced contour.
+- Sampled RMSE is checked against the Parseval prediction for the same finite coefficient set.
+- The scene is a prototype for P04–P06, not a completed four-minute scene.
 
-- The eight chapter wrappers still delegate to a generic `film_support.render_clip()` layout.
-- The other requested visual families have not yet been implemented as independent cinematic scenes.
-- The 48 application clips remain catalogue/storyboard entries, not 48 visually approved productions.
-- Structured [A]/[B]/[C] document classes are not yet populated from the authoritative corpus.
-- The complete film has not passed final rendering and visual review.
+## Not yet implemented or approved
 
-## Not implemented
+- FFT butterfly pilot.
+- Exact Dirichlet kernel versus asymptotic sinc pilot.
+- DPSS eigenvectors/eigenvalues and multitaper pilot.
+- Z-plane ROC / poles / zeros / BIBO pilot.
+- A publication-specific 3D scientific application pilot.
+- Separate visual identities for the remaining planes.
+- Complete primary-source traceability: exact equation, page/figure/table, convention, assumptions, units, available/missing data and parameter derivations for each figure.
+- Publication-specific algorithms and R2 reproductions that require raw datasets or external benchmarks.
+- Independent narration, audio synchronization, per-scene exports, six act exports and final 49-minute assembly.
 
-- Symbolic inverse Z-transform, ROC inference and residue/partial-fraction solver.
-- General Butterworth, Chebyshev or elliptic IIR design.
-- Publication-specific naval THD / S-TPAS / L-TPAS reproduction.
-- Tokamak MSE multi-peak fitter.
-- Quaternion Fourier implementation and bearing classifier.
-- SSVEP neural network or benchmark reproduction.
-- RASM optical propagation solver or one-bit stochastic PSD algorithm.
-- Dedicated scene implementations for the full 48-clip catalogue.
-- Final 30-minute film render and visual review.
-
-A passing unit test establishes software behaviour for the tested conditions; it does not establish reproduction of a paper or validation against physical measurements.
+A passing unit test proves only the conditions actually tested. A successful render is not visual approval, and a visual prototype is not a paper reproduction.

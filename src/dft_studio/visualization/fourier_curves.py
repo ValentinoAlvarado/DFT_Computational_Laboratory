@@ -27,8 +27,11 @@ def reconstruct_periodic_curve(
     """Evaluate a complex Fourier series at normalized parameter values."""
     if not coefficients:
         raise ValueError("At least one Fourier coefficient is required.")
-    if order is not None and (isinstance(order, bool) or order < 0):
-        raise ValueError("order must be a non-negative integer or None.")
+    if order is not None:
+        if isinstance(order, bool) or not isinstance(order, (int, np.integer)):
+            raise TypeError("order must be a non-negative integer or None.")
+        if order < 0:
+            raise ValueError("order must be a non-negative integer or None.")
 
     t = np.asarray(parameters, dtype=np.float64)
     if not np.all(np.isfinite(t)):
@@ -70,16 +73,34 @@ class FourierCurveAnalysis:
         )
 
     def truncation_rms(self, order: int) -> float:
-        """Return absolute RMS curve error after retaining |k| <= order."""
+        """Return absolute RMS error against the sampled source curve."""
         if isinstance(order, bool) or not isinstance(order, int):
             raise TypeError("order must be an integer.")
         if order < 0 or order > self.max_harmonic:
             raise ValueError(f"order must lie in [0, {self.max_harmonic}].")
         approximation = self.reconstruct(self.parameters, order=order)
-        return float(np.sqrt(np.mean(np.abs(self.samples - approximation) ** 2)))
+        residual = self.samples - approximation
+        return float(np.sqrt(np.mean(np.abs(residual) ** 2)))
+
+    def truncation_rms_parseval(self, order: int) -> float:
+        """Predict sampled RMS error from omitted coefficients in this model.
+
+        This is a Parseval identity over the coefficient set estimated by this
+        object. It does not detect energy outside the configured harmonic band.
+        """
+        if isinstance(order, bool) or not isinstance(order, int):
+            raise TypeError("order must be an integer.")
+        if order < 0 or order > self.max_harmonic:
+            raise ValueError(f"order must lie in [0, {self.max_harmonic}].")
+        omitted_energy = sum(
+            abs(value) ** 2
+            for harmonic, value in self.coefficients.items()
+            if abs(harmonic) > order
+        )
+        return float(np.sqrt(omitted_energy))
 
     def relative_truncation_rms(self, order: int) -> float:
-        """Return truncation RMS divided by the curve's RMS magnitude."""
+        """Return truncation RMS divided by the curve's sampled RMS magnitude."""
         reference_rms = float(np.sqrt(np.mean(np.abs(self.samples) ** 2)))
         if reference_rms == 0.0:
             return 0.0 if self.truncation_rms(order) == 0.0 else float("inf")
@@ -92,7 +113,7 @@ def analyze_periodic_curve(
     max_harmonic: int,
     sample_count: int = 4096,
 ) -> FourierCurveAnalysis:
-    """Sample a closed curve and estimate coefficients c_k for -K <= k <= K.
+    """Sample a periodic curve and estimate coefficients c_k for -K <= k <= K.
 
     c_k = integral_0^1 z(t) exp(-j 2π k t) dt
 
@@ -118,7 +139,9 @@ def analyze_periodic_curve(
 
     harmonics = range(-max_harmonic, max_harmonic + 1)
     coefficients = {
-        harmonic: complex(np.mean(samples * np.exp(-2j * np.pi * harmonic * parameters)))
+        harmonic: complex(
+            np.mean(samples * np.exp(-2j * np.pi * harmonic * parameters))
+        )
         for harmonic in harmonics
     }
 

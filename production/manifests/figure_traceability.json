@@ -1,0 +1,753 @@
+{
+  "schema_version": "1.0.0",
+  "policy": {
+    "evidence_classes": {
+      "A": "Explícito en las fuentes",
+      "B": "Derivado matemáticamente de resultados explícitos",
+      "C": "No sustentado directamente por el corpus o laguna que exige teoría externa"
+    },
+    "reproduction_classes": {
+      "S1": "Simulación sintética",
+      "R2": "Reimplementación verificable a partir de métodos, parámetros o benchmarks publicados",
+      "R1": "No declarar sin datos experimentales brutos y reproducción verificable"
+    },
+    "rule": "[A]/[B]/[C] son clases epistémicas; S1/R2 describen el tipo de evidencia computacional y no son intercambiables."
+  },
+  "figures": [
+    {
+      "figure_id": "[1.a]",
+      "plane_id": "P01",
+      "scene_id": "SC01",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Fourier.pdf",
+        "Schrodinger Equation Based ECG Signal Denoising"
+      ],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[1.b]",
+      "plane_id": "P02",
+      "scene_id": "SC01",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Fourier.pdf",
+        "Schrodinger Equation Based ECG Signal Denoising"
+      ],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[1.c]",
+      "plane_id": "P03",
+      "scene_id": "SC01",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Schrodinger Equation Based ECG Signal Denoising"
+      ],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[2.a]",
+      "plane_id": "P04",
+      "scene_id": "SC02",
+      "evidence_classes": [
+        "B"
+      ],
+      "source_references": [],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "S1_prototype_only",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "prototype_only"
+    },
+    {
+      "figure_id": "[2.b]",
+      "plane_id": "P05",
+      "scene_id": "SC02",
+      "evidence_classes": [
+        "B"
+      ],
+      "source_references": [],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "S1_prototype_only",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "prototype_only"
+    },
+    {
+      "figure_id": "[2.c]",
+      "plane_id": "P06",
+      "scene_id": "SC02",
+      "evidence_classes": [
+        "B"
+      ],
+      "source_references": [],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "S1_prototype_only",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "prototype_only"
+    },
+    {
+      "figure_id": "[3.a]",
+      "plane_id": "P07",
+      "scene_id": "SC03",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Fourier.pdf"
+      ],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[3.b]",
+      "plane_id": "P08",
+      "scene_id": "SC03",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Fourier.pdf",
+        "Power quality assessment..."
+      ],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[3.c]",
+      "plane_id": "P09",
+      "scene_id": "SC03",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Barmherzig et al. (2020), Recovering Missing Data in Coherent Diffraction Imaging"
+      ],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[3.d]",
+      "plane_id": "P10",
+      "scene_id": "SC03",
+      "evidence_classes": [
+        "B"
+      ],
+      "source_references": [
+        "Fourier.pdf",
+        "Oppenheim & Schafer (1989), cited by Syllabus EE-410"
+      ],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[4.a]",
+      "plane_id": "P11",
+      "scene_id": "SC04",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[4.b]",
+      "plane_id": "P12",
+      "scene_id": "SC04",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Makowski & Victor (2021), DOI 10.1063/5.0043325"
+      ],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[4.c]",
+      "plane_id": "P13",
+      "scene_id": "SC04",
+      "evidence_classes": [
+        "B"
+      ],
+      "source_references": [],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[4.d]",
+      "plane_id": "P14",
+      "scene_id": "SC04",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Yakimov (2021), DOI 10.21122/2220-9506-2021-12-3-220-229"
+      ],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[5.a]",
+      "plane_id": "P15",
+      "scene_id": "SC05",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Karnik et al. (2021), DOI 10.1016/j.acha.2021.04.002",
+        "Marceca et al. (2024), DOI 10.1007/s00205-024-01979-9"
+      ],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[5.b]",
+      "plane_id": "P16",
+      "scene_id": "SC05",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Karnik et al. (2021), DOI 10.1016/j.acha.2021.04.002",
+        "Marceca et al. (2024), DOI 10.1007/s00205-024-01979-9"
+      ],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[5.c]",
+      "plane_id": "P17",
+      "scene_id": "SC05",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Karnik et al. (2021), DOI 10.1016/j.acha.2021.04.002"
+      ],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[6.a]",
+      "plane_id": "P18",
+      "scene_id": "SC06",
+      "evidence_classes": [
+        "C",
+        "B"
+      ],
+      "source_references": [
+        "Syllabus ee410-analisis-de-sistemas.pdf"
+      ],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[6.b]",
+      "plane_id": "P19",
+      "scene_id": "SC06",
+      "evidence_classes": [
+        "C"
+      ],
+      "source_references": [
+        "Syllabus ee410-analisis-de-sistemas.pdf"
+      ],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[6.c]",
+      "plane_id": "P20",
+      "scene_id": "SC06",
+      "evidence_classes": [
+        "C"
+      ],
+      "source_references": [
+        "Syllabus ee410-analisis-de-sistemas.pdf"
+      ],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[6.d]",
+      "plane_id": "P21",
+      "scene_id": "SC06",
+      "evidence_classes": [
+        "A",
+        "B"
+      ],
+      "source_references": [
+        "Terriche et al. (2022), DOI 10.1016/j.apenergy.2021.118151"
+      ],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[7.a]",
+      "plane_id": "P22",
+      "scene_id": "SC07",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Terriche et al. (2022), DOI 10.1016/j.apenergy.2021.118151"
+      ],
+      "source_locator": "[113–151, 821–826]",
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[7.b]",
+      "plane_id": "P23",
+      "scene_id": "SC07",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Makowski & Victor (2021), DOI 10.1063/5.0043325"
+      ],
+      "source_locator": "[82–103]",
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[7.c]",
+      "plane_id": "P24",
+      "scene_id": "SC07",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Egole Rikam et al. (2022), DOI 10.1016/j.ymssp.2021.108656"
+      ],
+      "source_locator": "[153–161, 350–383]",
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[7.d]",
+      "plane_id": "P25",
+      "scene_id": "SC07",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Dureck et al. (2025), DOI 10.1109/LSENS.2025.3637206"
+      ],
+      "source_locator": "[292–310, 804–805]",
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[7.e]",
+      "plane_id": "P26",
+      "scene_id": "SC07",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Łuczak (2021), DOI 10.3390/en14217190"
+      ],
+      "source_locator": "[110, 333–340, 819–820]",
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[8.a]",
+      "plane_id": "P27",
+      "scene_id": "SC08",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Gao et al. (2022), DOI 10.3389/fnhum.2022.815163"
+      ],
+      "source_locator": "[227–260, 419]",
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[8.b]",
+      "plane_id": "P28",
+      "scene_id": "SC08",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Qiu & Jettanasen (2026), DOI 10.3390/computation14020036"
+      ],
+      "source_locator": "[734–765]",
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[8.c]",
+      "plane_id": "P29",
+      "scene_id": "SC08",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Wang et al. (2026), DOI 10.1016/j.ymssp.2025.113600"
+      ],
+      "source_locator": "[262–272, 772–795]",
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[8.d]",
+      "plane_id": "P30",
+      "scene_id": "SC08",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Sakitis & Rowe (2024), BGRAPPA"
+      ],
+      "source_locator": "[656–713]",
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[8.e]",
+      "plane_id": "P31",
+      "scene_id": "SC08",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Gao et al. (2020), MIMO-SAR 0.1 THz"
+      ],
+      "source_locator": "[311–325, 809–811]",
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[8.f]",
+      "plane_id": "P32",
+      "scene_id": "SC08",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Ren et al. (2019), diffraction tomography"
+      ],
+      "source_locator": "[1–4, 224–226]",
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[8.g]",
+      "plane_id": "P33",
+      "scene_id": "SC08",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Barmherzig et al. (2020), coherent diffraction imaging"
+      ],
+      "source_locator": "[162–168, 384–394]",
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[8.h]",
+      "plane_id": "P34",
+      "scene_id": "SC08",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Wu & Li (2026), DOI 10.1016/j.optcom.2026.133503"
+      ],
+      "source_locator": "[395–409]",
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[9.a]",
+      "plane_id": "P35",
+      "scene_id": "SC09",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Farag et al. (2021), NLSE",
+        "Bai et al. (2023), Split-Step Fourier"
+      ],
+      "source_locator": "[543–564]",
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[9.b]",
+      "plane_id": "P36",
+      "scene_id": "SC09",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Gao, Mayfield & Luo (2023), DOI 10.1002/num.23006"
+      ],
+      "source_locator": "[508–533]",
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[9.c]",
+      "plane_id": "P37",
+      "scene_id": "SC09",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Cassier, Hazard & Joly (2021), Maxwell–Drude"
+      ],
+      "source_locator": "[181–212, 635–644]",
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[9.d]",
+      "plane_id": "P38",
+      "scene_id": "SC09",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Atanasova & Georgiev, von Neumann stability"
+      ],
+      "source_locator": "[12–13, 427–433]",
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[9.e]",
+      "plane_id": "P39",
+      "scene_id": "SC09",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [
+        "Chan, Cionca & Van De Ville, directed graph Hilbert transform"
+      ],
+      "source_locator": "[463–487]",
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[10.a]",
+      "plane_id": "P40",
+      "scene_id": "SC10",
+      "evidence_classes": [
+        "A"
+      ],
+      "source_references": [],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    },
+    {
+      "figure_id": "[10.b]",
+      "plane_id": "P41",
+      "scene_id": "SC10",
+      "evidence_classes": [
+        "A",
+        "B",
+        "C"
+      ],
+      "source_references": [],
+      "source_locator": null,
+      "source_verification_status": "pending_primary_source_audit",
+      "reproduction_status": "not_assessed",
+      "raw_data_status": "not_assessed",
+      "equation_convention_status": "pending",
+      "units_status": "pending",
+      "implementation_status": "not_started"
+    }
+  ]
+}

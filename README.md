@@ -2,50 +2,65 @@
 
 Scientific Computing · Engineering · Scientific Cinema
 
-DFT-STUDIO is a scientific-computing project with a multidomain architecture and a mixed intellectual-property strategy.
+## Canonical production
 
-## Initial implementation
+**Work:** *EL ESPECTRO Y EL PLANO COMPLEJO*  
+**Target:** 49:00 · six acts · ten scenes · 41 planes  
+**Master format:** 1920×1080 · 60 FPS · H.264 / yuv420p  
+**Screen language:** mathematical objects, equations, symbols, units, brief labels and figure references only. Narration is a separate audio track.
 
-The first software increment provides tested numerical primitives for the Discrete Fourier Transform (DFT), spectral estimation, finite-sequence Z-transform evaluation, and causal discrete-time LTI/FIR operations. It also includes synthetic experiments and draft Manim scenes.
+The canonical timeline is \`production/manifests/scene_manifest.json\`. Validate it with:
 
-The code is a computational foundation, not a reproduction of the cited application papers. Scientific conventions, application-specific algorithms, published parameters, datasets and claims remain subject to the research corpus and source register.
+    uv run python -m dft_studio.validation.scene_manifest
+    uv run pytest
 
-## Capabilities
+Render only the selected visual prototype and inspection frames:
+
+    uv sync --extra dev --extra cinema
+    uv run python production/manim/preview_prototypes.py --prototype fourier-epicycles --quality l
+
+A preview is not approval. Review the MP4, contact sheet and extracted frames before increasing render quality or implementing additional scenes.
+
+## Numerical foundation
 
 - DFT / inverse DFT with explicit normalization conventions.
-- DFT matrix and frequency-bin generation.
+- DFT matrix and frequency-bin construction.
 - Periodogram and Welch PSD with density or spectrum scaling.
 - Finite-support numerical evaluation of the bilateral Z-transform.
 - Causal LTI difference-equation filtering and rational frequency response.
 - Moving-average FIR coefficients, cascade response and unit-circle zeros.
-- Synthetic demonstrations of off-bin spectral leakage and FIR notch structures.
-- Four draft Manim scenes separated from numerical calculations.
+- Synthetic demonstrations of spectral leakage, moving-average notches and complex Fourier epicycles.
+- Tests for signed Fourier coefficients, truncation error and the finite-model Parseval identity.
 
-Zero-padding densifies the sampled frequency grid; it does not extend observation time or create physical resolving power. Synthetic demonstrations are labelled S1 and are not measurements or paper reproductions.
+Zero-padding densifies the sampled frequency grid; it does not extend observation time or create physical resolving power. Synthetic geometry and signals are labelled S1, not measurements or paper reproductions.
+
+## Legacy material
+
+The former \`film_data.json\` (48 clips / 30 minutes), eight chapter wrappers and \`film_support.py\` are retained for provenance while the new production is built. They use a generic composition and are **not** the canonical 49-minute film. Do not render or present them as approved scenes.
+
+## Scientific evidence
+
+See:
+- \`docs/scientific/research-case-register.md\`
+- \`docs/scientific/mathematical-conventions.md\`
+- \`docs/scientific/visual-production-audit.md\`
+- \`docs/scientific/implementation-status.md\`
+- \`production/manifests/figure_traceability.json\`
+
+The evidence classes [A]/[B]/[C] are separate from reproduction classes S1/R2. No R1 reproduction is claimed. Figure-level source locations, units, conventions, raw-data availability and reproduction status remain open until checked against each primary source.
 
 ## Environment
 
-Python 3.11+; project target Python 3.13. Use one project virtual environment.
+Python 3.13 is the project target; use the existing project environment.
 
     uv sync --extra dev
     uv run pytest
     uv run dft-studio --version
-    uv run dft-studio demo-spectral-leakage
-    uv run dft-studio demo-moving-average
 
 Manim is optional:
 
     uv sync --extra dev --extra cinema
-    uv run manim -pql production/manim/scenes/dft_orthogonality.py DFTOrthogonality
-
-The Manim scenes are prototypes and have not yet been rendered or visually validated.
-
-## Research and evidence
-
-See docs/scientific/research-case-register.md and docs/scientific/implementation-status.md. The research audit distinguishes S1 synthetic demonstrations from R2 reimplementations that require accessible data and verified conditions. No R1 reproduction is claimed.
-
-NotebookLM and Mendeley remain external research tools. No PDFs or raw research datasets are duplicated into this repository.
 
 ## Intellectual property
 
-This repository follows a mixed IP strategy. No blanket open-source license is granted. See IP_POLICY.md.
+This repository follows a mixed IP strategy. No blanket open-source license is granted. See \`IP_POLICY.md\`.

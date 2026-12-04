@@ -1,38 +1,49 @@
-# DFT-STUDIO — Visual Storyboard Pilot 01
+# DFT-STUDIO — Visual Pilot: complex Fourier epicycles
 
-**Prototype:** Fourier epicycles and truncation error  
-**Scene:** `FourierEpicyclesPilot`  
-**Evidence:** S1 — deterministic synthetic geometry; no experimental measurements  
-**Purpose:** validate the mathematical visual language, a scene-specific choreography and the inspection workflow before expanding the feature.
+**Prototype:** signed harmonics, progressive truncation and endpoint tracing  
+**Figures:** \`[2.a]\`, \`[2.b]\`, \`[2.c]\`  
+**Evidence:** S1 — deterministic synthetic complex Fourier polynomial  
+**Status:** prototype, not the complete four-minute scene
 
 ## Mathematical object
 
 \[
-c_k=\int_0^1 z(t)e^{-j2\pi kt}\,dt,
-\qquad
-z_K(t)=\sum_{k=-K}^{K}c_ke^{j2\pi kt}.
+z(t)=\sum_{k\in\{0,1,-2,4,6,11,19,26,32\}}c_ke^{j2\pi kt},
+\qquad 0\le t\le1.
 \]
 
-The visual uses a finite synthetic polynomial with active harmonics \(1,-2,4,6\). It therefore provides a controlled construction test. The full-order residual is numerical roundoff, not an empirical or universal convergence result.
+The coefficient set is synthetic and explicitly non-real. No conjugate symmetry is imposed. The normalized parameter makes the curve periodic with period one. The coefficient estimate uses 4096 equally spaced samples and harmonics from -32 through 32.
 
-## Revised visual direction
+## Screen language
 
-1. **Establish the plane:** title resolves; a restrained grid is drawn; the complex contour appears as a dim reference.
-2. **Build the first approximation:** show only the signed modes \(k=1\) and \(k=-2\), with separate rotating radii, vectors and endpoint. The endpoint leaves a persistent trace.
-3. **Expose truncation:** report the computed relative L² residual in a dedicated overlay zone, separate from the equation.
-4. **Add missing harmonics:** grow \(k=4\) and \(k=6\) continuously from zero amplitude while the viewer sees the orbit change.
-5. **Trace the full curve:** run the endpoint around one full period. Negative harmonics retain their opposite rotation.
-6. **Reveal depth briefly:** only after the planar proof, tilt the mathematical plane, hold briefly, and return to the frontal view. Typography remains camera-fixed.
-7. **Close the idea:** remove the construction and morph the title into a one-sentence mathematical conclusion.
+The frame contains only:
+- the complex-plane grid;
+- the target contour and its reconstructed contour;
+- rotating coefficient vectors and their radius circles;
+- the moving endpoint and its trace;
+- the defining Fourier equation;
+- the compact figure reference;
+- the truncation order \(K\) and computed \(\operatorname{RMSE}(K)\).
 
-## Composition rules
+There are no slide titles, subtitles, paragraphs, slogans or explanatory panels. Scientific explanation belongs to the independent narration track.
 
-- Main mathematical explanation is frontal/orthographic. No prolonged oblique camera that collapses the plane.
-- Title/subtitle occupy the upper safe zone; formula stays in the lower zone; status indicator is isolated in the upper-right zone.
-- Text remains fixed to the camera. Mathematical geometry moves in world coordinates.
-- Radii, arrows, accumulated endpoint and trace are independently visible.
-- The 3D tilt is a short reveal, not the default camera orientation.
+## Choreography
+
+1. \`[2.a]\`: show \(k=+1\) and \(k=-2\) as signed modes. Positive and negative angular velocities retain their respective directions.
+2. \`[2.b]\`: concatenate the vectors head-to-tail; the endpoint traces the partial contour.
+3. \`[2.c]\`: compare the reconstructions for \(K=1,3,9,32\), with the sampled RMSE and the Parseval prediction shown using the same coefficient normalization.
+4. The full finite polynomial closes after one normalized period. This is an exact property of this finite synthetic series, not a universal finite-term reconstruction claim.
+5. A short 3D camera reveal follows the planar demonstration; mathematical labels remain camera-fixed.
+
+## Numerical contract
+
+- \(c_k=N^{-1}\sum_{n=0}^{N-1}z[n]e^{-j2\pi kn/N}\), with \(N=4096\) samples.
+- \(z_K[n]=\sum_{|k|\le K}c_ke^{j2\pi kn/N}\).
+- \(\operatorname{RMSE}(K)=\sqrt{N^{-1}\sum_n|z[n]-z_K[n]|^2}\).
+- Parseval prediction: \(\sqrt{\sum_{|k|>K}|c_k|^2}\), over the estimated coefficient set.
+- The code compares direct sampled RMSE and Parseval within numerical tolerance.
+- The curve is S1; no field data, article benchmark or R2 reproduction is claimed.
 
 ## Acceptance
 
-Reject on overlap, cropping, loss of curve scale, detached endpoint, incorrect signed rotation, discontinuity in harmonic gain, or mismatch between computed and displayed residual. Preview video and sampled frames must be inspected before approving higher render quality.
+Reject overlap, clipping, detached endpoints, incorrect signed rotation, an RMSE/Parseval mismatch, a non-closing trace, or any explanatory prose appearing in the frame. A successful render is not visual approval; inspect the entire MP4 and critical frames.

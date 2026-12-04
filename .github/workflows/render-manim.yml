@@ -6,34 +6,33 @@ on:
     paths:
       - ".github/workflows/render-manim.yml"
       - "src/dft_studio/visualization/**"
+      - "src/dft_studio/validation/**"
+      - "production/manifests/**"
       - "production/manim/**"
       - "production/storyboard/**"
       - "docs/scientific/**"
   pull_request:
+    branches: ["main"]
     paths:
       - ".github/workflows/render-manim.yml"
       - "src/dft_studio/visualization/**"
+      - "src/dft_studio/validation/**"
+      - "production/manifests/**"
       - "production/manim/**"
       - "production/storyboard/**"
       - "docs/scientific/**"
   workflow_dispatch:
-    inputs:
-      render_full_film:
-        description: "Render all 48 clips only after the preview artifacts have been visually approved"
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: read
 
 concurrency:
-  group: dft-studio-visual-gate-${{ github.ref }}
+  group: dft-studio-visual-gate-\${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   validate-and-preview:
-    name: Numerical tests, catalogue validation and visual pilot
+    name: Numerical tests, 49-minute manifest and visual pilot
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -70,8 +69,8 @@ jobs:
       - name: Compile scene modules
         run: uv run python -m compileall -q src/dft_studio production/manim
 
-      - name: Validate the 48-clip catalogue without rendering the feature
-        run: uv run python production/manim/render_course.py --validate-only
+      - name: Validate the canonical 49-minute, 41-plane timeline
+        run: uv run python -m dft_studio.validation.scene_manifest
 
       - name: Render low-resolution prototype and inspection frames
         run: uv run python production/manim/preview_prototypes.py --prototype fourier-epicycles --quality l
@@ -79,62 +78,10 @@ jobs:
       - name: Upload prototype, extracted frames and contact sheet
         uses: actions/upload-artifact@v4
         with:
-          name: DFT-STUDIO-FOURIER-EPICYCLES-PREVIEW
+          name: DFT-STUDIO-EPICYCLES-49MIN-PREVIEW
           path: |
             outputs/DFT_STUDIO_VISUAL_PROTOTYPES/fourier-epicycles/*.mp4
             outputs/DFT_STUDIO_VISUAL_PROTOTYPES/fourier-epicycles/*.png
             outputs/DFT_STUDIO_VISUAL_PROTOTYPES/fourier-epicycles/frames/*.png
-          if-no-files-found: error
-          retention-days: 30
-
-  full-feature-render:
-    name: Optional 48-clip feature render
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.render_full_film }}
-    needs: validate-and-preview
-    runs-on: ubuntu-24.04
-    timeout-minutes: 360
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@v6
-        with:
-          enable-cache: true
-
-      - name: Install native render dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg pkg-config libcairo2-dev libpango1.0-dev \
-            dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
-
-      - name: Install locked project and Manim
-        run: uv sync --locked --extra dev --extra cinema
-
-      - name: Render all clips and assemble the 30-minute feature
-        run: uv run python production/manim/render_course.py
-
-      - name: Upload final feature, chapters and manifest
-        uses: actions/upload-artifact@v4
-        with:
-          name: DFT-STUDIO-30MIN-FEATURE-1080P60
-          path: |
-            outputs/DFT_STUDIO_30MIN/final/*.mp4
-            outputs/DFT_STUDIO_30MIN/chapters/*.mp4
-            outputs/DFT_STUDIO_30MIN/storyboard/*
-            outputs/DFT_STUDIO_30MIN/DELIVERY_MANIFEST.json
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload the 48 individual clips
-        uses: actions/upload-artifact@v4
-        with:
-          name: DFT-STUDIO-48-INDIVIDUAL-CLIPS-1080P60
-          path: outputs/DFT_STUDIO_30MIN/DFT_STUDIO_48_INDIVIDUAL_CLIPS_1080P60.zip
           if-no-files-found: error
           retention-days: 30
