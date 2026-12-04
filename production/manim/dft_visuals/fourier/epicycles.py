@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 import numpy as np
-from manim import Arrow, Circle, DOWN, Dot, LEFT, Text, VGroup
+from manim import DOWN, LEFT, Arrow, Circle, Dot, Text, VGroup
 
 from dft_visuals.geometry.complex_plane import complex_to_point
 
