@@ -49,16 +49,12 @@ class ZPlaneStability(Scene):
         inside_value = 0.72 + 0.20j
         outside_value = 1.12 + 0.25j
         inside = Dot(plane.n2p(inside_value), color=GREEN)
-        inside_label = MathTex(r"|p_1|\approx0.75<1").scale(0.68).next_to(
-            inside, DOWN, buff=0.16
-        )
+        inside_label = MathTex(r"|p_1|\approx0.75<1").scale(0.68).next_to(inside, DOWN, buff=0.16)
         self.play(FadeIn(inside), FadeIn(inside_label), run_time=2)
         self.wait(2)
 
         outside = Dot(plane.n2p(outside_value), color=RED)
-        outside_label = MathTex(r"|p_2|\approx1.15>1").scale(0.68).next_to(
-            outside, UP, buff=0.16
-        )
+        outside_label = MathTex(r"|p_2|\approx1.15>1").scale(0.68).next_to(outside, UP, buff=0.16)
         self.play(FadeIn(outside), FadeIn(outside_label), run_time=2)
         self.wait(2)
 
