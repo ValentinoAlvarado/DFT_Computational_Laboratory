@@ -1,11 +1,9 @@
-"""Dynamic epicycle chains for complex Fourier series."""
-
 from __future__ import annotations
 
 from collections.abc import Mapping
 
 import numpy as np
-from manim import Arrow, Circle, VGroup
+from manim import Arrow, Circle, DashedLine, Dot, VGroup
 
 from dft_visuals.geometry.complex_plane import complex_to_point
 
@@ -20,13 +18,11 @@ def build_epicycle_chain(
     center: tuple[float, float, float] = (0.0, 0.0, 0.0),
     low_order: int = 2,
     higher_gain: float = 1.0,
+    show_radii: bool = True,
+    show_vectors: bool = True,
+    show_endpoint_dots: bool = False,
 ) -> tuple[VGroup, np.ndarray]:
-    """Build one instantaneous chain and return its terminal point.
-
-    Harmonics with |k| > low_order are multiplied by higher_gain. This allows
-    a truncated Fourier reconstruction to grow continuously into the fuller
-    reconstruction while retaining the same rotating-vector construction.
-    """
+    """Build signed-frequency epicycles with independently switchable geometry."""
     if scale <= 0 or not np.isfinite(scale):
         raise ValueError("scale must be positive and finite.")
     if low_order < 0 or not 0.0 <= higher_gain <= 1.0:
@@ -50,21 +46,34 @@ def build_epicycle_chain(
         end = complex_to_point(accumulated, scale=scale, center=center)
         color = PALETTE[index % len(PALETTE)]
 
-        circle = Circle(
-            radius=radius,
-            color=color,
-            stroke_width=1.35,
-            stroke_opacity=0.48,
-        ).move_to(start)
-        arrow = Arrow(
-            start,
-            end,
-            buff=0,
-            color=color,
-            stroke_width=3.1,
-            max_tip_length_to_length_ratio=0.18,
-        )
-        chain.add(circle, arrow)
+        if show_radii:
+            chain.add(Circle(
+                radius=radius,
+                color=color,
+                stroke_width=1.5,
+                stroke_opacity=0.78,
+            ).move_to(start))
+        if show_vectors:
+            chain.add(Arrow(
+                start, end, buff=0, color=color, stroke_width=4.0,
+                max_tip_length_to_length_ratio=0.20,
+            ))
+        if show_endpoint_dots:
+            chain.add(Dot(end, radius=0.035, color=color))
 
     endpoint = complex_to_point(accumulated, scale=scale, center=center)
     return chain, endpoint
+
+
+def build_harmonic_legend(coefficients: Mapping[int, complex]) -> VGroup:
+    """Return a compact legend sorted in the exact order of the epicycle chain."""
+    from manim import Text
+
+    legend = VGroup()
+    ordered = sorted(coefficients.items(), key=lambda item: (abs(item[0]), item[0]))
+    for index, (harmonic, coefficient) in enumerate(ordered):
+        color = PALETTE[index % len(PALETTE)]
+        label = Text(f"k={harmonic:+d}   |cₖ|={abs(coefficient):.2f}", font_size=17, color=color)
+        legend.add(label)
+    legend.arrange(DOWN, aligned_edge=LEFT, buff=0.12)
+    return legend
