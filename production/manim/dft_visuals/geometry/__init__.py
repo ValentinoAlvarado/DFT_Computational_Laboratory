@@ -1,0 +1,1 @@
+"""Geometric coordinate helpers."""
