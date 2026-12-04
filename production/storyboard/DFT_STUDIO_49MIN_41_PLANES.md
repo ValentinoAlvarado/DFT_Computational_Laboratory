@@ -74,6 +74,45 @@ La Transformada de Fourier, la DFT, la Transformada Z y sus extensiones hipercom
 | **P05** | `01:20` | `[2.b]` | Cadena articulada de epiciclos: circunferencias concéntricas de radio $|c_k|$ ordenadas decrecientemente ($k=0, +1, -1, +2, -2, \dots$) encadenadas cabeza-cola. El extremo final traza una curva cerrada continua $z(t)\in\mathbb{C}$ (contorno asimétrico de sección aerodinámica/letra). | *Tracking* dinámico siguiendo la punta trazadora con *zoom* adaptativo mientras la estela luminosa cierra el lazo en $t=T_0$. | *Zoom-out* revelando simultáneamente $K=1, 3, 9, 32$ epiciclos en paralelo. |
 | **P06** | `01:20` | `[2.c]` | Reconstrucción armónica progresiva: $K=1$ (elipse), $K=3$, $K=9$, $K=32$ superpuestas al contorno objetivo $z[n]$ ($N=256$). Panel inferior en tiempo real grafica $\text{RMSE}(K)$ en escala logarítmica decayendo conforme $\sum_{|k|>K}|c_k|^2 \to 0$. | *Split-screen* horizontal: plano $\mathbb{C}$ arriba ($70\%$), curva $\text{RMSE}(K)$ abajo ($30\%$). | El contorno continuo se muestrea en $N$ puntos discretos equiespaciados. |
 
+#### Sub-secuencia de álgebra lineal integrada en P05–P06 (sin ampliar la duración de la escena)
+
+La cadena de epiciclos debe derivarse visualmente de una estructura de coordenadas, no aparecer como una colección de flechas sin relación:
+
+1. **Vector de coeficientes.** Mostrar y recorrer la columna
+   \[
+   \mathbf c=[c_{-K},\ldots,c_{-1},c_0,c_1,\ldots,c_K]^T.
+   \]
+   Cada entrada se selecciona, amplía y vincula con su índice armónico y su vector rotatorio.
+
+2. **Vector de funciones base.** Construir
+   \[
+   \boldsymbol\phi(t)=
+   [e^{-jK\omega_0t},\ldots,e^{-j\omega_0t},1,
+   e^{j\omega_0t},\ldots,e^{jK\omega_0t}]^T.
+   \]
+   Se activa una función base a la vez y se muestra cómo el coeficiente correspondiente pondera su fasor.
+
+3. **Operador de síntesis.** Ejecutar la combinación
+   \[
+   z_K(t)=\boldsymbol\phi(t)^T\mathbf c
+   =\sum_{k=-K}^{K}c_ke^{jk\omega_0t}.
+   \]
+   La transposición es ordinaria, no conjugada: la síntesis suma los productos escalares tal como aparecen en la serie. Cada término se incorpora a la cadena cabeza-cola y el extremo es la suma.
+
+4. **Linealidad.** Usar dos vectores de coeficientes con identidades cromáticas estables y comprobar
+   \[
+   S(a\mathbf c_1+b\mathbf c_2)
+   =aS(\mathbf c_1)+bS(\mathbf c_2).
+   \]
+   Deben verse las dos salidas, sus escalados y la suma final; el residual entre ambos lados se calcula numéricamente y se representa como cero dentro de tolerancia.
+
+5. **Matriz de síntesis.** Construir la matriz rectangular
+   \[
+   \Phi_{n,k}=e^{jk\omega_0t_n},\qquad \mathbf z=\mathbf\Phi\mathbf c.
+   \]
+   Las columnas corresponden a armónicos y las filas a instantes. Se ilumina una fila, se calculan sus productos con las coordenadas de \(\mathbf c\) y se forma la muestra \(z[n]\); después se recorren las filas para construir el vector \(\mathbf z\).
+
+La cámara debe enlazar la entrada seleccionada de \(\mathbf c\), su función base, su vector y la celda de la columna correspondiente en \(\mathbf\Phi\).
 * **Locución:** *"Cada coeficiente complejo define una circunferencia y una velocidad angular. Los índices positivos giran en sentido antihorario; los negativos, en sentido horario. Encadenados en serie, estos epiciclos reconstruyen cualquier contorno cerrado mientras el error cuadrático medio colapsa al ritmo dictado por Parseval."*
 
 ---
@@ -95,6 +134,31 @@ La Transformada de Fourier, la DFT, la Transformada Z y sus extensiones hipercom
 | **P09** | `01:30` | `[3.c]` | Matriz de Vandermonde-Fourier $\mathbf{F}_8$ codificada por mapa de fase HSV ($\arg W_8^{kn} \in [-\pi,\pi]$); producto $\mathbf{F}_8^H \mathbf{F}_8$ colapsando a $8\mathbf{I}_8$ (diagonal brillante, ceros fuera). Barra de energía lateral verifica $\|\mathbf{x}\|_2^2 = \frac{1}{N}\|\mathbf{X}\|_2^2$. | *Pan* horizontal de $\mathbf{F}_8$ hacia $\mathbf{F}_8^H \mathbf{F}_8 = 8\mathbf{I}_8$. | Las columnas de $\mathbf{F}_8$ se enrollan en un toro discreto para convolución. |
 | **P10** | `01:30` | `[3.d]` | Convolución circular sobre un toro discreto de $N=8$ nodos ($N < N_1+N_2-1$) mostrando el *wraparound aliasing* en los bordes, frente a la extensión con ceros a $N \ge N_1+N_2-1$ donde las colas no se solapan. | Vista isométrica 3D del toro desdoblándose en una cinta lineal al añadir ceros. | La matriz $\mathbf{F}_8$ se permuta por paridad (pares/impares) para la FFT. |
 
+#### Operación matricial, ortogonalidad y normalización integradas en P08–P09
+
+- **Ortogonalidad y proyección (P08).** La suma de raíces de unidad se acompaña de la demostración de producto interno entre columnas: si \(m\neq n\), la suma de fasores cierra el polígono y el producto cruzado vale cero; si \(m=n\), la suma vale \(N\). La proyección sobre una columna distinta desaparece; la proyección sobre sí misma conserva su norma.
+
+- **Matriz DFT (P09).** La convención de análisis se define sin ambigüedad:
+  \[
+  F_{k,n}=e^{-j2\pi kn/N},\qquad \mathbf X=\mathbf F\mathbf x.
+  \]
+  La cámara selecciona una fila \(k\), multiplica cada entrada por la muestra correspondiente y acumula el producto interno para obtener \(X[k]\). Recorre las filas para formar \(\mathbf X\).
+
+- **Inversa y ortogonalidad matricial.** Se ejecuta
+  \[
+  \mathbf x=\frac{1}{N}\mathbf F^H\mathbf X,\qquad
+  \mathbf F^H\mathbf F=N\mathbf I.
+  \]
+  La identidad \(N\mathbf I\) debe emerger del producto de matrices; diagonal y términos fuera de diagonal tienen tratamientos geométricos diferentes.
+
+- **Convención unitaria separada.** En una toma distinta se define
+  \[
+  \mathbf U=\frac{1}{\sqrt N}\mathbf F,\qquad
+  \mathbf U^H\mathbf U=\mathbf I.
+  \]
+  No se mezclan las ecuaciones de la DFT no normalizada con las de la matriz unitaria. Parseval se muestra con la normalización correspondiente a cada convención.
+
+- **Conexión de bases.** El espectador debe reconocer que las raíces de unidad de P08 son las fases de los elementos de \(\mathbf F\) en P09; la matriz no es una decoración, sino el operador que calcula las coordenadas espectrales.
 * **Locución:** *"Muestrear el tiempo vuelve periódico al espectro; muestrear el espectro en $N$ raíces de la unidad convierte la transformada en una matriz unitaria que conserva la energía. Pero su álgebra vive sobre un círculo: sin relleno de ceros hasta $N_1 + N_2 - 1$, la convolución rápida se muerde la cola."*
 
 ---
