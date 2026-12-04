@@ -21,7 +21,11 @@ from manim import (
     linear,
 )
 
-from dft_studio.visualization.fourier_drawing import FourierContour, fit_fourier_contour
+from dft_studio.visualization.fourier_drawing import (
+    ContourPath,
+    FourierContour,
+    fit_fourier_contour,
+)
 from dft_studio.visualization.reference_portrait import build_reference_portrait
 
 BG = "#07111D"
@@ -49,9 +53,51 @@ def _reference_curve(
 ) -> VMobject:
     parameters = np.linspace(0.0, 1.0, count, endpoint=not model.closed)
     values = np.asarray(model.evaluate(parameters, order=order), dtype=np.complex128)
-    points = np.asarray([
-        _scene_point(complex(value), PORTRAIT_OFFSET, PORTRAIT_SCALE) for value in values
-    ])
+    if model.closed:
+        values = np.concatenate([values, values[:1]])
+    points = np.asarray(
+        [
+            _scene_point(complex(value), PORTRAIT_OFFSET, PORTRAIT_SCALE)
+            for value in values
+        ]
+    )
+    curve = VMobject()
+    curve.set_points_as_corners(points)
+    return curve
+
+
+def _partial_model_curve(
+    model: FourierContour, parameter: float, order: int, *, sample_density: int = 768
+) -> VMobject:
+    """Keep the entire already-traced Fourier path visible as the endpoint advances."""
+    curve = VMobject()
+    if parameter <= 1e-5:
+        return curve
+    count = max(2, int(sample_density * parameter) + 1)
+    parameters = np.linspace(0.0, parameter, count)
+    values = np.asarray(model.evaluate(parameters, order=order), dtype=np.complex128)
+    points = np.asarray(
+        [
+            _scene_point(complex(value), PORTRAIT_OFFSET, PORTRAIT_SCALE)
+            for value in values
+        ]
+    )
+    curve.set_points_as_corners(points)
+    curve.set_stroke(color=model.color, width=2.8, opacity=0.96)
+    return curve
+
+
+def _target_curve(path: ContourPath) -> VMobject:
+    """Return the original authored/vectorized target, not the Fourier approximation."""
+    values = path.points
+    if path.closed:
+        values = np.vstack([values, values[0]])
+    points = np.asarray(
+        [
+            _scene_point(complex(float(x), float(y)), PORTRAIT_OFFSET, PORTRAIT_SCALE)
+            for x, y in values
+        ]
+    )
     curve = VMobject()
     curve.set_points_as_corners(points)
     return curve
@@ -200,7 +246,20 @@ class FourierPortraitDrawingPilot(MovingCameraScene):
                 font_size=9, color=GOLD,
             ).move_to([3.65, -2.67, 0])
         )
-        self.add(endpoint, trail, chain, active_label, frequency_label, harmonic_label)
+        progressive_curve = always_redraw(
+            lambda: _partial_model_curve(
+                active_model, phase.get_value(), int(order.get_value())
+            )
+        )
+        self.add(
+            endpoint,
+            trail,
+            chain,
+            active_label,
+            frequency_label,
+            harmonic_label,
+            progressive_curve,
+        )
 
         self.play(
             phase.animate.set_value(0.46), order.animate.set_value(9.0),
@@ -218,7 +277,9 @@ class FourierPortraitDrawingPilot(MovingCameraScene):
             run_time=2.1, rate_func=linear,
         )
         self.add(_reference_curve(active_model, order=MAX_ORDER))
-        self.remove(endpoint, trail, chain, frequency_label, harmonic_label)
+        self.remove(
+            endpoint, trail, chain, frequency_label, harmonic_label, progressive_curve
+        )
 
         for index, model in enumerate(models[1:], start=2):
             active_model = model
@@ -250,18 +311,27 @@ class FourierPortraitDrawingPilot(MovingCameraScene):
                     font_size=9, color=GOLD,
                 ).move_to([3.65, -2.67, 0])
             )
-            self.add(endpoint, trail, chain, active_label, harmonic_label)
+            progressive_curve = always_redraw(
+                lambda m=model: _partial_model_curve(
+                    m, phase.get_value(), int(order.get_value())
+                )
+            )
+            self.add(
+                endpoint, trail, chain, active_label, harmonic_label, progressive_curve
+            )
             self.play(
                 phase.animate.set_value(1.0), order.animate.set_value(float(MAX_ORDER)),
                 run_time=0.68, rate_func=linear,
             )
             self.add(_reference_curve(model, order=MAX_ORDER))
-            self.remove(endpoint, trail, chain, active_label, harmonic_label)
+            self.remove(
+                endpoint, trail, chain, active_label, harmonic_label, progressive_curve
+            )
 
         comparison = VGroup()
-        for model in models:
-            target = _reference_curve(model, count=900)
-            target.set_stroke(color=GOLD, width=0.8, opacity=0.28)
+        for path in paths:
+            target = _target_curve(path)
+            target.set_stroke(color=GOLD, width=0.9, opacity=0.66)
             comparison.add(target)
         self.play(FadeIn(comparison), run_time=0.9, rate_func=linear)
 
