@@ -178,9 +178,7 @@ def contour_error_metrics(
     if include_model_diagnostics:
         full = np.asarray(model.evaluate(parameters), dtype=np.complex128)
         higher = fit_fourier_contour(path, sample_count=model.sample_count * 2)
-        sensitivity = np.asarray(
-            higher.evaluate(parameters, order=order), dtype=np.complex128
-        )
+        sensitivity = np.asarray(higher.evaluate(parameters, order=order), dtype=np.complex128)
         full_error = np.abs(reference - full)
         delta = np.abs(sensitivity - reconstructed)
         full_rmse = float(np.sqrt(np.mean(full_error**2)))
