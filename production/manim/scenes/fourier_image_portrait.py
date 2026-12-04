@@ -29,7 +29,6 @@ from dft_studio.visualization.fourier_image import (
     build_fourier_trace,
     evaluate_fourier,
     load_svg_contours,
-    order_error_metrics,
 )
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -96,11 +95,24 @@ def category_order(traces: list[FourierTrace]) -> list[str]:
     return [name for name in order if any(item.category == name for item in traces)]
 
 
-def make_endpoint(trace: FourierTrace, tracker: ValueTracker) -> Dot:
+def active_coefficients(trace: FourierTrace, order: int) -> dict[int, complex]:
+    return {
+        harmonic: coefficient
+        for harmonic, coefficient in trace.coefficients.items()
+        if abs(harmonic) <= order
+    }
+
+
+def make_endpoint(
+    trace: FourierTrace,
+    tracker: ValueTracker,
+    order_tracker: ValueTracker,
+) -> Dot:
     marker = Dot(point(complex(evaluate_fourier(trace.coefficients, 0.0))), radius=0.045, color=ACTIVE)
 
     def move(mobject: Dot) -> None:
-        value = complex(evaluate_fourier(trace.coefficients, tracker.get_value()))
+        coefficients = active_coefficients(trace, int(order_tracker.get_value()))
+        value = complex(evaluate_fourier(coefficients, tracker.get_value()))
         mobject.move_to(point(value))
 
     marker.add_updater(move)
@@ -130,28 +142,39 @@ class FourierPortraitMainCamera(MovingCameraScene):
             selected = [item for item in traces if item.category == category]
             trackers: list[ValueTracker] = []
             markers: list[Dot] = []
-            paths: list[TracedPath] = []
+            order_tracker = ValueTracker(0.0)
             for trace in selected:
                 tracker = ValueTracker(0.0)
-                marker = make_endpoint(trace, tracker)
-                color = trace.color
-                trail = TracedPath(
-                    marker.get_center,
-                    stroke_color=color,
-                    stroke_width=2.7 if category == "silhouette" else 2.2,
-                    stroke_opacity=[0.12, 0.98],
-                )
+                marker = make_endpoint(trace, tracker, order_tracker)
                 trackers.append(tracker)
                 markers.append(marker)
-                paths.append(trail)
-                self.add(marker, trail)
+                self.add(marker)
             label = Text(
                 f"{category.upper()}  /  {len(selected):02d} INDEPENDENT TRACES",
                 font_size=15,
                 color="#93A9BC",
             ).to_corner(np.array([-1.0, 1.0, 0.0]), buff=0.28)
             self.add(label)
-            animations = [tracker.animate.set_value(trace.draw_end) for tracker, trace in zip(trackers, selected, strict=True)]
+            # Increase the shared truncation order before leaving a trail.
+            self.play(
+                order_tracker.animate.set_value(MAX_HARMONIC),
+                run_time=0.9,
+                rate_func=linear,
+            )
+            trails = [
+                TracedPath(
+                    marker.get_center,
+                    stroke_color=trace.color,
+                    stroke_width=2.7 if category == "silhouette" else 2.2,
+                    stroke_opacity=[0.12, 0.98],
+                )
+                for marker, trace in zip(markers, selected, strict=True)
+            ]
+            self.add(*trails)
+            animations = [
+                tracker.animate.set_value(trace.draw_end)
+                for tracker, trace in zip(trackers, selected, strict=True)
+            ]
             if category == "detail":
                 animations.append(
                     self.camera.frame.animate.set(width=8.5).move_to([0.0, 0.65, 0.0])
@@ -160,7 +183,11 @@ class FourierPortraitMainCamera(MovingCameraScene):
                 animations.append(
                     self.camera.frame.animate.set(width=7.4).move_to([0.0, 0.05, 0.0])
                 )
-            self.play(*animations, run_time=stage_times[category], rate_func=linear)
+            self.play(
+                *animations,
+                run_time=stage_times[category] - 0.9,
+                rate_func=linear,
+            )
             self.remove(*markers, label)
             for marker in markers:
                 marker.clear_updaters()
