@@ -1,0 +1,12 @@
+shot,start_s,end_s,camera_setup,mathematical_motivation
+01_establishing,0,6,top-down orthographic wide,closed complex contour and normalized parameter
+02_coefficient,6,11,dolly-in to Argand coefficient,identify one complex coefficient
+03_polar_macro,11,15,macro zoom on radius and argument,modulus and initial phase
+04_signed_rotation,15,21,synchronized dual view,positive and negative angular velocity
+05_hermitian_check,21,27,head-to-tail close-up,conjugate-pair cancellation for a real signal
+06_head_to_tail,27,34,tracking dolly along vector chain,successive vector sum and endpoint
+07_four_view,34,44,synchronized four-panel,signal vectors contour and truncation error
+08_panel_takeovers,44,54,dolly-in A to B to C to D,each synchronized view becomes full-frame
+09_oblique_3d,54,60,controlled oblique orbit,geometric contour and spectral stems in separate depth planes
+10_error_parseval,60,66,top-down error-curve framing,RMSE as omitted coefficient energy
+11_synthesis,66,72,wide final split composition,contour and spectrum shown together
