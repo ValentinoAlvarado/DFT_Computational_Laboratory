@@ -1,5 +1,4 @@
 from film_support import render_clip
-
 from manim import ThreeDScene
 
 

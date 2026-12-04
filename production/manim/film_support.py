@@ -5,24 +5,24 @@ from pathlib import Path
 
 import numpy as np
 from manim import (
+    Arrow,
+    Axes,
     BLUE,
     BLUE_D,
     BLUE_E,
-    DEGREES,
-    DOWN,
-    GREEN,
-    PURPLE,
-    RED,
-    YELLOW,
-    Arrow,
-    Axes,
     Circle,
     ComplexPlane,
+    DEGREES,
     Dot,
+    DOWN,
     FadeIn,
     FadeOut,
+    GREEN,
+    interpolate_color,
     Line,
     MathTex,
+    PURPLE,
+    RED,
     RoundedRectangle,
     Scene,
     Square,
@@ -31,7 +31,7 @@ from manim import (
     ThreeDAxes,
     VGroup,
     Write,
-    interpolate_color,
+    YELLOW,
 )
 
 
