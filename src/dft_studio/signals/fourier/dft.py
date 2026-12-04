@@ -19,9 +19,7 @@ def _validate_axis_array(values: ArrayLike, axis: int) -> NDArray[np.generic]:
     return array
 
 
-def dft(
-    signal: ArrayLike, *, axis: int = -1, norm: Norm = "backward"
-) -> NDArray[np.complex128]:
+def dft(signal: ArrayLike, *, axis: int = -1, norm: Norm = "backward") -> NDArray[np.complex128]:
     """Compute an N-point DFT; the default forward transform is unscaled."""
     array = _validate_axis_array(signal, axis)
     if norm not in {"backward", "ortho", "forward"}:

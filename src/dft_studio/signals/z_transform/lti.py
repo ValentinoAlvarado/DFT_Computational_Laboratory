@@ -83,7 +83,7 @@ def difference_equation_filter(
         raise ValueError("denominator[0] must be nonzero")
     output = np.zeros(values.size, dtype=np.complex128)
     for n in range(values.size):
-        feedforward = sum(b[k] * values[n-k] for k in range(min(n, b.size-1)+1))
-        feedback = sum(a[k] * output[n-k] for k in range(1, min(n, a.size-1)+1))
+        feedforward = sum(b[k] * values[n - k] for k in range(min(n, b.size - 1) + 1))
+        feedback = sum(a[k] * output[n - k] for k in range(1, min(n, a.size - 1) + 1))
         output[n] = (feedforward - feedback) / a[0]
     return output

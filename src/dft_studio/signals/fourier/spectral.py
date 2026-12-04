@@ -1,4 +1,5 @@
 """Periodogram and Welch PSD estimators with explicit physical scaling."""
+
 from __future__ import annotations
 
 from typing import Literal

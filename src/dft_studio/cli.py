@@ -53,11 +53,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
 
         result = run_moving_average_cascade_experiment()
-        print(json.dumps({
-            "evidence": "S1 - synthetic FIR demonstration",
-            "stage_lengths": result.stage_lengths,
-            "coefficient_count": int(result.coefficients.size),
-            "unit_circle_zero_count": int(result.unit_circle_zeros.size),
-            "note": "Generic moving-average cascade; not the full naval THD estimator.",
-        }, indent=2))
+        print(
+            json.dumps(
+                {
+                    "evidence": "S1 - synthetic FIR demonstration",
+                    "stage_lengths": result.stage_lengths,
+                    "coefficient_count": int(result.coefficients.size),
+                    "unit_circle_zero_count": int(result.unit_circle_zeros.size),
+                    "note": "Generic moving-average cascade; not the full naval THD estimator.",
+                },
+                indent=2,
+            )
+        )
     return 0
