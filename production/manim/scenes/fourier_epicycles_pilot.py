@@ -80,13 +80,12 @@ def _figure_label(figure: str) -> MathTex:
 
 def _mode_label(order: int) -> MathTex:
     labels = {
-        1: r"k=0,\,+1",
+        1: r"k\in\{0,+1\}",
         3: r"k=-2",
-        9: r"k=+4,\,+6",
-        32: r"k=+11,\,+19,\,+26,\,+32",
+        9: r"k\in\{+4,+6\}",
+        32: r"k\in\{+11,+19,+26,+32\}",
     }
-    scale = 0.34 if order == 32 else 0.41
-    label = MathTex(labels[order], color="#AFC5D9").scale(scale)
+    label = MathTex(labels[order], color="#AFC5D9").scale(0.39)
     label.next_to(_figure_label("[2.a]"), direction=DOWN, buff=0.16)
     label.align_to(_figure_label("[2.a]"), LEFT)
     return label
@@ -331,14 +330,28 @@ class FourierEpicyclesPilot(ThreeDScene):
             (32, "[2.c]", 5.0, 5.6),
         )
         for order, figure, end_parameter, duration in stages:
+            next_figure = _figure_label(figure)
+            next_mode = _mode_label(order)
+            next_metric = _metric_label(order, metrics[order])
+
             self.play(
+                FadeOut(figure_label),
+                FadeOut(mode_label),
+                FadeOut(metric),
                 order_tracker.animate.set_value(float(order)),
-                Transform(figure_label, _figure_label(figure)),
-                Transform(mode_label, _mode_label(order)),
-                Transform(metric, _metric_label(order, metrics[order])),
-                run_time=1.0,
+                run_time=0.32,
                 rate_func=smooth,
             )
+            self.add_fixed_in_frame_mobjects(next_figure, next_mode, next_metric)
+            self.play(
+                FadeIn(next_figure),
+                FadeIn(next_mode),
+                FadeIn(next_metric),
+                run_time=0.42,
+                rate_func=smooth,
+            )
+            figure_label, mode_label, metric = next_figure, next_mode, next_metric
+
             self.play(
                 parameter.animate.set_value(end_parameter),
                 pulse.animate.increment_value(1.0),
