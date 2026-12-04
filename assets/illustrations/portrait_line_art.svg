@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="760" viewBox="0 0 720 760">
+  <title>DFT-STUDIO original line portrait reference</title>
+  <desc>Original high-contrast editorial portrait. Every feature is a separate open or closed path.</desc>
+  <g fill="none" stroke="#F2F5F7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path id="hair-silhouette" data-category="silhouette" stroke="#F2F5F7" d="M 174 309 C 151 236 165 145 225 94 C 274 52 363 39 430 66 C 505 96 547 162 550 249 C 553 309 534 371 511 421 C 501 350 475 294 434 251 C 389 292 320 307 261 284 C 237 320 211 363 190 410 C 177 378 169 344 174 309 Z"/>
+    <path id="face-contour" data-category="silhouette" stroke="#F2F5F7" d="M 211 265 C 215 218 248 178 291 157 C 338 133 404 139 450 170 C 493 199 515 246 512 313 C 509 393 485 470 432 519 C 397 552 351 569 308 550 C 250 525 218 475 204 408 C 193 355 197 309 211 265 Z"/>
+    <path id="left-ear" data-category="silhouette" stroke="#F2F5F7" d="M 210 322 C 180 302 153 311 151 345 C 148 383 169 416 201 421"/>
+    <path id="right-ear" data-category="silhouette" stroke="#F2F5F7" d="M 508 318 C 540 300 565 317 564 351 C 563 386 544 412 511 421"/>
+    <path id="left-ear-fold" data-category="detail" stroke="#79D8E8" stroke-width="4" d="M 184 348 C 170 344 171 375 192 388"/>
+    <path id="right-ear-fold" data-category="detail" stroke="#79D8E8" stroke-width="4" d="M 535 348 C 548 347 548 374 527 390"/>
+    <path id="hairline" data-category="detail" stroke="#E9C77B" stroke-width="5" d="M 213 260 C 240 219 254 185 263 157 C 305 187 366 190 411 169 C 425 190 444 213 477 235"/>
+    <path id="left-eyebrow" data-category="feature" stroke="#E9C77B" stroke-width="7" d="M 239 321 C 260 302 289 299 312 315"/>
+    <path id="right-eyebrow" data-category="feature" stroke="#E9C77B" stroke-width="7" d="M 390 315 C 415 299 447 301 468 322"/>
+    <path id="left-eye" data-category="feature" stroke="#55CDE0" stroke-width="5" d="M 235 352 C 254 331 289 330 311 351 C 293 373 254 376 235 352 Z"/>
+    <path id="right-eye" data-category="feature" stroke="#55CDE0" stroke-width="5" d="M 393 351 C 415 330 450 332 469 353 C 449 374 411 374 393 351 Z"/>
+    <path id="left-iris" data-category="feature" stroke="#55CDE0" stroke-width="5" d="M 271 340 C 283 340 291 350 290 361 C 289 371 280 377 270 374 C 261 371 257 361 260 351 C 262 345 266 342 271 340 Z"/>
+    <path id="right-iris" data-category="feature" stroke="#55CDE0" stroke-width="5" d="M 429 340 C 440 341 447 351 445 362 C 443 372 434 377 424 374 C 414 371 410 360 414 351 C 417 344 422 341 429 340 Z"/>
+    <path id="left-pupil" data-category="feature" stroke="#55CDE0" stroke-width="5" d="M 272 349 C 278 349 282 355 281 362 C 280 368 275 371 270 368 C 265 365 265 356 269 351 Z"/>
+    <path id="right-pupil" data-category="feature" stroke="#55CDE0" stroke-width="5" d="M 428 349 C 434 349 438 355 437 362 C 436 368 431 371 426 368 C 421 365 421 356 425 351 Z"/>
+    <path id="nose-bridge" data-category="feature" stroke="#F0A56B" stroke-width="5" d="M 352 359 C 350 387 338 416 331 435 C 337 446 351 450 365 444"/>
+    <path id="nose-base" data-category="feature" stroke="#F0A56B" stroke-width="5" d="M 314 454 C 327 464 342 468 357 466 C 372 465 385 459 394 449"/>
+    <path id="mouth-upper" data-category="feature" stroke="#F18AA4" stroke-width="5" d="M 296 493 C 315 478 334 480 354 491 C 373 480 394 481 413 495"/>
+    <path id="mouth-lower" data-category="feature" stroke="#F18AA4" stroke-width="5" d="M 302 497 C 332 521 379 522 407 498"/>
+    <path id="neck-left" data-category="silhouette" stroke="#F2F5F7" d="M 274 528 C 271 578 258 610 229 635"/>
+    <path id="neck-right" data-category="silhouette" stroke="#F2F5F7" d="M 421 522 C 424 575 442 609 472 634"/>
+    <path id="shoulders" data-category="silhouette" stroke="#F2F5F7" d="M 230 635 C 267 604 309 595 354 595 C 404 595 447 608 488 638 C 527 666 547 699 556 730"/>
+    <path id="collar" data-category="detail" stroke="#79D8E8" stroke-width="5" d="M 273 617 C 301 649 329 665 357 666 C 387 666 414 648 443 616"/>
+  </g>
+</svg>
