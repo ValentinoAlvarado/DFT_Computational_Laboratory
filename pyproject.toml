@@ -36,3 +36,6 @@ exclude = [".venv", "build", "dist", "outputs", "data", "media"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"production/manim/film_support.py" = ["I001"]
