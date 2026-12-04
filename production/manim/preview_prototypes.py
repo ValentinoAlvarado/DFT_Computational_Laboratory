@@ -26,17 +26,20 @@ PROTOTYPES = {
     ),
 }
 CAMERA_CUTS = (
-    (0.25, "01_establishing"),
-    (6.25, "02_coefficient"),
-    (11.25, "03_polar_macro"),
-    (15.25, "04_signed_rotation"),
-    (21.25, "05_hermitian_check"),
-    (27.25, "06_head_to_tail"),
-    (34.25, "07_synchronized_four_view"),
-    (44.25, "08_panel_takeovers"),
-    (54.25, "09_oblique_3d"),
-    (60.25, "10_error_parseval"),
-    (66.25, "11_final_synthesis"),
+    (3.50, "01_establishing"),
+    (9.80, "02_coefficient"),
+    (13.50, "03_polar_macro"),
+    (19.00, "04_signed_rotation"),
+    (24.50, "05_hermitian_check"),
+    (31.50, "06_head_to_tail_tracking"),
+    (40.00, "07_synchronized_four_view"),
+    (46.65, "08A_takeover_signal"),
+    (48.85, "08B_takeover_vectors"),
+    (51.05, "08C_takeover_contour"),
+    (53.25, "08D_takeover_error"),
+    (58.80, "09_oblique_3d"),
+    (64.00, "10_error_parseval"),
+    (70.50, "11_final_synthesis"),
 )
 
 
@@ -155,7 +158,7 @@ def render_prototype(prototype: str, quality: str, fps: int) -> Path:
             [
                 "ffmpeg", "-hide_banner", "-y",
                 "-pattern_type", "glob", "-i", str(shots_dir / "shot_*.png"),
-                "-vf", "scale=480:-1,tile=4x3:padding=16:margin=16",
+                "-vf", "scale=480:-1,tile=4x4:padding=16:margin=16",
                 "-frames:v", "1", str(contact_sheet),
             ],
             env=env,

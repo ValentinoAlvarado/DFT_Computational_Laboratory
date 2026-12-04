@@ -208,7 +208,12 @@ class FourierEpicyclesFilm(ThreeDScene):
 
         # A: time-domain real and imaginary components with a shared playhead.
         ca = centers["A"]
-        frame_a = _panel_frame(ca, "A", "Signal in time", r"x(t),\,y(t)")
+        frame_a = _panel_frame(
+            ca,
+            "A",
+            "Signal in time",
+            r"\operatorname{Re}z(t),\,\operatorname{Im}z(t)",
+        )
         plot_a = (ca[0], ca[1] - 0.38, 0.0)
         xlim, ylim = (0.0, 1.0), (-1.8, 1.8)
         real_path = _path(
@@ -263,7 +268,14 @@ class FourierEpicyclesFilm(ThreeDScene):
                 ),
             )
         )
-        view_a = VGroup(frame_a, baseline, real_path, imag_path, playhead, signal_point)
+        axis_label_a = Text(
+            "t/T (normalized)  |  amplitude (a.u.)",
+            font_size=11,
+            color=MUTED,
+        ).move_to([ca[0], ca[1] - 1.34, 0.0])
+        view_a = VGroup(
+            frame_a, baseline, real_path, imag_path, playhead, signal_point, axis_label_a
+        )
 
         # B: signed vectors rebuilt continuously from the same phase and order.
         cb = centers["B"]
@@ -271,13 +283,18 @@ class FourierEpicyclesFilm(ThreeDScene):
         vector_chain = always_redraw(
             lambda: _head_tail(
                 phase.get_value(),
-                (cb[0] - 2.55, cb[1] - 0.50, 0.0),
-                1.48,
+                (cb[0] - 0.23, cb[1] - 0.22, 0.0),
+                0.90,
                 order.get_value(),
                 small=True,
             )
         )
-        view_b = VGroup(frame_b, vector_chain)
+        axis_label_b = Text(
+            "k (integer)  |  coefficient magnitude (a.u.)",
+            font_size=10,
+            color=MUTED,
+        ).move_to([cb[0], cb[1] - 1.34, 0.0])
+        view_b = VGroup(frame_b, vector_chain, axis_label_b)
 
         # C: the exact target remains dim; the active truncated curve morphs.
         cc = centers["C"]
@@ -308,7 +325,12 @@ class FourierEpicyclesFilm(ThreeDScene):
                 color=INK,
             )
         )
-        view_c = VGroup(frame_c, target, reconstruction, moving_endpoint)
+        legend_c = Text(
+            "target z(t)  |  reconstruction z_K(t)",
+            font_size=10,
+            color=MUTED,
+        ).move_to([cc[0], cc[1] - 1.34, 0.0])
+        view_c = VGroup(frame_c, target, reconstruction, moving_endpoint, legend_c)
 
         # D: numerical error follows the same continuously changing K.
         cd = centers["D"]
@@ -332,7 +354,12 @@ class FourierEpicyclesFilm(ThreeDScene):
                 color=INK,
             )
         )
-        view_d = VGroup(frame_d, error_path, error_samples, error_marker)
+        axis_label_d = Text(
+            "K (order)  |  RMSE (a.u.)",
+            font_size=11,
+            color=MUTED,
+        ).move_to([cd[0], cd[1] - 1.34, 0.0])
+        view_d = VGroup(frame_d, error_path, error_samples, error_marker, axis_label_d)
         return view_a, view_b, view_c, view_d
 
     def construct(self) -> None:
@@ -450,19 +477,41 @@ class FourierEpicyclesFilm(ThreeDScene):
                   FadeOut(phase_arc), FadeOut(polar_labels), run_time=0.6)
         self.move_camera(zoom=1.0, frame_center=ORIGIN, run_time=0.3)
         pair_phase = ValueTracker(0.0)
-        positive_circle = Circle(radius=1.1, color="#596A82").move_to([-3, 0, 0])
-        negative_circle = Circle(radius=1.1, color="#596A82").move_to([3, 0, 0])
+        orbit_radius = abs(REAL_SIGNAL_COEFFICIENTS[2]) * 3.45
+        positive_center = np.array([-3.0, 0.0, 0.0])
+        negative_center = np.array([3.0, 0.0, 0.0])
+        positive_circle = Circle(
+            radius=orbit_radius, color="#596A82", stroke_width=2.0
+        ).move_to(positive_center)
+        negative_circle = Circle(
+            radius=orbit_radius, color="#596A82", stroke_width=2.0
+        ).move_to(negative_center)
 
         def rotating_arrow(harmonic: int, center: np.ndarray, color: str) -> Arrow:
-            v = coefficient_vector(REAL_SIGNAL_COEFFICIENTS, harmonic, pair_phase.get_value())
-            return Arrow(center, center + np.array([v.real, v.imag, 0.0]) * 3.45,
-                         buff=0, color=color, stroke_width=5)
+            vector = coefficient_vector(
+                REAL_SIGNAL_COEFFICIENTS, harmonic, pair_phase.get_value()
+            )
+            tip = center + np.array([vector.real, vector.imag, 0.0]) * 3.45
+            return Arrow(
+                center, tip, buff=0, color=color, stroke_width=5,
+                max_tip_length_to_length_ratio=0.2,
+            )
 
-        positive_arrow = always_redraw(lambda: rotating_arrow(2, np.array([-3.0, 0, 0]), POSITIVE))
-        negative_arrow = always_redraw(lambda: rotating_arrow(-2, np.array([3.0, 0, 0]), NEGATIVE))
+        positive_arrow = always_redraw(
+            lambda: rotating_arrow(2, positive_center, POSITIVE)
+        )
+        negative_arrow = always_redraw(
+            lambda: rotating_arrow(-2, negative_center, NEGATIVE)
+        )
         pair_labels = VGroup(
-            MathTex(r"k=+2", color=POSITIVE).scale(0.65).move_to([-3, -1.62, 0]),
-            MathTex(r"k=-2", color=NEGATIVE).scale(0.65).move_to([3, -1.62, 0]),
+            MathTex(r"k=+2", color=POSITIVE).scale(0.65).move_to([-3, -1.30, 0]),
+            MathTex(r"k=-2", color=NEGATIVE).scale(0.65).move_to([3, -1.30, 0]),
+        )
+        angular_labels = VGroup(
+            MathTex(r"\omega_{+2}=+2\omega_0", color=POSITIVE).scale(0.42)
+            .move_to([-3.0, 1.38, 0]),
+            MathTex(r"\omega_{-2}=-2\omega_0", color=NEGATIVE).scale(0.42)
+            .move_to([3.0, 1.38, 0]),
         )
         caption = _caption(self, "04 / SIGNED ROTATION", r"\omega_k=k\omega_0")
         self.add(positive_arrow, negative_arrow)
@@ -471,9 +520,25 @@ class FourierEpicyclesFilm(ThreeDScene):
             Create(positive_circle),
             Create(negative_circle),
             FadeIn(pair_labels),
+            FadeIn(angular_labels),
             run_time=1.2,
         )
-        self.play(pair_phase.animate.set_value(0.75), run_time=3.4, rate_func=linear)
+        # The camera follows the positive and negative vector tips in sequence.
+        for harmonic, target_phase in (
+            (2, 0.20), (2, 0.40), (-2, 0.58), (-2, 0.75)
+        ):
+            center = positive_center if harmonic > 0 else negative_center
+            vector = coefficient_vector(
+                REAL_SIGNAL_COEFFICIENTS, harmonic, target_phase
+            )
+            target = center + np.array([vector.real, vector.imag, 0.0]) * 3.45
+            self.move_camera(
+                zoom=1.12,
+                frame_center=target,
+                run_time=0.85,
+                added_anims=[pair_phase.animate.set_value(target_phase)],
+                rate_func=linear,
+            )
         self.wait(0.5)
 
         # 05 / 00:21–00:27 — Hermitian pair: imaginary components cancel.
@@ -487,8 +552,8 @@ class FourierEpicyclesFilm(ThreeDScene):
             run_time=0.4,
         )
         pair_phase.set_value(0.75)
-        pair_origin = np.array([-1.0, -0.15, 0.0])
-        pair_scale = 3.6
+        pair_origin = np.array([-1.30, -0.15, 0.0])
+        pair_scale = 5.2
 
         def hermitian_geometry() -> VGroup:
             vp = coefficient_vector(REAL_SIGNAL_COEFFICIENTS, 2, pair_phase.get_value())
@@ -528,13 +593,17 @@ class FourierEpicyclesFilm(ThreeDScene):
                   FadeOut(hermitian_pair), run_time=0.4)
         self.move_camera(zoom=1.0, frame_center=ORIGIN, run_time=0.4)
         chain_phase = ValueTracker(0.0)
+        chain_origin = (-2.0, -0.15, 0.0)
+        chain_scale = 2.45
         chain = always_redraw(
-            lambda: _head_tail(chain_phase.get_value(), (-2.45, -0.35, 0), 2.05, 8.0)
+            lambda: _head_tail(
+                chain_phase.get_value(), chain_origin, chain_scale, 8.0
+            )
         )
 
         def chain_endpoint_position() -> np.ndarray:
-            return _point(complex_contour(np.asarray([chain_phase.get_value()]))[0],
-                          2.05, (-2.45, -0.35, 0))
+            value = complex_contour(np.asarray([chain_phase.get_value()]))[0]
+            return _point(value, chain_scale, chain_origin)
 
         chain_endpoint = always_redraw(
             lambda: Dot(chain_endpoint_position(), radius=0.085, color=INK)
@@ -542,9 +611,9 @@ class FourierEpicyclesFilm(ThreeDScene):
         chain_trace = TracedPath(
             lambda: chain_endpoint.get_center(),
             stroke_color=GOLD,
-            stroke_width=3.8,
+            stroke_width=4.0,
             dissipating_time=2.3,
-            stroke_opacity=[0.0, 0.92],
+            stroke_opacity=[0.0, 0.96],
         )
         caption = _caption(
             self,
@@ -553,9 +622,21 @@ class FourierEpicyclesFilm(ThreeDScene):
         )
         self.add(chain, chain_endpoint, chain_trace)
         self.play(FadeIn(caption), run_time=0.5)
-        self.play(chain_phase.animate.set_value(0.78), run_time=4.2, rate_func=linear)
-        self.move_camera(zoom=1.22, frame_center=chain_endpoint_position(), run_time=0.3)
-        self.wait(1.2)
+        # Five successive camera moves track the live endpoint around the contour.
+        for target_phase in (0.16, 0.32, 0.48, 0.63, 0.78):
+            target = _point(
+                complex_contour(np.asarray([target_phase]))[0],
+                chain_scale,
+                chain_origin,
+            )
+            self.move_camera(
+                zoom=1.24,
+                frame_center=target,
+                run_time=0.84,
+                added_anims=[chain_phase.animate.set_value(target_phase)],
+                rate_func=linear,
+            )
+        self.wait(1.5)
 
         # 07 / 00:34–00:44 — four live, synchronized views.
         self.play(
@@ -657,10 +738,10 @@ class FourierEpicyclesFilm(ThreeDScene):
         self.move_camera(phi=0.01 * DEGREES, theta=-90 * DEGREES,
                          zoom=1.0, frame_center=ORIGIN, run_time=0.4)
         final_curve = _curve(
-            SAMPLES_T, SAMPLES_Z, (-3.05, -0.05, 0.0), 1.05, CYAN, 3.0
+            SAMPLES_T, SAMPLES_Z, (-3.2, 0.0, 0.0), 1.32, CYAN, 3.4
         )
         spectrum = VGroup()
-        spectrum_origin = np.array([1.30, -1.55, 0.0])
+        spectrum_origin = np.array([1.80, -1.55, 0.0])
         for harmonic, coefficient in COMPLEX_CONTOUR_COEFFICIENTS.items():
             x = spectrum_origin[0] + harmonic * 0.43
             spectrum.add(

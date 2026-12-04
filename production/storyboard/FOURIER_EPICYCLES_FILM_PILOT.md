@@ -18,10 +18,10 @@
 | 66–72 | 11 Synthesis | Plano general final | Contorno y espectro juntos; sin FadeOut global. |
 
 ## Cuatro vistas sincronizadas
-- **A — señal:** \(\operatorname{Re}z(t)\) y \(\operatorname{Im}z(t)\), playhead común \(t/T\).
-- **B — vectores:** \(v_k(t)=c_ke^{jk\omega_0t}\), con índices positivos y negativos.
+- **A — señal:** \(\operatorname{Re}z(t)\) y \(\operatorname{Im}z(t)\), playhead común \(t/T\), amplitud en a.u.
+- **B — vectores:** \(v_k(t)=c_ke^{jk\omega_0t}\), índice entero \(k\), módulo en a.u. y sentidos positivo/negativo identificados.
 - **C — contorno:** curva objetivo y reconstrucción truncada \(z_K(t)\), extremo en movimiento.
-- **D — error:** \(\operatorname{RMSE}(K)\), marcador sincronizado con el mismo \(K\).
+- **D — error:** \(\operatorname{RMSE}(K)\), orden entero \(K\), RMSE en a.u. y marcador sincronizado.
 
 Las cuatro vistas actualizan sus elementos durante la misma animación; luego cada panel se amplía con un movimiento de cámara dedicado.
 
@@ -29,4 +29,4 @@ Las cuatro vistas actualizan sus elementos durante la misma animación; luego ca
 Curva → coeficiente → forma polar → signo de frecuencia → par conjugado → suma cabeza-cola → multivista → espectro → error → síntesis. No se permiten rotaciones gratuitas, paneles inmóviles ni un cierre negro.
 
 ## Entregables
-Picture master 1080p60, once fotogramas de corte, hoja de contacto 4×3, secuencia de revisión a 1 FPS, metadatos FFprobe, locución y SRT separados, informes matemático y visual.
+Picture master 1080p60, catorce stills representativos (incluidos los cuatro takeovers A–D), hoja de contacto 4×4, secuencia de revisión a 1 FPS, metadatos FFprobe, locución y SRT separados, informes matemático y visual.
