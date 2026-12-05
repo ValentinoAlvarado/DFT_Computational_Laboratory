@@ -1,0 +1,134 @@
+# DFT-STUDIO — CONTINUITY HANDOFF
+
+Updated: 2026-12-05 (America/Lima)
+Project: DFT Computational Laboratory
+Production: DFT-STUDIO
+Canonical film title: EL ESPECTRO Y EL PLANO COMPLEJO
+Repository: https://github.com/ValentinoAlvarado/DFT_Computational_Laboratory
+Current branch: main
+Current HEAD at handoff creation: ca5bfd42225304f72b1bcac8856060e9cc4d7e91
+
+## 1. User and working contract
+
+The project director is Valentino Stefano Alvarado Rojas, Electrical Engineering student at FIEE, Universidad Nacional de Ingeniería (UNI), Peru. The user explicitly asked that this project identity be preserved across sessions. Work in Spanish. The user requires precision, source-grounded claims, complete implementation rather than plans alone, and direct disclosure of blockers. Never claim a render, test, file inspection, scientific reproduction or approval without evidence.
+
+Use existing Windows/PyCharm project and existing `.venv` (user-reported Python 3.13.2). Do not create clones or additional virtual environments without demonstrated incompatibility. Never run destructive Git reset/clean operations.
+
+## 2. Source-of-truth documents and version conflict
+
+### Uploaded consolidated PDF
+
+`DFT-STUDIO_Guion_Definitivo(1).pdf` — 30 pages, 6 acts, 12 scenes, 36 planes, 57-source corpus declared. The PDF estimates approximately 6,030 narration words, 30.5 seconds explicit pauses, and runtime 35:30–42:15 depending on 180–150 words/minute plus transitions.
+
+The uploaded PDF is preserved as delivered. A seven-page technical corrigendum has been appended to a separate 37-page revised PDF. The first 30 pages of the combined PDF were rendered and pixel-compared to the original: 0 changed pages, max channel difference 0, changed-pixel percentage 0.
+
+### GitHub canonical manifest
+
+`production/manifests/scene_manifest.json` in main specifies 49:00, six acts, ten scenes, 41 planes, 60 fps, 176,400 frames. README marks legacy `film_data.json`, 48-clip/30-minute catalogue and chapter wrappers as legacy and expressly not canonical.
+
+### ZIP film build package
+
+`DFT_STUDIO_FULL_FILM_BUILD(2).zip` contains a 42-scene / 49:00 storyboard package and a 24-second preview; it does not contain a completed 49-minute film. The package's validation status is explicitly `PASS_FOR_PRODUCTION_HANDOFF_NOT_FINAL_FILM_APPROVAL`.
+
+Do not silently merge these competing revisions. Preserve the uploaded PDF's 12-scene / 36-plane structure and the GitHub 49-minute / 10-scene / 41-plane manifest as separate versioned states until the user approves a reconciled production revision. Do not pad runtime with silent holds to force 49 minutes. Preserve all scientific applications and their density; improve visual explanation, do not remove them.
+
+## 3. User-approved technical and visual decisions
+
+- Keep the project scientifically dense and preserve all applications from the PDF: naval microgrids / power quality; fusion diagnostics DIII-D; quaternion spectral bearing diagnostics; 370 MVA FBG generator; PMSM; EEG/SSVEP; one-bit periodograms; road identification and MR suspensions; fMRI, SAR and tomography; CDI and diffraction; NLSE and TDSE; Drude metamaterials; von Neumann stability; Fourier and Hilbert transforms on graphs.
+- Nautilus is the protagonist real-image case. Current available model is strictly 2D visible silhouette. Do not fabricate chambers, septa, a 3D volume or missing anatomy. No Bézier substitute portrait.
+- The new user-provided image is 1500×1024 px, black background, Nautilus animal with shell/body/tentacles. Source file SHA-256: `f1e9194f662148e2aedd5bc97d13a768c8910007e8becacad6be460752f29184`.
+- Desired first Fourier drawing is one rich, closed, connected silhouette stroke, with a single shared image coordinate system. No independent contour recentering or arbitrary joining of disconnected details.
+- Use a cinematic shot sequence, not persistent split-screen. A reference such as 3Blue1Brown is for conceptual clarity, not copying branding/artwork.
+- Manim for mathematical 2D scenes, Blender only when 3D depth/camera/lighting genuinely adds value, OpenCV for segmentation, NumPy/SciPy for model, FFmpeg for editorial assembly and audio sync. Do not add tools for fashion.
+
+## 4. Actual Nautilus ZIP audit
+
+The ZIP has a single SVG path (`M`, one path, close `Z`), one connected selected component and report:
+- Source 1500×1024.
+- Main component area 491,739 px; bounding box [64,183,1221,771].
+- Connected-components call found 56; 55 small components were dropped.
+- Original contour 5,985 vertices; simplification to 792 at epsilon 1px.
+- Arc-length resampling to 4,096 samples.
+- Shapely reports simple and valid path.
+- The reported IoU 0.991517 compares to the package's own threshold-derived binary mask, not a separately annotated ground truth.
+- No anatomical or topological review certifies all tentacle tips. Small pieces may be noise or real fine appendages; inspect the extracted mask/overlay before describing it as anatomically complete.
+- Model is 2D silhouette only.
+
+### Coefficient/export reproducibility defects
+
+The ZIP exports only 513 coefficients, k=-256…+256, but the DFT has 4,096 bins. The report's K=2047 error calculation uses 4,095 coefficients and omits the unique Nyquist bin. For N=4096, correct centered integer bins are k=-2048…2047; Nyquist appears once at k=-2048. Do not represent +2048 as a second bin.
+
+The report's `full_reconstruction_max_sample_error_px` was computed by `ifft(fft(z))`, not from the exported coefficient JSON. The `closure_error=0.0` value is hard-coded. The preview's endpoint consistency residual is calculated as target minus partial sum and then added back; this is tautological, not independent closure testing.
+
+Required next fix: export all N complex DFT coefficients with explicit bin mapping and normalization; independently reconstruct by summing the serialized coefficients; calculate endpoint/seam error from the actual cyclic samples; distinguish the standard resampling step from geometric closure error; verify against manually reviewed/annotated segmentation, not only the threshold mask.
+
+## 5. PDF scientific/editorial corrigendum
+
+A controlled seven-page corrigendum exists in the separate revised PDF. Original 30 pages unchanged. Main corrections recorded:
+1. Plane 3.2 conflates symmetric band truncation `|k|<=K` with selecting terms in descending `|c_k|`. These are different estimators. Define band truncation error as sum omitted tail energy; define top-M selection as sum of all coefficients omitted by that subset.
+2. Parseval for `c_k=FFT(z)/N`: `(1/N) sum_n |z[n]-z_S[n]|² = sum_{k notin S}|c_k|²`. Report coordinate units (px) and selection strategy.
+3. N=4096 signed bin grid is -2048…2047, unique Nyquist -2048. K=2047 retains 4095 bins and omits Nyquist.
+4. `c0=(1/N)sum z[n]` is arc-length sample mean / boundary centroid, not area centroid of threshold mask. JSON's coordinate origin uses image center, while PDF calls for centroid translation. Do not claim one equals the other. Define one shared coordinate frame.
+5. Complex-valued contour samples do not satisfy conjugate symmetry in general. Only separate real x[n], y[n] sequences do.
+6. DPSS prolate matrix diagonal limit `T[n,n]=2W` must be stated. For N=1000, W=1/8, 2NW=250; the cited eigenvalue count (244, 744, 12) is supported by Karnik et al. for their threshold and example. Multitaper `1/K` variance reduction is conditional/approximate, not universal exact.
+7. OLA/OLS block lengths and overlap need exact definitions. Linear-convolution FFT requires padding length >= Nx+Nh-1.
+8. BIBO stability: `sum |h[n]|<∞`, and unit circle belongs to ROC. For reduced causal rational system, poles strictly inside unit circle.
+9. FIR with finite coefficients is BIBO stable, but phase linearity requires symmetric/antisymmetric impulse response; poles at origin do not imply linear phase.
+10. MAF transfer expression has removable singularity at z=1 and H(1)=1; other zeros on unit circle. The three window lengths in the cited Terriche paper appear 10ms+5ms+10ms=25ms while another field says TW=20ms. Do not state one-cycle total until source resolves this ambiguity.
+11. `z=e^(sTs)` map is periodic in Im(s), not globally injective; do not call it one-to-one global coordinate map.
+12. Heisenberg/Gabor uncertainty `sigma_t sigma_omega >= 1/2` (angular frequency convention) is distinct from Rayleigh resolution, DPSS time-band concentration, and CDI ill-conditioning. PDF Plane12.1 p28 conflates them.
+13. QFT paragraph in PDF p22/plane9.3 misleadingly says ordinary FFT loses Hermitian symmetry under imbalance. Real current channels retain Hermitian symmetry; QFT's motivation is joint vector/polarization structure. Do not validate detailed quaternion convention or QPSD Stokes decomposition until full primary source is inspected.
+14. Page 28 / Plane 12.2 includes an internal studio recording instruction inside narration; remove before recording.
+15. DIII-D primary abstract supports 500 kHz sampling, FFT length as small as 100 points, 5kHz response and approx 10x response improvement vs analog lock-in. Details beyond abstract need full paper.
+16. Dureck et al. 2025 metadata supports 370 MVA generator and FBG/stator experiment at a high level; the PDF's detailed 12 FBGs, 21h, 1000Hz, active power transition, PSD windows and silhouette metric remain unverified pending full primary paper.
+17. The PDF and GitHub runtime/scene counts need an approved reconciled version.
+
+## 6. Primary-source evidence already located (not full article audit)
+
+- Karnik, Romberg & Davenport (2021), DOI 10.1016/j.acha.2021.04.002, https://arxiv.org/abs/2006.00427.
+- Makowski & Victor (2021), DOI 10.1063/5.0043325, https://pubmed.ncbi.nlm.nih.gov/33819981/.
+- Egole Rikam, Bitjoka & Nketsa (2022), DOI 10.1016/j.ymssp.2021.108656, https://www.sciencedirect.com/science/article/abs/pii/S0888327021009821. Abstract-level checks only; detailed QFT equations and conventions not approved.
+- Dureck et al. (2025), DOI 10.1109/LSENS.2025.3637206. Abstract/metadata-level checks only.
+- Terriche et al. (2022), Applied Energy 307, 118151, DOI 10.1016/j.apenergy.2021.118151, author PDF https://vbn.aau.dk/files/459353128/1_s2.0_S0306261921014264_main.pdf. MAF window values exhibit a potential ambiguity; do not promote guessed resolution.
+- The 57 primary-source PDFs are declared by the script but are not present in this ZIP/repo. Mendeley/NotebookLM are not connected to this conversation. Do not claim the 57 articles have all been audited.
+
+## 7. Repository audit and CI state
+
+Repository is private: `ValentinoAlvarado/DFT_Computational_Laboratory`.
+Current main HEAD at handoff creation: `ca5bfd42225304f72b1bcac8856060e9cc4d7e91`.
+README declares canonical production: 49:00, six acts, ten scenes, 41 timed planes; 1920×1080, 60 FPS, H.264/yuv420p. Legacy generic renderer must not be used for the final film.
+Recent GitHub Actions:
+- Run #142 id 47462699977 failed Ruff F401 (unused pytest import in tests/test_layout_validation.py); fixed.
+- Run #143 id 47480352009: Ruff check passed; ruff format failed on three files; tests skipped.
+- Run #146 id 47480670894: Ruff check passed; ruff format failed on `src/dft_studio/visualization/layout_validation.py`; tests skipped.
+- Last formatting-only commit `ca5bfd4` contains Ruff formatting changes to layout_validation.py; workflow run not returned yet by connector at last check. Verify current status; do not claim CI passes until complete job confirms Ruff lint, format, pytest and compileall.
+- Main contains visual design tokens, layout validation, visual standard, and workflow dependency fixes. Film-specific real-image pipeline and revised full renders are not integrated into repo.
+- No user image was committed to repo.
+
+## 8. User-facing deliverables and local files
+
+Local workspace: `/mnt/data/DFT_STUDIO_SCRIPT_REVISION_2026-12-04/`
+
+Important outputs:
+- `DFT_STUDIO_SCRIPT_TECHNICAL_CORRIGENDUM.md`
+- `DFT_STUDIO_HANDOFF.md`
+- `DFT_STUDIO_CORRIGENDUM_ANEXO.pdf` (7 pages)
+- `DFT-STUDIO_Guion_Definitivo_REVISION_TECNICA.pdf` (37 pages: original 30 unchanged + 7-page annex)
+- `annex_contact_sheet.png`
+- `base_page_diff/summary.json` (30 pages identical)
+- `source_versions.json`, `input_hashes.txt`, `README.md`
+
+Combined PDF is a working review copy, not an approved final script. The original PDF remains unchanged. The appended annex is an explicit corrigendum, not a silent correction of the base PDF.
+
+## 9. Exact next tasks
+
+1. Confirm GitHub main is at `ca5bfd42225304f72b1bcac8856060e9cc4d7e91`, inspect latest workflow, and resolve actual errors only. No test success claims otherwise.
+2. Create/push this continuity file and `docs/scientific/DFT_STUDIO_SCRIPT_TECHNICAL_CORRIGENDUM.md` using GitHub plugin; update this document after commits.
+3. Reconcile scene/timing revision only after user approval. Preserve PDF 12/36 and GitHub manifest 10/41 as separate version states.
+4. Correct Nautilus coefficient exporter and independent validation; inspect mask/overlay to verify whether small discarded components are noise or legitimate tentacle tips. No arbitrary contour bridging.
+5. Continue source-level audit of PDF, beginning with QFT detailed convention, FBG, PMSM, EEG, MAF source ambiguity, DPSS and Rayleigh/Heisenberg.
+6. Once the script is frozen, implement/render scenes in sequences. No 49-minute concatenated preview from placeholders; render actual scenes, narration, audio mix, inspect full timeline and all critical frames.
+
+## 10. Release gates
+
+Do not approve master unless scientific equations and numerical claims have source traceability; Nautilus geometry has one consistent coordinate system and independent checks; all 4096 DFT coefficients are serialized and independently reconstructible; every plane has actual geometry/camera/duration; narration and audio mix complete; full 49-minute master is present; full video/contact sheets inspected; no critical text defects; and the CI run is green. CI is necessary engineering evidence, never artistic approval.
