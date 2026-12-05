@@ -1,3 +1,23 @@
+# DFT-STUDIO — Manifiesto de planos V3 y trazabilidad de continuidad
+
+**Fuente narrativa primaria:** `DFT-STUDIO_Guion_Definitivo_v2.pdf` (24 páginas).
+**Estado:** reescritura visual y matemática en curso; no autoriza la eliminación de temas ni constituye aprobación de render.
+
+## 1. Auditoría determinista de identificadores
+
+- Identificadores extraídos del cuerpo del PDF: **49**.
+- Identificadores esperados por el inventario del cuerpo: **49**.
+- Ausentes en extracción: `[]`.
+- Extras en extracción: `[]`.
+- La portada declara 45; el cuerpo detalla 49 únicos. No reducir a 45.
+- El workprint anterior tuvo 50 segmentos porque incluyó un 3.3 sintético adicional, no presente en el PDF v2.
+
+## 2. Regla para la traducción V3
+
+La dirección V3 no significa decorar el mismo dibujo. Cada plano recibe una operación matemática distinta, una entrada progresiva, una representación óptica y una continuidad anterior/siguiente. Los detalles fuente a continuación se preservan desde la extracción PDF; OCR/ligaduras corruptas pueden existir, por lo que el PDF visual sigue siendo autoridad para ecuaciones dudosas.
+
+## Parte 05 — planos 10.5 a 12.3
+
 ## Plano 10.5 — CDI Beamstop, Difracción Escalar RASM y Ecosistema del Cuaderno
 
 **Acto:** V — Fronteras Físicas y de Ingeniería (Escenas 9, 10 y 11)
@@ -7,6 +27,8 @@
 **Operación matemática central:** CDI, beamstop y difracción RASM
 
 **Traducción visual V3:** El beamstop elimina baja frecuencia; la matriz de recuperación muestra singular values y crecimiento de condición. RASM cambia coordenada angular y ventana adaptativa; separar casos publicados.
+
+**Óptica/cámara V3:** Macro sobre beamstop; dolly a valores singulares y pull-back al espectro angular RASM.
 
 **Continuidad:** La difracción escalar conecta con propagación no lineal de ondas.
 
@@ -49,6 +71,8 @@ cado: THz por compressed sensing +
 **Operación matemática central:** NLSE y TDSE
 
 **Traducción visual V3:** La envolvente evoluciona por dispersión y no linealidad con pasos Strang en SSFT; luego la función de onda evoluciona con masa efectiva variable; mostrar norma/energía y error.
+
+**Óptica/cámara V3:** Travelling sobre el campo NLSE; transición por operador de propagación a TDSE de masa variable.
 
 **Continuidad:** La dispersión electromagnética y los esquemas discretos llevan a Drude y von Neumann.
 
@@ -93,6 +117,8 @@ eld y Luo para la ecuación de Schrödinger con
 **Operación matemática central:** Drude/Maxwell y von Neumann
 
 **Traducción visual V3:** El campo y la polarización material se acoplan mediante ADE; el análisis de amplificación por número de onda muestra estabilidad del esquema, distinguida de BIBO/Z.
+
+**Óptica/cámara V3:** Orbit sobre relación constitutiva Drude; corte matemático a factor de amplificación von Neumann.
 
 **Continuidad:** La malla se reemplaza por un grafo dirigido.
 
@@ -139,6 +165,8 @@ ltro LTI.
 **Operación matemática central:** Fourier/Hilbert en grafo dirigido
 
 **Traducción visual V3:** El operador de adyacencia/Laplaciano dirigido fija modos no ortogonales; se construye transformada de Fourier en grafo y fase tipo Hilbert con aristas dirigidas visibles.
+
+**Óptica/cámara V3:** Orbit a nivel de nodos; travelling sobre aristas dirigidas y modos GFT/GHT.
 
 **Continuidad:** El espectro finito conecta con incertidumbre y limitaciones generales.
 
@@ -194,6 +222,8 @@ El Espectro y el Plano Complejo (DFT-STUDIO)                                Guio
 
 **Traducción visual V3:** Un paquete gaussiano contrae en tiempo y ensancha en frecuencia; la matriz de reconstrucción CDI muestra otra limitación algebraica. Separar Heisenberg, Rayleigh, DPSS y condición espectral.
 
+**Óptica/cámara V3:** Cenital sobre elipse tiempo-frecuencia; macro separado sobre espectro singular CDI.
+
 **Continuidad:** La incertidumbre matemática conduce al inventario epistémico; recuperar Heisenberg–Galois desde NotebookLM si existe fuente.
 
 **Contenido fuente extraído del PDF v2:**
@@ -230,6 +260,8 @@ ja el área mínima tiempo-frecuencia en un medio, gobernando desde el límite d
 
 **Traducción visual V3:** Cada afirmación se transforma en una marca de procedencia: teorema, modelo, aproximación, resultado publicado, cálculo reproducible o laguna de corpus. No usar tablas tipo dashboard: cada marca emerge junto al objeto que limita.
 
+**Óptica/cámara V3:** Rack focus entre ecuación y marca de procedencia; sin tabla ni matriz flotante.
+
 **Continuidad:** La película se recompone desde las relaciones verificadas.
 
 **Contenido fuente extraído del PDF v2:**
@@ -263,6 +295,8 @@ co exige declarar qué proviene de los artículos del cuaderno, qué pertenece a
 **Operación matemática central:** Cierre orbital
 
 **Traducción visual V3:** Los objetos previos se transforman en el contorno real: calor→modo→base→DFT→plano z→aplicación→grafo→Nautilus. Un morph continuo solo si las correspondencias geométricas son válidas.
+
+**Óptica/cámara V3:** Morph orbital continuo heat→Fourier→Z→aplicaciones→Nautilus; pull-back final a negro.
 
 **Continuidad:** Corte final a oscuridad; el título emerge del último trazo.
 
