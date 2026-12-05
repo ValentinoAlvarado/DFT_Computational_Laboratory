@@ -16,17 +16,21 @@
 
 La dirección V3 no significa decorar el mismo dibujo. Cada plano recibe una operación matemática distinta, una entrada progresiva, una representación óptica y una continuidad anterior/siguiente. Los detalles fuente a continuación se preservan desde la extracción PDF; OCR/ligaduras corruptas pueden existir, por lo que el PDF visual sigue siendo autoridad para ecuaciones dudosas.
 
+## Parte 01 — planos 1.1 a 4.1
+
 ## Plano 1.1 — El Problema del Calor y la Intuición Espectral
 
 **Acto:** I — Del Calor al Espacio de Hilbert (Escenas 1, 2 y 3)
 
 **Escena:** 1 — Fourier 1807/1822, Series, Dirichlet y Gibbs
 
-**Operación matemática central:** Campo físico → modos propios
+**Operación matemática central:** PDE de difusión → modos propios
 
-**Traducción visual V3:** La temperatura se origina en oscuridad; el perfil inicial se descompone en modos que se extinguen con tasas n². La cámara sigue un modo alto hasta su desaparición y termina sobre el fundamental.
+**Traducción visual V3:** Desde negro aparece una barra térmica parametrizada por x. La condición inicial se suaviza y se descompone en tres modos; cada modo se extingue con una tasa proporcional a n². El foco abandona los armónicos altos y queda sobre el fundamental.
 
-**Continuidad:** La onda restante se convierte en base trigonométrica del plano siguiente.
+**Óptica/cámara V3:** Dolly longitudinal con macro de gradiente; lente equivalente 50 mm; seguimiento del modo n=3 hasta su decaimiento.
+
+**Continuidad:** La forma del modo fundamental se aplana en una onda periódica para introducir las bases trigonométricas.
 
 **Contenido fuente extraído del PDF v2:**
 
@@ -75,11 +79,13 @@ l de temperatura puede escribirse como una suma de
 
 **Escena:** 1 — Fourier 1807/1822, Series, Dirichlet y Gibbs
 
-**Operación matemática central:** Campo físico → modos propios
+**Operación matemática central:** Euler → representación compleja de Fourier
 
-**Traducción visual V3:** La temperatura se origina en oscuridad; el perfil inicial se descompone en modos que se extinguen con tasas n². La cámara sigue un modo alto hasta su desaparición y termina sobre el fundamental.
+**Traducción visual V3:** La onda real no se duplica en un mosaico: se descompone en dos rotaciones contrarias dentro de un único plano complejo. Un giro de cámara proyecta la suma sobre el eje real; la identidad de Euler se escribe término a término.
 
-**Continuidad:** La onda restante se convierte en base trigonométrica del plano siguiente.
+**Óptica/cámara V3:** Orbit corto 35 mm alrededor de los fasores; tilt que proyecta la suma sobre el eje real.
+
+**Continuidad:** Los pares conjugados se acercan al salto de la onda y preparan el análisis de convergencia.
 
 **Contenido fuente extraído del PDF v2:**
 
@@ -112,11 +118,13 @@ cientes forman pares conjugados, c−n = cn . Cuando pasemos a curvas en dos dim
 
 **Escena:** 1 — Fourier 1807/1822, Series, Dirichlet y Gibbs
 
-**Operación matemática central:** Campo físico → modos propios
+**Operación matemática central:** Sumas parciales → límite de Gibbs
 
-**Traducción visual V3:** La temperatura se origina en oscuridad; el perfil inicial se descompone en modos que se extinguen con tasas n². La cámara sigue un modo alto hasta su desaparición y termina sobre el fundamental.
+**Traducción visual V3:** El salto se fija en el centro del encuadre. Las sumas parciales aumentan en órdenes discretos; los lóbulos se estrechan y el sobrepico permanece. Una macro sigue el punto de máximo overshoot y hace aparecer la constante de Gibbs.
 
-**Continuidad:** La onda restante se convierte en base trigonométrica del plano siguiente.
+**Óptica/cámara V3:** Macro 100 mm centrado en el salto; rack focus de la suma parcial al máximo de Gibbs.
+
+**Continuidad:** La anchura del error se colapsa en una norma para separar convergencia L² y uniforme.
 
 **Contenido fuente extraído del PDF v2:**
 
@@ -161,11 +169,13 @@ cientes de Dirichlet, la serie converge puntualmente en los tramos suaves
 
 **Escena:** 1 — Fourier 1807/1822, Series, Dirichlet y Gibbs
 
-**Operación matemática central:** Campo físico → modos propios
+**Operación matemática central:** Convergencia L² frente a L∞ y regularidad diferencial
 
-**Traducción visual V3:** La temperatura se origina en oscuridad; el perfil inicial se descompone en modos que se extinguen con tasas n². La cámara sigue un modo alto hasta su desaparición y termina sobre el fundamental.
+**Traducción visual V3:** La energía residual L² cae hacia cero mientras el sobrepico uniforme persiste. No se dibuja círculo osculador sobre un salto: una segunda curva suave y regular se construye después para mostrar que la curvatura exige regularidad distinta.
 
-**Continuidad:** La onda restante se convierte en base trigonométrica del plano siguiente.
+**Óptica/cámara V3:** Macro fijo 85 mm sobre el residuo L²; pull-back para revelar el salto uniforme separado de la curva C².
+
+**Continuidad:** El error cuadrático se transforma en vector residual dentro del espacio funcional.
 
 **Contenido fuente extraído del PDF v2:**
 
@@ -211,11 +221,13 @@ cado de la convergencia de Fourier.
 
 **Escena:** 2 — Espacios de Hilbert L1 vs. L2 , Proyección Ortogonal, Bessel y Parseval
 
-**Operación matemática central:** Geometría funcional y proyección
+**Operación matemática central:** Espacios L¹/L² y producto interno
 
-**Traducción visual V3:** Una señal se convierte en vector de Hilbert; el producto interno abre el ángulo y la proyección deja un residuo ortogonal. La cámara rota hasta alinear base, señal y error.
+**Traducción visual V3:** Una familia de funciones se compara bajo las normas L¹ y L²; las contribuciones de cola cambian el valor de la norma. El producto interno aparece como área de superposición entre dos funciones, no como una tarjeta de fórmulas.
 
-**Continuidad:** El residuo se transforma en energía; la energía en coeficientes.
+**Óptica/cámara V3:** Óptica ortográfica 50 mm; desplazamiento transversal entre perfiles y superficies de norma.
+
+**Continuidad:** El producto interno define el ángulo que hace posible la proyección ortogonal.
 
 **Contenido fuente extraído del PDF v2:**
 
@@ -247,11 +259,13 @@ ne un producto interno: las exponenciales complejas actúan como ejes
 
 **Escena:** 2 — Espacios de Hilbert L1 vs. L2 , Proyección Ortogonal, Bessel y Parseval
 
-**Operación matemática central:** Geometría funcional y proyección
+**Operación matemática central:** Teorema de proyección ortogonal
 
-**Traducción visual V3:** Una señal se convierte en vector de Hilbert; el producto interno abre el ángulo y la proyección deja un residuo ortogonal. La cámara rota hasta alinear base, señal y error.
+**Traducción visual V3:** Una señal f se descompone en su proyección sobre V y un residuo perpendicular. La cámara avanza sobre el vector residuo y gira hasta mostrar el ángulo recto; la identidad pitagórica se revela después de la construcción.
 
-**Continuidad:** El residuo se transforma en energía; la energía en coeficientes.
+**Óptica/cámara V3:** Dolly sobre el vector de error; orbit de 90° hasta la perpendicularidad de la proyección.
+
+**Continuidad:** El residuo ortogonal se convierte en energía no capturada por la base.
 
 **Contenido fuente extraído del PDF v2:**
 
@@ -292,6 +306,8 @@ cientes de Fourier no es una receta arbitraria: es la proyección ortogonal
 **Operación matemática central:** Completitud y energía
 
 **Traducción visual V3:** Los coeficientes aparecen uno a uno; la norma parcial crece y el residuo cae hasta la identidad de Parseval. La cámara recorre el espacio de coeficientes como una trayectoria, no como barras.
+
+**Óptica/cámara V3:** Tracking de coeficientes individuales; pull-back desde la suma parcial hasta la identidad de energía.
 
 **Continuidad:** La base real se abre en dos direcciones complejas conjugadas.
 
@@ -337,11 +353,13 @@ cientes nunca supera la energía total de la señal. Y como la base exponencial 
 
 **Escena:** 3 — Geometría de los Epiciclos en el Plano Complejo
 
-**Operación matemática central:** Fasores → curva compleja
+**Operación matemática central:** Simetría conjugada de frecuencias ±k
 
-**Traducción visual V3:** Los fasores positivo y negativo nacen en el origen y se suman vectorialmente. La resultante describe círculo o elipse; luego varios radios se articulan y trazan una curva.
+**Traducción visual V3:** Dos fasores de igual módulo y frecuencia opuesta giran en el plano complejo. Sus componentes imaginarias se cancelan punto a punto y la suma queda confinada al eje real; la simetría se expresa como c₋ₖ=conj(cₖ).
 
-**Continuidad:** La parametrización finita se aproxima al límite continuo de Fourier.
+**Óptica/cámara V3:** Orbit antihorario/horario 50 mm; cámara fija al origen complejo y seguimiento de la cancelación.
+
+**Continuidad:** Al romper la simetría de amplitud se obtiene la curva elíptica del plano siguiente.
 
 **Contenido fuente extraído del PDF v2:**
 
@@ -372,11 +390,13 @@ ja el radio |ck |
 
 **Escena:** 3 — Geometría de los Epiciclos en el Plano Complejo
 
-**Operación matemática central:** Fasores → curva compleja
+**Operación matemática central:** Asimetría espectral → epiciclos y curva cerrada
 
-**Traducción visual V3:** Los fasores positivo y negativo nacen en el origen y se suman vectorialmente. La resultante describe círculo o elipse; luego varios radios se articulan y trazan una curva.
+**Traducción visual V3:** Los módulos |c₊ₖ| y |c₋ₖ| dejan de coincidir. La suma produce una elipse; luego varios radios se articulan cabeza-cola y la punta deja una estela fina que cierra una curva compleja.
 
-**Continuidad:** La parametrización finita se aproxima al límite continuo de Fourier.
+**Óptica/cámara V3:** Tracking de la punta epicíclica 35 mm; pull-back continuo al cierre de la curva.
+
+**Continuidad:** El parámetro periódico se estira hacia el límite continuo de Fourier.
 
 **Contenido fuente extraído del PDF v2:**
 
@@ -418,6 +438,8 @@ El Espectro y el Plano Complejo (DFT-STUDIO)                                    
 **Operación matemática central:** Límite de período → integral de Fourier
 
 **Traducción visual V3:** El período crece; la separación entre líneas espectrales tiende a cero; la suma de Riemann se transforma en integral mediante una densidad de frecuencias.
+
+**Óptica/cámara V3:** Dolly-out de 70 a 24 mm equivalente; las líneas discretas se aproximan y la cámara revela la densidad espectral continua.
 
 **Continuidad:** El continuo conduce a la extensión L²/distribucional.
 
