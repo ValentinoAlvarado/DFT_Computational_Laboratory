@@ -520,3 +520,23 @@ Los nombres de las notas referidas en el historial del proyecto son:
 - *Silencio Interior* — Módulo III.
 
 No se transcribe aquí contenido que no se haya podido abrir literalmente. El siguiente agente debe recuperar los documentos exactos y extraer: estructura temática, secuencia de conceptos, teoremas, demostraciones, ecuaciones, conexiones, aplicaciones, referencias, reservas y recomendaciones de puesta en escena. Debe buscar expresamente el tema **Heisenberg–Galois** y cualquier otra propuesta recordada por el usuario que no figure en el PDF v2. La ausencia en el v2 no demuestra ausencia en las notas.
+
+---
+
+## 18. Fuentes complementarias recuperadas después de crear este prompt
+
+Además de las cinco bibliografías `.bib` y el PDF v2, el paquete `DFT_STUDIO_FULL_FILM_BUILD` contiene un storyboard anterior de 42 escenas (`FILM-0001_SCRIPT_ES.md`, `FILM-0001_49MIN_TIMELINE.csv`, `FILM-0001_SHOT_MANIFEST.json`). No es la autoridad narrativa actual ni obliga a producir 49:00 exactos. Se conserva como fuente de progresión didáctica, dirección de cámara, lente, composición y transiciones.
+
+Su progresión fundamental debe recuperarse donde v2 haya comprimido pasos: problema de representación; ecuación del calor; separación de variables; condiciones de contorno; modos; senos/cosenos; superposición; ortogonalidad; proyección y coeficientes; Parseval; Gibbs; Euler; módulo/fase; rotación; cadena de epiciclos; muestreo; matriz DFT; simetría; aliasing/leakage; lectura espectral; FFT Cooley–Tukey y mariposas; convolución/filtrado; Nautilus (foto, máscara, contorno único, arco, coeficientes, cadena, trazado, error); audio/vibración; ingeniería eléctrica; imagen y límites; síntesis. La correspondencia completa está en `docs/production/DFT_STUDIO_LEGACY_42_SCENE_INTEGRATION_V3.md`.
+
+## 19. Desarrollo ampliado obligatorio de Transformada Z
+
+No reducir la Transformada Z a cuatro gráficos. El capítulo V3 debe derivar y visualizar: (1) transformada bilateral; (2) unilateral y condiciones iniciales; (3) ROC y secuencias derecha/izquierda/bilaterales; (4) desplazamiento, escalamiento y convolución; (5) inversión por contorno/residuos; (6) sistemas LTI y ecuaciones en diferencias; (7) polos/ceros y respuesta sobre el círculo unitario; (8) estabilidad BIBO y diferencia causal/estable; (9) FIR/IIR y condiciones reales de fase lineal; (10) transformada bilineal, frequency warping y prewarping; (11) filtros MAF en cascada; (12) representación en espacio de estados y relación con autovalores. El desarrollo matemático, fórmulas e hipótesis están en `docs/scientific/DFT_STUDIO_Z_TRANSFORM_CHAPTER_V3.md`.
+
+## 20. Heisenberg–Galois
+
+El usuario confirma que NotebookLM propuso este contenido. No aparece en el texto inspeccionado del PDF v2, las cinco bibliografías ni el storyboard legado. Las tres notas NotebookLM siguen sin estar accesibles como archivos textuales. No inventar una identidad ni un teorema. Recuperar el pasaje exacto, definición, fuente primaria, hipótesis y conclusión. La nota de recuperación está en `docs/scientific/DFT_STUDIO_HEISENBERG_GALOIS_RECOVERY_V3.md`.
+
+## 21. Manifiesto V3 plano por plano
+
+El PDF v2 contiene 49 identificadores únicos, aunque la portada declara 45. El workprint V2 anterior tiene un segmento sintético adicional `3.3` no presente en el PDF. El inventario fuente completo y la traducción visual se conservan en `docs/production/DFT_STUDIO_SHOT_MANIFEST_V3.md` y cinco partes `DFT_STUDIO_SHOT_MANIFEST_V3_PART_01.md`–`PART_05.md`. No acotar la obra al conteo de portada ni atribuir 3.3 al v2.
