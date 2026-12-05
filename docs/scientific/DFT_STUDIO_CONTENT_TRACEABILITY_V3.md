@@ -81,3 +81,23 @@ Notas referidas: Vacío Silencioso (Módulo I), Silencio Absoluto (Módulo II), 
 ## 7. Estado de producción
 
 El workprint V2 tiene seis actos, 31:38, 1920×1080/24 fps, música/SFX provisional y no tiene voz grabada. No es máster aprobado. El manifiesto histórico declaraba 60 fps: verificar antes de definir el máster. El contacto V3 de 50 planos no está aprobado. El repositorio tiene Manim como extra cinema y workflow de CI; el contenedor actual carece de Manim/Blender/dvisvgm, pero CI instala esos componentes. No hay locución grabada ni autorización para voz sintética.
+
+## 7. Integración del storyboard legado de 42 escenas
+
+Se recuperó `DFT_STUDIO_FULL_FILM_BUILD/storyboard/FILM-0001_SCRIPT_ES.md`, `FILM-0001_49MIN_TIMELINE.csv` y `FILM-0001_SHOT_MANIFEST.json`. El paquete contiene 42 escenas `SCN-0001`–`SCN-0042`, con objetivos científicos, ecuaciones, cámara, escala, lente y transiciones.
+
+Esta versión es material de continuidad, no la autoridad narrativa actual ni una obligación de duración de 49:00. El PDF v2 se mantiene como documento rector; el storyboard legado complementa pasos que v2 condensó y aporta la progresión didáctica que debe recuperarse: condiciones de contorno, separación de variables, modos, senos/cosenos, superposición, ortogonalidad, proyección de coeficientes, Euler, módulo/fase, etapas FFT y separación de errores de segmentación/simplificación/Fourier.
+
+La correspondencia entre las 42 escenas legado y los 49 planos v2 está en `DFT_STUDIO_LEGACY_42_SCENE_INTEGRATION_V3.md`. Es una propuesta de integración, no una equivalencia automática. El reloj legado 49:00 queda como referencia histórica; V3 no fija duración artificial.
+
+## 8. Transformada Z: capítulo matemático expandido
+
+El desarrollo de Acto IV se amplía a once unidades: definición bilateral/unilateral, ROC y secuencias derecha/izquierda, propiedades y desplazamiento, inversión por contorno/residuos, sistemas LTI y ecuaciones en diferencias, polos/ceros y respuesta sobre círculo unitario, BIBO, FIR/IIR y fase lineal, transformada bilineal/prewarping, MAF en cascada y representación de espacio de estados.
+
+El documento `DFT_STUDIO_Z_TRANSFORM_CHAPTER_V3.md` contiene definiciones, hipótesis y relaciones. Estas fórmulas se etiquetan como marco matemático estándar complementario cuando el artículo del corpus solo muestra la aplicación, no la derivación. El caso Terriche conserva la discrepancia 10/5/10 ms frente a 5/10/5 ms mientras se verifica el original íntegro.
+
+## 9. Heisenberg–Galois: asunto pendiente con protocolo explícito
+
+El usuario confirmó que NotebookLM había propuesto el tema Heisenberg–Galois. Se examinó el texto extraído de v2, las cinco bibliografías BibTeX y el storyboard legado de 42 escenas: no aparece formulación literal ni fuente que la sustente. Las tres notas de NotebookLM son mencionadas por nombre en la documentación, pero su contenido no está accesible como archivo de texto en el entorno actual.
+
+La nota `DFT_STUDIO_HEISENBERG_GALOIS_RECOVERY_V3.md` fija el proceso de recuperación y las posibles rutas que deben comprobarse (incertidumbre en grupos finitos, dualidad de subgrupos/annihilators, Fourier sobre cuerpos finitos, grupo de Heisenberg/representaciones). No afirma que exista un teorema con ese nombre ni confunde grupo de Heisenberg con principio de incertidumbre. La formulación exacta y una fuente primaria son requisito previo para convertirlo en escena científica.
