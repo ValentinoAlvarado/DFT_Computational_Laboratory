@@ -165,70 +165,167 @@ class V3CinematicSequence(MovingCameraScene):
         self.camera.frame.set(width=14.222).move_to(ORIGIN)
 
     def _fourier_sequence(self):
-        # 1. PDE -> separated modes -> partial sums -> Parseval.
+        # Heat PDE -> boundary-value problem -> eigenmodes -> projection -> Fourier theorem.
         pde = MathTex(r"\partial_t u=\alpha^2\partial_{xx}u", color=INK).scale(0.82)
-        self.play(Write(pde), run_time=1.4)
+        self.play(Write(pde), run_time=1.35)
+
+        boundary = MathTex(
+            r"u(0,t)=u(L,t)=0",
+            color=HEAT,
+        ).scale(0.68).next_to(pde, DOWN, buff=0.45)
+        self.play(Write(boundary), run_time=1.1)
 
         separation = MathTex(
             r"u(x,t)=X(x)T(t)",
             r"\quad\Longrightarrow\quad",
-            r"X''+\lambda X=0,\;T'+\alpha^2\lambda T=0",
+            r"X''+\lambda X=0,\qquad T'+\alpha^2\lambda T=0",
             color=INK,
-        ).scale(0.62).shift(1.10 * UP)
-        self.play(TransformMatchingTex(pde, separation), run_time=1.6)
+        ).scale(0.57).shift(1.65 * UP)
+        self.play(Write(separation), run_time=1.6)
+        self.play(FadeOut(pde), FadeOut(boundary), run_time=0.55)
 
-        modes = MathTex(
+        modes_eq = MathTex(
             r"\phi_n(x)=\sin\!\left(\frac{n\pi x}{L}\right)",
             r"\qquad",
             r"\lambda_n=\left(\frac{n\pi}{L}\right)^2",
             color=HEAT,
-        ).scale(0.62).shift(0.15 * UP)
-        self.play(Write(modes), run_time=1.2)
+        ).scale(0.59).shift(0.90 * UP)
+        self.play(Write(modes_eq), run_time=1.25)
 
+        decay_eq = MathTex(
+            r"T_n(t)=e^{-\alpha^2\lambda_n t}",
+            color=COEF,
+        ).scale(0.60).shift(0.18 * UP)
+        self.play(Write(decay_eq), run_time=0.9)
+
+        # Three source-free eigenmodes decay at n² rates on the same spatial domain.
+        time = ValueTracker(0.0)
+        mode_group = VGroup()
+        mode_colors = (POS, COEF, ERROR)
+        baselines = (-0.95, -2.05, -3.15)
+        domain_width = 6.4
+        alpha = 0.42
+
+        for n, (base_y, color) in enumerate(zip(baselines, mode_colors, strict=True), 1):
+            def build_mode(n=n, base_y=base_y, color=color):
+                xs = np.linspace(0.0, domain_width, 500)
+                amp = 0.43 * np.exp(
+                    -(alpha**2) * (n * np.pi / domain_width) ** 2 * time.get_value()
+                )
+                ys = base_y + amp * np.sin(n * np.pi * xs / domain_width)
+                pts = np.column_stack((xs - domain_width / 2, ys, np.zeros_like(xs)))
+                return curve_from_points(pts, color=color, width=1.18, opacity=0.94)
+
+            curve = always_redraw(build_mode)
+            mode_group.add(curve)
+
+        domain_axis = thin_line(
+            [-domain_width / 2, baselines[-1] - 0.02, 0],
+            [domain_width / 2, baselines[-1] - 0.02, 0],
+            AUX,
+            0.55,
+            0.5,
+        )
+        self.play(Create(domain_axis), Create(mode_group), run_time=1.35)
+        self.play(time.animate.set_value(1.1), run_time=1.65, rate_func=linear)
+        self.play(time.animate.set_value(2.4), run_time=1.4, rate_func=linear)
+        self.play(FadeOut(mode_group), FadeOut(domain_axis), run_time=0.5)
+        self.play(
+            FadeOut(separation), FadeOut(modes_eq), FadeOut(decay_eq),
+            run_time=0.45,
+        )
+
+        coefficient_eq = MathTex(
+            r"b_n=\frac{\langle f,\phi_n\rangle}{\langle\phi_n,\phi_n\rangle}",
+            r"=\frac{2}{L}\int_0^L f(x)\sin\!\left(\frac{n\pi x}{L}\right)dx",
+            color=COEF,
+        ).scale(0.48).shift(2.65 * UP)
+        self.play(Write(coefficient_eq), run_time=1.6)
+        self.wait(0.3)
+        self.play(FadeOut(coefficient_eq), run_time=0.4)
+
+        series_eq = MathTex(
+            r"S_M(x)=\frac{4}{\pi}\sum_{m=0}^{M-1}"
+            r"\frac{\sin((2m+1)x)}{2m+1}",
+            r"\qquad K=2M-1",
+            color=INK,
+        ).scale(0.55).shift(2.70 * UP)
+        self.play(Write(series_eq), run_time=1.3)
+
+        # Partial sums use M odd terms; K denotes the highest retained harmonic.
         x = np.linspace(-np.pi, np.pi, 1400)
         wave1 = curve_from_points(
             sample_function(
                 lambda q: fourier_square_sum(1, q), -np.pi, np.pi, len(x)
             ),
             color=POS,
-            width=1.3,
+            width=1.22,
         )
         wave3 = curve_from_points(
             sample_function(
                 lambda q: fourier_square_sum(3, q), -np.pi, np.pi, len(x)
             ),
             color=POS,
-            width=1.3,
+            width=1.22,
         )
         wave15 = curve_from_points(
             sample_function(
                 lambda q: fourier_square_sum(15, q), -np.pi, np.pi, len(x)
             ),
             color=RESULT,
-            width=1.45,
+            width=1.42,
         )
-        wave1.shift(1.55 * DOWN)
-        wave3.shift(1.55 * DOWN)
-        wave15.shift(1.55 * DOWN)
-        axis = thin_line([-4.0, -1.55, 0], [4.0, -1.55, 0], AUX, 0.65, 0.7)
-        self.play(Create(axis), Create(wave1), run_time=1.2)
-        self.play(Transform(wave1, wave3), run_time=1.3)
-        self.play(Transform(wave1, wave15), run_time=1.8)
+        wave1.shift(0.42 * DOWN)
+        wave3.shift(0.42 * DOWN)
+        wave15.shift(0.42 * DOWN)
+        axis = thin_line([-4.0, -0.42, 0], [4.0, -0.42, 0], AUX, 0.62, 0.62)
+        self.play(Create(axis), Create(wave1), run_time=1.1)
+        self.play(Transform(wave1, wave3), run_time=1.25)
+        self.play(Transform(wave1, wave15), run_time=1.65)
 
-        theorem = MathTex(
-            r"\|f-P_Nf\|_{L^2}^2"
-            r"=\sum_{|k|>N}|c_k|^2",
+        bessel = MathTex(
+            r"\sum_{|k|\le K}|c_k|^2\leq\|f\|_{L^2(dx/2\pi)}^2",
             color=COEF,
-        ).scale(0.76).next_to(wave1, DOWN, buff=0.42)
-        self.play(Write(theorem), run_time=1.35)
-        # Macro to the Gibbs neighbourhood; not an ornamental camera movement.
+        ).scale(0.56).shift(1.75 * DOWN)
+        self.play(Write(bessel), run_time=1.15)
+
+        parseval = MathTex(
+            r"\|f\|_{L^2(dx/2\pi)}^2=\sum_{k\in\mathbb Z}|c_k|^2",
+            color=COEF,
+        ).scale(0.56).shift(1.75 * DOWN)
+        self.play(TransformMatchingTex(bessel, parseval), run_time=1.25)
+
+        tail = MathTex(
+            r"\|f-S_Kf\|_{L^2(dx/2\pi)}^2=\sum_{|k|>K}|c_k|^2",
+            color=COEF,
+        ).scale(0.52).shift(2.55 * DOWN)
+        self.play(Write(tail), run_time=1.2)
+
+        gibbs = MathTex(
+            r"G=\frac{1}{\pi}\int_0^{\pi}\frac{\sin u}{u}du-\frac12"
+            r"\approx0.08949",
+            color=ERROR,
+        ).scale(0.49).shift(3.45 * DOWN)
+        self.play(Write(gibbs), run_time=1.2)
+        # A macro reveals that the jump region narrows while peak overshoot persists.
         self.play(
-            self.camera.frame.animate.set(width=5.8).move_to([2.55, -0.95, 0]),
+            self.camera.frame.animate.set(width=5.6).move_to([2.4, -1.35, 0]),
             run_time=1.6,
             rate_func=smooth,
         )
-        self.wait(0.55)
-        return [separation, modes, axis, wave1, theorem]
+        self.wait(0.6)
+        return [
+            separation,
+            modes_eq,
+            decay_eq,
+            coefficient_eq,
+            series_eq,
+            axis,
+            wave1,
+            parseval,
+            tail,
+            gibbs,
+        ]
 
     def _z_transform_sequence(self, previous: list):
         self._reset_dark(previous)
