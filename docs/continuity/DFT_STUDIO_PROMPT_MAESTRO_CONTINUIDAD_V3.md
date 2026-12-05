@@ -540,3 +540,31 @@ El usuario confirma que NotebookLM propuso este contenido. No aparece en el text
 ## 21. Manifiesto V3 plano por plano
 
 El PDF v2 contiene 49 identificadores únicos, aunque la portada declara 45. El workprint V2 anterior tiene un segmento sintético adicional `3.3` no presente en el PDF. El inventario fuente completo y la traducción visual se conservan en `docs/production/DFT_STUDIO_SHOT_MANIFEST_V3.md` y cinco partes `DFT_STUDIO_SHOT_MANIFEST_V3_PART_01.md`–`PART_05.md`. No acotar la obra al conteo de portada ni atribuir 3.3 al v2.
+
+---
+
+## 22. CURRENT V3 IMPLEMENTATION STATUS (2026-12-05 — MUST REVALIDATE ON SESSION START)
+
+The V3 Manim source is now a single chronological camera sequence, not a dashboard or four-camera mosaic. It builds a Fourier/heat proof, bilateral/unilateral Z-transform with distinct ROCs and BIBO, Fraunhofer aperture/Fourier diffraction, and the exact original Nautilus photograph/2D contour/4096-bin DFT. The Nautilus chain shows nine dominant vectors plus an exact residual resultant; its RMSE identity remains separate and belongs to symmetric-band truncation only.
+
+Files in `main` at the latest verified state:
+- `production/manim/scenes/cinematic_language_v3.py` — commit `3051b075b7aeb91077578834eabf27fe2a024714`.
+- `production/manim/render_cinematic_language_v3.py` — commit `2f02c8dd74406a6be0857c4cb5dda7c2f367fe01`.
+- `production/manim/validate_cinematic_language_v3.py` — commit `525547c4bddcf6f693f18c2cd04c5d4519b6c543`.
+- `assets/digital-twin/nautilus/nautilus_source_primary.webp.b64` — the original user-supplied WebP encoded as base64, verified against SHA-256 `f1e9194f662148e2aedd5bc97d13a768c8910007e8becacad6be460752f29184`.
+- `assets/digital-twin/nautilus/nautilus_outer_silhouette_v3.svg` — source-coordinate display path, 506 points, viewBox `0 0 1500 1024`.
+- `.github/workflows/art-direction-proof.yml` — includes Ruff/pytest/compile/source validation at 1920×1080/60 fps and Manim render only after checks.
+
+The latest local `py_compile` and `validate_cinematic_language_v3.py` passed. The math/asset validator reported:
+- Source raster 1500×1024; original SHA-256 matches.
+- DFT N=4096, bins −2048…2047; unique Nyquist −2048.
+- Full inverse max error `8.87922587470104e-13 px`.
+- Symmetric-band RMSE equals Parseval tail for K=1,7,31,127,256,1024,2047 within floating-point tolerance.
+- Nine dominant coefficient vectors plus the residual vector close to the full sum within `4.0194366942304643e-13` over 17 phases.
+- Right-/left-sided Z examples correctly share the rational function `z/(z-a)` with distinct ROCs; causal and anticausal BIBO examples validated.
+
+Do not overstate this: no Manim render has yet been produced. The local container lacks Manim, Blender, dvisvgm and Ruff. GitHub Actions jobs for the latest attempts still fail before any runner is assigned (`runner_id=0`, `steps=[]`, `logs_url=null`). This is a runner-allocation issue with no useful job logs, not evidence that the V3 scene is artistically approved or even rendered. The repository quality workflow and V3 render workflow must be rechecked at session start.
+
+The complete 49-plane V3 shot manifest is split into five committed parts with one unique mathematical operation, visual translation, and optical/camera specification per plane. Latest part commits: index `6e88c7914c845b99ff2e223c4b65cfae3f0cce0d`; P01 `90993d2cc30821f871f30e4d4e1ccd33a4db5f71`; P02 `298068fdeb29a212acdd78e677fd7e05ccaf40da`; P03 `54560a835917ee46a45d11ef59275bd789203ccd`; P04 `19728dd9e1db7561c19d411309501076e9d8f7ae`; P05 `1609148abb10b3148c9db82667483deba20fd051`.
+
+The exact original NotebookLM notes remain inaccessible as readable source text. Never invent the “Heisenberg–Galois” relationship or claim it appears in a verified source. Recover the note itself before adding its mathematical formulation. The current V3 sequence is a direction/content test, not the complete film; all 49 plans and any additional NotebookLM topics still need full production.
