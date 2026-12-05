@@ -3,10 +3,10 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass, field
 from enum import StrEnum
 from pathlib import Path
-from typing import Callable, Iterable, Sequence
 
 import numpy as np
 
@@ -179,14 +179,21 @@ class LayoutValidator:
             from shapely.geometry import box
             from shapely.strtree import STRtree
         except ImportError as exc:
-            raise RuntimeError("Install requirements/visual-engineering.txt for Shapely checks") from exc
+            raise RuntimeError(
+                "Install requirements/visual-engineering.txt for Shapely checks"
+            ) from exc
         rects = list(rectangles)
         if len({r.element_id for r in rects}) != len(rects):
             raise ValueError("screen element IDs must be unique")
         report = LayoutReport(self.width_px, self.height_px, self.safe_margin_px, rects)
         safe = self.safe_margin_px
         for rect in rects:
-            outside = rect.x0 < 0 or rect.y0 < 0 or rect.x1 > self.width_px or rect.y1 > self.height_px
+            outside = (
+                rect.x0 < 0
+                or rect.y0 < 0
+                or rect.x1 > self.width_px
+                or rect.y1 > self.height_px
+            )
             if outside:
                 report.issues.append(LayoutIssue(
                     Severity.CRITICAL if rect.is_text else Severity.HIGH,
@@ -204,7 +211,10 @@ class LayoutValidator:
             if rect.is_text and rect.height < self.minimum_text_height_px:
                 report.issues.append(LayoutIssue(
                     Severity.HIGH, "TEXT_TOO_SMALL", rect.element_id,
-                    f"Rendered text bounds {rect.height:.1f}px below {self.minimum_text_height_px:.1f}px."
+                    (
+                        f"Rendered text bounds {rect.height:.1f}px below "
+                        f"{self.minimum_text_height_px:.1f}px."
+                    )
                 ))
         shapes = [box(r.x0, r.y0, r.x1, r.y1) for r in rects]
         if shapes:
@@ -223,20 +233,31 @@ class LayoutValidator:
                     if area <= 0.5:
                         continue
                     at, bt = a.kind in self.TEXT_KINDS, b.kind in self.TEXT_KINDS
-                    severity = Severity.CRITICAL if at and bt else Severity.HIGH if at or bt else Severity.MEDIUM
+                    if at and bt:
+                        severity = Severity.CRITICAL
+                    elif at or bt:
+                        severity = Severity.HIGH
+                    else:
+                        severity = Severity.MEDIUM
                     report.issues.append(LayoutIssue(
                         severity, "ELEMENT_COLLISION", a.element_id,
                         f"{a.label or a.kind} intersects {b.label or b.kind}.", b.element_id, area
                     ))
                 if self.minimum_spacing_px:
-                    for raw_j in tree.query(shape.buffer(self.minimum_spacing_px), predicate="intersects"):
+                    for raw_j in tree.query(
+                        shape.buffer(self.minimum_spacing_px), predicate="intersects"
+                    ):
                         j = int(raw_j)
                         if j <= i or shape.intersects(shapes[j]):
                             continue
                         a, b = rects[i], rects[j]
                         if a.intentional_group and a.intentional_group == b.intentional_group:
                             continue
-                        if a.kind == "background" or b.kind == "background" or not (a.is_text or b.is_text):
+                        if (
+                            a.kind == "background"
+                            or b.kind == "background"
+                            or not (a.is_text or b.is_text)
+                        ):
                             continue
                         if shape.distance(shapes[j]) < self.minimum_spacing_px:
                             report.issues.append(LayoutIssue(
@@ -284,18 +305,34 @@ def solve_label_positions(
     placed, rejected = [], []
     for req in sorted(requests, key=lambda item: (-item.priority, item.element_id)):
         candidates = (
-            ("right", req.anchor_x_px + req.gap_px, req.anchor_y_px - req.height_px / 2),
-            ("above", req.anchor_x_px - req.width_px / 2, req.anchor_y_px - req.height_px - req.gap_px),
-            ("left", req.anchor_x_px - req.width_px - req.gap_px, req.anchor_y_px - req.height_px / 2),
+            (
+                "right",
+                req.anchor_x_px + req.gap_px,
+                req.anchor_y_px - req.height_px / 2,
+            ),
+            (
+                "above",
+                req.anchor_x_px - req.width_px / 2,
+                req.anchor_y_px - req.height_px - req.gap_px,
+            ),
+            (
+                "left",
+                req.anchor_x_px - req.width_px - req.gap_px,
+                req.anchor_y_px - req.height_px / 2,
+            ),
             ("below", req.anchor_x_px - req.width_px / 2, req.anchor_y_px + req.gap_px),
         )
         chosen = None
-        for name, cx, cy in candidates:
+        for _name, cx, cy in candidates:
             x, y, solver = Variable("x"), Variable("y"), Solver()
             solver.addConstraint((x >= safe_margin_px) | strength.required)
             solver.addConstraint((y >= safe_margin_px) | strength.required)
-            solver.addConstraint((x + req.width_px <= width_px - safe_margin_px) | strength.required)
-            solver.addConstraint((y + req.height_px <= height_px - safe_margin_px) | strength.required)
+            solver.addConstraint(
+                (x + req.width_px <= width_px - safe_margin_px) | strength.required
+            )
+            solver.addConstraint(
+                (y + req.height_px <= height_px - safe_margin_px) | strength.required
+            )
             solver.addConstraint((x == cx) | strength.strong)
             solver.addConstraint((y == cy) | strength.strong)
             solver.updateVariables()
