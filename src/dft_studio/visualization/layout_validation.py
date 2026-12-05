@@ -299,7 +299,10 @@ class LayoutValidator:
                     Severity.WARNING,
                     "HIGH_ELEMENT_DENSITY",
                     "__frame__",
-                    f"{len(rects)} elements exceed the density threshold {self.dense_warning_count}.",
+                    (
+                        f"{len(rects)} elements exceed the density threshold "
+                        f"{self.dense_warning_count}."
+                    ),
                 )
             )
         return report
