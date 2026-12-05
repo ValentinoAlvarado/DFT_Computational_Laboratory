@@ -300,7 +300,17 @@ class V3CinematicSequence(MovingCameraScene):
         self.play(a_value.animate.set_value(0.94), run_time=1.2, rate_func=linear)
         self.play(a_value.animate.set_value(1.12), run_time=1.0, rate_func=linear)
         self.wait(0.55)
-        return [unit, real_axis, imag_axis, roc, unit_formula, roc_formula, moving_pole, stability]
+        return [
+            definition,
+            unit,
+            real_axis,
+            imag_axis,
+            roc,
+            unit_formula,
+            roc_formula,
+            moving_pole,
+            stability,
+        ]
 
     def _diffraction_sequence(self, previous: list):
         self._reset_dark(previous)
@@ -393,7 +403,7 @@ class V3CinematicSequence(MovingCameraScene):
             aperture_eq,
             screen_axis,
             rays,
-            result,
+            integral,
             intensity,
             distribution,
         ]
@@ -518,7 +528,14 @@ class V3CinematicSequence(MovingCameraScene):
         previous = self._fourier_sequence()
         previous = self._z_transform_sequence(previous)
         previous = self._diffraction_sequence(previous)
-        previous = self._nautilus_sequence(previous)
-        # Final cut: let only the derived contour survive in darkness.
-        self.play(FadeOut(VGroup(*previous[:-2])), run_time=0.6)
-        self.wait(0.8)
+        sequence = self._nautilus_sequence(previous)
+        # Final cut: the full derived contour survives; labels and construction vanish.
+        final_curve = sequence[4]
+        surrounding = sequence[:4] + sequence[5:]
+        self.play(FadeOut(VGroup(*surrounding)), run_time=0.6)
+        self.play(
+            self.camera.frame.animate.set(width=10.5).move_to([0.0, -0.55, 0]),
+            run_time=1.4,
+            rate_func=smooth,
+        )
+        self.wait(1.0)
