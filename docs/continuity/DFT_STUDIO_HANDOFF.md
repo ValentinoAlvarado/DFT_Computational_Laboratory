@@ -343,3 +343,72 @@ This Act-IV workprint is a 2D technical atlas made with Pillow/OpenCV/NumPy and 
 ### Exact next task
 
 Continue Act V's 13 planes from v2: Scene 9 (9.1–9.5: naval microgrid/power quality, DIII-D MSE, quaternion-bearing diagnosis, FBG generator, PMSM); Scene 10 (10.1–10.5: EEG/SSVEP, one-bit PSD, road spectra/MR suspension, fMRI, MIMO-SAR/tomography/CDI/RASM); Scene 11 (11.1–11.3B: NLSE/TDSE, Drude/von Neumann, directed graph Fourier/Hilbert). Preserve all scientific domains. Before showing quantitative claims, identify whether each is a direct reproduction, model, approximation or pending source verification. Reuse existing signal and project modules; do not generate data and call it experimental. Continue the common 1920×1080 / 24fps render in bounded chunks, inspect contacts and full decode. Voice remains pending.
+
+
+---
+
+## 15. Production update — 2026-12-05: Act V v2 complete
+
+### Rendered sequence
+- 13 detailed planes: 9.1, 9.2, 9.3B, 9.4, 9.5, 10.1, 10.2, 10.3, 10.4B, 10.5, 11.1, 11.2, 11.3B.
+- Duration 648.000 s (10:48), 15,552 frames, H.264/yuv420p, 1920×1080, 24/1 fps.
+- 65 used render segments cover [0,15552) contiguously. The early 24-frame test segment is excluded.
+- Full silent MP4 and temporary MKV (H.264 stream copy + FLAC stereo 48 kHz music/SFX, no voice) both decode completely.
+- Contact sheet with all 13 plane midpoints and 44 timeline samples every 15 seconds were inspected.
+- SRT contains 63 non-overlapping cues; last cue ends at 10:40.182.
+- The compact Act-V package has the final silent MP4, SRT, source scripts, contacts, QA files, music/SFX source stems and final music/SFX-only FLAC mix. It excludes duplicate intermediate chunk MP4s and the temporary MKV.
+
+Delivery: /mnt/data/DFT_STUDIO_ACT_V_V2_DELIVERY_COMPACT.zip
+SHA-256: d6f6e91f4ffb88d3cece098f3fa4208dac69f269404da5bbf229690b25e9c7fd
+A smaller video/source-only archive is also present: /mnt/data/DFT_STUDIO_ACT_V_V2_VIDEO_DELIVERY.zip (SHA-256 e94a6bb2ac7f03f59a9be6b6323467c0e2bdc9ccd37641c9b550202a6691ca2a). Both ZIP CRC checks passed.
+
+### Scientific caveats retained
+Per-plane report distinguishes synthetic models and illustrative visualizations from reproduced experiments. DIII-D and several published metrics remain attributed to their sources; QFT example uses simulated data, not a physical bench test; FBG abstract supports 370 MVA/four transducers, while 12 FBG/21 h/1000 Hz details remain flagged pending full-source verification; road/MR, EEG, 1-bit PSD, imaging and graph sequences do not claim unavailable raw experimental data. Exact application caveats are in qa/ACT_V_V2_SCIENTIFIC_AND_CINEMATIC_REPORT.md.
+
+## 16. Production update — 2026-12-05: Act VI v2 complete
+
+- Three planes: 12.1, 12.2, 12.3.
+- Duration 180.000 s (03:00), 4,320 frames, H.264/yuv420p, 1920×1080, 24/1 fps.
+- 18 contiguous chunks × 240 frames. Silent MP4 and provisional MKV with FLAC music/SFX (no voice) decode fully.
+- Inspected three-plane contact sheet and 12 temporal samples every 15 seconds.
+- Six timecoded locution cues in the Act-VI SRT.
+- QA explicitly distinguishes Gabor–Heisenberg (σ_t σ_ω ≥ 1/2, angular-frequency convention), Rayleigh finite-observation scale, DPSS concentration and CDI ill-conditioning. The final orbital synthesis uses the verified real Nautilus 2D outline and its 4096-bin coefficient set; it does not invent 3D chambers or volume.
+- No user narration recording or synthetic voice is present/authorized.
+
+Delivery: /mnt/data/DFT_STUDIO_ACT_VI_V2_DELIVERY.zip
+SHA-256: d5c3f55cfca3f7ee109f8781a3261a1afd713e4b7429e14d1f5552870cf7f71e. ZIP CRC test passed.
+
+## 17. Full six-act v2 workprint assembled
+
+### Full montage
+The six native act renders were concatenated in this order: I, II, III, IV, V, VI. All six source MP4s were checked as H.264/yuv420p, 1920×1080, 24/1 fps before stream-copy concatenation. No frame-rate interpolation or video re-encoding was applied.
+
+- Total: 1,898.000 s = 31:38; 45,552 frames at 24 fps.
+- Silent picture: /mnt/data/dft_production/full_film_v2/DFT_STUDIO_V2_SILENT_WORKPRINT_1080p24_31m38s.mp4.
+- Temporary AV workprint (same H.264 video plus FLAC stereo 48 kHz score/SFX): /mnt/data/dft_production/full_film_v2/DFT_STUDIO_V2_TEMP_AV_WORKPRINT_NO_VOICE_1080p24_31m38s.mkv.
+- Full score/SFX FLAC: /mnt/data/dft_production/full_film_v2/DFT_STUDIO_V2_TEMP_SCORE_SFX_NO_VOICE_48K_STEREO_FULL.flac, duration exactly 1,898 s.
+- Global SRT: DFT_STUDIO_V2_LOCUTION_ES_MASTER.srt, 107 cues, absolute timeline, no overlaps, last cue ends 31:05. It is a locution script, not voice audio.
+- Global contact sheet: 28 timeline samples around act transitions and at two-minute intervals; inspected.
+- Full AV MKV FFmpeg decode returned exit code 0 with an empty error log. ZIP CRC passed for the silent workprint delivery.
+- Silent picture SHA-256: d897b95be572f9004586c8eac449d6cc44400a44ff34aed173ca3fd5e798882c.
+- AV MKV SHA-256: 620a77e9faccd9e07b1256d7d88cffcdefc9c56afd19790b97d048ed4290c9d7.
+- Full score/SFX FLAC SHA-256: 425f19e1401ee7a88597bd99e68e31e677f316b3f259cd6f7674276e496d316a.
+- Global SRT SHA-256: b0c5eaa8f54a3d86fbb24b885848beb429b4a59593a32741868b3a434471f2c1.
+- Silent delivery archive: /mnt/data/DFT_STUDIO_V2_SILENT_WORKPRINT_DELIVERY.zip, SHA-256 b13fc13fb763924371916deb3540262eaec5107c8e73d2a04258489acfaa7019.
+
+### Source-document inconsistencies discovered
+1. The v2 PDF summary declares 45 integrated planes. Its detailed per-act counts are I 10 + II 10 + III 10 + IV 4 + V 13 + VI 3 = 50. All 50 detailed plane entries were produced; none was silently removed to satisfy the summary count.
+2. The repository's existing production/manifests/scene_manifest.json is a conflicting older production baseline: 49:00, 41 planes and 60 fps. The v2 PDF is the narrative source of this workprint, but the repository baseline still declares 60 fps. The rendered workprint is consistently 24 fps. This mismatch is not resolved and the workprint must not be called spec-compliant final delivery.
+
+### Voice and cinematic approval
+No user voice recording was supplied and no synthetic voice was authorized. The full AV MKV contains only procedural music and sound effects. It is not a final audiovisual master. The six acts are a continuous 2D technical-atlas workprint; there is no integrated 3D camera orbit/dolly/parallax/volumetric-lighting pass, no all-frame screen-space collision audit and no complete frame-by-frame human inspection. Contact sheets are inspection samples, not final artistic approval.
+
+## 18. Next exact production work
+
+1. Resolve the 24 fps v2 render vs 60 fps repository delivery baseline. Do not simply label 24 fps as 60. Preferred path is native 60 fps re-render from the shared scene/render sources; optical-flow upconversion was tested on a short clip and was prohibitively slow on the current CPU. Frame duplication could produce a 60 fps container but would not create native 60 fps motion and is not considered an approved final solution.
+2. Reconcile the v2 summary count (45) against its detailed plane list (50) in an editorial erratum; preserve all detailed scientific content.
+3. Perform the missing full cinematic pass: actual camera animation/depth/parallax/lighting, all-frame layout/collision QA and comprehensive frame review. The current workprint is not artistically approved.
+4. Record user narration (or obtain explicit authorization for synthetic voice); then integrate, duck, mix and master speech/music/SFX. The SRT is ready as a draft but not recorded.
+5. Only then perform the final 60 fps master render and inspect the full master.
+
+Latest GitHub main before this section was 667c4e59dddbeb4c2a43e6ad18d3219ced964016; CI run #156 (47492450328) was SUCCESS on that commit. This handoff update is documentation-only and must have its own completed CI run checked before claiming it passed.
