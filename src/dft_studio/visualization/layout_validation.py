@@ -133,8 +133,14 @@ def screen_rect_from_points(
             center = (high[axis] + low[axis]) / 2
             low[axis], high[axis] = center - minimum_extent_px / 2, center + minimum_extent_px / 2
     return ScreenRect(
-        element_id, float(low[0]), float(low[1]), float(high[0]), float(high[1]),
-        kind, label, intentional_group
+        element_id,
+        float(low[0]),
+        float(low[1]),
+        float(high[0]),
+        float(high[1]),
+        kind,
+        label,
+        intentional_group,
     )
 
 
@@ -195,27 +201,39 @@ class LayoutValidator:
                 or rect.y1 > self.height_px
             )
             if outside:
-                report.issues.append(LayoutIssue(
-                    Severity.CRITICAL if rect.is_text else Severity.HIGH,
-                    "OUTSIDE_CANVAS", rect.element_id, "Element extends beyond the rendered canvas."
-                ))
+                report.issues.append(
+                    LayoutIssue(
+                        Severity.CRITICAL if rect.is_text else Severity.HIGH,
+                        "OUTSIDE_CANVAS",
+                        rect.element_id,
+                        "Element extends beyond the rendered canvas.",
+                    )
+                )
             else:
                 tol = self.raster_edge_tolerance_px
                 if (rect.x0 < safe - tol or rect.y0 < safe - tol
                     or rect.x1 > self.width_px - safe + tol
                     or rect.y1 > self.height_px - safe + tol):
-                    report.issues.append(LayoutIssue(
-                        Severity.HIGH if rect.is_text else Severity.MEDIUM,
-                        "OUTSIDE_SAFE_AREA", rect.element_id, "Element enters screen-safe margin."
-                    ))
-            if rect.is_text and rect.height < self.minimum_text_height_px:
-                report.issues.append(LayoutIssue(
-                    Severity.HIGH, "TEXT_TOO_SMALL", rect.element_id,
-                    (
-                        f"Rendered text bounds {rect.height:.1f}px below "
-                        f"{self.minimum_text_height_px:.1f}px."
+                    report.issues.append(
+                        LayoutIssue(
+                            Severity.HIGH if rect.is_text else Severity.MEDIUM,
+                            "OUTSIDE_SAFE_AREA",
+                            rect.element_id,
+                            "Element enters screen-safe margin.",
+                        )
                     )
-                ))
+            if rect.is_text and rect.height < self.minimum_text_height_px:
+                report.issues.append(
+                    LayoutIssue(
+                        Severity.HIGH,
+                        "TEXT_TOO_SMALL",
+                        rect.element_id,
+                        (
+                            f"Rendered text bounds {rect.height:.1f}px below "
+                            f"{self.minimum_text_height_px:.1f}px."
+                        ),
+                    )
+                )
         shapes = [box(r.x0, r.y0, r.x1, r.y1) for r in rects]
         if shapes:
             tree = STRtree(shapes)
@@ -239,10 +257,16 @@ class LayoutValidator:
                         severity = Severity.HIGH
                     else:
                         severity = Severity.MEDIUM
-                    report.issues.append(LayoutIssue(
-                        severity, "ELEMENT_COLLISION", a.element_id,
-                        f"{a.label or a.kind} intersects {b.label or b.kind}.", b.element_id, area
-                    ))
+                    report.issues.append(
+                        LayoutIssue(
+                            severity,
+                            "ELEMENT_COLLISION",
+                            a.element_id,
+                            f"{a.label or a.kind} intersects {b.label or b.kind}.",
+                            b.element_id,
+                            area,
+                        )
+                    )
                 if self.minimum_spacing_px:
                     for raw_j in tree.query(
                         shape.buffer(self.minimum_spacing_px), predicate="intersects"
@@ -260,15 +284,24 @@ class LayoutValidator:
                         ):
                             continue
                         if shape.distance(shapes[j]) < self.minimum_spacing_px:
-                            report.issues.append(LayoutIssue(
-                                Severity.MEDIUM, "INSUFFICIENT_SPACING", a.element_id,
-                                "Text is too close to adjacent content.", b.element_id
-                            ))
+                            report.issues.append(
+                                LayoutIssue(
+                                    Severity.MEDIUM,
+                                    "INSUFFICIENT_SPACING",
+                                    a.element_id,
+                                    "Text is too close to adjacent content.",
+                                    b.element_id,
+                                )
+                            )
         if len(rects) > self.dense_warning_count:
-            report.issues.append(LayoutIssue(
-                Severity.WARNING, "HIGH_ELEMENT_DENSITY", "__frame__",
-                f"{len(rects)} elements exceed the density threshold {self.dense_warning_count}."
-            ))
+            report.issues.append(
+                LayoutIssue(
+                    Severity.WARNING,
+                    "HIGH_ELEMENT_DENSITY",
+                    "__frame__",
+                    f"{len(rects)} elements exceed the density threshold {self.dense_warning_count}.",
+                )
+            )
         return report
 
 
@@ -278,8 +311,11 @@ def measure_pillow_text(text: str, *, font_path: str | Path, font_size_px: int) 
     font = ImageFont.truetype(str(font_path), font_size_px)
     bbox = font.getbbox(text)
     return {
-        "text": text, "bbox": bbox, "width_px": bbox[2] - bbox[0],
-        "height_px": bbox[3] - bbox[1], "advance_px": font.getlength(text)
+        "text": text,
+        "bbox": bbox,
+        "width_px": bbox[2] - bbox[0],
+        "height_px": bbox[3] - bbox[1],
+        "advance_px": font.getlength(text),
     }
 
 
@@ -295,8 +331,11 @@ class LabelRequest:
 
 
 def solve_label_positions(
-    requests: Sequence[LabelRequest], *, width_px: int, height_px: int,
-    safe_margin_px: float = 48.0
+    requests: Sequence[LabelRequest],
+    *,
+    width_px: int,
+    height_px: int,
+    safe_margin_px: float = 48.0,
 ) -> tuple[list[ScreenRect], list[str]]:
     """Try right/above/left/below positions under Kiwi constraints and Shapely collision checks."""
     from kiwisolver import Solver, Variable, strength
@@ -320,7 +359,11 @@ def solve_label_positions(
                 req.anchor_x_px - req.width_px - req.gap_px,
                 req.anchor_y_px - req.height_px / 2,
             ),
-            ("below", req.anchor_x_px - req.width_px / 2, req.anchor_y_px + req.gap_px),
+            (
+                "below",
+                req.anchor_x_px - req.width_px / 2,
+                req.anchor_y_px + req.gap_px,
+            ),
         )
         chosen = None
         for _name, cx, cy in candidates:
@@ -336,8 +379,14 @@ def solve_label_positions(
             solver.addConstraint((x == cx) | strength.strong)
             solver.addConstraint((y == cy) | strength.strong)
             solver.updateVariables()
-            rect = ScreenRect(req.element_id, x.value(), y.value(),
-                              x.value() + req.width_px, y.value() + req.height_px, "label")
+            rect = ScreenRect(
+                req.element_id,
+                x.value(),
+                y.value(),
+                x.value() + req.width_px,
+                y.value() + req.height_px,
+                "label",
+            )
             shape = box(rect.x0, rect.y0, rect.x1, rect.y1)
             if any(shape.intersects(other) for other in occupied):
                 continue
