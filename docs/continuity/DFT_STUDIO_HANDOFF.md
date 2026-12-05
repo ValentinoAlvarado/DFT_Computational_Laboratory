@@ -619,3 +619,22 @@ The current local container lacks Manim, Blender, dvisvgm and Ruff. Do not claim
 3. The V3 test remains ~70 seconds and is not the whole film. It only establishes the visual grammar/content for Fourier, Z, Fraunhofer diffraction and Nautilus. The 49-plan production is still pending.
 4. Continue 49-plan V3 build and scientific source traceability; retrieve exact NotebookLM notes before inventing or declaring Heisenberg–Galois.
 5. Do not mark the V2 workprint approved; do not call V3 full film complete; voice is still not recorded/authorized.
+
+---
+
+## 23. Full V2 audiovisual workprint file re-created in current delivery workspace
+
+The user asked where the complete film is. At that point the silent picture MP4 existed, but the previously referenced AV MKV did not exist in the active /mnt/data workspace. It has now been reconstructed from the six act delivery archives. The six music/SFX mixes were extracted and checked at 48 kHz stereo with durations exactly 270, 350, 330, 120, 648 and 180 seconds; their decoded PCM signals were concatenated in act order.
+
+Current exact artifacts:
+- Full AV workprint: `/mnt/data/dft_production/full_film_v2/DFT_STUDIO_V2_TEMP_AV_WORKPRINT_NO_VOICE_1080p24_31m38s.mkv`
+- SHA-256: `880583649a8b22fbae9d75553f470301eecdd56478f374e252767736f3209c05`
+- Streams: H.264 1920×1080 24 fps + stereo FLAC 48 kHz.
+- Duration: 1,898 s / 31:38.
+- Video was stream-copied from the silent MP4; no video re-encode.
+- Full FFmpeg decode completed with exit code 0 and empty error log.
+- Full score/SFX FLAC: `DFT_STUDIO_V2_TEMP_SCORE_SFX_NO_VOICE_48K_STEREO_FULL.flac`, SHA-256 `5628a5fa413ae17175193c8ffc44f3f6bfe99c10261e4367ab8a5cc4c10d8b91`.
+- SRT: `DFT_STUDIO_V2_LOCUTION_ES_MASTER.srt`, SHA-256 unchanged `b0c5eaa8f54a3d86fbb24b885848beb429b4a59593a32741868b3a434471f2c1`.
+- Updated workprint QA report and manifest now record the actual current AV hash.
+
+Important: this is a full-duration audiovisual **workprint**, not the final master. It contains provisional score and effects only, no spoken narration, no final voice mix, and remains the previously rejected V2 2D atlas visual direction. The V3 cinematic reconstruction is not yet rendered.
