@@ -1,4 +1,5 @@
 """Screen-space layout and collision validation for final rendered frames."""
+
 from __future__ import annotations
 
 import json
@@ -145,17 +146,24 @@ def screen_rect_from_points(
 
 
 def camera_frame_projector(
-    *, frame_left: float, frame_top: float, frame_width: float, frame_height: float,
-    width_px: int, height_px: int
+    *,
+    frame_left: float,
+    frame_top: float,
+    frame_width: float,
+    frame_height: float,
+    width_px: int,
+    height_px: int,
 ) -> Callable[[np.ndarray], np.ndarray]:
     """Orthographic 2D projector. 3D/oblique views must supply renderer projection."""
     if min(frame_width, frame_height, width_px, height_px) <= 0:
         raise ValueError("frame and output dimensions must be positive")
+
     def project(points: np.ndarray) -> np.ndarray:
         pts = np.asarray(points, dtype=float)
         x = (pts[:, 0] - frame_left) / frame_width * width_px
         y = (frame_top - pts[:, 1]) / frame_height * height_px
         return np.column_stack((x, y))
+
     return project
 
 
@@ -163,9 +171,15 @@ class LayoutValidator:
     TEXT_KINDS = {"text", "equation", "label", "title", "caption"}
 
     def __init__(
-        self, *, width_px: int, height_px: int, safe_margin_fraction: float = 0.045,
-        minimum_spacing_px: float = 8.0, minimum_text_height_px: float = 12.0,
-        raster_edge_tolerance_px: float = 1.0, dense_warning_count: int = 48
+        self,
+        *,
+        width_px: int,
+        height_px: int,
+        safe_margin_fraction: float = 0.045,
+        minimum_spacing_px: float = 8.0,
+        minimum_text_height_px: float = 12.0,
+        raster_edge_tolerance_px: float = 1.0,
+        dense_warning_count: int = 48,
     ) -> None:
         if min(width_px, height_px) <= 0:
             raise ValueError("canvas dimensions must be positive")
@@ -195,10 +209,7 @@ class LayoutValidator:
         safe = self.safe_margin_px
         for rect in rects:
             outside = (
-                rect.x0 < 0
-                or rect.y0 < 0
-                or rect.x1 > self.width_px
-                or rect.y1 > self.height_px
+                rect.x0 < 0 or rect.y0 < 0 or rect.x1 > self.width_px or rect.y1 > self.height_px
             )
             if outside:
                 report.issues.append(
@@ -211,9 +222,12 @@ class LayoutValidator:
                 )
             else:
                 tol = self.raster_edge_tolerance_px
-                if (rect.x0 < safe - tol or rect.y0 < safe - tol
+                if (
+                    rect.x0 < safe - tol
+                    or rect.y0 < safe - tol
                     or rect.x1 > self.width_px - safe + tol
-                    or rect.y1 > self.height_px - safe + tol):
+                    or rect.y1 > self.height_px - safe + tol
+                ):
                     report.issues.append(
                         LayoutIssue(
                             Severity.HIGH if rect.is_text else Severity.MEDIUM,
@@ -311,6 +325,7 @@ class LayoutValidator:
 def measure_pillow_text(text: str, *, font_path: str | Path, font_size_px: int) -> dict:
     """Return actual glyph bounds and advance from Pillow, not nominal font metrics."""
     from PIL import ImageFont
+
     font = ImageFont.truetype(str(font_path), font_size_px)
     bbox = font.getbbox(text)
     return {
@@ -343,6 +358,7 @@ def solve_label_positions(
     """Try right/above/left/below positions under Kiwi constraints and Shapely collision checks."""
     from kiwisolver import Solver, Variable, strength
     from shapely.geometry import box
+
     occupied = []
     placed, rejected = [], []
     for req in sorted(requests, key=lambda item: (-item.priority, item.element_id)):
