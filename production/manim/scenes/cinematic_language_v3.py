@@ -183,7 +183,7 @@ class V3CinematicSequence(MovingCameraScene):
     """Four connected sequences: Fourier proof, Z-transform, diffraction, Nautilus.
 
     One camera, one evolving screen-space. No cards, panels, grids or 4-up layout.
-    The 48-second duration is a technical direction test for the new grammar.
+    The approximately 70-second duration is a technical direction test, not the film master.
     """
 
     def setup(self):
@@ -299,7 +299,6 @@ class V3CinematicSequence(MovingCameraScene):
         self.play(FadeOut(complex_coefficient), run_time=0.35)
 
         # Partial sums use M odd terms; K denotes the highest retained harmonic.
-        x = np.linspace(-np.pi, np.pi, 1400)
         wave1 = curve_from_points(
             sample_function(
                 lambda q: fourier_square_sum(1, q), -np.pi, np.pi, len(x)
@@ -457,7 +456,7 @@ class V3CinematicSequence(MovingCameraScene):
         ).move_to(center)
         unit_formula = MathTex(r"|z|=1", color=INK).scale(0.55).move_to([2.35, 1.75, 0])
         zero_formula = MathTex(r"z_0=0", color=ZROC).scale(0.47).move_to([-0.85, -1.25, 0])
-        pole_formula = MathTex(r"z_p=a", color=ERROR).scale(0.47).move_to([1.45, -0.12, 0])
+        pole_formula = MathTex(r"z_p=a", color=ERROR).scale(0.47).move_to([-1.55, -0.15, 0])
         right_roc_formula = MathTex(
             r"\operatorname{ROC}_R:|z|>|a|",
             color=ZROC,
@@ -504,7 +503,11 @@ class V3CinematicSequence(MovingCameraScene):
             Write(left_sequence),
             run_time=1.0,
         )
-        self.play(FadeOut(right_roc), run_time=0.35)
+        self.play(
+            FadeOut(right_roc),
+            FadeOut(right_roc_formula),
+            run_time=0.35,
+        )
         left_roc = always_redraw(
             lambda: Circle(
                 radius=max(0.08, 2.0 * abs(a_value.get_value())),
