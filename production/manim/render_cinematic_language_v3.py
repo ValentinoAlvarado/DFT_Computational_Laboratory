@@ -66,6 +66,9 @@ def render(quality: str, fps: int) -> Path:
     asset = ROOT / "assets" / "digital-twin" / "nautilus" / "nautilus_outer_silhouette_v3.svg"
     if not asset.is_file():
         raise FileNotFoundError(asset)
+    photo_asset = ROOT / "assets" / "digital-twin" / "nautilus" / "nautilus_source_primary.webp.b64"
+    if not photo_asset.is_file():
+        raise FileNotFoundError(photo_asset)
 
     width, height = QUALITY[quality]
     OUTPUT.mkdir(parents=True, exist_ok=True)
