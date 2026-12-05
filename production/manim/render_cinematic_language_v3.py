@@ -10,7 +10,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[2]
 MANIM_DIR = ROOT / "production" / "manim"
 SCENE = MANIM_DIR / "scenes" / "cinematic_language_v3.py"
 OUTPUT = ROOT / "outputs" / "DFT_STUDIO_CINEMATIC_LANGUAGE_V3"
@@ -92,6 +92,9 @@ def render(quality: str, fps: int) -> Path:
         raise RuntimeError(f"Incorrect output resolution: {metadata}")
     if abs(float(metadata["fps"]) - fps) > 0.01:
         raise RuntimeError(f"Incorrect frame rate: {metadata}")
+    expected_frames = round(float(metadata["duration_seconds"]) * fps)
+    if metadata["frames"] is None or abs(int(metadata["frames"]) - expected_frames) > 1:
+        raise RuntimeError(f"Frame count does not match duration × fps: {metadata}")
     if metadata["audio_streams"] != 0:
         raise RuntimeError("Direction test must remain picture-only")
     if not 35.0 <= float(metadata["duration_seconds"]) <= 65.0:
