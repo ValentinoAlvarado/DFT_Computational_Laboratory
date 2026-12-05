@@ -277,6 +277,18 @@ class V3CinematicSequence(MovingCameraScene):
         self.wait(0.3)
         self.play(FadeOut(coefficient_eq), run_time=0.4)
 
+        euler = MathTex(
+            r"\sin(nx)=\frac{e^{inx}-e^{-inx}}{2i}",
+            color=HEAT,
+        ).scale(0.64).shift(2.35 * UP)
+        self.play(Write(euler), run_time=1.0)
+        complex_coefficient = MathTex(
+            r"c_k=\frac{1}{2\pi}\int_{-\pi}^{\pi}f(x)e^{-ikx}dx",
+            color=COEF,
+        ).scale(0.54).shift(1.55 * UP)
+        self.play(Write(complex_coefficient), run_time=1.1)
+        self.play(FadeOut(euler), run_time=0.35)
+
         series_eq = MathTex(
             r"S_M(x)=\frac{4}{\pi}\sum_{m=0}^{M-1}"
             r"\frac{\sin((2m+1)x)}{2m+1}",
@@ -284,6 +296,7 @@ class V3CinematicSequence(MovingCameraScene):
             color=INK,
         ).scale(0.55).shift(2.70 * UP)
         self.play(Write(series_eq), run_time=1.3)
+        self.play(FadeOut(complex_coefficient), run_time=0.35)
 
         # Partial sums use M odd terms; K denotes the highest retained harmonic.
         x = np.linspace(-np.pi, np.pi, 1400)
@@ -322,11 +335,22 @@ class V3CinematicSequence(MovingCameraScene):
         ).scale(0.56).shift(1.75 * DOWN)
         self.play(Write(bessel), run_time=1.15)
 
+        completeness = MathTex(
+            r"\overline{\operatorname{span}}\{e^{ikx}:k\in\mathbb Z\}"
+            r"=L^2(\mathbb T)",
+            color=INK,
+        ).scale(0.49).shift(2.45 * DOWN)
+        self.play(Write(completeness), run_time=1.2)
+
         parseval = MathTex(
             r"\|f\|_{L^2(dx/2\pi)}^2=\sum_{k\in\mathbb Z}|c_k|^2",
             color=COEF,
         ).scale(0.56).shift(1.75 * DOWN)
-        self.play(TransformMatchingTex(bessel, parseval), run_time=1.25)
+        self.play(
+            TransformMatchingTex(bessel, parseval),
+            FadeOut(completeness),
+            run_time=1.25,
+        )
 
         tail = MathTex(
             r"\|f-S_Kf\|_{L^2(dx/2\pi)}^2=\sum_{|k|>K}|c_k|^2",
@@ -334,15 +358,23 @@ class V3CinematicSequence(MovingCameraScene):
         ).scale(0.52).shift(2.55 * DOWN)
         self.play(Write(tail), run_time=1.2)
 
+        convergence = MathTex(
+            r"\|f-S_Kf\|_{L^2}\to0",
+            r"\qquad",
+            r"\|f-S_Kf\|_{L^\infty}\not\to0",
+            color=ERROR,
+        ).scale(0.51).shift(3.05 * DOWN)
+        self.play(Write(convergence), run_time=1.1)
+
         gibbs = MathTex(
             r"G=\frac{1}{\pi}\int_0^{\pi}\frac{\sin u}{u}du-\frac12"
             r"\approx0.08949",
             color=ERROR,
-        ).scale(0.49).shift(3.45 * DOWN)
+        ).scale(0.49).shift(3.65 * DOWN)
         self.play(Write(gibbs), run_time=1.2)
-        # A macro reveals that the jump region narrows while peak overshoot persists.
+        # Macro centers on the jump x=0; the finite-N overshoot remains visible.
         self.play(
-            self.camera.frame.animate.set(width=5.6).move_to([2.4, -1.35, 0]),
+            self.camera.frame.animate.set(width=4.8).move_to([0.0, -0.42, 0]),
             run_time=1.6,
             rate_func=smooth,
         )
@@ -357,34 +389,37 @@ class V3CinematicSequence(MovingCameraScene):
             wave1,
             parseval,
             tail,
+            convergence,
             gibbs,
         ]
 
     def _z_transform_sequence(self, previous: list):
         self._reset_dark(previous)
-        definition = MathTex(
-            r"x[n]=a^n u[n]",
-            r"\quad\Longrightarrow\quad",
-            r"X(z)=\sum_{n=0}^{\infty}a^nz^{-n}",
+
+        bilateral = MathTex(
+            r"X(z)=\sum_{n=-\infty}^{\infty}x[n]z^{-n}",
             color=INK,
-        ).scale(0.64).shift(2.9 * UP)
-        self.play(Write(definition), run_time=1.6)
-        closed = MathTex(
+        ).scale(0.68).shift(3.15 * UP)
+        self.play(Write(bilateral), run_time=1.35)
+
+        right_sequence = MathTex(
+            r"x_R[n]=a^n u[n]",
+            r"\quad\Longrightarrow\quad",
             r"X(z)=\frac{1}{1-az^{-1}}=\frac{z}{z-a}",
             color=COEF,
-        ).scale(0.72).shift(2.9 * UP)
-        self.play(TransformMatchingTex(definition, closed), run_time=1.3)
+        ).scale(0.60).shift(2.25 * UP)
+        self.play(Write(right_sequence), run_time=1.45)
 
-        # Complex plane: only the unit circle and mathematically meaningful ROC boundaries.
         center = np.array([0.0, -0.55, 0.0])
-        unit = Circle(radius=2.0, color=INK, stroke_width=1.0).move_to(center)
+        unit = Circle(radius=2.0, color=INK, stroke_width=0.95).move_to(center)
         real_axis = thin_line([-3.7, -0.55, 0], [3.7, -0.55, 0], AUX, 0.65, 0.7)
         imag_axis = thin_line([0, -3.95, 0], [0, 2.9, 0], AUX, 0.65, 0.7)
-        a_value = ValueTracker(0.59)
-        roc = always_redraw(
+        a_value = ValueTracker(0.60)
+
+        right_roc = always_redraw(
             lambda: Annulus(
-                inner_radius=max(0.08, 2.0 * a_value.get_value()),
-                outer_radius=20.0,  # viewport clip only; the ROC is unbounded outward
+                inner_radius=max(0.08, 2.0 * abs(a_value.get_value())),
+                outer_radius=20.0,
                 color=ZROC,
                 fill_color=ZROC,
                 fill_opacity=0.026,
@@ -395,21 +430,21 @@ class V3CinematicSequence(MovingCameraScene):
             lambda: VGroup(
                 Dot(
                     center + np.array([2.0 * a_value.get_value(), 0.0, 0.0]),
-                    radius=0.045,
+                    radius=0.043,
                     color=ERROR,
                 ),
                 thin_line(
                     center + np.array([2.0 * a_value.get_value() - 0.10, -0.10, 0.0]),
                     center + np.array([2.0 * a_value.get_value() + 0.10, 0.10, 0.0]),
                     ERROR,
-                    1.1,
+                    1.05,
                     1.0,
                 ),
                 thin_line(
                     center + np.array([2.0 * a_value.get_value() - 0.10, 0.10, 0.0]),
                     center + np.array([2.0 * a_value.get_value() + 0.10, -0.10, 0.0]),
                     ERROR,
-                    1.1,
+                    1.05,
                     1.0,
                 ),
             )
@@ -420,52 +455,131 @@ class V3CinematicSequence(MovingCameraScene):
             stroke_width=0.9,
             fill_opacity=0.0,
         ).move_to(center)
-        zero_formula = MathTex(r"z_0=0", color=ZROC).scale(0.5).move_to([-0.95, -1.25, 0])
-        pole_formula = MathTex(r"z_p=a", color=ERROR).scale(0.5).move_to([1.6, -0.12, 0])
-        unit_formula = MathTex(r"|z|=1", color=INK).scale(0.58).move_to([2.35, 1.75, 0])
-        roc_formula = (
-            MathTex(r"\operatorname{ROC}:|z|>|a|", color=ZROC)
-            .scale(0.62)
-            .move_to([-2.35, 2.0, 0])
-        )
-        self.play(Create(real_axis), Create(imag_axis), run_time=0.75)
+        unit_formula = MathTex(r"|z|=1", color=INK).scale(0.55).move_to([2.35, 1.75, 0])
+        zero_formula = MathTex(r"z_0=0", color=ZROC).scale(0.47).move_to([-0.85, -1.25, 0])
+        pole_formula = MathTex(r"z_p=a", color=ERROR).scale(0.47).move_to([1.45, -0.12, 0])
+        right_roc_formula = MathTex(
+            r"\operatorname{ROC}_R:|z|>|a|",
+            color=ZROC,
+        ).scale(0.55).move_to([-2.25, 2.0, 0])
+
         self.play(
+            Create(real_axis),
+            Create(imag_axis),
             Create(unit),
-            FadeIn(roc),
-            FadeIn(unit_formula),
             FadeIn(zero),
+            Write(unit_formula),
             Write(zero_formula),
-            run_time=1.2,
+            run_time=1.35,
         )
         self.play(
+            FadeIn(right_roc),
             FadeIn(moving_pole),
             Write(pole_formula),
-            Write(roc_formula),
+            Write(right_roc_formula),
+            run_time=1.2,
+        )
+        self.play(a_value.animate.set_value(1.15), run_time=1.45, rate_func=linear)
+
+        causal_stability = MathTex(
+            r"\text{causal: }\operatorname{ROC}:|z|>|a|",
+            r"\qquad",
+            r"\text{stable}\iff |a|<1",
+            color=COEF,
+        ).scale(0.48).shift(3.45 * DOWN)
+        self.play(Write(causal_stability), run_time=1.0)
+        self.wait(0.35)
+
+        # The same rational expression has a different ROC for a left-sided sequence.
+        left_sequence = MathTex(
+            r"x_L[n]=-a^n u[-n-1]",
+            r"\Longrightarrow",
+            r"X(z)=\frac{z}{z-a}",
+            color=INK,
+        ).scale(0.56).shift(2.70 * UP)
+        self.play(
+            FadeOut(bilateral),
+            FadeOut(right_sequence),
+            FadeOut(causal_stability),
+            Write(left_sequence),
             run_time=1.0,
         )
-        stability = MathTex(
-            r"\sum_{n=0}^{\infty}|a|^n<\infty",
-            r"\iff |a|<1",
-            r"\iff z_p\in\mathbb D",
+        self.play(FadeOut(right_roc), run_time=0.35)
+        left_roc = always_redraw(
+            lambda: Circle(
+                radius=max(0.08, 2.0 * abs(a_value.get_value())),
+                color=ZROC,
+                stroke_width=0.0,
+                fill_color=ZROC,
+                fill_opacity=0.026,
+            ).move_to(center).set_stroke(opacity=0.0)
+        )
+        left_roc_formula = MathTex(
+            r"\operatorname{ROC}_L:|z|<|a|",
+            color=ZROC,
+        ).scale(0.56).move_to([-2.25, 2.0, 0])
+        left_stability = MathTex(
+            r"|a|>1\;\Longrightarrow\;|z|=1\subset\operatorname{ROC}_L",
             color=COEF,
-        ).scale(0.62).move_to([0, -3.55, 0])
-        self.play(Write(stability), run_time=1.0)
-        self.play(a_value.animate.set_value(0.94), run_time=1.2, rate_func=linear)
-        self.play(a_value.animate.set_value(1.12), run_time=1.0, rate_func=linear)
-        self.wait(0.55)
+        ).scale(0.48).shift(3.45 * DOWN)
+        self.play(FadeIn(left_roc), Write(left_roc_formula), run_time=0.9)
+        self.play(Write(left_stability), run_time=0.95)
+        self.wait(0.45)
+
+        # Unilateral transform exposes initial conditions in difference equations.
+        unilateral = MathTex(
+            r"X_u(z)=\sum_{n=0}^{\infty}x[n]z^{-n}",
+            color=INK,
+        ).scale(0.58).shift(2.4 * UP)
+        shift_identity = MathTex(
+            r"\mathcal Z_u\{x[n+1]\}=zX_u(z)-zx[0]",
+            color=COEF,
+        ).scale(0.55).shift(1.25 * UP)
+        self.play(
+            FadeOut(left_sequence),
+            FadeOut(left_roc),
+            FadeOut(left_roc_formula),
+            FadeOut(left_stability),
+            FadeOut(real_axis),
+            FadeOut(imag_axis),
+            FadeOut(unit),
+            FadeOut(unit_formula),
+            FadeOut(zero),
+            FadeOut(zero_formula),
+            FadeOut(moving_pole),
+            FadeOut(pole_formula),
+            Write(unilateral),
+            run_time=1.0,
+        )
+        self.play(Write(shift_identity), run_time=1.15)
+
+        inverse = MathTex(
+            r"x[n]=\frac{1}{2\pi i}\oint_C X(z)z^{n-1}\,dz",
+            color=OPTIC,
+        ).scale(0.55).shift(0.0 * UP)
+        self.play(Write(inverse), run_time=1.1)
+
+        bibo = MathTex(
+            r"\sum_{n=-\infty}^{\infty}|h[n]|<\infty",
+            r"\iff",
+            r"|z|=1\subset\operatorname{ROC}_H",
+            color=ERROR,
+        ).scale(0.53).shift(2.6 * DOWN)
+        self.play(Write(bibo), run_time=1.15)
+        self.wait(0.65)
+
         return [
-            definition,
-            unit,
             real_axis,
             imag_axis,
-            roc,
-            unit_formula,
+            unit,
             zero,
             zero_formula,
             pole_formula,
-            roc_formula,
             moving_pole,
-            stability,
+            unilateral,
+            shift_identity,
+            inverse,
+            bibo,
         ]
 
     def _diffraction_sequence(self, previous: list):
@@ -734,7 +848,7 @@ class V3CinematicSequence(MovingCameraScene):
         previous = self._diffraction_sequence(previous)
         sequence = self._nautilus_sequence(previous)
         # Final cut: the full derived contour survives; labels and construction vanish.
-        final_curve = sequence[5]  # source-aligned 4096-sample full Fourier contour
+        # Preserve the source-aligned 4096-sample full Fourier contour.
         surrounding = sequence[:5] + sequence[6:]
         self.play(FadeOut(VGroup(*surrounding)), run_time=0.6)
         self.play(
