@@ -15,6 +15,7 @@ MANIM_DIR = ROOT / "production" / "manim"
 SCENE = MANIM_DIR / "scenes" / "cinematic_language_v3.py"
 OUTPUT = ROOT / "outputs" / "DFT_STUDIO_CINEMATIC_LANGUAGE_V3"
 SCENE_NAME = "V3CinematicSequence"
+NAUTILUS_SOURCE_SHA256 = "f1e9194f662148e2aedd5bc97d13a768c8910007e8becacad6be460752f29184"
 QUALITY = {"l": (854, 480), "m": (1280, 720), "h": (1920, 1080)}
 
 
@@ -66,7 +67,13 @@ def render(quality: str, fps: int) -> Path:
     asset = ROOT / "assets" / "digital-twin" / "nautilus" / "nautilus_outer_silhouette_v3.svg"
     if not asset.is_file():
         raise FileNotFoundError(asset)
-    photo_asset = ROOT / "assets" / "digital-twin" / "nautilus" / "nautilus_source_primary.webp.b64"
+    photo_asset = (
+        ROOT
+        / "assets"
+        / "digital-twin"
+        / "nautilus"
+        / "nautilus_source_primary.webp.b64"
+    )
     if not photo_asset.is_file():
         raise FileNotFoundError(photo_asset)
 
@@ -136,8 +143,16 @@ def render(quality: str, fps: int) -> Path:
             "heat equation, eigenmodes, Fourier partial sums and Parseval tail",
             "bilateral Z-transform, pole motion, ROC and BIBO condition",
             "Fraunhofer aperture, Fourier integral and sinc-squared intensity",
-            "source-derived real Nautilus 2D contour, DFT, band truncation and epicycle chain",
+            (
+                "user-supplied original Nautilus photo, source-coordinate 2D contour, "
+                "full 4096-bin DFT, band truncation and exact residual-completed epicycle chain"
+            ),
         ],
+        "nautilus_source_photo_sha256": NAUTILUS_SOURCE_SHA256,
+        "nautilus_coordinate_frame": (
+            "source raster 1500x1024; centred by (750,512), "
+            "y-axis inverted; no contour recentering"
+        ),
         "voice": "not included",
         "contact_sheet": str(contact.relative_to(ROOT)),
     }
