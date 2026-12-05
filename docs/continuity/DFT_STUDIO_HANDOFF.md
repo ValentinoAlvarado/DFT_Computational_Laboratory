@@ -419,3 +419,33 @@ Latest GitHub main before this section was 667c4e59dddbeb4c2a43e6ad18d3219ced964
 - Handoff commit: 505e3de102d18473a3b8eeb464ade53ff2c0d965.
 - GitHub Actions quality run #157, id 47496003111: SUCCESS. Lint, format, pytest and module compilation all completed successfully.
 - This CI result validates repository quality only. It does not approve the 24 fps workprint as 60 fps delivery, does not approve the cinematic finish, and does not replace voice recording or final audio mastering.
+
+
+---
+
+## 19. New master continuity prompt and V3 reconstruction directive
+
+Created and committed: `docs/continuity/DFT_STUDIO_PROMPT_MAESTRO_CONTINUIDAD_V3.md`.
+
+- Local downloadable artifact created in the session: `/mnt/data/DFT_STUDIO_PROMPT_MAESTRO_CONTINUIDAD_V3.md`.
+- GitHub commit adding the prompt: `77f6258744c0d685979f60867ca1ee05395a47ec`.
+- The prompt is approximately 6,141 words and catalogs the 55 BibTeX records supplied in five groups (A=6, B=5, C=10, D=20, E=14).
+- It preserves the discrepancy between 55 BibTeX records and historical 57-PDF claims for reconciliation.
+- It records the 45-plan cover statement vs 50 detailed plan identifiers.
+- It sets the V3 redesign as a complete cinematic reconstruction: darkness-first, no cards/dashboard panels, fine vector geometry, genuine LaTeX rendering, controlled typographic variety, camera optics, depth/parallax, mathematical progressive construction and non-redundant visual grammar.
+- It explicitly keeps Transformada Z as a substantial mathematical chapter and requires recovery of the NotebookLM theme “Heisenberg–Galois” from its exact note/source before formulating it. This term was not found in the v2 PDF text nor in the five BibTeX metadata sets inspected.
+- It also enumerates topics in the BibTeX sources not visible as standalone subjects in the v2 outline, including diffraction, optical reconstruction, fractional PDEs, graph PDEs, harmonic manifolds, nonlinear vibration, beam scattering and RF cavity wake fields.
+- The exact content of the three NotebookLM notes (*Vacío Silencioso*, *Silencio Absoluto*, *Silencio Interior*) was not present as readable source documents in this session. Their names and role are recorded, but their content has not been fabricated.
+
+### Immediate active work
+
+The prior V3 contact sheet is rejected as an approval artifact. It is a diagnostic only: typography and fine traces are still too small/weak and the scenes retain redundant or insufficiently developed visual relationships. Do not propagate the current PIL filter patch as a full-film solution.
+
+Next work now underway:
+1. Publish `docs/art_direction/DFT_STUDIO_CINEMATIC_BIBLE_V3.md`.
+2. Publish `docs/scientific/DFT_STUDIO_CONTENT_TRACEABILITY_V3.md` with all 55 bibliography records, all v2 planes, source states, and missing NotebookLM themes.
+3. Rework the shared renderer architecture toward genuine vector/LaTeX/math-first animation, with Manim/Blender/FFmpeg capability inspection before implementation. PIL/OpenCV may remain for image analysis and QA but not as the principal cinematic renderer.
+4. Replace the five-act visual grammar in all six acts, preserving scientific scope. Do not produce a full-duration V3 render until four representative sequences (Fourier proof, complete Z-transform, an engineering application, and real Nautilus) pass the new objective QC.
+5. Recover and verify “Heisenberg–Galois” and the additional NotebookLM content from actual notes or original sources. Do not invent the theorem or relationship.
+
+Current branch HEAD immediately before this handoff update: `77f6258744c0d685979f60867ca1ee05395a47ec`. The prompt commit is known; this handoff update must be followed by CI verification separately.
