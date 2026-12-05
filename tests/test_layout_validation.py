@@ -67,10 +67,7 @@ def test_intentional_overlay_suppresses_only_declared_pair():
         ]
     )
     assert any(issue.other_element_id == "caption" for issue in report.issues)
-    assert not any(
-        issue.other_element_id == "active"
-        for issue in report.issues
-    )
+    assert not any(issue.other_element_id == "active" for issue in report.issues)
 
 
 def test_label_solver_places_noncolliding_labels():
