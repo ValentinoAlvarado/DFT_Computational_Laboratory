@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import numpy as np
-import pytest
 
 from dft_studio.visualization.layout_validation import (
     LabelRequest, LayoutValidator, ScreenRect, Severity,
