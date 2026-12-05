@@ -299,3 +299,47 @@ The visual output is a working 2D technical-atlas sequence. Ten plane midpoints 
 ### Next exact task
 
 Continue with Act IV (planes 8.1–8.4): s-to-z mapping and bilateral Z-transform, ROC/causality/BIBO, FIR/IIR with bilinear transform, and the MAF application. Inspect the relevant v2 PDF pages and original MAF primary paper before showing numerical window duration or one-cycle cancellation. Preserve the distinction that `z=e^(sTs)` is periodic in imaginary s and not globally one-to-one; BIBO stability requires `Σ|h[n]|<∞` and the unit circle inside the ROC; a finite-coefficient FIR is BIBO stable, but linear phase requires symmetric/antisymmetric impulse response. Keep Act IV at 1920×1080 / 24 fps in bounded, QA'd renders. Voice remains pending; do not create synthetic narration without authorization.
+
+
+---
+
+## 14. Production update — 2026-12-05: Act IV v2 rendered and packaged
+
+### Act IV output
+
+The four v2 Act-IV planes are complete: 8.1 (s→z exponential map), 8.2 (ROC/causality/BIBO), 8.3 (FIR/IIR, Bode and bilinear transform), and 8.4 (three-stage moving-average FIR cascade).
+
+- Duration: 120.000 s (02:00), 2,880 frames, 1920×1080, 24/1 fps, H.264/yuv420p.
+- Twelve contiguous chunks of 240 frames / 10 seconds each were rendered and checked. Every chunk reports 1920×1080, 24/1 fps, 240 frames.
+- Picture: `DFT_STUDIO_ACT_IV_V2_1080p24_120s.mp4`; SHA-256 `9d6c0cc8df31fabf1aaad8d07ad0e9cfe246034b31d2b88ac0b29098e282444d`.
+- Temporary score/SFX mux without voice: `DFT_STUDIO_ACT_IV_V2_TEMP_SOUND_NO_VOICE_1080p24.mp4`; SHA-256 `604ea414481325b32d7045fd0dc2b674a7064e1ebb1c09366b2bd5babbe01bb2`.
+- Delivery archive: `/mnt/data/DFT_STUDIO_ACT_IV_V2_DELIVERY.zip`; SHA-256 `87f16392068787523419e9a07a595e8801c3b20f1e25eefae318d59fa3261352`. ZIP CRC/integrity test passed.
+- Contact sheets: `inspection/CONTACT_SHEET_ACT_IV_4_PLANOS.jpg` and `inspection/CONTACT_SHEET_TIMELINE_15S.jpg`; both inspected.
+- SRT / narration text: `voice/ACT_IV_V2_LOCUTION_ES.srt`, `voice/ACT_IV_V2_LOCUTION_ES.md`.
+- Original 48 kHz stereo music/SFX stems in WAV and FLAC; no third-party samples. Temporary mix: −27.06 LUFS-I, −8.25 dBTP, 3 LU LRA; last three seconds approximately −91 dBFS.
+- Full MP4 and AV mux were decoded without FFmpeg errors. The SRT is not an audio recording; no user voice recording was supplied and no synthetic voice was authorized.
+
+### Scientific controls applied
+
+- Exponential map `z=e^(sT_s)` is shown as periodic in `Im(s)` and explicitly not globally injective. The displayed normalized numerical example uses `T_s=1 s`.
+- BIBO stability is stated as `Σ|h[n]|<∞`, equivalently the unit circle is included in the ROC. Three distinct examples are visualized: causal stable `p=0.85`, causal unstable `p=1.15`, and noncausal stable annular ROC `0.5<|z|<2`.
+- IIR Butterworth prewarped by the bilinear transformation reaches the target `Ω_c=0.4π rad/sample` with magnitude `0.70710678` (−3.0103 dB) at `f_s=1 kHz`; maximum IIR pole radius `0.44251069`.
+- The 31-tap Hamming FIR has finite coefficients and symmetric impulse response. Script/locution correct v2's overly broad phase-linear implication: finite FIR is BIBO stable, but linear phase requires symmetric or antisymmetric coefficients.
+- MAF length-L response uses its removable value `H_L(1)=1` and `L−1` nontrivial unit-circle zeros.
+
+### Terriche et al. (2022) discrepancy explicitly retained
+
+Primary author PDF: `https://vbn.aau.dk/ws/files/459353128/1_s2.0_S0306261921014264_main.pdf`, DOI `10.1016/j.apenergy.2021.118151`.
+
+- Eqs. (20)–(23) specify window lengths `0.02/2, 0.02/4, 0.02/2 s` → `10, 5, 10 ms` at the 20 ms period (nominal sum 25 ms).
+- Conclusion specifies `0.02/4, 0.02/2, 0.02/4 s` → `5, 10, 5 ms` (nominal sum 20 ms). Fig. 7 cumulative annotations match the latter sequence, while nearby explanatory prose describes half/quarter/half windows.
+- Therefore the film shows both parameterizations; it does not choose one by assumption or assert a single unambiguous one-cycle total.
+- The paper separately reports an experimental 0.025 s transient response of its proposed method under a 60→64 Hz frequency drift. This experimental transient figure is kept distinct from nominal MAF window arithmetic.
+
+### Visual/technical boundaries
+
+This Act-IV workprint is a 2D technical atlas made with Pillow/OpenCV/NumPy and shared Act-I frame/typography helpers. The response-surface inset uses an oblique projection; the sequence is not a full Manim/Blender 3D cinema pass. Manim was not installed in the production runtime used here; existing Z-transform/LTI models and Manim scenes were inspected, not claimed as rendered. True 3D camera orbit/dolly, full parallax, volumetric lighting and an all-frame collision audit are not present. Four plane midpoints and eight 15-second timeline samples were inspected; the full file was decoded, but not perceptually reviewed frame by frame. No final artistic approval is claimed.
+
+### Exact next task
+
+Continue Act V's 13 planes from v2: Scene 9 (9.1–9.5: naval microgrid/power quality, DIII-D MSE, quaternion-bearing diagnosis, FBG generator, PMSM); Scene 10 (10.1–10.5: EEG/SSVEP, one-bit PSD, road spectra/MR suspension, fMRI, MIMO-SAR/tomography/CDI/RASM); Scene 11 (11.1–11.3B: NLSE/TDSE, Drude/von Neumann, directed graph Fourier/Hilbert). Preserve all scientific domains. Before showing quantitative claims, identify whether each is a direct reproduction, model, approximation or pending source verification. Reuse existing signal and project modules; do not generate data and call it experimental. Continue the common 1920×1080 / 24fps render in bounded chunks, inspect contacts and full decode. Voice remains pending.
