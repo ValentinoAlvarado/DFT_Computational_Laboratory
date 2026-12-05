@@ -244,3 +244,58 @@ This is a working 2D atlas-style render from a supplemental PIL/OpenCV/NumPy ren
 ### Exact continuation point
 
 Continue with Act III — real Nautilus (planes 7.1, 7.1B, 7.2, 7.3, 7.3B, 7.3C, 7.4, 7.4B, 7.5B, 7.6). Reuse the real photo, mask, contour, report and coefficient data already in the ZIP/repository. Reconcile the actual JSON export with the claimed N=4096 full DFT (the archive JSON exports only k=-256…256); if a full coefficient export is reconstructed, preserve the unique Nyquist bin k=-2048. Keep boundary centroid separate from area centroid and do not substitute one for the other. Keep the image/contour in one coordinate frame. Never call a 2D silhouette a 3D reconstruction. Render the ten planes as one connected protagonist sequence; continue bounded renders and full video/contact-sheet QA. Voice remains pending until a real recording is supplied or synthetic voice is explicitly authorized.
+
+
+---
+
+## 13. Production update — 2026-12-05: Act III (real Nautilus) v2 rendered and packaged
+
+### Act III image and timeline
+
+Ten v2 planes are complete: 7.1, 7.1B, 7.2, 7.3, 7.3B, 7.3C, 7.4, 7.4B, 7.5B and 7.6. The Act is 330.000 seconds (05:30), 7,920 frames, 1920×1080, yuv420p, H.264, 24/1 fps. Rendering was performed as 33 contiguous 240-frame (10-second) blocks; all chunk frame counts and continuity were checked before concatenation. The full MP4 and temporary AV mux both decode completely without FFmpeg errors.
+
+- Silent picture: `DFT_STUDIO_ACT_III_V2_1080p24_330s.mp4`
+- Temporary AV mux, music/SFX only: `DFT_STUDIO_ACT_III_V2_TEMP_SOUND_NO_VOICE_1080p24.mp4`
+- Timecoded narration text: `ACT_III_V2_LOCUTION_ES.srt`
+- Delivery archive: `/mnt/data/DFT_STUDIO_ACT_III_V2_DELIVERY.zip`
+- Archive SHA-256: `e13cfef31e8a0ab2c982295c0a515b72ac6e0e0d49a0df030e05540f53b0750b`
+- Archive includes the 33 render chunks, renderer/audio/coefficient-exporter sources, full geometry assets, 4096-bin JSON, FLAC sound stems, SRT, manifest, QA report and contact sheets. ZIP CRC test passed.
+- Silent-picture SHA-256: `f9498e1f48e63282fafc7ea249c83cbb1308736d47d52064596aee85099c7546`.
+- Temporary AV mux SHA-256: `4fffdb9808c6689e956babce169ba2ef391a36a3682deac595f1952a87b0cbc3`.
+
+### Nautilus image source and geometric checks
+
+The source photograph is 1500×1024. The `nautilus_user_photo.webp` primary source and the normalized `geometry/nautilus_source_original.webp` have different encoded WebP files but decode pixel-for-pixel to identical RGB arrays. Primary image SHA-256: `f1e9194f662148e2aedd5bc97d13a768c8910007e8becacad6be460752f29184`.
+
+- Final mask foreground count: 492,381 pixels. The connected-components report's primary-component area is a separate upstream metric (491,739 pixels); do not conflate those two counts.
+- Raw outer contour: 5,985 vertices, perimeter 7,028.404 px.
+- Simplified polyline: 792 vertices, perimeter 6,679.512 px.
+- 4,096 uniform arc-length samples on the simplified polyline; Δs=1.630740 px. This corrects the v2 text's combination of the raw perimeter with the simplified-contour sampling step.
+- Boundary centroid `(563.197, 622.037)` px; mask area centroid `(801.733, 563.154)` px; separation 245.697 px. Principal-axis discrepancy 10.791°. These are distinct definitions and coordinate moments.
+- Ray-multivalued percentage values stated in v2 were not reproduced under the current independent ray-casting convention; the film depicts representative rays without asserting the unreproduced percentages or maximum intersection count.
+- Object remains a 2D visible silhouette only; no internal chambers, septa or hidden 3D anatomy are invented.
+
+### Full coefficient export and numerical integrity
+
+`geometry/nautilus_fourier_coefficients_full_4096.json` now contains all 4,096 coefficients, signed bins −2048…2047 and one unique Nyquist bin at −2048. Convention: `c_k=FFT(z)[k]/N`, inverse `z[n]=Σ_k c_k exp(+j2πkn/N)`. The JSON is written with binary64 round-trip precision and then independently read back from disk for reconstruction:
+- Serialized coefficient difference from recomputed FFT: 0.0.
+- Maximum reconstruction error from the serialized JSON: `4.823324033076558e-13 px`.
+- Reconstruction RMSE: `1.579379175331844e-13 px`.
+
+Selected measured magnitudes: k=1, |c+1|=379.888 px vs |c−1|=132.890 px; k=2, 127.439 vs 46.181 px; k=10, 5.969 vs 14.804 px. For the ±1 pair, ellipse semiaxes are approximately 512.778 and 246.999 px. The contour sequence is complex-valued and does not generally have Hermitian coefficient symmetry.
+
+The RMSE curve shown for the Fourier reconstruction is computed only from symmetric band truncation `|k|≤K`, not from the magnitude-sorted epicycle drawing order. RMSE values: K=1 161.124 px; K=9 37.674; K=32 10.166; K=64 4.072; K=128 1.752; K=256 0.762. The K=2047 result still excludes the single Nyquist bin; full recovery requires including k=−2048.
+
+Curvature is computed on a periodic Gaussian-regularized curve (σ=1.5 samples), using `κ=Im(conj(z′)z″)/|z′|³`, `T=z′/|z′|`, `N=iT`, `R=1/|κ|`. The radius in the Frenet macro is not changed to suit the frame; only the local viewing magnification changes. These are differential measurements of the extracted image contour, not independent anatomical/physical measurements.
+
+### Sound, voice and approval status
+
+Original procedural stereo music and SFX were generated at 48 kHz. Provisional mix measurement: −27.05 LUFS integrated, −6.00 dBTP, LRA 5.50 LU; final 5 seconds (325–330 s) are silent. The temporary mux is sound-design only.
+
+No user voice recording was supplied and no synthetic voice was authorized. The SRT is a timecoded narration script, not recorded dialogue. Final mix remains pending until voice is supplied or authorized.
+
+The visual output is a working 2D technical-atlas sequence. Ten plane midpoints and 22 positions sampled every 15 seconds were inspected. The full video was fully decoded, but contact-sheet sampling does not mean every frame was perceptually reviewed. An all-frame automated screen-space collision audit was not run. No true 3D camera orbit/dolly, volumetric lighting or final multi-camera 3D staging is present. Act III is technically rendered but not granted final artistic approval and is not the complete film master.
+
+### Next exact task
+
+Continue with Act IV (planes 8.1–8.4): s-to-z mapping and bilateral Z-transform, ROC/causality/BIBO, FIR/IIR with bilinear transform, and the MAF application. Inspect the relevant v2 PDF pages and original MAF primary paper before showing numerical window duration or one-cycle cancellation. Preserve the distinction that `z=e^(sTs)` is periodic in imaginary s and not globally one-to-one; BIBO stability requires `Σ|h[n]|<∞` and the unit circle inside the ROC; a finite-coefficient FIR is BIBO stable, but linear phase requires symmetric/antisymmetric impulse response. Keep Act IV at 1920×1080 / 24 fps in bounded, QA'd renders. Voice remains pending; do not create synthetic narration without authorization.
