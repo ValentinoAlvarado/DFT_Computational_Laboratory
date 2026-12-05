@@ -449,3 +449,67 @@ Next work now underway:
 5. Recover and verify “Heisenberg–Galois” and the additional NotebookLM content from actual notes or original sources. Do not invent the theorem or relationship.
 
 Current branch HEAD immediately before this handoff update: `77f6258744c0d685979f60867ca1ee05395a47ec`. The prompt commit is known; this handoff update must be followed by CI verification separately.
+
+
+---
+
+## 20. V3 reconstruction actively implemented — 2026-12-05
+
+### Master recovery prompt
+
+The continuity master exists at `docs/continuity/DFT_STUDIO_PROMPT_MAESTRO_CONTINUIDAD_V3.md` and was corrected after re-reading the actual extracted PDF text. It distinguishes:
+- PDF v2: **49 unique plane identifiers**, although its cover says 45 (a difference of four).
+- Earlier assembled workprint: 50 timeline segments, because the Act-I build included an extra synthetic segment 3.3 that is not present in the PDF v2 plane list.
+- Five BibTeX groups: 55 entries observed (A=6, B=5, C=10, D=20, E=14); the historical count of 57 PDFs remains unresolved.
+- NotebookLM note content is not currently accessible as exact source text in the available Library search results. The titles are preserved. “Heisenberg–Galois” is mandatory to recover from the exact note/source before formulating or visualizing a mathematical claim.
+
+The prompt file has the full 55-title bibliography appendix and must be pasted into a fresh session if context is lost.
+
+### V3 documents committed
+
+- `docs/art_direction/DFT_STUDIO_CINEMATIC_BIBLE_V3.md` — commit `266734e038d3246c29cb6b5bc9948b8390c3f8fe`.
+- `docs/scientific/DFT_STUDIO_CONTENT_TRACEABILITY_V3.md` — commit `beed54a8ed373f32e5bb98b86b2ae1d68a3a5d21`.
+- Corrected master prompt with verified 49-plan PDF inventory — commit `1fbd7a5b0c2a3a161d0ca33a9a0bcf96aab3e1fe`.
+
+The V3 bible formally rejects the previous dashboard/panel language, 5–10 px dominant strokes, single-font/bold hierarchy, static grids and repetitive split screens. It requires darkness-first emergence, true LaTeX vector typesetting, fine semantic traces, opacity/halo separation, camera movement tied to mathematical operations, progressive derivation and visual non-redundancy.
+
+### New V3 chronological sequence source
+
+Three files have been committed:
+- `production/manim/scenes/cinematic_language_v3.py` — commit `bd8f17999b5380ed601c1dfb56bffdb898e35a1f`.
+- `production/manim/render_cinematic_language_v3.py` — commit `90b8c002f8ec406b508006813fd5a2863b949aae`.
+- `assets/digital-twin/nautilus/nautilus_outer_silhouette_v3.svg` — commit `e250207fc4e2c601e32a0ae4803d3d4856c76c82`.
+
+The SVG is a simplified vector extracted from the user-supplied photograph's source-derived 2D exterior path (506 polygon points, 1.25 px Douglas–Peucker tolerance, maximum measured Hausdorff deviation 1.2496 px). It is explicitly a 2D visible contour, not a 3D anatomical reconstruction. The first V3 sequence uses it as a vector path and computes a 4096-sample arc-length DFT at render time; it distinguishes symmetric band truncation from magnitude-sorted epicycle ordering.
+
+The single chronological camera sequence contains:
+1. Heat equation → separation/eigenmodes → Fourier partial sums → Parseval tail.
+2. One-sided Z example → closed-form Z transform → moving pole → changing ROC → BIBO stability.
+3. Fraunhofer aperture → Fourier integral → sinc amplitude → sinc-squared intensity.
+4. Source-derived Nautilus contour → full 4096-point DFT → symmetric band reconstruction → magnitude-sorted epicycle chain → Parseval residual.
+
+There are no cards, dashboard panels, permanent grid, or 4-up camera mosaic in this new sequence. It is a 1080p60 test of the new language, not yet the full film.
+
+### New CI workflow
+
+`.github/workflows/art-direction-proof.yml` now runs the single-sequence V3 renderer instead of the former 4-camera xstack proof. Commit: `b3573a89fb178ba167ff1c6cd4eb1478c8232cf6`.
+
+GitHub Actions at this handoff update:
+- V3 sequence workflow run #8, run id `47501308746`: **in progress**.
+- Quality workflow run #167, run id `47501308748`: **in progress**.
+
+The renderer will check native 1920×1080/60 fps, frame count/duration, no audio stream, full FFmpeg decode, and a time-sampled contact sheet. Do not declare the visual sequence accepted merely because it renders. Inspect the uploaded render and contact sheet after Actions finishes; correct LaTeX layout, camera framing, curve shape, transitions, visual legibility and mathematical correspondence.
+
+### What is not yet completed
+
+- The 49 v2 plane IDs have not yet been rebuilt in V3.
+- The 55 BibTeX entries have not yet received article-page/equation/figure traceability; the new V3 matrix is an inventory/coverage scaffold.
+- The three exact NotebookLM notes remain inaccessible and must be recovered before the content audit is called exhaustive. Heisenberg–Galois stays an explicit unresolved source item, not an invented theorem.
+- Transformada Z now has a fuller mathematical treatment in the new V3 render code, but all its scenes (bilateral/unilateral transforms, ROC classes, inversion, LTI difference equations, state-space relation, FIR/IIR, bilinear warping and MAF) still require separate full-film treatment.
+- The new test has not been artistically approved. No six-act V3 render has been produced.
+- The V2 workprint remains rejected as the artistic target; retain its data and narrative only.
+- No voice recording or authorization for synthetic narration has been supplied.
+
+### Exact next action
+
+Wait for the current Actions workflow result, retrieve its artifact/contact sheet, and inspect the sequence at normal playback size. Fix any render, import, LaTeX, composition or timing failure. Only after the chronological V3 language is verified, build the complete V3 shot manifest and rewrite every one of the 49 PDF v2 planes plus any additional scientifically justified NotebookLM/corpus sequences. Preserve all 55 sources and resolve the 57-vs-55 inventory. Do not restart with a dashboard, a card-based layout or an arbitrary 45-plan cap.
