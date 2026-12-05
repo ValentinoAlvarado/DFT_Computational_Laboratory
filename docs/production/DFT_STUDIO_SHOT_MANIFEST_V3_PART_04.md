@@ -1,3 +1,23 @@
+# DFT-STUDIO — Manifiesto de planos V3 y trazabilidad de continuidad
+
+**Fuente narrativa primaria:** `DFT-STUDIO_Guion_Definitivo_v2.pdf` (24 páginas).
+**Estado:** reescritura visual y matemática en curso; no autoriza la eliminación de temas ni constituye aprobación de render.
+
+## 1. Auditoría determinista de identificadores
+
+- Identificadores extraídos del cuerpo del PDF: **49**.
+- Identificadores esperados por el inventario del cuerpo: **49**.
+- Ausentes en extracción: `[]`.
+- Extras en extracción: `[]`.
+- La portada declara 45; el cuerpo detalla 49 únicos. No reducir a 45.
+- El workprint anterior tuvo 50 segmentos porque incluyó un 3.3 sintético adicional, no presente en el PDF v2.
+
+## 2. Regla para la traducción V3
+
+La dirección V3 no significa decorar el mismo dibujo. Cada plano recibe una operación matemática distinta, una entrada progresiva, una representación óptica y una continuidad anterior/siguiente. Los detalles fuente a continuación se preservan desde la extracción PDF; OCR/ligaduras corruptas pueden existir, por lo que el PDF visual sigue siendo autoridad para ecuaciones dudosas.
+
+## Parte 04 — planos 8.4 a 10.4B
+
 ## Plano 8.4 — Caso Veri
 
 **Acto:** I — V: Transformada Z, ROC, Polos/Ceros y Filtros (Escena 8)
@@ -7,6 +27,8 @@
 **Operación matemática central:** MAF en cascada
 
 **Traducción visual V3:** Cada bloque se factoriza en su polo-cero removible en z=1 y ceros sobre círculo unidad; la cascada va excavando muescas. Conservar discrepancia temporal de la fuente si sigue abierta.
+
+**Óptica/cámara V3:** Dolly sobre tres factores MAF; la muesca espectral avanza en cascada.
 
 **Continuidad:** Las muescas espectrales se conectan a calidad de potencia de micro-red.
 
@@ -52,6 +74,8 @@ ltro de media móvil estudiado por Terriche y colaboradores, el polo aparente en
 
 **Traducción visual V3:** La corriente/tensión trifásica se descompone armónicamente; THD y periodicidad se conectan a filtros y MAF. No mostrar datos experimentales sin reproducir.
 
+**Óptica/cámara V3:** Orbit alrededor del vector trifásico; travelling desde forma de onda a THD y filtro.
+
 **Continuidad:** El diagnóstico de fase y polarización lleva a medición óptica de plasma.
 
 **Contenido fuente extraído del PDF v2:**
@@ -87,6 +111,8 @@ ltro de media móvil estudiado por Terriche y colaboradores, el polo aparente en
 **Operación matemática central:** MSE en Tokamak
 
 **Traducción visual V3:** La luz polarizada atraviesa el plasma; el ángulo de polarización y los armónicos medidos se relacionan con el campo magnético, sin fabricar geometría experimental.
+
+**Óptica/cámara V3:** Seguimiento de una cuerda de visión del plasma; macro sobre rotación de polarización MSE.
 
 **Continuidad:** La fase vectorial se generaliza a señales multicomponente cuaterniónicas.
 
@@ -138,6 +164,8 @@ ltro paso bajo de
 
 **Traducción visual V3:** Tres componentes ortogonales de vibración/corriente se codifican en cuaterniones según convención explícita; la orientación multicomponente se proyecta sobre esfera de Stokes y se asocia al defecto de rodamiento.
 
+**Óptica/cámara V3:** Orbit 3D de la esfera de Stokes; rotación cuaterniónica con convención fijada.
+
 **Continuidad:** La medición multicomponente pasa a multiplexación óptica FBG.
 
 **Contenido fuente extraído del PDF v2:**
@@ -177,6 +205,8 @@ cación del 94.2% y 93.8%.
 **Operación matemática central:** FBG en generador síncrono
 
 **Traducción visual V3:** La deformación/temperatura desplaza la longitud de onda de Bragg; la cámara recorre rejillas y bandas reflejadas en el estator. Distinguir datos publicados y detalles no verificados.
+
+**Óptica/cámara V3:** Travelling axial por el estator; macro de longitud de onda de Bragg y deformación.
 
 **Continuidad:** Las resonancias mecánicas llevan al accionamiento PMSM.
 
@@ -225,6 +255,8 @@ rma espectral de vibración.
 
 **Traducción visual V3:** La respuesta del accionamiento se identifica en frecuencia con varias resonancias y restricciones; mostrar respuesta medida/modelada sin fingir datos faltantes.
 
+**Óptica/cámara V3:** Barrido de frecuencia 50 mm; dolly hacia polos/resonancias del accionamiento.
+
 **Continuidad:** El sistema eléctrico abre paso a bioseñales y control.
 
 **Contenido fuente extraído del PDF v2:**
@@ -269,6 +301,8 @@ cado. Acotando la optimización de
 **Operación matemática central:** EEG–SSVEP y zero-padding
 
 **Traducción visual V3:** Una señal EEG evoca respuestas estacionarias; la rejilla frecuencial se interpola por zero-padding sin afirmar más resolución física; las características entran a la CNN.
+
+**Óptica/cámara V3:** Tracking de la señal EEG; rack focus de espectro interpolado a vector de características SSVEP.
 
 **Continuidad:** La cuantización binaria reduce el coste de PSD.
 
@@ -316,6 +350,8 @@ El Espectro y el Plano Complejo (DFT-STUDIO)                                   G
 
 **Traducción visual V3:** La señal se compara con umbral aleatorio y se convierte en signos; correlaciones binario-signo estiman periodogramas; mostrar la pérdida y recuperación estadística.
 
+**Óptica/cámara V3:** Macro del umbral estocástico; travelling sobre realizaciones binarias hacia PSD estimada.
+
 **Continuidad:** La estadística espectral se aplica a excitación de carretera.
 
 **Contenido fuente extraído del PDF v2:**
@@ -358,6 +394,8 @@ cados promediados se reduce a sumas y restas puras de tablas precalculadas,
 **Operación matemática central:** Carretera IFFT y suspensión MR
 
 **Traducción visual V3:** Una PSD de rugosidad se transforma por IFFT en perfil espacial/temporal; el cuarto de vehículo responde; corriente controla amortiguador MR y STFT regula el régimen.
+
+**Óptica/cámara V3:** Travelling de perfil de carretera IFFT a masa suspendida; orbit del amortiguador MR.
 
 **Continuidad:** La reconstrucción de campos se traslada a imagen médica e industrial.
 
@@ -403,6 +441,8 @@ El Espectro y el Plano Complejo (DFT-STUDIO)                              Guion 
 **Operación matemática central:** Espacio-k: fMRI, MIMO-SAR, FBP
 
 **Traducción visual V3:** El muestreo del espacio-k se deforma y completa; GRAPPA estima líneas faltantes; MIMO-SAR compone números de onda y profundidad; FBP invierte proyecciones.
+
+**Óptica/cámara V3:** Tres tomas consecutivas enlazadas por espacio-k: fMRI, MIMO-SAR y FBP; nunca mosaico.
 
 **Continuidad:** La inversión incompleta conduce al beamstop y al mal condicionamiento CDI.
 
