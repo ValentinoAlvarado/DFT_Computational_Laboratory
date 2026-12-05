@@ -513,3 +513,55 @@ The renderer will check native 1920×1080/60 fps, frame count/duration, no audio
 ### Exact next action
 
 Wait for the current Actions workflow result, retrieve its artifact/contact sheet, and inspect the sequence at normal playback size. Fix any render, import, LaTeX, composition or timing failure. Only after the chronological V3 language is verified, build the complete V3 shot manifest and rewrite every one of the 49 PDF v2 planes plus any additional scientifically justified NotebookLM/corpus sequences. Preserve all 55 sources and resolve the 57-vs-55 inventory. Do not restart with a dashboard, a card-based layout or an arbitrary 45-plan cap.
+
+
+---
+
+## 21. Legacy screenplay recovered; full Z-transform and Heisenberg–Galois records
+
+### Additional source recovered from the supplied build package
+
+The mounted DFT_STUDIO_FULL_FILM_BUILD(3).zip included a legacy screenplay package under dft_audit/DFT_STUDIO_FULL_FILM_BUILD/:
+- storyboard/FILM-0001_SCRIPT_ES.md: 42 scenes, 5,774 words, historical 49:00 structure.
+- storyboard/FILM-0001_49MIN_TIMELINE.csv: 42 timed entries.
+- storyboard/FILM-0001_SHOT_MANIFEST.json: 42 scene entries with scientific objectives, visual objectives, lens-equivalent focal lengths, shot scale, camera family, camera movement, composition and transitions.
+- prompt/MASTER_PROMPT_DFT_STUDIO_FULL_FILM.md: legacy production specification.
+
+This is legacy continuity, not the latest narrative authority and not a binding runtime. The V2 PDF remains the current narrative source. The 42-scene material is retained because it spells out pedagogical steps that the newer dense script compresses: heat problem, boundary conditions, eigenmodes, sine/cosine basis, superposition, orthogonality, coefficient projection, Euler, magnitude/phase, FFT complexity, butterfly operations, convolution/filters and audio/electrical/image applications. It also carries useful camera/lens/transitions metadata. Mapping to V2 is proposed in docs/production/DFT_STUDIO_LEGACY_42_SCENE_INTEGRATION_V3.md; this mapping is not a claim that each old scene maps one-to-one to a current plane.
+
+### V3 scientific supplements committed
+
+- docs/production/DFT_STUDIO_LEGACY_42_SCENE_INTEGRATION_V3.md — 42-scene pedagogical/source mapping; commit 88e7b3f54f1690b7b476bce4d9902b49b0e71ef4.
+- docs/scientific/DFT_STUDIO_Z_TRANSFORM_CHAPTER_V3.md — 11 conceptual units with equations/hypotheses: bilateral/unilateral definitions, ROC and sequence sidedness, properties/shifts/convolution, contour inversion/residues, LTI/difference equations, poles/zeros, BIBO, FIR/IIR and linear phase, bilinear map/prewarping, MAF, state-space. Commit 483dbcfbe07d14e209cea77aee33b65e058db55c.
+- docs/scientific/DFT_STUDIO_HEISENBERG_GALOIS_RECOVERY_V3.md — source-recovery protocol and strict do-not-invent rule; commit cfc508dc023aab7f65aeca477210b34de701f092.
+- Updated content traceability matrix — commit 0954618c8ed21f6013ae5b122b92492578eb8aeb.
+- Updated master continuity prompt — commit f7c358d52e770eec926fe7cf1b2db41bc2f91f31.
+
+### Current V3 mathematical scene corrections
+
+Local V3 Manim source has been extended to progressively derive:
+- heat PDE and explicit Dirichlet endpoint conditions;
+- separation of variables and spatial eigenvalues;
+- decaying modes T_n(t)=exp(-alpha^2 lambda_n t) with n² decay ordering;
+- orthogonal projection formula for sine coefficients;
+- square-wave partial sums distinguishing count M of odd terms from highest harmonic K=2M−1;
+- Bessel inequality, Parseval equality and Parseval residual as separate progressive statements;
+- Gibbs overshoot G ≈ 0.08949 with a macro view of the jump.
+
+The updated local scene passes Python compilation. The runtime environment has Cairo, CairoCFFI, SVGWrite, NumPy, SciPy, SymPy, LaTeX, pdftocairo and FFmpeg; it does not have Manim, Blender, dvisvgm or Ruff. Do not claim local Manim/Blender render or Ruff lint. The current Manim scene source is still committed at an earlier point until the local correction is uploaded and tested.
+
+### GitHub Actions availability
+
+New quality and V3 render attempts are reporting immediate failures with no assigned GitHub-hosted runner:
+- Most recent quality runs after the V3 files, including #179–#181, complete in seconds with no job steps/runner assignment.
+- Earlier V3 job rerun attempt #11 (id 47501657809) had runner_id=0, empty steps, no logs_url and no retrievable job log; this is an infrastructure/runner-allocation blocker, not evidence of a Manim or Ruff code failure.
+- Workflows remain marked active. Do not infer quota exhaustion or a platform outage without a diagnostic. Continue validating local static properties and resume CI render as soon as a runner is actually assigned.
+- The prior concrete lint findings (import order and missing zip(strict=...)) were corrected in source commit c409857dd781b998abe0ff2b3fc322b46419638f; the later scene cleanup is in 9040e6e9dc352d8a4eb531e564260b66cc53324c. Do not label these commits CI-green because their jobs received no runner.
+
+### Exact next actions
+
+1. Upload the latest locally corrected Fourier scene implementation to production/manim/scenes/cinematic_language_v3.py after reviewing it. It adds boundary conditions, mode decay, coefficient projection and the Bessel/Parseval/Gibbs sequence. Check Ruff locally if available; otherwise report that Ruff cannot be run here.
+2. Do not repeatedly push small commits while Actions has no runner. Once the code is stabilized, perform one CI quality/render attempt and inspect job assignment/logs.
+3. Use the shot manifest parts (49 v2 planes) plus the legacy 42-scene integration matrix as the full mathematical/narrative inventory.
+4. Recover the exact NotebookLM notes to resolve Heisenberg–Galois and all other missing topics. The five BibTeX files and legacy script do not contain the term. No external web lookup was used to replace the missing user source.
+5. Do not claim a V3 render or full-film correction has been completed until an actual V3 MP4 and contact sheet have been generated and inspected. The V2 workprint remains rejected as the artistic reference.
