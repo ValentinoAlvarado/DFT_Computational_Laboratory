@@ -6,6 +6,8 @@ The scene is a direction standard test, not a final-film master.
 """
 from __future__ import annotations
 
+import base64
+import hashlib
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -24,6 +26,7 @@ from manim import (
     Dot,
     FadeIn,
     FadeOut,
+    ImageMobject,
     LaggedStart,
     Line,
     MathTex,
@@ -42,13 +45,19 @@ from manim import (
 )
 
 ROOT = Path(__file__).resolve().parents[3]
-NAUTILUS_SVG = (
+NAUTILUS_ASSET_DIR = ROOT / "assets" / "digital-twin" / "nautilus"
+NAUTILUS_SVG = NAUTILUS_ASSET_DIR / "nautilus_outer_silhouette_v3.svg"
+NAUTILUS_PHOTO_B64 = NAUTILUS_ASSET_DIR / "nautilus_source_primary.webp.b64"
+NAUTILUS_PHOTO_SHA256 = "f1e9194f662148e2aedd5bc97d13a768c8910007e8becacad6be460752f29184"
+NAUTILUS_PHOTO = (
     ROOT
-    / "assets"
-    / "digital-twin"
-    / "nautilus"
-    / "nautilus_outer_silhouette_v3.svg"
+    / "outputs"
+    / "DFT_STUDIO_CINEMATIC_LANGUAGE_V3"
+    / "_assets"
+    / "nautilus_source_primary.webp"
 )
+NAUTILUS_SCALE = 5.4 / 1024.0
+NAUTILUS_CENTER_Y = -0.55
 
 # Semantic colours are restrained; geometry, not decoration, carries meaning.
 INK = "#F0F3F5"
@@ -100,6 +109,31 @@ def fourier_square_sum(terms: int, x: np.ndarray) -> np.ndarray:
     return (4.0 / np.pi) * result
 
 
+
+def _materialize_nautilus_photo() -> Path:
+    """Decode the committed text-safe source raster and verify its exact bytes."""
+    if not NAUTILUS_PHOTO_B64.is_file():
+        raise FileNotFoundError(NAUTILUS_PHOTO_B64)
+    encoded = NAUTILUS_PHOTO_B64.read_text(encoding="ascii").strip()
+    payload = base64.b64decode(encoded, validate=True)
+    digest = hashlib.sha256(payload).hexdigest()
+    if digest != NAUTILUS_PHOTO_SHA256:
+        raise ValueError(
+            f"Nautilus source photo SHA-256 mismatch: {digest}; "
+            f"expected {NAUTILUS_PHOTO_SHA256}"
+        )
+    if not payload.startswith(b"RIFF") or payload[8:12] != b"WEBP":
+        raise ValueError("Decoded Nautilus source is not a WebP raster.")
+    NAUTILUS_PHOTO.parent.mkdir(parents=True, exist_ok=True)
+    current_digest = (
+        hashlib.sha256(NAUTILUS_PHOTO.read_bytes()).hexdigest()
+        if NAUTILUS_PHOTO.is_file()
+        else None
+    )
+    if current_digest != digest:
+        NAUTILUS_PHOTO.write_bytes(payload)
+    return NAUTILUS_PHOTO
+
 def _read_nautilus_points() -> np.ndarray:
     if not NAUTILUS_SVG.is_file():
         raise FileNotFoundError(
@@ -119,11 +153,10 @@ def _read_nautilus_points() -> np.ndarray:
             "Nautilus SVG path is not a valid M/L point sequence."
         )
     points = np.asarray(values, dtype=float).reshape(-1, 2)
-    # SVG y points down; complex-plane y points up.
-    points[:, 1] *= -1.0
-    points -= points.mean(axis=0)
-    scale = 7.2 / max(np.ptp(points[:, 0]), np.ptp(points[:, 1]))
-    points *= scale
+    # Preserve the original 1500x1024 image coordinate frame.
+    # SVG y points down; the complex plane y points up.
+    points[:, 0] -= 750.0
+    points[:, 1] = 512.0 - points[:, 1]
     return points
 
 
@@ -336,7 +369,10 @@ class V3CinematicSequence(MovingCameraScene):
             color=INK,
         ).scale(0.64).shift(2.9 * UP)
         self.play(Write(definition), run_time=1.6)
-        closed = MathTex(r"X(z)=\frac{1}{1-az^{-1}}", color=COEF).scale(0.78).shift(2.9 * UP)
+        closed = MathTex(
+            r"X(z)=\frac{1}{1-az^{-1}}=\frac{z}{z-a}",
+            color=COEF,
+        ).scale(0.72).shift(2.9 * UP)
         self.play(TransformMatchingTex(definition, closed), run_time=1.3)
 
         # Complex plane: only the unit circle and mathematically meaningful ROC boundaries.
@@ -348,12 +384,12 @@ class V3CinematicSequence(MovingCameraScene):
         roc = always_redraw(
             lambda: Annulus(
                 inner_radius=max(0.08, 2.0 * a_value.get_value()),
-                outer_radius=3.45,
+                outer_radius=20.0,  # viewport clip only; the ROC is unbounded outward
                 color=ZROC,
                 fill_color=ZROC,
-                fill_opacity=0.035,
-                stroke_width=0.45,
-            ).move_to(center).set_stroke(opacity=0.12)
+                fill_opacity=0.026,
+                stroke_width=0.0,
+            ).move_to(center).set_stroke(opacity=0.0)
         )
         moving_pole = always_redraw(
             lambda: VGroup(
@@ -378,6 +414,14 @@ class V3CinematicSequence(MovingCameraScene):
                 ),
             )
         )
+        zero = Circle(
+            radius=0.075,
+            color=ZROC,
+            stroke_width=0.9,
+            fill_opacity=0.0,
+        ).move_to(center)
+        zero_formula = MathTex(r"z_0=0", color=ZROC).scale(0.5).move_to([-0.95, -1.25, 0])
+        pole_formula = MathTex(r"z_p=a", color=ERROR).scale(0.5).move_to([1.6, -0.12, 0])
         unit_formula = MathTex(r"|z|=1", color=INK).scale(0.58).move_to([2.35, 1.75, 0])
         roc_formula = (
             MathTex(r"\operatorname{ROC}:|z|>|a|", color=ZROC)
@@ -385,8 +429,20 @@ class V3CinematicSequence(MovingCameraScene):
             .move_to([-2.35, 2.0, 0])
         )
         self.play(Create(real_axis), Create(imag_axis), run_time=0.75)
-        self.play(Create(unit), FadeIn(roc), FadeIn(unit_formula), run_time=1.2)
-        self.play(FadeIn(moving_pole), Write(roc_formula), run_time=1.0)
+        self.play(
+            Create(unit),
+            FadeIn(roc),
+            FadeIn(unit_formula),
+            FadeIn(zero),
+            Write(zero_formula),
+            run_time=1.2,
+        )
+        self.play(
+            FadeIn(moving_pole),
+            Write(pole_formula),
+            Write(roc_formula),
+            run_time=1.0,
+        )
         stability = MathTex(
             r"\sum_{n=0}^{\infty}|a|^n<\infty",
             r"\iff |a|<1",
@@ -404,6 +460,9 @@ class V3CinematicSequence(MovingCameraScene):
             imag_axis,
             roc,
             unit_formula,
+            zero,
+            zero_formula,
+            pole_formula,
             roc_formula,
             moving_pole,
             stability,
@@ -507,32 +566,51 @@ class V3CinematicSequence(MovingCameraScene):
 
     def _nautilus_sequence(self, previous: list):
         self._reset_dark(previous)
+        photo_path = _materialize_nautilus_photo()
         source_curve = _read_nautilus_points()
         z = _resample_closed_contour(source_curve, 4096)
         coeff = np.fft.fft(z) / len(z)
         bins = np.fft.fftfreq(len(z)) * len(z)
 
+        photo = ImageMobject(str(photo_path))
+        photo.scale_to_fit_height(5.4).move_to([0.0, NAUTILUS_CENTER_Y, 0.0])
+        self.play(FadeIn(photo), run_time=1.4)
+
+        coordinate_eq = MathTex(
+            r"\tilde z=\eta[(x-750)+i(512-y)]",
+            r"\qquad \eta=\frac{5.4}{1024}",
+            color=INK,
+        ).scale(0.55).shift(3.35 * UP)
+        self.play(Write(coordinate_eq), run_time=1.15)
+
+        def to_screen(points: np.ndarray) -> np.ndarray:
+            return np.column_stack(
+                (
+                    points[:, 0] * NAUTILUS_SCALE,
+                    points[:, 1] * NAUTILUS_SCALE + NAUTILUS_CENTER_Y,
+                    np.zeros(len(points)),
+                )
+            )
+
+        contour_full = curve_from_points(
+            to_screen(np.column_stack((z.real, z.imag))),
+            color=AUX,
+            width=0.78,
+            opacity=0.72,
+        )
+        self.play(Create(contour_full), run_time=1.9)
+        self.wait(0.35)
+        self.play(FadeOut(photo), run_time=0.65)
+
         coefficient_eq = MathTex(
             r"c_k=\frac{1}{N}\sum_{n=0}^{N-1}z[n]e^{-i2\pi kn/N}",
             color=COEF,
-        ).scale(0.56).shift(3.45 * UP)
+        ).scale(0.56).shift(3.25 * UP)
         reconstruction_eq = MathTex(
             r"z_K[n]=\sum_{|k|\le K}c_ke^{i2\pi kn/N}",
             color=INK,
-        ).scale(0.57).shift(2.8 * UP)
-        order_eq = MathTex(
-            r"|c_{k_1}|\ge|c_{k_2}|\ge\cdots\ge|c_{k_m}|",
-            color=COEF,
-        ).scale(0.52).shift(2.15 * UP)
-        contour_full = curve_from_points(
-            np.column_stack((z.real, z.imag - 0.55)),
-            color=AUX,
-            width=0.75,
-            opacity=0.45,
-        )
-
+        ).scale(0.57).shift(2.55 * UP)
         self.play(Write(coefficient_eq), run_time=1.15)
-        self.play(Create(contour_full), run_time=1.4)
         self.play(Write(reconstruction_eq), run_time=1.0)
 
         # Progressive symmetric-band reconstructions: a change of bandwidth, not magnitude sort.
@@ -548,7 +626,7 @@ class V3CinematicSequence(MovingCameraScene):
             mask = np.abs(bins) <= order
             partial = np.fft.ifft(np.fft.fft(z) * mask)
             curve = curve_from_points(
-                np.column_stack((partial.real, partial.imag - 0.55)),
+                to_screen(np.column_stack((partial.real, partial.imag))),
                 color=color,
                 width=1.25 if order < 256 else 1.55,
                 opacity=1.0,
@@ -559,62 +637,91 @@ class V3CinematicSequence(MovingCameraScene):
                 self.play(Transform(visible_curve, curve), run_time=runtime)
             visible_curve = curve if visible_curve is None else visible_curve
 
-        # Build the dominant-vector chain from the actual serialized/run coefficients.
+        # Nine largest coefficients are shown explicitly; the remainder is a resultant vector.
         dominant_indices = np.argsort(np.abs(coeff))[-9:][::-1]
+        dominant_mask = np.zeros(len(coeff), dtype=bool)
+        dominant_mask[dominant_indices] = True
+        residual_indices = np.flatnonzero(~dominant_mask)
         dominant_k = [int(bins[i]) for i in dominant_indices]
         dominant_c = [coeff[i] for i in dominant_indices]
+        residual_c = coeff[residual_indices]
+        residual_k = bins[residual_indices]
         phase = ValueTracker(0.0)
         arrows = VGroup()
         for _ in dominant_k:
-            arrow = Arrow(
-                ORIGIN,
-                0.001 * RIGHT,
-                buff=0,
-                stroke_width=1.0,
-                max_tip_length_to_length_ratio=0.12,
-                color=COEF,
+            arrows.add(
+                Arrow(
+                    ORIGIN,
+                    0.001 * RIGHT,
+                    buff=0,
+                    stroke_width=0.95,
+                    max_tip_length_to_length_ratio=0.12,
+                    color=COEF,
+                )
             )
-            arrows.add(arrow)
+        residual_arrow = Arrow(
+            ORIGIN, 0.001 * RIGHT, buff=0, stroke_width=0.78,
+            max_tip_length_to_length_ratio=0.08, color=ERROR,
+        )
 
         def update_chain(_mob=None):
-            origin = np.array([0.0, -0.65, 0.0])
+            origin = np.array([0.0, NAUTILUS_CENTER_Y, 0.0])
             t = phase.get_value()
             for j, (harmonic, c) in enumerate(zip(dominant_k, dominant_c, strict=True)):
                 vector = c * np.exp(2j * np.pi * harmonic * t)
-                scale = 0.82
-                end = origin + np.array([vector.real, vector.imag, 0.0]) * scale
+                end = origin + np.array(
+                    [vector.real * NAUTILUS_SCALE, vector.imag * NAUTILUS_SCALE, 0.0]
+                )
                 arrows[j].put_start_and_end_on(origin, end)
                 color = POS if harmonic > 0 else NEG if harmonic < 0 else COEF
-                arrows[j].set_stroke(color=color, width=1.0, opacity=0.88)
+                arrows[j].set_stroke(color=color, width=0.95, opacity=0.88)
                 origin = end
+            residual = np.sum(
+                residual_c * np.exp(2j * np.pi * residual_k * t)
+            )
+            exact_end = origin + np.array(
+                [residual.real * NAUTILUS_SCALE, residual.imag * NAUTILUS_SCALE, 0.0]
+            )
+            residual_arrow.put_start_and_end_on(origin, exact_end)
+            residual_arrow.set_stroke(color=ERROR, width=0.78, opacity=0.65)
 
-        arrows.add_updater(lambda m: update_chain())
-        endpoint = Dot(color=RESULT, radius=0.026)
-        endpoint.add_updater(lambda m: m.move_to(arrows[-1].get_end()))
-        self.play(Write(order_eq), run_time=0.85)
-        self.add(arrows, endpoint)
-        self.play(phase.animate.set_value(1.0), run_time=2.0, rate_func=linear)
-        self.wait(0.4)
+        chain = VGroup(arrows, residual_arrow)
+        chain.add_updater(lambda _m: update_chain())
+        endpoint = Dot(color=RESULT, radius=0.023)
+        endpoint.add_updater(lambda m: m.move_to(residual_arrow.get_end()))
+
+        order_eq = MathTex(
+            r"\mathcal K=\operatorname{top}_9|c_k|",
+            r"\qquad r_{\mathcal K}(t)=\sum_{k\notin\mathcal K}c_ke^{i2\pi kt}",
+            color=COEF,
+        ).scale(0.46).shift(1.75 * UP)
+        self.play(FadeOut(coordinate_eq), FadeOut(coefficient_eq), run_time=0.4)
+        self.play(Write(order_eq), run_time=0.9)
+        self.add(chain, endpoint)
+        self.play(phase.animate.set_value(1.0), run_time=2.1, rate_func=linear)
+        self.wait(0.45)
 
         error_eq = MathTex(
             r"\operatorname{RMSE}(K)^2=\sum_{|k|>K}|c_k|^2",
             color=ERROR,
-        ).scale(0.59).shift(3.05 * DOWN)
+        ).scale(0.56).shift(3.05 * DOWN)
         self.play(Write(error_eq), run_time=1.1)
-        # Macro on the traced boundary; preserves the original 2D silhouette.
+        # Macro on the source-derived contour; this remains a 2D silhouette.
         self.play(
-            self.camera.frame.animate.set(width=4.6).move_to([0.0, -0.3, 0]),
+            self.camera.frame.animate.set(width=4.8).move_to([0.0, NAUTILUS_CENTER_Y, 0]),
             run_time=1.3,
             rate_func=smooth,
         )
-        self.wait(0.45)
+        self.wait(0.5)
         return [
+            photo,
+            coordinate_eq,
             coefficient_eq,
             reconstruction_eq,
             order_eq,
             contour_full,
             visible_curve,
-            arrows,
+            chain,
             endpoint,
             error_eq,
         ]
@@ -627,8 +734,8 @@ class V3CinematicSequence(MovingCameraScene):
         previous = self._diffraction_sequence(previous)
         sequence = self._nautilus_sequence(previous)
         # Final cut: the full derived contour survives; labels and construction vanish.
-        final_curve = sequence[4]
-        surrounding = sequence[:4] + sequence[5:]
+        final_curve = sequence[5]  # source-aligned 4096-sample full Fourier contour
+        surrounding = sequence[:5] + sequence[6:]
         self.play(FadeOut(VGroup(*surrounding)), run_time=0.6)
         self.play(
             self.camera.frame.animate.set(width=10.5).move_to([0.0, -0.55, 0]),
