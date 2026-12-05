@@ -21,6 +21,7 @@ function Require-Command([string]$Name, [string]$Purpose) {
 }
 
 try {
+    Push-Location $RepoRoot
     Write-Host "DFT-STUDIO V3 render environment" -ForegroundColor Cyan
     Write-Host "Repository: $RepoRoot"
 
@@ -66,8 +67,8 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'winget failed to install MiKTeX.' }
         $MiktexBin = Join-Path $env:LOCALAPPDATA 'Programs\MiKTeX\miktex\bin\x64'
         if (Test-Path $MiktexBin) { $env:PATH = $MiktexBin + ';' + $env:PATH }
-        $MiktexBin = Join-Path $env:LOCALAPPDATA 'Programs\MiKTeX\miktex\bin\x64'
-        if (Test-Path $MiktexBin) { $env:PATH = $MiktexBin + ';' + $env:PATH }
+        $MiktexSystemBin = Join-Path $env:ProgramFiles 'MiKTeX\miktex\bin\x64'
+        if (Test-Path $MiktexSystemBin) { $env:PATH = $MiktexSystemBin + ';' + $env:PATH }
         $Mpm = Get-Command mpm -ErrorAction SilentlyContinue
         if ($Mpm) {
             & $Mpm.Source --install=dvisvgm
@@ -102,26 +103,22 @@ try {
     & $Python -m manim checkhealth
     if ($LASTEXITCODE -ne 0) { throw 'Manim checkhealth failed.' }
 
-    Push-Location $RepoRoot
-    try {
-        & $Python -m ruff check .
-        if ($LASTEXITCODE -ne 0) { throw 'Ruff lint failed.' }
-        & $Python -m ruff format --check .
-        if ($LASTEXITCODE -ne 0) { throw 'Ruff format check failed.' }
-        & $Python -m pytest
-        if ($LASTEXITCODE -ne 0) { throw 'Pytest failed.' }
-        & $Python production\manim\validate_cinematic_language_v3.py
-        if ($LASTEXITCODE -ne 0) { throw 'V3 mathematical/source validator failed.' }
-        & $Python production\manim\render_cinematic_language_v3.py --quality h --fps 60
-        if ($LASTEXITCODE -ne 0) { throw 'Native 1080p60 Manim render failed.' }
-    } finally {
-        Pop-Location
-    }
+    & $Python -m ruff check .
+    if ($LASTEXITCODE -ne 0) { throw 'Ruff lint failed.' }
+    & $Python -m ruff format --check .
+    if ($LASTEXITCODE -ne 0) { throw 'Ruff format check failed.' }
+    & $Python -m pytest
+    if ($LASTEXITCODE -ne 0) { throw 'Pytest failed.' }
+    & $Python production\manim\validate_cinematic_language_v3.py
+    if ($LASTEXITCODE -ne 0) { throw 'V3 mathematical/source validator failed.' }
+    & $Python production\manim\render_cinematic_language_v3.py --quality h --fps 60
+    if ($LASTEXITCODE -ne 0) { throw 'Native 1080p60 Manim render failed.' }
 
     Write-Host 'INSTALL + VALIDATION + V3 RENDER: PASS' -ForegroundColor Green
 } catch {
     Write-Error $_
     exit 1
 } finally {
+    Pop-Location
     Stop-Transcript | Out-Null
 }
