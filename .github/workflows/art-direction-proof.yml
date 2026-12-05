@@ -18,6 +18,8 @@ on:
       - ".github/workflows/art-direction-proof.yml"
       - "production/manim/scenes/cinematic_language_v3.py"
       - "production/manim/render_cinematic_language_v3.py"
+      - "production/manim/validate_cinematic_language_v3.py"
+      - "assets/digital-twin/nautilus/nautilus_source_primary.webp.b64"
       - "assets/digital-twin/nautilus/nautilus_outer_silhouette_v3.svg"
       - "pyproject.toml"
       - "uv.lock"
