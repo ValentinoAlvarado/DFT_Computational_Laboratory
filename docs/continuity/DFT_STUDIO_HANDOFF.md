@@ -132,3 +132,54 @@ Combined PDF is a working review copy, not an approved final script. The origina
 ## 10. Release gates
 
 Do not approve master unless scientific equations and numerical claims have source traceability; Nautilus geometry has one consistent coordinate system and independent checks; all 4096 DFT coefficients are serialized and independently reconstructible; every plane has actual geometry/camera/duration; narration and audio mix complete; full 49-minute master is present; full video/contact sheets inspected; no critical text defects; and the CI run is green. CI is necessary engineering evidence, never artistic approval.
+
+---
+
+## 11. Production update — 2026-12-05: Act I v2 rendered
+
+### Narrative authority
+
+The user supplied `DFT-STUDIO_Guion_Definitivo_v2.pdf` (24 pages). It is now the current narrative authority: six acts, twelve scenes, forty-five integrated planes. Do not confuse it with the older 30-page / 36-plane PDF or the ZIP's older 42-scene / 49-minute storyboard. The 45-plane count in v2 is distributed as Act I 10, Act II 10, Act III 10, Act IV 4, Act V 13, Act VI 3.
+
+A source inconsistency remains: the Act-I accounting includes plane 3.3, but the v2 PDF's explicit narration is detailed only through 3.2. The produced Act-I SRT marks plane 3.3 narration as inherited from the earlier consolidated script. This is not silently attributed to v2.
+
+### Act I output actually rendered
+
+- Ten plane segments: 1.1, 1.2, 1.3, 1.4B, 2.1, 2.2, 2.3, 3.1, 3.2 and 3.3.
+- Total: 270 seconds (04:30), 6,480 frames, H.264, 1920×1080, 24/1 FPS.
+- Silent picture: `/mnt/data/dft_production/act_I_v2/DFT_STUDIO_ACT_I_V2_1080p24_270s.mp4`.
+- Temporary music/effects-only mux: `/mnt/data/dft_production/act_I_v2/DFT_STUDIO_ACT_I_V2_TEMP_SOUND_NO_VOICE_1080p24.mp4`.
+- Delivery archive: `/mnt/data/DFT_STUDIO_ACT_I_V2_DELIVERY.zip`.
+- Manifest: `qa/ACT_I_V2_PRODUCTION_MANIFEST.json`.
+- Scientific/cinematic report: `qa/ACT_I_V2_SCIENTIFIC_AND_CINEMATIC_REPORT.md`.
+- Spanish timecoded narration: `voice/ACT_I_V2_LOCUTION_ES.srt` (also copied to package root).
+- Original procedural stems: music and SFX, 48 kHz stereo; FLAC copies under `audio_flac/`.
+- Contact sheets: `inspection/final/CONTACT_SHEET_FINAL_10_PLANOS.jpg` and `CONTACT_SHEET_TIMELINE_15S.jpg`.
+- Full-video decode and temporary audio-mux decode both passed. ZIP integrity test passed.
+
+### Boundaries and approval status
+
+- No user voice recording was supplied. No synthetic voice was authorized. The mux contains score and sound effects only; spoken narration is absent. It is not the final master.
+- Act I is a working 2D atlas-style render. Its contact sheets have been inspected, but it does not yet meet the full requested cinematic finish: true 3D camera orbit/dolly, depth/parallax, volumetric lighting and an automated screen-space collision audit over all frames have not been delivered. Do not mark it as final artistic approval.
+- Act-I plane 3.3 uses an analytic synthetic contour, not the Nautilus. The real Nautilus belongs to Act III.
+- The Act-I production renderer is a supplemental PIL/OpenCV render script in the delivery archive, not yet integrated into the repo's Manim scene architecture. Treat it as a working renderer rather than the canonical future renderer; assess the existing Manim modules before integration.
+
+### Scientific distinctions implemented in Act I
+
+- Magnitude-sorted epicycle order (`|c_k|` descending) is explicitly different from symmetric frequency-band truncation (`|k|≤K`).
+- The RMSE / Parseval curve is for the symmetric frequency-band approximation, not the magnitude-sorted chain.
+- Real-signal Fourier symmetry is `c_{-k}=conjugate(c_k)`, not equality in general.
+- Gibbs convergence is visually and verbally distinguished from differential curvature.
+- For a paired ±k ellipse, the minor semiaxis is nonnegative: `||c_k|-|c_{-k}||`.
+
+### GitHub / CI state
+
+- `src/dft_studio/visualization/layout_validation.py` was formatted with targeted Ruff-compatible formatting changes; no logic rewrite.
+- `assets/reference/REFERENCE_IMAGE_PROVENANCE.md` contained invalid/corrupted UTF-8. It was repaired with a conservative rights statement: user-supplied provenance does not prove copyright clearance or grant redistribution/commercial rights.
+- Commits made on `main`: `838e1d7b004798bd8a14f4803fee0ef4adfee1b9` (Ruff format) and `017935aade56138762df5af5923b608fd065114c` (provenance UTF-8 repair).
+- CI run #151, id `47486516537`, on commit `017935aade56138762df5af5923b608fd065114c`: SUCCESS. Ruff lint, Ruff format, pytest and compileall all completed successfully.
+- Do not confuse the successful quality workflow with cinematic approval.
+
+### Exact continuation point
+
+Continue producing Act II (planes 4.1–6.5, ten integrated planes) using the v2 PDF as the narrative source. Reuse existing project models and Manim modules where available; do not duplicate the entire renderer. Correct mathematical statements before rendering, preserve source evidence tags, use a common 1920×1080 / 24fps delivery profile, render in bounded chunks and validate each complete act. Keep voice as pending until supplied or explicitly authorized. Continue through Acts III–VI; do not declare the film finished until the full picture, narration, score, effects, mix, montage and complete master have been inspected.
