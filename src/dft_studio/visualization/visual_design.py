@@ -1,4 +1,5 @@
 """Shared semantic design tokens for technical sheets, scientific figures and film."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
