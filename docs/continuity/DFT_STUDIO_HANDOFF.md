@@ -659,3 +659,54 @@ Local runtime inspection in this follow-up:
 GitHub Actions remains blocked before runner assignment (`runner_id=0`, `steps=[]`) on recent quality and V3 render jobs. No V3 artifact has been produced. This is an environment/infrastructure limitation; do not describe it as a visual success or a code-level Manim exception.
 
 Current truth to communicate: V2 is not accepted; the corrected V3 film does not yet exist as a rendered audiovisual artifact. The immediate blocker is to execute the already-written V3 scene in an environment with Manim Community, Cairo/Pango, LaTeX/dvisvgm and FFmpeg. Once that render exists, inspect the actual MP4 and replace the V2 workprint, not merely the docs.
+
+
+---
+
+## 25. Actual environment installation attempt and bootstrap installers — 2026-12-05
+
+### Current container inspection
+
+- OS: Debian 13 (trixie), Python 3.13.5, FFmpeg 7.1.5.
+- Present: ffmpeg/ffprobe, pdfTeX/LaTeX, pdfLaTeX, LuaLaTeX, XeLaTeX, dvipng, pdftocairo, Pycairo 1.29.0, cairocffi, Cairo runtime, Pango/Pangocairo/GLib/HarfBuzz runtime libraries, NumPy, SciPy, SymPy, Pillow, OpenCV, Shapely, NetworkX, SVGWrite, CairoSVG, pytest.
+- Missing: Manim Community, ManimPango, av, cloup, isosurfaces, mapbox-earcut, moderngl, moderngl-window, svgelements, screeninfo, skia-pathops, watchdog, colour, dvisvgm, Cairo/Pango pkg-config development files and headers, Blender and Ruff.
+- Repository pyproject cinema extra requires `manim>=0.22.1`; the current uv lock resolves Manim 0.22.1. Do not replace it with Manim 0.19.0.
+
+### Installation attempts made in this turn
+
+- `apt-get update` failed because `deb.debian.org` DNS resolution failed.
+- Changing resolvers temporarily to 1.1.1.1/8.8.8.8 did not restore DNS.
+- Direct-IP connection tests to Debian, PyPI, files.pythonhosted.org and GitHub failed immediately; no outbound sockets are permitted in this container.
+- `python -m pip install manim==0.19.0` failed before download due to DNS failure at PyPI.
+- Managed file downloads from PyPI/Piwheels also failed.
+- No local wheel or apt cache for Manim/ManimPango/native development packages exists.
+- The original resolver configuration was restored. No partial Manim package install occurred.
+
+### Work actually executed and passed
+
+- Staged the exact project-relative paths and ran `python production/manim/validate_cinematic_language_v3.py`: PASS.
+- Photo SHA-256 and 1500×1024 dimensions pass.
+- 4096-point DFT, centered bins −2048…2047, unique Nyquist −2048, inverse max error `8.87922587470104e-13 px` pass.
+- Seven symmetric-band RMSE/Parseval tail comparisons pass.
+- Nine dominant coefficient vectors plus the exact residual reproduce the full Fourier vector sum with max error `4.0194366942304643e-13` over 17 phases.
+- Causal/anticausal ROC and BIBO examples pass.
+- Python `py_compile` passed for the Manim V3 scene, renderer and validator.
+- LaTeX sample with Fourier and Z-transform formulae compiled to PDF; `pdftocairo -svg` converted the vector equations to SVG successfully.
+- Linux bootstrap script passed `bash -n`.
+- The complete bootstrap ZIP CRC test passed.
+- No Manim render was executed. No V3 MP4 or new contact sheet has been produced.
+
+### Reproducible installer scripts committed
+
+- `scripts/cinema/install_v3_render_environment.ps1` (Windows) — commit `6ac434fe02200da00ba4d38f23348072ac86b6f9`.
+- `scripts/cinema/install_v3_render_environment.sh` (Debian/Ubuntu) — commit `16ea83e061c9c48ebf1a6cd767ef12a18295680d`.
+- `scripts/cinema/README_INSTALL_DFT_STUDIO_V3.md` — commit `bd75214b4e1cbf9f2f6676177dd853ecefb6e10d`.
+- Environment report: `docs/qa/DFT_STUDIO_RENDER_ENVIRONMENT_SETUP_REPORT.md` — commit `960c02aa93f759858b96944484ea0438e30ed235`.
+- Library copies are in `/DFT-STUDIO/scripts/cinema/` and `/DFT-STUDIO/qa/`.
+- Bootstrap archive: `/mnt/data/DFT_STUDIO_RENDER_ENV_BOOTSTRAP_V3.zip`, SHA-256 `ffe7b16551cac245f9bc26d131c3136fc5d39af208f02084e56a64408e3c9cb2`.
+
+Both installers refuse to create a new virtual environment. Windows script uses the existing repo `.venv` if present, otherwise requires an active venv; it installs/validates FFmpeg and MiKTeX/dvisvgm if needed, syncs `uv.lock` with `dev` and `cinema` extras (or uses pip), runs Manim health check, Ruff, pytest, scientific validator and native 1080p60 render. Debian/Ubuntu script installs Cairo/Pango build dependencies, FFmpeg, TeX/dvisvgm and then performs the same validations/render. Windows installer itself was not executed because this container is Linux and has no access to the user's local Windows shell.
+
+### Final installation truth
+
+Manim is **not installed in this container**. The user asked to install it; the requested installation is blocked by the environment's disabled outbound network and absent package caches, not by a Manim/Python version incompatibility. Do not claim installation success. The user's Windows machine is not remotely controllable from this chat; the PowerShell installer is ready to run from the local repository root in the existing `.venv`. No V3 film render exists yet.
