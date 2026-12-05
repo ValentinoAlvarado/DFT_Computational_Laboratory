@@ -7,6 +7,8 @@ on:
       - ".github/workflows/art-direction-proof.yml"
       - "production/manim/scenes/cinematic_language_v3.py"
       - "production/manim/render_cinematic_language_v3.py"
+      - "production/manim/validate_cinematic_language_v3.py"
+      - "assets/digital-twin/nautilus/nautilus_source_primary.webp.b64"
       - "assets/digital-twin/nautilus/nautilus_outer_silhouette_v3.svg"
       - "pyproject.toml"
       - "uv.lock"
@@ -62,6 +64,8 @@ jobs:
           uv run pytest
           uv run python -m compileall -q src/dft_studio production/manim
           test -s assets/digital-twin/nautilus/nautilus_outer_silhouette_v3.svg
+          test -s assets/digital-twin/nautilus/nautilus_source_primary.webp.b64
+          uv run python production/manim/validate_cinematic_language_v3.py
 
       - name: Render one chronological V3 camera timeline at 1080p60
         run: uv run python production/manim/render_cinematic_language_v3.py --quality h --fps 60
