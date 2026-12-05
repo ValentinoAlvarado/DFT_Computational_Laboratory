@@ -32,8 +32,8 @@ from manim import (
     Rectangle,
     Transform,
     TransformMatchingTex,
-    VGroup,
     ValueTracker,
+    VGroup,
     VMobject,
     Write,
     always_redraw,
@@ -472,7 +472,7 @@ class V3CinematicSequence(MovingCameraScene):
         def update_chain(_mob=None):
             origin = np.array([0.0, -0.65, 0.0])
             t = phase.get_value()
-            for j, (harmonic, c) in enumerate(zip(dominant_k, dominant_c)):
+            for j, (harmonic, c) in enumerate(zip(dominant_k, dominant_c, strict=True)):
                 vector = c * np.exp(2j * np.pi * harmonic * t)
                 scale = 0.82
                 end = origin + np.array([vector.real, vector.imag, 0.0]) * scale
