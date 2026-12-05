@@ -1,3 +1,23 @@
+# DFT-STUDIO — Manifiesto de planos V3 y trazabilidad de continuidad
+
+**Fuente narrativa primaria:** `DFT-STUDIO_Guion_Definitivo_v2.pdf` (24 páginas).
+**Estado:** reescritura visual y matemática en curso; no autoriza la eliminación de temas ni constituye aprobación de render.
+
+## 1. Auditoría determinista de identificadores
+
+- Identificadores extraídos del cuerpo del PDF: **49**.
+- Identificadores esperados por el inventario del cuerpo: **49**.
+- Ausentes en extracción: `[]`.
+- Extras en extracción: `[]`.
+- La portada declara 45; el cuerpo detalla 49 únicos. No reducir a 45.
+- El workprint anterior tuvo 50 segmentos porque incluyó un 3.3 sintético adicional, no presente en el PDF v2.
+
+## 2. Regla para la traducción V3
+
+La dirección V3 no significa decorar el mismo dibujo. Cada plano recibe una operación matemática distinta, una entrada progresiva, una representación óptica y una continuidad anterior/siguiente. Los detalles fuente a continuación se preservan desde la extracción PDF; OCR/ligaduras corruptas pueden existir, por lo que el PDF visual sigue siendo autoridad para ecuaciones dudosas.
+
+## Parte 02 — planos 4.2 a 7.1B
+
 ## Plano 4.2 — Convergencia en L2 (R) (l.i.m.), Plancherel y Distribuciones S ′ (R)
 
 **Acto:** I — I: Del Continuo al Silicio (Escenas 4, 5 y 6)
@@ -7,6 +27,8 @@
 **Operación matemática central:** Plancherel y distribuciones
 
 **Traducción visual V3:** La norma temporal y la espectral se conservan. Una señal L² se aproxima por una familia densa; los impulsos aparecen como distribuciones, no como funciones ordinarias.
+
+**Óptica/cámara V3:** Rack focus entre señal temporal y espectro; el encuadre conserva la misma energía mientras la familia densa converge.
 
 **Continuidad:** La representación sobre la recta compleja habilita el contorno.
 
@@ -58,6 +80,8 @@ El Espectro y el Plano Complejo (DFT-STUDIO)                                   G
 
 **Traducción visual V3:** La curva de integración se cierra en el semiplano permitido; los polos aislados se rodean y cada residuo aporta una contribución. Contrastar con el caso que no satisface las hipótesis de contorno.
 
+**Óptica/cámara V3:** Orbit complejo 50 mm sobre el contorno de integración; macro de polo, arco y residuo con corte hacia el caso sin hipótesis suficientes.
+
 **Continuidad:** Del continuo y el contorno se pasa al peine de muestreo.
 
 **Contenido fuente extraído del PDF v2:**
@@ -97,11 +121,13 @@ cie analítica 3D |F (z)| + Contornos CR
 
 **Escena:** 5 — Muestreo Ideal, NyquistShannon y Aliasing
 
-**Operación matemática central:** Muestreo e identificabilidad
+**Operación matemática central:** Peine de Dirac y réplicas espectrales
 
-**Traducción visual V3:** Un peine de Dirac multiplica en tiempo y replica el espectro. Dos frecuencias distintas colapsan sobre la misma secuencia al exceder Nyquist; el anti-alias filtra antes de muestrear.
+**Traducción visual V3:** Un tren de impulsos aparece en tiempo; su separación se convierte en la periodicidad de las réplicas espectrales. La cámara sigue una réplica y descubre que la multiplicación temporal genera convolución en frecuencia.
 
-**Continuidad:** Las muestras discretas viven en la DTFT periódica.
+**Óptica/cámara V3:** Travelling sobre el eje temporal y luego sobre réplicas; cambio de focal sin mosaico.
+
+**Continuidad:** La superposición de réplicas conduce a pérdida de identificabilidad al muestrear.
 
 **Contenido fuente extraído del PDF v2:**
 
@@ -131,11 +157,13 @@ cie analítica 3D |F (z)| + Contornos CR
 
 **Escena:** 5 — Muestreo Ideal, NyquistShannon y Aliasing
 
-**Operación matemática central:** Muestreo e identificabilidad
+**Operación matemática central:** Nyquist–Shannon, aliasing y anti-alias
 
-**Traducción visual V3:** Un peine de Dirac multiplica en tiempo y replica el espectro. Dos frecuencias distintas colapsan sobre la misma secuencia al exceder Nyquist; el anti-alias filtra antes de muestrear.
+**Traducción visual V3:** Dos tonos fuera de banda producen exactamente las mismas muestras; se superponen sobre una sola secuencia. Después un filtro anti-alias elimina la banda no identificable antes del muestreo y la sinc reconstruye desde muestras equiespaciadas.
 
-**Continuidad:** Las muestras discretas viven en la DTFT periódica.
+**Óptica/cámara V3:** Dolly entre dos tonos indistinguibles sobre muestras; rack focus al filtro anti-alias y reconstrucción sinc.
+
+**Continuidad:** La secuencia recuperada se interpreta como objeto de la DTFT periódica.
 
 **Contenido fuente extraído del PDF v2:**
 
@@ -187,6 +215,8 @@ ltro analógico anti-alias previo al conversor puede evitar.
 
 **Traducción visual V3:** La frecuencia angular se enrolla en el cilindro 2π-periódico; N puntos uniformes se marcan como raíces de la unidad.
 
+**Óptica/cámara V3:** Orbit alrededor del cilindro frecuencial 2π-periódico; travelling por N raíces uniformes.
+
 **Continuidad:** Las raíces se convierten en filas/columnas de la matriz DFT.
 
 **Contenido fuente extraído del PDF v2:**
@@ -222,6 +252,8 @@ ltro analógico anti-alias previo al conversor puede evitar.
 **Operación matemática central:** Matriz Fourier y unitariedad
 
 **Traducción visual V3:** La matriz actúa sobre un vector de muestras; columnas ortogonales se visualizan como bases que rotan. La normalización 1/√N vuelve unitaria la transformación.
+
+**Óptica/cámara V3:** Óptica ortográfica cenital; la cámara sigue columnas de la matriz y rota con la base unitaria.
 
 **Continuidad:** La estructura matricial se factoriza en mariposas FFT.
 
@@ -269,6 +301,8 @@ ca
 
 **Traducción visual V3:** La DFT se separa en subproblemas par/impar; las mariposas combinan ramas con factores de giro. Mostrar DIT y DIF como factorizaciones distintas, no un grafo ornamental.
 
+**Óptica/cámara V3:** Tracking a través de una mariposa DIT y retroceso para revelar DIF; no usar mosaico ni diagrama ornamental.
+
 **Continuidad:** La FFT produce un espectro finito que exige ventana y resolución.
 
 **Contenido fuente extraído del PDF v2:**
@@ -310,6 +344,8 @@ El Espectro y el Plano Complejo (DFT-STUDIO)                                Guio
 
 **Traducción visual V3:** La ventana multiplica el registro; su transformada convoluciona el espectro. Zero-padding densifica la evaluación sin alterar la duración observada ni Rayleigh.
 
+**Óptica/cámara V3:** Macro de lóbulos espectrales; cambio de focal para comparar ventana y densificación zero-padding sin alterar Rayleigh.
+
 **Continuidad:** La elección de ventana enlaza con concentración óptima y estimación espectral.
 
 **Contenido fuente extraído del PDF v2:**
@@ -343,6 +379,8 @@ ca la grilla sobre
 **Operación matemática central:** Convolución y DPSS/Multitaper
 
 **Traducción visual V3:** El alias circular de una convolución se desplaza fuera del intervalo con OLA/OLS; el operador de concentración se diagonaliza y separa autovalores DPSS; los tapers generan estimaciones ponderadas.
+
+**Óptica/cámara V3:** Tracking del solapamiento circular; la cámara se desplaza al intervalo lineal OLA/OLS y luego recorre autovectores DPSS.
 
 **Continuidad:** La secuencia discreta se convierte ahora en frontera geométrica real.
 
@@ -390,11 +428,13 @@ El Espectro y el Plano Complejo (DFT-STUDIO)                                  Gu
 
 **Escena:** 7 — Geometría Descriptiva, Parametrización, Marco de Frenet y Epiciclos
 
-**Operación matemática central:** Fotografía → frontera 2D
+**Operación matemática central:** Fotografía primaria y frontera epistémica 2D
 
-**Traducción visual V3:** La imagen real aparece desde negro; la máscara se revela como región observada; el contorno se extrae sin inventar anatomía. La cámara sigue la frontera completa.
+**Traducción visual V3:** La fotografía real entra desde negro sin recorte estilizado. La cámara permanece en el marco de 1500×1024; la frontera aparece superpuesta en sus coordenadas originales y la anatomía no observable queda fuera del modelo.
 
-**Continuidad:** La frontera se parametriza por longitud de arco.
+**Óptica/cámara V3:** Plano frontal fijo 50 mm sobre raster completo; path se revela en coordenadas fuente.
+
+**Continuidad:** La frontera visible se convierte en máscara y contorno vectorial sin inventar volumen.
 
 **Contenido fuente extraído del PDF v2:**
 
@@ -432,6 +472,8 @@ jamos primero nuestra frontera epistémica. No modelamos el volumen tridimension
 **Operación matemática central:** Centroides y tensores
 
 **Traducción visual V3:** El centroide de área emerge desde la máscara y el de frontera desde el contorno ponderado por arco. Los tensores de segundo momento generan ejes principales diferentes.
+
+**Óptica/cámara V3:** Cenital 85 mm sobre máscara y contorno; tilt hacia ejes principales de los tensores de área y frontera.
 
 **Continuidad:** Las diferencias entre puntos de referencia motivan la parametrización intrínseca.
 
