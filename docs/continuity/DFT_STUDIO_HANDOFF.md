@@ -638,3 +638,24 @@ Current exact artifacts:
 - Updated workprint QA report and manifest now record the actual current AV hash.
 
 Important: this is a full-duration audiovisual **workprint**, not the final master. It contains provisional score and effects only, no spoken narration, no final voice mix, and remains the previously rejected V2 2D atlas visual direction. The V3 cinematic reconstruction is not yet rendered.
+
+
+
+---
+
+## 24. User rejected V2 visual result; local V3 render attempt blocked — 2026-12-05
+
+The user explicitly rejected the V2 workprint as visually poor and stated that none of the requested art-direction changes are visible. This is correct: the full 31:38 file previously supplied is the original V2 technical-atlas render. V3 documents, source edits and numerical validators do not alter that already-rendered MP4. Do not present them as a corrected film.
+
+Local runtime inspection in this follow-up:
+- Python 3.13.5 and FFmpeg 7.1.5 are present.
+- pdfTeX/TeX Live is present.
+- Manim is not installed.
+- Cairo/Pango development metadata and dvisvgm are not available.
+- apt package installation timed out.
+- pip installation of Manim 0.19.0 failed because DNS/network access to the package index is unavailable.
+- Thus no local Manim MP4 could be rendered in this turn.
+
+GitHub Actions remains blocked before runner assignment (`runner_id=0`, `steps=[]`) on recent quality and V3 render jobs. No V3 artifact has been produced. This is an environment/infrastructure limitation; do not describe it as a visual success or a code-level Manim exception.
+
+Current truth to communicate: V2 is not accepted; the corrected V3 film does not yet exist as a rendered audiovisual artifact. The immediate blocker is to execute the already-written V3 scene in an environment with Manim Community, Cairo/Pango, LaTeX/dvisvgm and FFmpeg. Once that render exists, inspect the actual MP4 and replace the V2 workprint, not merely the docs.
