@@ -1,14 +1,36 @@
+# DFT-STUDIO — Manifiesto de planos V3 y trazabilidad de continuidad
+
+**Fuente narrativa primaria:** `DFT-STUDIO_Guion_Definitivo_v2.pdf` (24 páginas).
+**Estado:** reescritura visual y matemática en curso; no autoriza la eliminación de temas ni constituye aprobación de render.
+
+## 1. Auditoría determinista de identificadores
+
+- Identificadores extraídos del cuerpo del PDF: **49**.
+- Identificadores esperados por el inventario del cuerpo: **49**.
+- Ausentes en extracción: `[]`.
+- Extras en extracción: `[]`.
+- La portada declara 45; el cuerpo detalla 49 únicos. No reducir a 45.
+- El workprint anterior tuvo 50 segmentos porque incluyó un 3.3 sintético adicional, no presente en el PDF v2.
+
+## 2. Regla para la traducción V3
+
+La dirección V3 no significa decorar el mismo dibujo. Cada plano recibe una operación matemática distinta, una entrada progresiva, una representación óptica y una continuidad anterior/siguiente. Los detalles fuente a continuación se preservan desde la extracción PDF; OCR/ligaduras corruptas pueden existir, por lo que el PDF visual sigue siendo autoridad para ecuaciones dudosas.
+
+## Parte 03 — planos 7.2 a 8.3
+
 ## Plano 7.2 — Extracción del Contorno Cerrado (5.985 Vértices) y Escala de Píxeles
 
 **Acto:** I — II: Caso Protagonista  El Nautilus Real (Escena 7 Ampli-
 
 **Escena:** 7 — Geometría Descriptiva, Parametrización, Marco de Frenet y Epiciclos
 
-**Operación matemática central:** Fotografía → frontera 2D
+**Operación matemática central:** Segmentación, contorno exterior y simplificación
 
-**Traducción visual V3:** La imagen real aparece desde negro; la máscara se revela como región observada; el contorno se extrae sin inventar anatomía. La cámara sigue la frontera completa.
+**Traducción visual V3:** La máscara se revela como región binaria; el contorno rasterizado se traza desde sus vértices y se simplifica mostrando el desplazamiento geométrico máximo. El raster se desvanece y queda el path vectorial cerrado.
 
-**Continuidad:** La frontera se parametriza por longitud de arco.
+**Óptica/cámara V3:** Macro cenital 85 mm; seguimiento del contorno raster y de la simplificación vectorial.
+
+**Continuidad:** La polilínea cerrada se parametriza por longitud de arco.
 
 **Contenido fuente extraído del PDF v2:**
 
@@ -47,11 +69,13 @@ na.
 
 **Escena:** 7 — Geometría Descriptiva, Parametrización, Marco de Frenet y Epiciclos
 
-**Operación matemática central:** Longitud de arco frente a polar
+**Operación matemática central:** Remuestreo uniforme por longitud de arco
 
-**Traducción visual V3:** El parámetro de arco avanza con velocidad constante; rayos desde centroides distintos muestran múltiples intersecciones, invalidando una sola r(θ).
+**Traducción visual V3:** Un marcador recorre la frontera con velocidad constante respecto de s. Los 4096 puntos se distribuyen a igual distancia de arco; la cámara acompaña el marcador y la separación permanece constante en la curva.
 
-**Continuidad:** La curva regular parametrizada admite tangente, normal y curvatura.
+**Óptica/cámara V3:** Tracking tangencial 35 mm a velocidad uniforme respecto de s.
+
+**Continuidad:** El parámetro intrínseco se compara con el ángulo polar desde un centroide.
 
 **Contenido fuente extraído del PDF v2:**
 
@@ -82,11 +106,13 @@ C)
 
 **Escena:** 7 — Geometría Descriptiva, Parametrización, Marco de Frenet y Epiciclos
 
-**Operación matemática central:** Longitud de arco frente a polar
+**Operación matemática central:** Ray-casting y fallo de la parametrización polar
 
-**Traducción visual V3:** El parámetro de arco avanza con velocidad constante; rayos desde centroides distintos muestran múltiples intersecciones, invalidando una sola r(θ).
+**Traducción visual V3:** Desde el centroide de área y después desde el centroide de frontera nacen rayos de ángulo creciente. Cuando un mismo rayo corta varias veces el contorno, se conservan todas las intersecciones y se rompe la hipótesis de una sola r(θ).
 
-**Continuidad:** La curva regular parametrizada admite tangente, normal y curvatura.
+**Óptica/cámara V3:** Orbit cenital 50 mm alrededor de cada centroide; foco en rayos de múltiples intersecciones.
+
+**Continuidad:** La multivaluación polar motiva la tangente y la normal definidas sobre s.
 
 **Contenido fuente extraído del PDF v2:**
 
@@ -131,6 +157,8 @@ El Espectro y el Plano Complejo (DFT-STUDIO)                                 Gui
 
 **Traducción visual V3:** La tangente se obtiene de z′, la normal por rotación, κ de z′ y z″; el círculo osculador tiene R=1/|κ|. Un macro óptico conserva el radio real.
 
+**Óptica/cámara V3:** Macro tangencial 100 mm; cámara sigue T, N y círculo osculador con radio R=1/|κ| sin escalarlo artificialmente.
+
 **Continuidad:** La derivada geométrica cede a la descomposición espectral de la misma curva.
 
 **Contenido fuente extraído del PDF v2:**
@@ -172,11 +200,13 @@ cada en azul en los valles y
 
 **Escena:** 7 — Geometría Descriptiva, Parametrización, Marco de Frenet y Epiciclos
 
-**Operación matemática central:** DFT bilateral y geometría elíptica
+**Operación matemática central:** DFT compleja completa y coeficientes bilaterales
 
-**Traducción visual V3:** Los coeficientes ±k se despliegan desde las raíces y generan pares de elipses. Mostrar el bin Nyquist una sola vez y no imponer simetría conjugada a una curva compleja arbitraria.
+**Traducción visual V3:** La secuencia compleja se pliega en 4096 raíces; el espectro emerge bin a bin y muestra magnitudes y fases. El índice Nyquist aparece una sola vez en k=−2048; no se impone simetría conjugada a una curva compleja arbitraria.
 
-**Continuidad:** Los pares se encadenan para reconstruir el contorno.
+**Óptica/cámara V3:** Dolly a las raíces de la unidad; rack focus de bins a fase y magnitud.
+
+**Continuidad:** Los pares de coeficientes se convierten en geometría elíptica.
 
 **Contenido fuente extraído del PDF v2:**
 
@@ -213,11 +243,13 @@ cientes medidos: en el modo fundamental, la componente positiva alcanza trescien
 
 **Escena:** 7 — Geometría Descriptiva, Parametrización, Marco de Frenet y Epiciclos
 
-**Operación matemática central:** DFT bilateral y geometría elíptica
+**Operación matemática central:** Pares ±k y geometría de elipses
 
-**Traducción visual V3:** Los coeficientes ±k se despliegan desde las raíces y generan pares de elipses. Mostrar el bin Nyquist una sola vez y no imponer simetría conjugada a una curva compleja arbitraria.
+**Traducción visual V3:** Cada pareja c₊ₖ,c₋ₖ genera una elipse cuyos semiejes dependen de la suma y diferencia de módulos. La cámara orbita una pareja y cambia la fase para mostrar su orientación sin repetir el mapa espectral del plano anterior.
 
-**Continuidad:** Los pares se encadenan para reconstruir el contorno.
+**Óptica/cámara V3:** Orbit lateral 85 mm alrededor de una elipse; cambio de fase como rotación de la cámara.
+
+**Continuidad:** Las elipses se encadenan en la suma armónica del epiciclo.
 
 **Contenido fuente extraído del PDF v2:**
 
@@ -255,6 +287,8 @@ El Espectro y el Plano Complejo (DFT-STUDIO)                                 Gui
 **Operación matemática central:** Epiciclos y error
 
 **Traducción visual V3:** Los vectores se ordenan por |cₖ| para dibujar; en paralelo, pero no como el mismo orden, una aproximación simétrica |k|≤K controla RMSE/Parseval. La punta deja una estela temporal tenue.
+
+**Óptica/cámara V3:** Tracking de punta con estela temporal; apertura gradual del campo visual.
 
 **Continuidad:** La cadena completa se detiene y deja la silueta real como resultado.
 
@@ -299,6 +333,8 @@ cando el error
 **Operación matemática central:** Pausa contemplativa 2D
 
 **Traducción visual V3:** La cadena completa recorre un período sin prosa; el foco retrocede y deja visible la frontera 2D y los límites de inferencia.
+
+**Óptica/cámara V3:** Pull-back contemplativo 35 mm; un período completo sin locución ni rótulo.
 
 **Continuidad:** La forma cerrada se transforma en el círculo unitario del plano z.
 
@@ -347,6 +383,8 @@ El Espectro y el Plano Complejo (DFT-STUDIO)                                   G
 
 **Traducción visual V3:** Una retícula s se enrolla exponencialmente en z; líneas verticales equivalentes por periodicidad se identifican. Las definiciones bilateral y unilateral se construyen desde la secuencia.
 
+**Óptica/cámara V3:** Roll controlado del plano s hacia z; travelling siguiendo rectas verticales que se identifican por periodicidad.
+
 **Continuidad:** La imagen plegada necesita una ROC para recuperar causalidad y estabilidad.
 
 **Contenido fuente extraído del PDF v2:**
@@ -385,6 +423,8 @@ El Espectro y el Plano Complejo (DFT-STUDIO)                                   G
 
 **Traducción visual V3:** Un polo cruza el círculo unidad; aparecen regiones de convergencia exterior, interior y anular. h[n] se reconstruye por lados y se verifica sumabilidad absoluta.
 
+**Óptica/cámara V3:** Macro 85 mm del polo al cruzar |z|=1; orbit de la región ROC exterior/interior/anular.
+
 **Continuidad:** La ROC determina qué respuesta frecuencial es admisible sobre |z|=1.
 
 **Contenido fuente extraído del PDF v2:**
@@ -419,6 +459,8 @@ car su Región de Convergencia. Un sistema es BIBO
 **Operación matemática central:** Polos/ceros, respuesta frecuencial, FIR/IIR
 
 **Traducción visual V3:** Se evalúa H(e^{jΩ}) como cociente de distancias; la cámara sigue Ω por el círculo unitario. Comparar prewarping bilineal IIR con simetría de coeficientes FIR para fase lineal.
+
+**Óptica/cámara V3:** Tracking angular sobre el círculo unidad; rack focus de distancias polo-cero a respuesta en frecuencia.
 
 **Continuidad:** La respuesta de un filtro concreto se verifica en el MAF de corpus.
 
