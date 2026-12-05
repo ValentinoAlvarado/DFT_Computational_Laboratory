@@ -1,36 +1,38 @@
-name: dft-studio-art-direction-proof
+name: dft-studio-cinematic-language-v3
 
 on:
   push:
     branches: ["main"]
     paths:
       - ".github/workflows/art-direction-proof.yml"
-      - "src/dft_studio/visualization/curve_sampling.py"
-      - "tests/test_curve_sampling.py"
-      - "production/manim/scenes/engineering_art_direction.py"
-      - "production/manim/render_art_direction_proof.py"
+      - "production/manim/scenes/cinematic_language_v3.py"
+      - "production/manim/render_cinematic_language_v3.py"
+      - "assets/digital-twin/nautilus/nautilus_outer_silhouette_v3.svg"
+      - "pyproject.toml"
+      - "uv.lock"
   pull_request:
     branches: ["main"]
     paths:
       - ".github/workflows/art-direction-proof.yml"
-      - "src/dft_studio/visualization/curve_sampling.py"
-      - "tests/test_curve_sampling.py"
-      - "production/manim/scenes/engineering_art_direction.py"
-      - "production/manim/render_art_direction_proof.py"
+      - "production/manim/scenes/cinematic_language_v3.py"
+      - "production/manim/render_cinematic_language_v3.py"
+      - "assets/digital-twin/nautilus/nautilus_outer_silhouette_v3.svg"
+      - "pyproject.toml"
+      - "uv.lock"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: dft-studio-art-direction-proof
+  group: dft-studio-cinematic-language-v3
   cancel-in-progress: true
 
 jobs:
-  art-direction-proof:
-    name: Four independent camera passes — 12-second art-direction proof
+  v3-cinematic-sequence:
+    name: Sequential V3 mathematical cinema sequence — native 1080p60
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 55
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -45,36 +47,33 @@ jobs:
         with:
           enable-cache: true
 
-      - name: Refresh package indexes and install native render dependencies
+      - name: Install native vector, LaTeX and video dependencies
         run: |
           sudo apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30
-          sudo apt-get install -y --no-install-recommends ffmpeg pkg-config libcairo2-dev \
-            libpango1.0-dev dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
+          sudo apt-get install -y --no-install-recommends ffmpeg pkg-config libcairo2-dev libpango1.0-dev dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
 
-      - name: Install locked project and cinema dependencies
+      - name: Install locked project and Manim cinema dependency
         run: uv sync --locked --extra dev --extra cinema
 
-      - name: Validate adaptive curve sampling and project quality
+      - name: Validate code, tests and source asset
         run: |
           uv run ruff check .
           uv run ruff format --check .
           uv run pytest
           uv run python -m compileall -q src/dft_studio production/manim
+          test -s assets/digital-twin/nautilus/nautilus_outer_silhouette_v3.svg
 
-      - name: Render four independent 1080p60 camera passes and synchronized composite
-        run: |
-          uv run python production/manim/render_art_direction_proof.py \
-            --quality h --fps 60
+      - name: Render one chronological V3 camera timeline at 1080p60
+        run: uv run python production/manim/render_cinematic_language_v3.py --quality h --fps 60
 
-      - name: Upload camera passes, synchronized master and inspection sheet
+      - name: Upload single-timeline render, contact sheet and QA report
         uses: actions/upload-artifact@v4
         with:
-          name: DFT-STUDIO-ENGINEERING-ART-DIRECTION-PROOF-1080P60
+          name: DFT-STUDIO-CINEMATIC-LANGUAGE-V3-1080P60
           path: |
-            outputs/DFT_STUDIO_ART_DIRECTION_PROOF/*.mp4
-            outputs/DFT_STUDIO_ART_DIRECTION_PROOF/*.png
-            outputs/DFT_STUDIO_ART_DIRECTION_PROOF/*.json
-            outputs/DFT_STUDIO_ART_DIRECTION_PROOF/camera_passes/*.mp4
-            production/storyboard/ENGINEERING_ART_DIRECTION_PROOF.md
+            outputs/DFT_STUDIO_CINEMATIC_LANGUAGE_V3/*.mp4
+            outputs/DFT_STUDIO_CINEMATIC_LANGUAGE_V3/*.png
+            outputs/DFT_STUDIO_CINEMATIC_LANGUAGE_V3/*.json
+            outputs/DFT_STUDIO_CINEMATIC_LANGUAGE_V3/*.log
           if-no-files-found: error
           retention-days: 30
