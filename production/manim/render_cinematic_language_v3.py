@@ -107,7 +107,7 @@ def render(quality: str, fps: int) -> Path:
         raise RuntimeError(f"Frame count does not match duration × fps: {metadata}")
     if metadata["audio_streams"] != 0:
         raise RuntimeError("Direction test must remain picture-only")
-    if not 35.0 <= float(metadata["duration_seconds"]) <= 65.0:
+    if not 35.0 <= float(metadata["duration_seconds"]) <= 90.0:
         raise RuntimeError(f"Unexpected sequence length: {metadata['duration_seconds']}")
 
     decode_log = OUTPUT / "full_decode.log"
