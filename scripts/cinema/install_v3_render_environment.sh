@@ -9,6 +9,7 @@ exec > >(tee -a "$LOG_FILE") 2>&1
 
 fail() { echo "ERROR: $*" >&2; exit 1; }
 command -v apt-get >/dev/null || fail "This installer targets Debian/Ubuntu Linux."
+cd "$REPO_ROOT"
 
 # Reuse the existing project .venv or an already activated venv. Never create another one.
 if [[ -x "$REPO_ROOT/.venv/bin/python" ]]; then
