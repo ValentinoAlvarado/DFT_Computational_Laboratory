@@ -1,22 +1,27 @@
 # DFT-STUDIO — Manifiesto V3 (índice)
 
-El manifiesto completo se divide en cinco partes para garantizar recuperación íntegra, sin truncamiento de lectura. Contiene los 49 identificadores únicos del cuerpo del PDF v2, cada uno con título fuente, acto/escena, operación matemática central, traducción cinematográfica V3, continuidad y extracto fuente del guion.
+La matriz completa contiene los **49 identificadores únicos** del cuerpo del PDF v2. Cada plano conserva el contenido fuente extraído y añade operación matemática, traducción V3, óptica/cámara y continuidad.
 
-| Parte | Rango de planos | Cantidad |
+**Auditoría de no redundancia:** 49/49 operaciones distintas; 49/49 traducciones visuales distintas; 49/49 especificaciones ópticas distintas.
+
+| Parte | Identificadores | Cantidad |
 |---:|---|---:|
-| 01 | 1.1 – 4.1 | 10 |
-| 02 | 4.2 – 7.1B | 11 |
-| 03 | 7.2 – 8.3 | 11 |
-| 04 | 8.4 – 10.4B | 10 |
-| 05 | 10.5 – 12.3 | 7 |
+| 01 | 1.1–4.1 | 10 |
 
-Archivos:
 - `DFT_STUDIO_SHOT_MANIFEST_V3_PART_01.md`
+| 02 | 4.2–7.1B | 11 |
+
 - `DFT_STUDIO_SHOT_MANIFEST_V3_PART_02.md`
+| 03 | 7.2–8.3 | 11 |
+
 - `DFT_STUDIO_SHOT_MANIFEST_V3_PART_03.md`
+| 04 | 8.4–10.4B | 10 |
+
 - `DFT_STUDIO_SHOT_MANIFEST_V3_PART_04.md`
+| 05 | 10.5–12.3 | 7 |
+
 - `DFT_STUDIO_SHOT_MANIFEST_V3_PART_05.md`
 
-La extracción se cotejó contra los 49 encabezados del PDF v2. La portada declara 45; no reducir el cuerpo a 45. El workprint anterior tuvo 50 segmentos porque el build añadió un 3.3 sintético que no figura en el PDF v2.
+El PDF v2 declara 45 en portada, pero su cuerpo contiene 49 identificadores únicos. Se conservan los 49. El workprint V2 tuvo un segmento sintético 3.3 adicional que no pertenece a esta lista.
 
-**Estado:** matriz de continuidad y dirección visual en V3; la trazabilidad de afirmaciones contra páginas/ecuaciones/figuras de artículos primarios sigue pendiente de completar.
+El manifiesto es una especificación de producción y continuidad; no es aprobación de render ni reemplaza la inspección visual del PDF para ecuaciones que la extracción de texto haya corrompido.
