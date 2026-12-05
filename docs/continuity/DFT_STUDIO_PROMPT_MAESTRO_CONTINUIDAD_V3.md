@@ -76,7 +76,7 @@ El mismo procedimiento se aplica a cualquier otro tema que el usuario recuerde d
 
 ### 3.1 PDF v2
 
-El archivo disponible es `DFT-STUDIO_Guion_Definitivo_v2.pdf`, 24 páginas, seis actos y doce escenas. Su portada dice “45 planos integrados”; el índice y el cuerpo detallan **50 identificadores**. El desglose de los 50 identificadores que debe conservarse hasta resolver editorialmente la discrepancia es:
+El archivo disponible es `DFT-STUDIO_Guion_Definitivo_v2.pdf`, 24 páginas, seis actos y doce escenas. Su portada dice “45 planos integrados”; el cuerpo detalla **49 identificadores únicos**. El desglose real que debe conservarse es:
 
 - Acto I: 1.1, 1.2, 1.3, 1.4B, 2.1, 2.2, 2.3, 3.1, 3.2.
 - Acto II: 4.1, 4.2, 4.3, 5.1, 5.2, 6.1, 6.2, 6.3, 6.4, 6.5.
@@ -85,11 +85,11 @@ El archivo disponible es `DFT-STUDIO_Guion_Definitivo_v2.pdf`, 24 páginas, seis
 - Acto V: 9.1, 9.2, 9.3B, 9.4, 9.5, 10.1, 10.2, 10.3, 10.4B, 10.5, 11.1, 11.2, 11.3B.
 - Acto VI: 12.1, 12.2, 12.3.
 
-No elimines los cinco identificadores adicionales para conseguir un 45 artificial. Produce una enmienda de conteo y una tabla de correspondencia entre índice, manifiesto y guion. Revisa también el guion anterior: algunos documentos hablan de seis actos y catorce escenas; no mezcles estructuras de versiones distintas.
+La diferencia exacta es de cuatro identificadores entre la portada (45) y el cuerpo (49). No elimines identificadores para conseguir un 45 artificial. Produce una enmienda de conteo y una tabla de correspondencia entre índice, manifiesto y guion. Revisa también el guion anterior: algunos documentos hablan de seis actos y catorce escenas; no mezcles estructuras de versiones distintas.
 
 ### 3.2 Workprint anterior
 
-Existe un workprint V2 ensamblado de aproximadamente 31:38, 1920×1080, 24 fps, con 50 entradas detalladas de planos. Tiene música/efectos provisionales y SRT, pero no voz grabada. Es un **workprint de atlas técnico 2D**, no un máster aprobado. No lo uses como patrón artístico ni declares que su continuidad de montaje equivale a realización cinematográfica.
+Existe un workprint V2 ensamblado de aproximadamente 31:38, 1920×1080, 24 fps, con 50 segmentos de montaje. El build de Acto I contiene un segmento adicional 3.3 (curva sintética) que **no aparece como plano en el PDF v2**; por eso 50 segmentos de workprint no equivalen a 50 identificadores del guion. Tiene música/efectos provisionales y SRT, pero no voz grabada. Es un **workprint de atlas técnico 2D**, no un máster aprobado. No lo uses como patrón artístico ni declares que su continuidad de montaje equivale a realización cinematográfica.
 
 El manifiesto histórico del repositorio declara 60 fps y una duración/estructura distinta. Verifica el manifiesto actual antes de definir el perfil de entrega. Nunca etiquetes 24 fps como 60 fps ni conviertas duplicando fotogramas y llamándolo nativo. La decisión final de FPS debe ser explícita y reproducible.
 
@@ -183,7 +183,7 @@ No confundas una visualización esquemática con reproducción experimental. No 
 
 ## 6. INVENTARIO TEMÁTICO QUE NO PUEDE DESAPARECER
 
-El PDF v2 conserva las aplicaciones principales. El corpus bibliográfico añade temas que no deben perderse al reconstruir la obra. La arquitectura nueva puede redistribuir, ampliar o introducir secuencias adicionales; no tiene que respetar ciegamente el conteo anterior de 45/50 si la estructura científica requiere más planos.
+El PDF v2 conserva las aplicaciones principales. El corpus bibliográfico añade temas que no deben perderse al reconstruir la obra. La arquitectura nueva puede redistribuir, ampliar o introducir secuencias adicionales; no tiene que respetar ciegamente el conteo anterior de 45/49 si la estructura científica requiere más planos.
 
 ### 6.1 Fundamentos de análisis y Fourier
 
@@ -402,10 +402,10 @@ Entregables esperados:
 - V2: PDF de 24 páginas disponible en `/mnt/data/DFT-STUDIO_Guion_Definitivo_v2.pdf`.
 - BibTeX: cinco archivos A–E, 55 registros visibles en total.
 - Workprint V2: seis actos concatenados, 31:38, 1920×1080, 24 fps, música/SFX temporal, sin voz grabada. No es un máster aprobado.
-- V3: hay scripts locales de parche/render/contact sheet en `/mnt/data/dft_production/build/` y pruebas visuales en `/mnt/data/dft_production/v3_direction_test/`. La hoja de contacto de 50 planos no está aprobada; es material de diagnóstico.
+- V3: hay scripts locales de parche/render/contact sheet en `/mnt/data/dft_production/build/` y pruebas visuales en `/mnt/data/dft_production/v3_direction_test/`. La hoja de contacto del build de 50 segmentos no está aprobada; ese build incluye el segmento adicional 3.3 que no está en el PDF v2 y es material de diagnóstico.
 - Nautilus: existe paquete Acto III con fotografía, máscara, SVG, reporte y JSON completo de 4096 coeficientes. Verifica sus hashes y metadatos. La curva representa la frontera 2D visible, no volumen anatómico.
 - Voz: no hay grabación del usuario ni autorización de voz sintética.
-- Discrepancias pendientes: 45 declarados vs 50 planos detallados; 57 fuentes históricas vs 55 registros BibTeX visibles; manifiesto histórico 60 fps vs workprint 24 fps; notas NotebookLM con contenido exacto por recuperar; tema Heisenberg–Galois por localizar/verificar.
+- Discrepancias pendientes: 45 declarados vs 49 identificadores en el cuerpo del PDF; el workprint tiene 50 segmentos porque incluye el 3.3 suplementario; 57 fuentes históricas vs 55 registros BibTeX visibles; manifiesto histórico 60 fps vs workprint 24 fps; notas NotebookLM con contenido exacto por recuperar; tema Heisenberg–Galois por localizar/verificar.
 
 ## 12. PRIMERA EJECUCIÓN DESPUÉS DE PEGAR ESTE PROMPT
 
