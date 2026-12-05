@@ -565,3 +565,57 @@ New quality and V3 render attempts are reporting immediate failures with no assi
 3. Use the shot manifest parts (49 v2 planes) plus the legacy 42-scene integration matrix as the full mathematical/narrative inventory.
 4. Recover the exact NotebookLM notes to resolve Heisenberg–Galois and all other missing topics. The five BibTeX files and legacy script do not contain the term. No external web lookup was used to replace the missing user source.
 5. Do not claim a V3 render or full-film correction has been completed until an actual V3 MP4 and contact sheet have been generated and inspected. The V2 workprint remains rejected as the artistic reference.
+
+
+---
+
+## 22. Complete V3 shot-manifest refresh and static math validation — 2026-12-05
+
+### V3 shot manifest
+
+The V3 shot-manifest generator has 49 authentic V2 shot identifiers, preserving each extracted source text and adding a unique mathematical operation, visual translation and optical/camera specification for every identifier. Duplicate translations/camera directives were removed; the previous generic/default camera phrases were replaced by per-shot optics. The generated index and five parts are committed:
+- Index: 6e88c7914c845b99ff2e223c4b65cfae3f0cce0d
+- Part 01: 90993d2cc30821f871f30e4d4e1ccd33a4db5f71
+- Part 02: 298068fdeb29a212acdd78e677fd7e05ccaf40da
+- Part 03: 54560a835917ee46a45d11ef59275bd789203ccd
+- Part 04: 19728dd9e1db7561c19d411309501076e9d8f7ae
+- Part 05: 1609148abb10b3148c9db82667483deba20fd051
+
+Remote location: `docs/production/DFT_STUDIO_SHOT_MANIFEST_V3.md` and `docs/production/DFT_STUDIO_SHOT_MANIFEST_V3_PART_01.md` through `_PART_05.md`. The updated Library copies are under `/DFT-STUDIO/shot-manifest/` with duplicate suffix `(1)`; see Files Library metadata for exact IDs.
+
+### Exact current V3 source and render scripts
+
+- Manim scene: `production/manim/scenes/cinematic_language_v3.py`, latest commit `3051b075b7aeb91077578834eabf27fe2a024714`.
+- Render/metadata validator: `production/manim/render_cinematic_language_v3.py`, latest commit `2f02c8dd74406a6be0857c4cb5dda7c2f367fe01`.
+- Source/math pre-render validator: `production/manim/validate_cinematic_language_v3.py`, latest commit `525547c4bddcf6f693f18c2cd04c5d4519b6c543`.
+- Exact source photo base64: `assets/digital-twin/nautilus/nautilus_source_primary.webp.b64`.
+- Source-coordinate display SVG: `assets/digital-twin/nautilus/nautilus_outer_silhouette_v3.svg`.
+- Workflow includes lint/format, pytest, compileall, source payload validation, numerical source/DFT/ROC checks, then native 1920×1080/60fps Manim render and artifact upload.
+
+### Locally executed verification
+
+`python -m py_compile` passed for the V3 scene, renderer and source/math validator. `python production/manim/validate_cinematic_language_v3.py` returned PASS in the local runtime.
+- Source raster 1500×1024, SHA-256 `f1e9194f662148e2aedd5bc97d13a768c8910007e8becacad6be460752f29184`.
+- Source-coordinate SVG viewBox `0 0 1500 1024`, 506 display vertices; it is a simplified rendering path, not the prior 792-vertex scientific contour.
+- N=4096, centered bins −2048…2047, one Nyquist bin −2048.
+- Full inverse DFT max error `8.87922587470104e-13 px`.
+- RMSE equals Parseval tail for K=1,7,31,127,256,1024,2047 within floating point.
+- Nine largest coefficients plus resultant residual reproduce the complete Fourier vector sum with maximum tested error `4.0194366942304643e-13` over 17 phases.
+- Z tests validate distinct ROCs for right-/left-sided sequences sharing the rational expression, and correct causal/anticausal BIBO examples.
+- Overlay QA was inspected: the real photo and the path occupy the same 1500×1024 source coordinate frame. It depicts the visible 2D exterior, not anatomical 3D.
+
+Report file: `outputs/DFT_STUDIO_CINEMATIC_LANGUAGE_V3/DFT_STUDIO_V3_MATH_ASSET_VALIDATION.json` (local copy `dft_production/v3_docs/validation_output/DFT_STUDIO_V3_MATH_ASSET_VALIDATION.json`).
+
+### Current blocking status — no render claimed
+
+GitHub Actions is still failing before runner assignment. The latest quality run #203 (`47504960898`) on prompt/handoff commit `a37646d691231b217fce1ca49c48ebc55012d103` ended `failure`; earlier V3 runs #17 and quality #202 similarly show `runner_id=0`, empty steps and no logs. This is not a code/test failure diagnosis. No Manim render, MP4, contact sheet or artistic approval exists for the V3 scene yet.
+
+The current local container lacks Manim, Blender, dvisvgm and Ruff. Do not claim a local Manim render or local Ruff pass. LaTeX/pdftocairo/FFmpeg/Cairo/SVGWrite/NumPy/SciPy/SymPy/Shapely/OpenCV are available.
+
+### Exact next production action
+
+1. Preserve the current stabilized Manim scene/render/validator sources and shot manifest; do not push many small CI commits while Actions returns no runner.
+2. When a runner is assigned, run exactly one full V3 render and inspect the uploaded MP4 plus contact sheet at normal display size. Reject unreadable LaTeX, clipping, bad source/photo alignment, bad ROC shading, false optical rays, or final curve not matching the source raster.
+3. The V3 test remains ~70 seconds and is not the whole film. It only establishes the visual grammar/content for Fourier, Z, Fraunhofer diffraction and Nautilus. The 49-plan production is still pending.
+4. Continue 49-plan V3 build and scientific source traceability; retrieve exact NotebookLM notes before inventing or declaring Heisenberg–Galois.
+5. Do not mark the V2 workprint approved; do not call V3 full film complete; voice is still not recorded/authorized.
