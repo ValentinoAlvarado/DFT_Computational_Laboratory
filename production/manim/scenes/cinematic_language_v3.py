@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 from manim import (
     BLACK,
+    DOWN,
     ORIGIN,
     RIGHT,
     UP,
@@ -28,7 +29,6 @@ from manim import (
     MathTex,
     MovingCameraScene,
     ParametricFunction,
-    Polygon,
     Rectangle,
     Transform,
     TransformMatchingTex,
@@ -42,9 +42,15 @@ from manim import (
 )
 
 ROOT = Path(__file__).resolve().parents[3]
-NAUTILUS_SVG = ROOT / "assets" / "digital-twin" / "nautilus" / "nautilus_outer_silhouette_v3.svg"
+NAUTILUS_SVG = (
+    ROOT
+    / "assets"
+    / "digital-twin"
+    / "nautilus"
+    / "nautilus_outer_silhouette_v3.svg"
+)
 
-# Semantic colours are deliberately restrained. Geometry, not decoration, carries meaning.
+# Semantic colours are restrained; geometry, not decoration, carries meaning.
 INK = "#F0F3F5"
 AUX = "#71808C"
 HEAT = "#D9A66F"
@@ -63,7 +69,12 @@ def thin_line(start, end, color=AUX, width=0.8, opacity=0.7):
     return line
 
 
-def curve_from_points(points: np.ndarray, color=INK, width=1.35, opacity=1.0) -> VMobject:
+def curve_from_points(
+    points: np.ndarray,
+    color=INK,
+    width=1.35,
+    opacity=1.0,
+) -> VMobject:
     pts = np.asarray(points, dtype=float)
     if pts.ndim != 2 or pts.shape[1] not in (2, 3) or len(pts) < 2:
         raise ValueError("A curve requires at least two 2D/3D points.")
@@ -91,15 +102,22 @@ def fourier_square_sum(terms: int, x: np.ndarray) -> np.ndarray:
 
 def _read_nautilus_points() -> np.ndarray:
     if not NAUTILUS_SVG.is_file():
-        raise FileNotFoundError(f"Required source-derived Nautilus SVG is missing: {NAUTILUS_SVG}")
+        raise FileNotFoundError(
+            f"Required source-derived Nautilus SVG is missing: {NAUTILUS_SVG}"
+        )
     root = ET.parse(NAUTILUS_SVG).getroot()
-    path = next((element for element in root.iter() if element.tag.endswith("path")), None)
+    path = next(
+        (element for element in root.iter() if element.tag.endswith("path")),
+        None,
+    )
     if path is None:
         raise ValueError("Nautilus SVG has no path element.")
     data = path.attrib.get("d", "")
     values = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", data)]
     if len(values) < 8 or len(values) % 2:
-        raise ValueError("Nautilus SVG path is not a valid M/L point sequence.")
+        raise ValueError(
+            "Nautilus SVG path is not a valid M/L point sequence."
+        )
     points = np.asarray(values, dtype=float).reshape(-1, 2)
     # SVG y points down; complex-plane y points up.
     points[:, 1] *= -1.0
@@ -156,7 +174,7 @@ class V3CinematicSequence(MovingCameraScene):
             r"\quad\Longrightarrow\quad",
             r"X''+\lambda X=0,\;T'+\alpha^2\lambda T=0",
             color=INK,
-        ).scale(0.62)
+        ).scale(0.62).shift(1.10 * UP)
         self.play(TransformMatchingTex(pde, separation), run_time=1.6)
 
         modes = MathTex(
@@ -164,17 +182,35 @@ class V3CinematicSequence(MovingCameraScene):
             r"\qquad",
             r"\lambda_n=\left(\frac{n\pi}{L}\right)^2",
             color=HEAT,
-        ).scale(0.62).shift(0.25 * UP)
+        ).scale(0.62).shift(0.15 * UP)
         self.play(Write(modes), run_time=1.2)
 
         x = np.linspace(-np.pi, np.pi, 1400)
-        wave1 = curve_from_points(sample_function(lambda q: fourier_square_sum(1, q), -np.pi, np.pi, len(x)), color=POS, width=1.3)
-        wave3 = curve_from_points(sample_function(lambda q: fourier_square_sum(3, q), -np.pi, np.pi, len(x)), color=POS, width=1.3)
-        wave15 = curve_from_points(sample_function(lambda q: fourier_square_sum(15, q), -np.pi, np.pi, len(x)), color=RESULT, width=1.45)
-        wave1.shift(1.0 * DOWN)
-        wave3.shift(1.0 * DOWN)
-        wave15.shift(1.0 * DOWN)
-        axis = thin_line([-4.0, -1.0, 0], [4.0, -1.0, 0], AUX, 0.65, 0.7)
+        wave1 = curve_from_points(
+            sample_function(
+                lambda q: fourier_square_sum(1, q), -np.pi, np.pi, len(x)
+            ),
+            color=POS,
+            width=1.3,
+        )
+        wave3 = curve_from_points(
+            sample_function(
+                lambda q: fourier_square_sum(3, q), -np.pi, np.pi, len(x)
+            ),
+            color=POS,
+            width=1.3,
+        )
+        wave15 = curve_from_points(
+            sample_function(
+                lambda q: fourier_square_sum(15, q), -np.pi, np.pi, len(x)
+            ),
+            color=RESULT,
+            width=1.45,
+        )
+        wave1.shift(1.55 * DOWN)
+        wave3.shift(1.55 * DOWN)
+        wave15.shift(1.55 * DOWN)
+        axis = thin_line([-4.0, -1.55, 0], [4.0, -1.55, 0], AUX, 0.65, 0.7)
         self.play(Create(axis), Create(wave1), run_time=1.2)
         self.play(Transform(wave1, wave3), run_time=1.3)
         self.play(Transform(wave1, wave15), run_time=1.8)
@@ -186,7 +222,11 @@ class V3CinematicSequence(MovingCameraScene):
         ).scale(0.76).next_to(wave1, DOWN, buff=0.42)
         self.play(Write(theorem), run_time=1.35)
         # Macro to the Gibbs neighbourhood; not an ornamental camera movement.
-        self.play(self.camera.frame.animate.set(width=5.8).move_to([2.55, -0.95, 0]), run_time=1.6, rate_func=smooth)
+        self.play(
+            self.camera.frame.animate.set(width=5.8).move_to([2.55, -0.95, 0]),
+            run_time=1.6,
+            rate_func=smooth,
+        )
         self.wait(0.55)
         return [separation, modes, axis, wave1, theorem]
 
@@ -197,9 +237,9 @@ class V3CinematicSequence(MovingCameraScene):
             r"\quad\Longrightarrow\quad",
             r"X(z)=\sum_{n=0}^{\infty}a^nz^{-n}",
             color=INK,
-        ).scale(0.64)
+        ).scale(0.64).shift(2.9 * UP)
         self.play(Write(definition), run_time=1.6)
-        closed = MathTex(r"X(z)=\frac{1}{1-az^{-1}}", color=COEF).scale(0.78)
+        closed = MathTex(r"X(z)=\frac{1}{1-az^{-1}}", color=COEF).scale(0.78).shift(2.9 * UP)
         self.play(TransformMatchingTex(definition, closed), run_time=1.3)
 
         # Complex plane: only the unit circle and mathematically meaningful ROC boundaries.
@@ -220,21 +260,33 @@ class V3CinematicSequence(MovingCameraScene):
         )
         moving_pole = always_redraw(
             lambda: VGroup(
-                Dot(center + np.array([2.0 * a_value.get_value(), 0.0, 0.0]), radius=0.045, color=ERROR),
+                Dot(
+                    center + np.array([2.0 * a_value.get_value(), 0.0, 0.0]),
+                    radius=0.045,
+                    color=ERROR,
+                ),
                 thin_line(
                     center + np.array([2.0 * a_value.get_value() - 0.10, -0.10, 0.0]),
                     center + np.array([2.0 * a_value.get_value() + 0.10, 0.10, 0.0]),
-                    ERROR, 1.1, 1.0,
+                    ERROR,
+                    1.1,
+                    1.0,
                 ),
                 thin_line(
                     center + np.array([2.0 * a_value.get_value() - 0.10, 0.10, 0.0]),
                     center + np.array([2.0 * a_value.get_value() + 0.10, -0.10, 0.0]),
-                    ERROR, 1.1, 1.0,
+                    ERROR,
+                    1.1,
+                    1.0,
                 ),
             )
         )
         unit_formula = MathTex(r"|z|=1", color=INK).scale(0.58).move_to([2.35, 1.75, 0])
-        roc_formula = MathTex(r"\operatorname{ROC}:|z|>|a|", color=ZROC).scale(0.62).move_to([-2.35, 2.0, 0])
+        roc_formula = (
+            MathTex(r"\operatorname{ROC}:|z|>|a|", color=ZROC)
+            .scale(0.62)
+            .move_to([-2.35, 2.0, 0])
+        )
         self.play(Create(real_axis), Create(imag_axis), run_time=0.75)
         self.play(Create(unit), FadeIn(roc), FadeIn(unit_formula), run_time=1.2)
         self.play(FadeIn(moving_pole), Write(roc_formula), run_time=1.0)
@@ -252,36 +304,67 @@ class V3CinematicSequence(MovingCameraScene):
 
     def _diffraction_sequence(self, previous: list):
         self._reset_dark(previous)
-        aperture = Rectangle(width=0.10, height=1.2, stroke_color=INK, stroke_width=1.0, fill_color=INK, fill_opacity=0.8)
+        aperture = Rectangle(
+            width=0.10,
+            height=1.2,
+            stroke_color=INK,
+            stroke_width=1.0,
+            fill_color=INK,
+            fill_opacity=0.8,
+        )
         left_edge = Dot([-0.05, 0, 0], radius=0.025, color=OPTIC)
         right_edge = Dot([0.05, 0, 0], radius=0.025, color=OPTIC)
-        aperture_eq = MathTex(r"A(x)=\operatorname{rect}\!\left(\frac{x}{a}\right)", color=INK).scale(0.68).shift(2.7 * UP)
-        self.play(FadeIn(aperture), FadeIn(left_edge), FadeIn(right_edge), Write(aperture_eq), run_time=1.5)
+        aperture_eq = (
+            MathTex(r"A(x)=\operatorname{rect}\!\left(\frac{x}{a}\right)", color=INK)
+            .scale(0.68)
+            .shift(2.7 * UP)
+        )
+        self.play(
+            FadeIn(aperture),
+            FadeIn(left_edge),
+            FadeIn(right_edge),
+            Write(aperture_eq),
+            run_time=1.5,
+        )
 
         # Near-to-far-field rays and a linearly scaled Fourier-domain screen.
         screen_x = 4.7
         screen_axis = thin_line([screen_x, -2.8, 0], [screen_x, 2.8, 0], AUX, 0.8, 0.7)
         rays = VGroup()
         for y in np.linspace(-1.5, 1.5, 9):
-            rays.add(thin_line([0.05, 0.58, 0], [screen_x, y, 0], OPTIC, 0.55, 0.42))
-            rays.add(thin_line([0.05, -0.58, 0], [screen_x, y, 0], OPTIC, 0.55, 0.42))
-        self.play(Create(screen_axis), LaggedStart(*[Create(ray) for ray in rays], lag_ratio=0.06), run_time=1.5)
+            rays.add(
+                thin_line(
+                    [0.05, 0.58, 0], [screen_x, y, 0], OPTIC, 0.55, 0.42
+                )
+            )
+            rays.add(
+                thin_line(
+                    [0.05, -0.58, 0], [screen_x, y, 0], OPTIC, 0.55, 0.42
+                )
+            )
+        self.play(
+            Create(screen_axis),
+            LaggedStart(*[Create(ray) for ray in rays], lag_ratio=0.06),
+            run_time=1.5,
+        )
 
         integral = MathTex(
             r"U(\theta)\propto\int_{-a/2}^{a/2}e^{-ikx\sin\theta}\,dx",
             color=INK,
         ).scale(0.58).move_to([0, -2.15, 0])
         result = MathTex(
-            r"U(\theta)=a\,\operatorname{sinc}\!\left(\frac{ka\sin\theta}{2}\right)",
+            r"U(\theta)=a\,\operatorname{sinc}\!"
+            r"\left(\frac{ka\sin\theta}{2}\right)",
             color=COEF,
         ).scale(0.60).move_to([0, -2.15, 0])
         self.play(Write(integral), run_time=1.3)
         self.play(TransformMatchingTex(integral, result), run_time=1.25)
 
         intensity = MathTex(
-            r"I(\theta)\propto|U(\theta)|^2=a^2\operatorname{sinc}^2\!\left(\frac{ka\sin\theta}{2}\right)",
+            r"I(\theta)\propto|U(\theta)|^2=a^2\operatorname{sinc}^2\!"
+            r"\left(\frac{ka\sin\theta}{2}\right)",
             color=OPTIC,
-        ).scale(0.52).move_to([0, -3.15, 0])
+        ).scale(0.52).move_to([0, -2.95, 0])
         self.play(Write(intensity), run_time=1.0)
 
         # Transform the slit into the Fourier intensity distribution.
@@ -290,15 +373,30 @@ class V3CinematicSequence(MovingCameraScene):
             return v * v
 
         distribution = ParametricFunction(
-            lambda t: np.array([screen_x, 2.25 * (t / 7.0), 0]) + np.array([-1.5 * sinc2(t), 0, 0]),
+            lambda t: np.array([screen_x, 2.25 * (t / 7.0), 0])
+            + np.array([-1.5 * sinc2(t), 0, 0]),
             t_range=[-7.0, 7.0],
             color=OPTIC,
             stroke_width=1.3,
         )
         self.play(Create(distribution), run_time=1.6)
-        self.play(self.camera.frame.animate.set(width=8.0).move_to([2.2, 0, 0]), run_time=1.0, rate_func=smooth)
+        self.play(
+            self.camera.frame.animate.set(width=10.2).move_to([2.2, -0.05, 0]),
+            run_time=1.0,
+            rate_func=smooth,
+        )
         self.wait(0.4)
-        return [aperture, left_edge, right_edge, aperture_eq, screen_axis, rays, result, intensity, distribution]
+        return [
+            aperture,
+            left_edge,
+            right_edge,
+            aperture_eq,
+            screen_axis,
+            rays,
+            result,
+            intensity,
+            distribution,
+        ]
 
     def _nautilus_sequence(self, previous: list):
         self._reset_dark(previous)
@@ -310,16 +408,21 @@ class V3CinematicSequence(MovingCameraScene):
         coefficient_eq = MathTex(
             r"c_k=\frac{1}{N}\sum_{n=0}^{N-1}z[n]e^{-i2\pi kn/N}",
             color=COEF,
-        ).scale(0.60).shift(2.8 * UP)
+        ).scale(0.56).shift(3.45 * UP)
         reconstruction_eq = MathTex(
             r"z_K[n]=\sum_{|k|\le K}c_ke^{i2\pi kn/N}",
             color=INK,
-        ).scale(0.60).shift(2.0 * UP)
+        ).scale(0.57).shift(2.8 * UP)
         order_eq = MathTex(
             r"|c_{k_1}|\ge|c_{k_2}|\ge\cdots\ge|c_{k_m}|",
             color=COEF,
-        ).scale(0.53).shift(1.25 * UP)
-        contour_full = curve_from_points(np.column_stack((z.real, z.imag - 0.55)), color=AUX, width=0.75, opacity=0.45)
+        ).scale(0.52).shift(2.15 * UP)
+        contour_full = curve_from_points(
+            np.column_stack((z.real, z.imag - 0.55)),
+            color=AUX,
+            width=0.75,
+            opacity=0.45,
+        )
 
         self.play(Write(coefficient_eq), run_time=1.15)
         self.play(Create(contour_full), run_time=1.4)
@@ -327,10 +430,22 @@ class V3CinematicSequence(MovingCameraScene):
 
         # Progressive symmetric-band reconstructions: a change of bandwidth, not magnitude sort.
         visible_curve = None
-        for order, color, runtime in [(1, POS, 0.9), (7, POS, 0.9), (31, RESULT, 1.0), (127, RESULT, 1.0), (256, INK, 1.25)]:
+        reconstruction_stages = [
+            (1, POS, 0.9),
+            (7, POS, 0.9),
+            (31, RESULT, 1.0),
+            (127, RESULT, 1.0),
+            (256, INK, 1.25),
+        ]
+        for order, color, runtime in reconstruction_stages:
             mask = np.abs(bins) <= order
             partial = np.fft.ifft(np.fft.fft(z) * mask)
-            curve = curve_from_points(np.column_stack((partial.real, partial.imag - 0.55)), color=color, width=1.25 if order < 256 else 1.55, opacity=1.0)
+            curve = curve_from_points(
+                np.column_stack((partial.real, partial.imag - 0.55)),
+                color=color,
+                width=1.25 if order < 256 else 1.55,
+                opacity=1.0,
+            )
             if visible_curve is None:
                 self.play(Create(curve), run_time=runtime)
             else:
@@ -344,7 +459,14 @@ class V3CinematicSequence(MovingCameraScene):
         phase = ValueTracker(0.0)
         arrows = VGroup()
         for _ in dominant_k:
-            arrow = Arrow(ORIGIN, 0.001 * RIGHT, buff=0, stroke_width=1.0, max_tip_length_to_length_ratio=0.12, color=COEF)
+            arrow = Arrow(
+                ORIGIN,
+                0.001 * RIGHT,
+                buff=0,
+                stroke_width=1.0,
+                max_tip_length_to_length_ratio=0.12,
+                color=COEF,
+            )
             arrows.add(arrow)
 
         def update_chain(_mob=None):
@@ -355,7 +477,8 @@ class V3CinematicSequence(MovingCameraScene):
                 scale = 0.82
                 end = origin + np.array([vector.real, vector.imag, 0.0]) * scale
                 arrows[j].put_start_and_end_on(origin, end)
-                arrows[j].set_stroke(color=POS if harmonic > 0 else NEG if harmonic < 0 else COEF, width=1.0, opacity=0.88)
+                color = POS if harmonic > 0 else NEG if harmonic < 0 else COEF
+                arrows[j].set_stroke(color=color, width=1.0, opacity=0.88)
                 origin = end
 
         arrows.add_updater(lambda m: update_chain())
@@ -369,12 +492,25 @@ class V3CinematicSequence(MovingCameraScene):
         error_eq = MathTex(
             r"\operatorname{RMSE}(K)^2=\sum_{|k|>K}|c_k|^2",
             color=ERROR,
-        ).scale(0.59).shift(2.8 * DOWN)
+        ).scale(0.59).shift(3.05 * DOWN)
         self.play(Write(error_eq), run_time=1.1)
         # Macro on the traced boundary; preserves the original 2D silhouette.
-        self.play(self.camera.frame.animate.set(width=4.6).move_to([0.0, -0.3, 0]), run_time=1.3, rate_func=smooth)
+        self.play(
+            self.camera.frame.animate.set(width=4.6).move_to([0.0, -0.3, 0]),
+            run_time=1.3,
+            rate_func=smooth,
+        )
         self.wait(0.45)
-        return [coefficient_eq, reconstruction_eq, order_eq, contour_full, visible_curve, arrows, endpoint, error_eq]
+        return [
+            coefficient_eq,
+            reconstruction_eq,
+            order_eq,
+            contour_full,
+            visible_curve,
+            arrows,
+            endpoint,
+            error_eq,
+        ]
 
     def construct(self):
         self.camera.background_color = BLACK
