@@ -34,8 +34,10 @@ if (Test-Path $ProjectPython) {
     }
 }
 
-$MissingNative = @("ffmpeg", "ffprobe", "latex", "dvisvgm") |
-    Where-Object { $null -eq (Get-Command $_ -ErrorAction SilentlyContinue) }
+$MissingNative = @(
+    @("ffmpeg", "ffprobe", "latex", "dvisvgm") |
+        Where-Object { $null -eq (Get-Command $_ -ErrorAction SilentlyContinue) }
+)
 $ManimReady = $false
 & $Python -c "import manim; print('Manim', manim.__version__)" 2>$null
 if ($LASTEXITCODE -eq 0) { $ManimReady = $true }
@@ -72,13 +74,13 @@ Write-Host "[3/4] Running manifest and typography regression tests..." -Foregrou
 & $Python -m pytest "tests\production\test_full_film_v3_manifest.py" -q
 if ($LASTEXITCODE -ne 0) { throw "V3 full-film manifest tests failed." }
 
-Write-Host "[3/3] Rendering the complete screenplay..." -ForegroundColor Cyan
+Write-Host "[4/4] Rendering the complete screenplay..." -ForegroundColor Cyan
 $RenderScript = Join-Path $RepoRoot "production\manim\render_full_film_v3.py"
 $RenderArgs = @()
-if ($Act -gt 0) { $RenderArgs += @("--act", [string]$Act) } else { $Args += "--all" }
-if ($Force) { $Args += "--force" }
-if ($SkipScore) { $Args += "--skip-score" }
-if ($SkipContactSheet) { $Args += "--skip-contact-sheet" }
+if ($Act -gt 0) { $RenderArgs += @("--act", [string]$Act) } else { $RenderArgs += "--all" }
+if ($Force) { $RenderArgs += "--force" }
+if ($SkipScore) { $RenderArgs += "--skip-score" }
+if ($SkipContactSheet) { $RenderArgs += "--skip-contact-sheet" }
 & $Python $RenderScript @RenderArgs
 if ($LASTEXITCODE -ne 0) {
     throw "Full-film V3 render failed. Inspect outputs\DFT_STUDIO_V3_FULL_FILM\logs and per-act renders."

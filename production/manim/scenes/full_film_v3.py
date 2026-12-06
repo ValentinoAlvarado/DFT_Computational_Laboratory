@@ -19,9 +19,7 @@ from manim import (
     BLACK,
     WHITE,
     BLUE,
-    GREEN,
     RED,
-    YELLOW,
     ORIGIN,
     UP,
     DOWN,
@@ -30,7 +28,6 @@ from manim import (
     Axes,
     Arrow,
     Circle,
-    Create,
     DashedLine,
     Dot,
     Ellipse,
@@ -41,11 +38,11 @@ from manim import (
     MathTex,
     MovingCameraScene,
     Polygon,
+    ParametricFunction,
     Rectangle,
     SurroundingRectangle,
     Square,
     Tex,
-    Transform,
     ValueTracker,
     VGroup,
     VMobject,
@@ -259,7 +256,7 @@ class FullFilmAct(MovingCameraScene):
         duration += float(shot["timing_estimate"]["allocated_transition_seconds"])
         duration = max(12.0, duration)
         tracker = ValueTracker(0.0)
-        title = Tex(_escape_tex_text(shot["title"]), font_size=26, color=INK)
+        title = Tex(r"\text{" + _escape_tex_text(shot["title"]) + "}", font_size=26, color=INK)
         title.scale_to_fit_width(12.5).to_edge(UP, buff=0.24)
         shot_mark = MathTex(r"\mathrm{" + shot_id.replace(".", r"\,.\,") + r"}", font_size=25, color=COEF)
         shot_mark.next_to(title, LEFT, buff=0.28)
@@ -274,7 +271,7 @@ class FullFilmAct(MovingCameraScene):
         evidence_label = VGroup()
         if evidence_tags:
             evidence_label = Tex(
-                _escape_tex_text(evidence_tags[0].strip("[]").replace("LAGUNA DEL CORPUS", "LAGUNA")),
+                r"\text{" + _escape_tex_text(evidence_tags[0].strip("[]").replace("LAGUNA DEL CORPUS", "LAGUNA")) + "}",
                 font_size=14,
                 color=COEF if "DEMOSTRACIÓN" not in evidence_tags[0] else MUTED,
             ).to_corner(DOWN + RIGHT, buff=0.24).shift(UP * 0.88)
