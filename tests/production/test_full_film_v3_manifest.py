@@ -66,3 +66,28 @@ def test_formula_bank_is_not_misrepresented_as_scientifically_approved() -> None
     assert bank["validation_policy"]["status"] == (
         "working_draft_pending_shot_by_shot_source_review"
     )
+
+
+def test_full_film_launcher_and_installer_are_separate_scripts() -> None:
+    launcher_path = ROOT / "production" / "scripts" / "run_full_film_v3.ps1"
+    installer_path = ROOT / "scripts" / "cinema" / "install_v3_render_environment.ps1"
+    launcher = launcher_path.read_text(encoding="utf-8")
+    installer = installer_path.read_text(encoding="utf-8")
+    assert "install_v3_render_environment.ps1" in launcher
+    assert "-SkipDirectionProof" in launcher
+    assert "[switch]$SkipDirectionProof" in installer
+    assert "INSTALL + VALIDATION: PASS" in installer
+    assert '$RenderArgs += "--all"' in launcher
+    assert "$Args +=" not in launcher
+
+
+def test_full_film_scene_imports_every_manim_primitive_it_uses() -> None:
+    tree = ast.parse(SCENE_PATH.read_text(encoding="utf-8"))
+    manim_imports: set[str] = set()
+    used_names = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module == "manim":
+            manim_imports.update(alias.name for alias in node.names)
+    for required in {"Tex", "MathTex", "ParametricFunction", "Square", "interpolate_color"}:
+        assert required in manim_imports
+        assert required in used_names

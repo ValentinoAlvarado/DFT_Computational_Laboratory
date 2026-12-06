@@ -59,3 +59,10 @@ The renderer also writes the Spanish narration guide and estimated SRT. The user
 ## Current truth
 
 The source catalog, formula bank, scene code, full-film renderer, validator, tests, PowerShell launcher and production plan are prepared and versioned. The complete film has NOT yet been rendered in this session. The old 218-second reported runtime belongs to rejected prototype workprints and is not counted as V3 completed or approved runtime. The container does not have Manim installed, and prior GitHub-hosted runners failed before assignment. The full render must run on the user's Windows project environment or a working CI runner. Do not declare the film complete from a successful manifest validation or a decodable short prototype.
+
+
+## PowerShell hotfix — 6 December 2026
+
+The first V3 commit accidentally assigned the film launcher contents to the dependency-installer path. This caused PowerShell's `NamedParameterNotFound` error for `-SkipDirectionProof`. Corrected in commit `d654e34`: the installer path now points to the installer script (with the declared switch), the film launcher path points to the renderer launcher, and its argument collection uses `$RenderArgs` rather than PowerShell's automatic `$Args`. Added regression tests for the two distinct file roles and required Manim imports.
+
+The issue is a repository file-path wiring defect, not a local environment problem. Pull the latest branch before rerunning.

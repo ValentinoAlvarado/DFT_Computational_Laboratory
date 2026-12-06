@@ -186,5 +186,12 @@
   },
   "legacy_prototype_visual_runtime_seconds": 218,
   "mathematics_validation": "Every shot's formula is a working expression pending source-by-source review; no automatic TeX-render or count test constitutes scientific approval.",
-  "voiceover_status": "No synthetic or cloned voice. The canonical Spanish narration text is included in all 45 shot records; human recording and final conform are pending."
+  "voiceover_status": "No synthetic or cloned voice. The canonical Spanish narration text is included in all 45 shot records; human recording and final conform are pending.",
+  "last_launcher_hotfix": {
+    "commit": "d654e34c5b009ee32c0cc6b6bcbde44672420055",
+    "issue": "installer/launcher blob was incorrectly assigned to the installer path in the V3 tree",
+    "resolution": "installer and launcher now occupy their intended paths; installer declares -SkipDirectionProof; launcher uses $RenderArgs",
+    "regression_tests": "new tests verify script separation, switch declaration, correct --all argument and required Manim primitive imports",
+    "status": "corrected_in_remote_branch; local rerun pending"
+  }
 }
