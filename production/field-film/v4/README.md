@@ -1,4 +1,4 @@
-# DFT-STUDIO — Field Film Production V4
+# DFT-STUDIO — Field Film Production V4 / Engine V5
 
 ## Completed visual workprints
 
@@ -7,33 +7,27 @@
 
 Total approved visual workprint runtime: **65 seconds**. Both are 1920×1080, 24 fps, H.264 with AAC stereo at 48 kHz; both passed full FFmpeg decode verification.
 
-## Next production shot
+## Object-oriented production engine
 
-**Act I / Shot 1.3 — Dirichlet conditions and pointwise convergence.** The next implementation will reuse the cinematic engine contracts instead of growing a monolithic shot script.
+The engine is being migrated from long shot scripts into typed mathematical models and composable cinematic services.
 
-## Cinematic engine
+- Mathematical models: complex-plane grids, complex polynomials, conjugate Fourier pairs, finite Fourier series and finite-support bilateral Z transforms.
+- POO contracts: mathematical models, complex fields, simulations, visualization layers, camera rigs, transitions, audio motifs, render backends and validation rules.
+- Reusable services: typed shot/frame/timeline objects, camera keyframes, safe-area collision detection, STIX/TeX gutter and frame compositor, complex phase/modulus mapper, continuous audio signature and backend-injected frame renderer.
+- CI and regression tests: `tests/cinema/` and `.github/workflows/cinema-engine.yml`.
 
-- Typed domain objects and shot/frame contexts.
-- Protocol ports for mathematical models, simulations, visual layers, cameras, transitions, audio and render backends.
-- Abstract shot and transition bases.
-- Cyclic complex-phase hue separated from fixed-scale modulus.
-- Safe-area collision detection for equations and protected geometry.
-- Camera keyframes sampled on absolute film time.
-- Exact Laplace-to-Z correspondence.
-- Procedural frequency signature with absolute-time phase continuity.
-- Backend-agnostic compositional renderer.
-- Focused unit tests and GitHub Actions CI.
+See [ARCHITECTURE.md](ARCHITECTURE.md) and [architecture migration report](reports/architecture_migration.md).
 
-See [ARCHITECTURE.md](ARCHITECTURE.md).
+## Pilot source migration
 
-## Shot 1.2 mathematics
+The Shot 1.2 renderer source now delegates phasor geometry and odd-harmonic reconstruction to the shared Fourier models, audio synthesis to the shared frequency-signature service, and typography/compositing to the common engine.
 
-A real harmonic is decomposed into a conjugate pair of complex phasors. Positive frequency rotates counterclockwise in cyan; negative frequency rotates clockwise in amber. Their imaginary components cancel and the sum projects onto the real axis. The closing odd-harmonic square-wave reconstruction is explicitly illustrative; Dirichlet convergence and Gibbs remain separate subsequent topics.
+**The previously approved MP4 has not been re-rendered after this source migration.** The migration must pass a new render and equivalence QA before being called complete.
 
-## Recurring sound signature
+## Next shot
 
-The first two procedural score stems share a low-frequency tonal motif with harmonic partials. Audio continuity is implemented by evaluating oscillator phase on the absolute film timeline; the measured source WAV and FFT metadata belong in each delivery package. The score is original procedural audio, not recorded narration.
+After validating the migrated Shot 1.2 source, continue with **Act I / Shot 1.3 — Dirichlet conditions and pointwise convergence**.
 
 ## Production boundaries
 
-The current shots are visual workprints, not a finished feature master. Recorded narration, final film mix, master conform and full-film QA remain pending. See `PRODUCTION_STATUS.json` and shot manifests.
+These are visual workprints, not the finished feature master. Recorded narration, final film mix, frame-rate conform, full timeline reconciliation and full-film QA remain pending.
