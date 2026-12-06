@@ -103,6 +103,7 @@ Performance modules:
 - `ArrayArtifactCache`: canonical parameter + source-array SHA-256 cache, NPZ without pickle, atomic writes.
 - `ChunkedRenderFarm`: bounded subprocess concurrency, individual logs, valid-chunk resume and FFprobe validator.
 - Plot axis limits and source series are prepared at node construction, not recalculated each frame.
+- SceneGraph has a bounded in-memory LRU for static node rasters keyed by node identity and viewport dimensions; time-revealed plots/polylines and legacy layers bypass it. Cache hit/miss/eviction counters are exposed for benchmarks.
 - Benchmark script reports throughput, mean frame time and p95; no fixed speedup claim is valid until measured on the target workstation.
 
 Example composition: waveform, Fourier magnitude bars, complex-plane trajectory and truncation error can be viewed concurrently in a 2×2 grid or transformed into a complex-plane hero with floating insets. Layout is chosen by mathematical narrative, not a permanent screen split.
