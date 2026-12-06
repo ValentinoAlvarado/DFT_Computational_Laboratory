@@ -108,7 +108,8 @@ def test_installer_uses_current_miktex_package_cli() -> None:
     installer = installer_path.read_text(encoding="utf-8")
     assert "packages update-package-database" in installer
     assert "packages install dvisvgm" not in installer
-    assert "miktex-dvisvgm-bin-2.9" in installer
+    assert "miktex-dvisvgm-bin-x64-2.9" in installer
+    assert "miktex-dvisvgm-bin-2.9\x27" not in installer
     assert "packages info $DvisvgmPackage" in installer
     assert "packages install $DvisvgmPackage" in installer
     assert "mpm" not in installer

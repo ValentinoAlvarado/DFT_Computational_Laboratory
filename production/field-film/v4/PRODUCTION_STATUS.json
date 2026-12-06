@@ -199,15 +199,16 @@
     "root_causes": [
       "MiKTeX MPM --install=dvisvgm is deprecated and returned unknown package; switch to miktex packages update-package-database and miktex packages install dvisvgm.",
       "pyproject.toml dev extra includes matplotlib>=3.8 and Pillow>=10 but uv.lock project dev extra only includes pytest and ruff; uv sync --locked therefore correctly rejects lock drift.",
-      "MiKTeX registers the dvisvgm component under package ID miktex-dvisvgm-bin-2.9, not the generic CTAN name dvisvgm."
+      "MiKTeX registers the dvisvgm component under package ID miktex-dvisvgm-bin-2.9, not the generic CTAN name dvisvgm.",
+      "The previously configured package ID miktex-dvisvgm-bin-2.9 is the legacy Windows x86 package. The user's MiKTeX is Windows x64; the correct current package is miktex-dvisvgm-bin-x64-2.9 (v3.6, packaged 2026-05-14)."
     ],
     "fix": {
-      "miktex_cli": "After updating the package database, query and install the exact MiKTeX package ID miktex-dvisvgm-bin-2.9; validate the dvisvgm executable on PATH.",
+      "miktex_cli": "Install exact Windows x64 MiKTeX package ID miktex-dvisvgm-bin-x64-2.9; CTAN/MiKTeX official package catalogue identifies this package as Dvisvgm, Windows x64, version 3.6.",
       "uv_lock": "uv lock --check; run uv lock only when stale; verify; then uv sync --locked --active --inexact --extra dev --extra cinema",
       "preserve_environment": "--inexact preserves packages outside this project's lock",
       "lockfile_change": "uv.lock is expected to change locally and must be reviewed and committed."
     },
-    "local_rerun": "dvisvgm package ID corrected in commit pending user pull",
-    "status": "package_identifier_corrected_in_remote_branch_pending_user_rerun"
+    "local_rerun": "await user pull and execute package info/install with x64 package ID",
+    "status": "windows_x64_package_identifier_corrected_in_remote_branch_pending_user_rerun"
   }
 }

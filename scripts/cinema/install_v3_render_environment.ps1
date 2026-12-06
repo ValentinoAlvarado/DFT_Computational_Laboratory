@@ -77,7 +77,7 @@ try {
         Write-Host 'Updating MiKTeX package database...' -ForegroundColor Cyan
         & $Miktex.Source packages update-package-database
         if ($LASTEXITCODE -ne 0) { throw 'MiKTeX could not update its package database.' }
-        $DvisvgmPackage = 'miktex-dvisvgm-bin-2.9'
+        $DvisvgmPackage = 'miktex-dvisvgm-bin-x64-2.9'
         Write-Host "Checking MiKTeX package '$DvisvgmPackage'..." -ForegroundColor Cyan
         & $Miktex.Source packages info $DvisvgmPackage
         if ($LASTEXITCODE -ne 0) {

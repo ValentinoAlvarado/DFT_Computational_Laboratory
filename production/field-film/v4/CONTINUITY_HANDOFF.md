@@ -79,3 +79,8 @@ The same execution revealed that `pyproject.toml` declares `matplotlib>=3.8` and
 ## MiKTeX package identifier correction
 
 MiKTeX's package identifier is not the generic CTAN name `dvisvgm`. CTAN maps its MiKTeX distribution entry to the exact ID `miktex-dvisvgm-bin-2.9`. The installer now checks that ID with `miktex packages info`, installs that exact ID, adds the MiKTeX binary directory to the current PATH, and then requires `dvisvgm.exe` to resolve. Source: CTAN package page, section "Contained in → MiKTeX as miktex-dvisvgm-bin-2.9".
+
+
+## MiKTeX Windows architecture package ID correction
+
+The user confirmed that both `miktex packages info miktex-dvisvgm-bin-2.9` and install return "unknown package". This previous ID names the Windows x86 package (version 2.13.3). The official MiKTeX catalogue lists the x64 package under the exact ID `miktex-dvisvgm-bin-x64-2.9`, description "Dvisvgm, Windows x64", version 3.6, packaged 2026-05-14. The installer and regression test now use the x64 ID. Before the next full renderer invocation, verify with `miktex packages info miktex-dvisvgm-bin-x64-2.9`, then install this ID. Sources: official MiKTeX package page and MiKTeX package CLI manual.
