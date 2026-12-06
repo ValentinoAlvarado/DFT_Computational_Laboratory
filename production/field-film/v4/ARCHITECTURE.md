@@ -74,9 +74,9 @@ The reusable scalar-field renderer is `production/shots/act_i_shot_1_4.py`. It i
 
 The model in `src/dft_studio/mathematics/gibbs.py` evaluates finite odd-harmonic partial sums and the first-crest metrics. It separates finite-order percentages from the asymptotic universal value (8.948987...% of the complete jump). The workprint uses cutoffs 5, 15, 50 and 200, then maps the local angular coordinate to (u=(M+1)\theta) to reveal the limiting profile.
 
-## Latest production checkpoint
+## Historical production checkpoint
 
-Four Act I visual workprints are completed (35 + 30 + 28 + 30 = 123 seconds). Shot 1.4 passed 53 local focused tests, compilation, full decode and contact-sheet review. The MP4 and package are separate conversation artifacts; the Git branch tracks the renderer, reusable code, tests, manifests, reports and checksums, not claimed LFS media objects.
+The first four Act I workprints totaled 123 seconds. The current inventory is six workprints (190 seconds): I/1.1, I/1.2, I/1.3, I/1.4, I/1.4B and II/2.1. Earlier shot-specific QA results remain valid for those individual renders, but the 64-test focused suite predates the V5.1 multi-view/cache/render-farm additions. Current-head validation is pending.
 
 
 ## Shot 1.4B — norm-level Fourier convergence
@@ -85,7 +85,7 @@ The renderer `production/shots/act_i_shot_1_4b.py` composes a one-sided local re
 
 Scientific distinction: the lower bound `||f-S_N||_infinity >= A` follows from the one-sided jump limit. It is not the finite Gibbs crest excess (~0.179A for large N). The shot keeps these quantities separate and never assigns a derivative to the discontinuous target function.
 
-Five visual workprints are now complete (158 seconds). The next source-defined plane is **II/2.1 — Geometría en L2: producto interno y desigualdad de Bessel** (32 seconds), on page 6 of the uploaded script.
+Six visual workprints are complete (190 seconds). Shot II/2.1 is already rendered. The next source-defined plane is **II/2.2 — Teorema de Parseval y conservación de energía** (28 seconds), on page 7 of the uploaded script.
 
 
 ## V5.1 — Multi-viewport scene graph and acceleration
