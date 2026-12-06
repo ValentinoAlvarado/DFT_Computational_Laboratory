@@ -17,6 +17,7 @@ An actual viewport has its own independent camera identifier, z-index, opacity, 
 ## Scene nodes
 
 - `PlotNode` and `PlotSeries`: Pillow-native line charts; data arrays and axis limits are prepared once at construction. Rendering maps prepared arrays to pixels rather than recreating a Matplotlib figure for every frame.
+- Static raster LRU: `SceneGraph` caches the rendered tile for time-invariant plots, labels, images, heatmaps and bars by node identity and viewport size. Its byte limit is configurable and exposes hits, misses, evictions and memory use. Revealed polylines/plots and legacy layers bypass the cache.
 - `HeatmapNode`: fixed-scale diverging scalar field.
 - `BarChartNode`: coefficient, mode-energy or histogram bars.
 - `RasterImageNode`: source/reference raster with contain/cover/stretch fitting.
@@ -29,7 +30,7 @@ Example: a hero complex field, spectrum inset, phase portrait and residual chart
 
 ## Persistent numerical cache
 
-`ArrayArtifactCache` keys each entry by canonical parameters and SHA-256 fingerprints of the source arrays (dtype, shape and bytes). It uses NPZ without pickle and atomic replacement. Reuse Fourier coefficients, contour simplifications, eigenpairs, lookup tables, camera-independent meshes and other expensive deterministic outputs across shots.
+`ArrayArtifactCache` keys each entry by canonical parameters and SHA-256 fingerprints of the source arrays (dtype, shape and bytes). It uses NPZ without pickle and atomic replacement. Reuse Fourier coefficients, contour simplifications, eigenpairs, lookup tables, camera-independent meshes and other expensive deterministic outputs across shots. Separately, reuse static node rasterizations within a scene graph. Static-node caching is bounded by an LRU byte limit; any node with time-dependent reveal/state must bypass it.
 
 Do not cache a frame by time alone. Include every mathematical input and relevant algorithm/version parameter in the cache key. Never reuse a geometry cache after changing source pixels, masks, normalization or boundary conditions.
 
