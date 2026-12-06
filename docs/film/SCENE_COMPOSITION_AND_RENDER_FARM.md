@@ -10,12 +10,17 @@ A shot is not a fixed left-text/right-image pair. It is a scene graph whose view
 - `MosaicLayout`: asymmetric spans, such as a large field with three diagnostic plots.
 - `HeroWithInsetsLayout`: full-canvas hero geometry with one to four floating analytical views.
 - `FreeformLayout`: exact normalized rectangles and z-order, with overlaps rejected unless expressly enabled.
+- `LayoutTransition`: smoothstep interpolation between layouts, including z-order changes, so a grid can morph into a hero view with floating diagnostics.
 
-An actual viewport has its own independent camera identifier, z-index, opacity, background and ordered nodes. Multiple graphs are first-class content, not a hard-coded screen split. Each viewport can be updated or animated independently on the same absolute film clock.
+An actual viewport has its own independent camera identifier, z-index, opacity, background and ordered nodes. Multiple graphs are first-class content, not a hard-coded screen split. Each viewport can be updated or animated independently on the same absolute film clock. `SceneGraph.render(frame, layout_transition.sample(progress))` applies interpolated viewport rectangles and z-order for a continuous layout change.
 
 ## Scene nodes
 
-- `PlotNode` and `PlotSeries`: Pillow-native line charts; data arrays are converted and validated once at construction. Rendering maps prepared arrays to pixels rather than recreating a Matplotlib figure for every frame.
+- `PlotNode` and `PlotSeries`: Pillow-native line charts; data arrays and axis limits are prepared once at construction. Rendering maps prepared arrays to pixels rather than recreating a Matplotlib figure for every frame.
+- `HeatmapNode`: fixed-scale diverging scalar field.
+- `BarChartNode`: coefficient, mode-energy or histogram bars.
+- `RasterImageNode`: source/reference raster with contain/cover/stretch fitting.
+- `PolylineNode`: normalized vector geometry with timed reveal.
 - `PolylineNode`: normalized geometry with optional time-based reveal.
 - `TextNode`: floating labels or equations.
 - `LegacyLayerNode`: adapter for existing `VisualizationLayer` implementations, allowing gradual migration instead of a rewrite.
