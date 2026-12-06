@@ -80,6 +80,10 @@ class PlotNode:
     reveal_end_seconds: float | None = None
     background: RGBA | None = None
 
+    _prepared_limits: tuple[float, float, float, float] = field(
+        init=False, repr=False, compare=False
+    )
+
     def __post_init__(self) -> None:
         if not self.node_id.strip() or not self.series:
             raise ValueError("PlotNode requires an id and at least one series.")
@@ -87,10 +91,13 @@ class PlotNode:
             raise ValueError("Reveal start and end must be configured together.")
         if self.reveal_start_seconds is not None and self.reveal_end_seconds <= self.reveal_start_seconds:
             raise ValueError("Plot reveal end must be after reveal start.")
-        if self.x_limits is not None and self.x_limits[1] <= self.x_limits[0]:
-            raise ValueError("Invalid x_limits.")
-        if self.y_limits is not None and self.y_limits[1] <= self.y_limits[0]:
-            raise ValueError("Invalid y_limits.")
+        all_x = np.concatenate([item.x for item in self.series])
+        all_y = np.concatenate([item.y for item in self.series])
+        x0, x1 = self.x_limits or (float(np.min(all_x)), float(np.max(all_x)))
+        y0, y1 = self.y_limits or (float(np.min(all_y)), float(np.max(all_y)))
+        if x1 <= x0 or y1 <= y0:
+            raise ValueError("Plot data must span non-zero x and y ranges.")
+        object.__setattr__(self, "_prepared_limits", (x0, x1, y0, y1))
 
     def render(self, context: ViewportContext) -> NDArray[np.uint8]:
         width, height = context.size
@@ -100,10 +107,7 @@ class PlotNode:
         left, top, right, bottom = 48, 38, max(50, width - 20), max(50, height - 44)
         if right - left < 20 or bottom - top < 20:
             raise ValueError(f"Viewport too small for plot {self.node_id!r}.")
-        all_x = np.concatenate([item.x for item in self.series])
-        all_y = np.concatenate([item.y for item in self.series])
-        x0, x1 = self.x_limits or (float(np.min(all_x)), float(np.max(all_x)))
-        y0, y1 = self.y_limits or (float(np.min(all_y)), float(np.max(all_y)))
+        x0, x1, y0, y1 = self._prepared_limits
         if x1 <= x0 or y1 <= y0:
             raise ValueError("Plot data must span non-zero x and y ranges.")
 
@@ -163,7 +167,10 @@ class TextNode:
         width, height = context.size
         image = Image.new("RGBA", (width, height), self.background or (0, 0, 0, 0))
         draw = ImageDraw.Draw(image)
-        font = ImageFont.load_default()
+        try:
+            font = ImageFont.load_default(size=self.font_size)
+        except TypeError:
+            font = ImageFont.load_default()
         x, y = round(self.anchor[0] * width), round(self.anchor[1] * height)
         draw.text((x, y), self.text, font=font, fill=self.color)
         return np.asarray(image, dtype=np.uint8)
