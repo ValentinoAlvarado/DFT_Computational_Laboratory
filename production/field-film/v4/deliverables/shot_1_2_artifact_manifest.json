@@ -1,0 +1,21 @@
+{
+  "production": "DFT-STUDIO V4",
+  "shot": "Act I / 1.2",
+  "video": {
+    "filename": "DFT_STUDIO_ACT_I_SHOT_1_2_COMPLEX_FOURIER_1080p24.mp4",
+    "duration_seconds": 30,
+    "frames": 720,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "video_codec": "H.264",
+    "audio_codec": "AAC stereo 48 kHz",
+    "sha256": "00a1f77aba573b0a3e9f817e218f05cb2ea98cf756857ce75743f41be2ee23cc",
+    "full_decode": "PASS"
+  },
+  "delivery_package": {
+    "filename": "DFT_STUDIO_ACT_I_SHOT_1_2_DELIVERY.zip",
+    "sha256": "8bf3dd267b2ff57f4392fccdb77edf7cb4cc875ea6b5a23d1511491802610f96",
+    "contains": ["MP4", "Python renderer", "shared composition helper", "WAV score source", "manifest", "contact sheet", "probe metadata", "production report"]
+  },
+  "repository_note": "Video and ZIP are delivered as downloadable artifacts; this branch tracks text source, reusable renderer code, manifests, QA metadata and checksums."
+}
