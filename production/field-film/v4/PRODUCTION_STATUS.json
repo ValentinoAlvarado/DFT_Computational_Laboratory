@@ -125,18 +125,18 @@
     "speedup_claim": "none; measure same hardware, scene, resolution and quality before claiming a multiplier",
     "static_raster_cache": {
       "module": "src/dft_studio/cinema/scene_graph.py",
-      "policy": "bounded LRU by node identity and viewport dimensions",
-      "cached_nodes": [
-        "static PlotNode",
+      "policy": "LRU cache bounded by maximum bytes and keyed by node identity plus viewport dimensions",
+      "cacheable_nodes": [
+        "PlotNode without reveal",
         "TextNode",
         "RasterImageNode",
         "HeatmapNode",
         "BarChartNode",
-        "non-revealed PolylineNode"
+        "PolylineNode without reveal"
       ],
-      "bypassed_nodes": [
-        "time-revealed PlotNode",
-        "time-revealed PolylineNode",
+      "animated_bypass": [
+        "PlotNode with reveal",
+        "PolylineNode with reveal",
         "LegacyLayerNode"
       ],
       "metrics": [
@@ -146,9 +146,9 @@
         "entries",
         "bytes_used"
       ],
-      "benchmark": "examples/cinema/benchmark_multiview_render.py reports cold frame and warm mean/median/p95 plus cache stats"
+      "benchmark": "examples/cinema/benchmark_multiview_render.py reports cold first frame, warm mean/median/p95 and cache stats"
     }
   },
-  "test_status_after_v5_infrastructure": "V5.1 multi-view/cache/render-farm tests and static raster cache tests are committed but have not been executed in an accessible current-head environment. Previous 64-pass checkpoint predates these additions.",
+  "test_status_after_v5_infrastructure": "V5.1 layouts, SceneGraph, numerical cache, render farm and static raster cache regression tests are committed but not executed in an accessible current-head environment. Historical 64-pass checkpoint predates these additions.",
   "production_prompt_git_blob_sha": "615eb9aff28ecf264221040e0dc43d86bbbbaba2"
 }
