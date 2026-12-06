@@ -6,8 +6,14 @@ working while their composition code is migrated incrementally.
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import numpy as np
 from PIL import Image
+
+_REPOSITORY_ROOT = Path(__file__).resolve().parents[5]
+sys.path.insert(0, str(_REPOSITORY_ROOT / "src"))
 
 from dft_studio.cinema.typography import (
     EquationSpec,
