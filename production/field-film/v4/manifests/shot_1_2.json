@@ -34,15 +34,18 @@
     "source_format": "48 kHz stereo PCM",
     "encoded_format": "AAC stereo, 48 kHz",
     "continuity_motif": "shared low-frequency tonal signature with shot 1.1",
-    "measured_dominant_spectral_peak_hz": 44.0,
+    "measured_dominant_spectral_peak_hz": 44,
     "harmonic_relation": "upper partials enter with the conjugate Fourier pairs",
     "voiceover": "not recorded; original procedural score only"
   },
   "deliverable": {
     "file": "DFT_STUDIO_ACT_I_SHOT_1_2_COMPLEX_FOURIER_1080p24.mp4",
-    "duration_seconds": 30.0,
+    "duration_seconds": 30,
     "frames": 720,
-    "resolution": [1920, 1080],
+    "resolution": [
+      1920,
+      1080
+    ],
     "fps": "24/1",
     "video_codec": "h264",
     "audio_codec": "aac",
@@ -55,5 +58,17 @@
     "contact_sheet": "ACT_I_SHOT_1_2_CONTACT_SHEET.jpg",
     "probe": "SHOT_1_2_FINAL_PROBE.json"
   },
-  "status": "complete_visual_workprint"
+  "status": "complete_visual_workprint",
+  "source_migration": {
+    "status": "refactored_to_shared_object_oriented_models",
+    "shared_components": [
+      "ConjugateFourierPair",
+      "FiniteFourierSeries",
+      "FrequencySignature",
+      "MathematicalGutter",
+      "FrameCompositor"
+    ],
+    "render_validation": "pending",
+    "note": "The approved MP4 remains the previously verified workprint. The renderer source has been migrated to reusable models, but no new MP4 has been rendered from the migrated source yet. Rerender and visual/audio equivalence QA are required before declaring source migration complete."
+  }
 }
