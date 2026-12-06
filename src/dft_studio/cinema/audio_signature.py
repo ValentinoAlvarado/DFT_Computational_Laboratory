@@ -27,6 +27,8 @@ class FrequencySignature:
 
     fundamental_hz: float = 41.0
     drift_hz_per_second: float = 0.0
+    modulation_depth_hz: float = 0.0
+    modulation_rate_hz: float = 0.0
     partials: tuple[HarmonicPartial, ...] = (
         HarmonicPartial(1, 1.0),
         HarmonicPartial(2, 0.34, 0.22),
@@ -38,6 +40,8 @@ class FrequencySignature:
     def __post_init__(self) -> None:
         if self.fundamental_hz <= 0:
             raise ValueError("fundamental_hz must be positive.")
+        if self.modulation_depth_hz != 0.0 and self.modulation_rate_hz <= 0.0:
+            raise ValueError("A non-zero modulation depth requires a positive modulation rate.")
         if not self.partials:
             raise ValueError("At least one harmonic partial is required.")
         if not 0.0 <= self.output_gain <= 1.0:
@@ -62,7 +66,8 @@ class FrequencySignature:
             raise ValueError("Invalid audio interval or sample rate.")
         end_seconds = start_seconds + duration_seconds
         end_frequency = self.fundamental_hz + self.drift_hz_per_second * end_seconds
-        if min(self.fundamental_hz, end_frequency) <= 0:
+        minimum_bound = min(self.fundamental_hz, end_frequency) - abs(self.modulation_depth_hz)
+        if minimum_bound <= 0:
             raise ValueError("Frequency sweep must remain strictly positive over the interval.")
 
         count = round(duration_seconds * sample_rate)
@@ -71,6 +76,10 @@ class FrequencySignature:
             self.fundamental_hz * time
             + 0.5 * self.drift_hz_per_second * time * time
         )
+        if self.modulation_depth_hz != 0.0:
+            cycles += self.modulation_depth_hz / (2.0 * np.pi * self.modulation_rate_hz) * (
+                1.0 - np.cos(2.0 * np.pi * self.modulation_rate_hz * time)
+            )
         left = np.zeros(count, dtype=np.float64)
         right = np.zeros(count, dtype=np.float64)
         for partial in self.partials:
