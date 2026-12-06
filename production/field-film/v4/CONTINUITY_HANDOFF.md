@@ -79,37 +79,14 @@ The prior 64-test focused suite predates V5.1 multi-view/cache/render-farm addit
 
 The latest known Actions attempt on the workflow update failed. Logs/artifacts were unavailable through the connected API. CI must not be described as green. Run the current branch head and inspect logs before declaring the new engine validated.
 
-## Next production task
+## Current production task
 
-The renderer for **Act II / Shot 2.2 — Teorema de Parseval y conservación de energía (28 seconds, script V3 pages 6–7)** is committed, but its MP4 is not yet rendered or QA-approved.
+II/2.2 — Parseval has now been rendered on the user's Windows workstation. Technical media validation passed. Metadata and checksums are recorded in PRODUCTION_STATUS.json, manifests/shot_2_2.json and reports/shot_2_2_qa.txt.
 
-1. Restore the compressed source using the committed helper and SHA-256.
-2. Run the renderer to prepare the numerical cache, render 14 chunks, validate them with FFprobe, and assemble the MP4.
-3. Inspect all six contact frames and the contact sheet; verify the mathematical equality and layout transition.
-4. Verify final frame count, dimensions, frame rate, audio continuity, full decode and ZIP integrity.
-5. Only then append II/2.2 to completed_shots and increase completed_visual_runtime_seconds from 190 to 218.
-6. Continue with the next V3 source heading: **Plano 3.1 — Paso al límite T→∞, L¹(R) y Plancherel en L²(R)**.
+The shot awaits human inspection of:
+`qa/shot_2_2/ACT_II_SHOT_2_2_ebfd48c07506_CONTACT_SHEET.jpg`
 
-Before rendering:
-1. Reopen the exact PDF page and verify formula/normalization.
-2. Continue from the orthogonal projection/Bessel result in II/2.1.
-3. Use the new SceneGraph and multi-view layouts; consider simultaneous time-domain energy, spectral coefficient energy and residual if the proof benefits from comparison.
-4. Prepare calculations once and cache them.
-5. Use chunked render farm and benchmark.
-6. Inspect contact sheets, full decode, formula layout and audio continuity.
-
-## Required session discipline
-
-1. Fetch branch head, PR and status.
-2. Reopen the exact source passage for the next shot.
-3. Test mathematics before animation.
-4. Reuse existing models/nodes/layouts/services; no duplicate plotting/compositing stack.
-5. Precompute and cache deterministic work.
-6. Render previews, inspect, then bounded parallel chunks.
-7. Validate exact frame count, dimensions, fps and complete decode.
-8. Update manifests, report, checksums, production status and handoff.
-9. Commit small stable milestones and verify remote files.
-10. Report what is specified, implemented, tested, rendered, inspected and delivered separately.
+Do not mark visual approval, add II/2.2 to completed_shots or increase approved runtime until the sheet is reviewed. The next V3 source heading after approval is Plano 3.1 — Paso al límite T→∞, L¹(R) y Plancherel en L²(R).
 
 ## Approved visual/audio conventions
 
@@ -120,44 +97,14 @@ Before rendering:
 - Narration remains pending. Procedural score is not voiceover.
 
 
-## II/2.2 renderer checkpoint — implemented, render pending
+## II/2.2 — verified render checkpoint
 
-- Python source archive: `production/shots/act_ii_shot_2_2.py.gz.b64`.
-- Uncompressed source SHA-256: `ee512801d048a1f63decc6a370df93375809931d43ca75d44059d906f9becdd7`.
-- Model/tests: `src/dft_studio/mathematics/parseval.py`, `tests/cinema/test_parseval.py`; five isolated model tests passed in staging.
-- Composition: five synchronized analytical views; asymmetric MosaicLayout to HeroWithInsetsLayout transition. Uses the existing V5.1 SceneGraph, nodes and layouts.
-- Rendering: 672 frames at 24 fps; fourteen 48-frame chunks; content-addressed model cache and renderer-revision fingerprint; resumable FFprobe-validated jobs.
-- Audio starts at absolute film time 190 s; the recurring score continues the 41 Hz nominal motif with existing FM and harmonics. Voiceover remains unrecorded.
-- Status is implementation only. Do not count II/2.2 or change the 190-second completed runtime until an actual MP4, contact-sheet review, FFprobe, full decode and ZIP integrity all pass.
-
-
-## Execution fallback — Windows PowerShell
-
-GitHub Actions attempts for the current branch failed before runner assignment: runner_id=0, runner_name empty, steps empty and no logs/artifacts exposed. This is an infrastructure/runner-allocation failure, not a proven renderer test failure.
-
-A local launcher is committed at `production/scripts/run_parseval_shot.ps1`. It reuses .venv\\Scripts\\python.exe if present (otherwise the active python on PATH), verifies NumPy/Pillow/pytest and FFmpeg/FFprobe, restores the renderer by SHA-256, runs the five Parseval tests and renders II/2.2 with two workers by default. It does not create or replace an environment. This launcher has not been executed in this session.
-
-
-## Regression found in local Parseval render attempt
-
-The user's Windows run restored the renderer successfully and passed all five Parseval tests, then failed during Python package import:
-`NameError: name 'dataclass' is not defined` in `src/dft_studio/cinema/transitions.py`.
-
-Root cause: the module declared `@dataclass` on `LaplaceToZMap` but lacked `from dataclasses import dataclass`. Fixed in commit `7c2012f7656d4e99945d03499b13c4a33eea95f2`.
-
-The PowerShell launcher now runs both:
-- `tests/cinema/test_parseval.py`
-- `tests/cinema/test_camera_and_transition.py`
-
-The second suite imports the cinema package and transition module, so this class of import failure is caught before rendering. The renderer still awaits a rerun on the user's Windows workstation; no MP4 is claimed.
-
-
-## Local rerun — Matplotlib dependency
-
-The latest Windows execution confirmed:
-- Renderer archive restored with the expected SHA-256.
-- Parseval math tests: 5 passed.
-- The cinema package import regression test then failed during collection because Matplotlib was absent from the Python interpreter selected by the launcher.
-- Matplotlib is required by `src/dft_studio/cinema/typography.py` (`MathTextParser`, font manager) and is already declared in the project's `dev` optional dependencies.
-- The PowerShell launcher now checks Matplotlib before running tests; the isolated GitHub render workflow installs `matplotlib>=3.8`.
-- Install `matplotlib>=3.8` into the exact interpreter selected by the launcher, rerun both test files, then render. No MP4 is yet claimed.
+- Workprint: rendered; human visual review pending.
+- Focused tests on user's Windows .venv: Parseval 5 passed; camera/transition 3 passed.
+- 14/14 chunks rendered with two workers; 33.05 s; 0 resumed.
+- MP4 SHA-256: c28cf7e26e7cfddf8883669b07ff4f437bf54f1a96d496461faf71a92d625e39; H.264, 1920×1080, 24 fps, 672 frames, 28 s.
+- FFprobe and full FFmpeg decode: PASS.
+- ZIP SHA-256: cddb4d662ff96874134cc3c699859f11ddc52a8b186cc1a5d46b5fd79595babd; integrity PASS.
+- Contact sheet generated; SHA-256 4f9a8dc8c6196b9db98bfc34f5988775f7d0feb4a18c035172bba485b18a3c9; visual inspection pending.
+- Rendered visual runtime including II/2.2: 218 s. Previously approved visual runtime remains 190 s until visual sign-off.
+- Voiceover and final film mix remain pending. GitHub Actions runner allocation has failed; CI is not green.

@@ -6,7 +6,10 @@
   "title": "Teorema de Parseval y conservación de energía",
   "source": {
     "document": "DFT-STUDIO_Guion_Definitivo_v3.pdf",
-    "pages": [6, 7],
+    "pages": [
+      6,
+      7
+    ],
     "source_claim": "La energía media temporal coincide con la suma de energías espectrales cuando se completa la base ortonormal.",
     "equation": "(1/T) integral_{-T/2}^{T/2} |f(t)|^2 dt = sum_{n=-infinity}^{infinity} |c_n|^2",
     "classification": "THEOREM_DEMONSTRATION"
@@ -50,7 +53,11 @@
     "nominal_fundamental_hz": 41,
     "fm_depth_hz": 3.2,
     "fm_rate_hz": 0.05555555555555555,
-    "harmonic_partials": [1, 2, 3],
+    "harmonic_partials": [
+      1,
+      2,
+      3
+    ],
     "equality_event_click_hz": 880,
     "equality_event_click_relative_seconds": 24,
     "sample_rate_hz": 48000,
@@ -59,7 +66,11 @@
   },
   "render_pipeline": {
     "scene_graph": "src/dft_studio/cinema/scene_graph.py",
-    "layout_strategies": ["MosaicLayout", "HeroWithInsetsLayout", "LayoutTransition"],
+    "layout_strategies": [
+      "MosaicLayout",
+      "HeroWithInsetsLayout",
+      "LayoutTransition"
+    ],
     "numeric_cache": "ArrayArtifactCache",
     "static_node_cache": "SceneGraph bounded LRU",
     "chunk_frames": 48,
@@ -74,5 +85,55 @@
     "contact_sheet": "qa/shot_2_2/ACT_II_SHOT_2_2_<fingerprint>_CONTACT_SHEET.jpg",
     "package": "outputs/DFT_STUDIO_ACT_II_SHOT_2_2_PARSEVAL_1080p24.zip"
   },
-  "status": "renderer_implemented_render_pending"
+  "status": "rendered_visual_workprint_pending_visual_review",
+  "render_execution": {
+    "elapsed_seconds": 33.05,
+    "workers": 2,
+    "chunks_total": 14,
+    "chunks_rendered": 14,
+    "chunks_resumed": 0,
+    "fingerprint": "ebfd48c0750675da92beb8965996583ddca09cac4b72bf904f4e8aa40b3d2d26"
+  },
+  "outputs": {
+    "video": {
+      "path": "outputs/DFT_STUDIO_ACT_II_SHOT_2_2_PARSEVAL_1080p24.mp4",
+      "sha256": "c28cf7e26e7cfddf8883669b07ff4f437bf54f1a96d496461faf71a92d625e39",
+      "size_bytes": 2929996,
+      "codec": "h264",
+      "duration_seconds": 28,
+      "frames": 672,
+      "resolution": "1920x1080",
+      "fps": "24/1"
+    },
+    "audio": {
+      "path": "audio/DFT_STUDIO_ACT_II_SHOT_2_2_PARSEVAL_SCORE.wav",
+      "sha256": "7e6c52176ff718ebd4a5aec53a83c4c26427d397e86492ff9e49515134fc2bb4",
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "measured_dominant_peak_20_500_hz": 44.035714285714285,
+      "rms": 0.2881953313406782,
+      "peak": 0.6211554236583106
+    },
+    "contact_sheet": {
+      "path": "qa/shot_2_2/ACT_II_SHOT_2_2_ebfd48c07506_CONTACT_SHEET.jpg",
+      "sha256": "4f9a8dc8c6196b9db98bfc34f5988775f7d0feb4a18c035172bba485b18a3c9",
+      "visual_review": "pending"
+    },
+    "package": {
+      "path": "outputs/DFT_STUDIO_ACT_II_SHOT_2_2_PARSEVAL_1080p24.zip",
+      "sha256": "cddb4d662ff96874134cc3c699859f11ddc52a8b186cc1a5d46b5fd79595babd",
+      "integrity": "PASS"
+    }
+  },
+  "qa": {
+    "parseval_tests": "5 passed",
+    "camera_transition_tests": "3 passed",
+    "ffprobe": "PASS",
+    "full_ffmpeg_decode": "PASS",
+    "zip_integrity": "PASS",
+    "contact_sheet_review": "PENDING",
+    "visual_approval": "PENDING",
+    "full_repository_suite": "NOT RUN"
+  },
+  "production_note": "Actual Windows render completed successfully. The workprint exists and technical media checks passed. Keep the shot pending until its contact sheet is visually reviewed."
 }

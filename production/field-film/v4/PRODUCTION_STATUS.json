@@ -25,11 +25,11 @@
     "ParsevalEnergyModel"
   ],
   "test_suite": "tests/cinema/",
-  "local_test_result": "Not yet rerun after V5.1 multi-view/cache/render-farm additions; previous 64-pass checkpoint predates these modules.",
-  "github_actions_state": "The general CI and the isolated II/2.2 render workflow both failed before a runner was assigned (runner_id=0, runner_name empty, no steps, no logs/artifacts exposed). This is an Actions runner-allocation failure; it does not establish whether code/tests/render pass.",
+  "local_test_result": "Windows project .venv: Parseval 5 passed; cinema camera/transition 3 passed. Full repository suite not run.",
+  "github_actions_state": "GitHub Actions runner allocation remained unavailable (runner_id=0, no steps/logs); II/2.2 successfully rendered and technically validated on the user's Windows workstation. GitHub CI is not green.",
   "shot_1_2_source_migration": "renderer source refactored to shared Fourier/audio/typography classes; rerender equivalence still pending",
   "shot_1_3": "complete visual workprint; 28 seconds, 672 frames, 1920x1080, 24fps, H.264/AAC; full decode PASS",
-  "next_shot": "Render, inspect and QA II/2.2 — Parseval (28 s). Only after verified media completion advance to the next V3 source heading: Plano 3.1 — Paso al límite T→∞, L¹(R) y Plancherel en L²(R).",
+  "next_shot": "Review the II/2.2 contact sheet. After visual approval, proceed to V3 Plano 3.1 — Paso al límite T→∞, L¹(R) y Plancherel en L²(R).",
   "full_film_status": "in_production; not a completed master",
   "narration_status": "recording pending",
   "master_mix_status": "pending",
@@ -43,7 +43,7 @@
   "shot_1_3_camera": "final pull-back corrected; full surface remains inside active viewport at t=28 s",
   "shot_1_3_video_sha256": "9bf484148189ae0993c589d7e0365ea3a552e4241fc579b08445355287019903",
   "shot_1_3_delivery_package_sha256": "f241ce6d9c5f7be6e929e67e043583ee9004151ea91c7715c6f55c4ce65f056c",
-  "focused_test_suite": "New V5.1 tests committed; current-head execution pending.",
+  "focused_test_suite": "8 passed across Parseval and cinema camera/transition tests on user's workstation.",
   "compileall": "Current-head compileall pending.",
   "github_ci_state": "latest action run failed and connector logs were unavailable; do not claim green until current-head test run and logs are inspected",
   "shot_1_4": {
@@ -63,8 +63,8 @@
     },
     "audio_measured_dominant_peak_20_500_hz": 38
   },
-  "completed_visual_runtime_note": "35 + 30 + 28 + 30 + 35 + 32 = 190 seconds of visual workprints. Not a final feature master.",
-  "latest_media_decode": "PASS",
+  "completed_visual_runtime_note": "Approved workprints remain 190 s. II/2.2 adds 28 s of technically rendered workprint (rendered total 218 s), but is excluded from completed_shots/approved runtime until visual review.",
+  "latest_media_decode": "PASS for II/2.2 user-workstation MP4 (672 frames, 1920x1080, 24fps)",
   "shot_1_4b": {
     "duration_seconds": 35,
     "frames": 840,
@@ -150,7 +150,7 @@
       "benchmark": "examples/cinema/benchmark_multiview_render.py reports cold first frame, warm mean/median/p95 and cache stats"
     }
   },
-  "test_status_after_v5_infrastructure": "Five isolated Parseval model tests passed in staging; full current-head tests, Ruff and CI remain unverified.",
+  "test_status_after_v5_infrastructure": "II/2.2 local focused tests: 5 Parseval + 3 camera/transition passed. Full repository V5.1 suite still not run.",
   "production_prompt_git_blob_sha": "ac1790b691d6ed5d0ea08c44b9be0aaee4d8cfbd",
   "shot_2_2": {
     "duration_seconds": 28,
@@ -164,7 +164,7 @@
     "composition": "five synchronized viewports; asymmetric 3x2 mosaic to HeroWithInsets transition",
     "rendering": "14 x 48-frame chunks; content-addressed numerical cache; fingerprint-scoped resume; FFprobe chunk validation",
     "audio_absolute_start_seconds": 190,
-    "status": "renderer_implemented_render_pending",
+    "status": "rendered_visual_workprint_pending_visual_review",
     "isolated_parseval_tests": "5 passed under Python 3.13.5 / NumPy 2.3.5 / pytest 9.0.2",
     "renderer_syntax_compilation": "PASS in isolated staging workspace",
     "repository_full_suite": "PENDING",
@@ -195,6 +195,71 @@
       "local_current_result": "Parseval tests 5 passed; cinema test collection blocked by ModuleNotFoundError: matplotlib",
       "action_required": "Install matplotlib>=3.8 into the exact interpreter selected by run_parseval_shot.ps1 before rerunning."
     },
-    "workflow_status": "isolated workflow now installs matplotlib>=3.8 before cinema import tests"
-  }
+    "workflow_status": "isolated workflow now installs matplotlib>=3.8 before cinema import tests",
+    "execution": {
+      "environment": "Windows PowerShell 5.1; project .venv; Python 3.13",
+      "elapsed_seconds": 33.05,
+      "workers": 2,
+      "chunks_total": 14,
+      "chunks_rendered": 14,
+      "chunks_resumed": 0,
+      "fingerprint": "ebfd48c0750675da92beb8965996583ddca09cac4b72bf904f4e8aa40b3d2d26"
+    },
+    "video": {
+      "path": "outputs/DFT_STUDIO_ACT_II_SHOT_2_2_PARSEVAL_1080p24.mp4",
+      "sha256": "c28cf7e26e7cfddf8883669b07ff4f437bf54f1a96d496461faf71a92d625e39",
+      "size_bytes": 2929996,
+      "codec": "h264",
+      "duration_seconds": 28,
+      "frames": 672,
+      "resolution": "1920x1080",
+      "fps": "24/1"
+    },
+    "audio": {
+      "path": "audio/DFT_STUDIO_ACT_II_SHOT_2_2_PARSEVAL_SCORE.wav",
+      "sha256": "7e6c52176ff718ebd4a5aec53a83c4c26427d397e86492ff9e49515134fc2bb4",
+      "absolute_start_seconds": 190,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "measured_dominant_peak_20_500_hz": 44.035714285714285,
+      "rms": 0.2881953313406782,
+      "peak": 0.6211554236583106
+    },
+    "contact_sheet": {
+      "path": "qa/shot_2_2/ACT_II_SHOT_2_2_ebfd48c07506_CONTACT_SHEET.jpg",
+      "sha256": "4f9a8dc8c6196b9db98bfc34f5988775f7d0feb4a18c035172bba485b18a3c9",
+      "status": "generated_pending_visual_review"
+    },
+    "probe": {
+      "codec": "h264",
+      "width": 1920,
+      "height": 1080,
+      "fps": "24/1",
+      "frames": 672,
+      "audio_codec": "aac",
+      "audio_sample_rate_hz": 48000,
+      "audio_channels": 2,
+      "duration_seconds": 28,
+      "full_decode": "PASS"
+    },
+    "package": {
+      "path": "outputs/DFT_STUDIO_ACT_II_SHOT_2_2_PARSEVAL_1080p24.zip",
+      "sha256": "cddb4d662ff96874134cc3c699859f11ddc52a8b186cc1a5d46b5fd79595babd",
+      "integrity": "PASS"
+    },
+    "qa": {
+      "parseval_tests": "5 passed",
+      "camera_transition_tests": "3 passed",
+      "chunks": "14/14 rendered",
+      "ffprobe": "PASS",
+      "full_decode": "PASS",
+      "zip_integrity": "PASS",
+      "contact_sheet_review": "PENDING",
+      "visual_approval": "PENDING",
+      "full_repository_suite": "NOT RUN",
+      "github_ci": "NOT VERIFIED"
+    },
+    "visual_review_required": "Upload qa/shot_2_2/ACT_II_SHOT_2_2_ebfd48c07506_CONTACT_SHEET.jpg before approving."
+  },
+  "rendered_visual_runtime_seconds": 218
 }

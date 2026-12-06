@@ -1,24 +1,43 @@
-DFT-STUDIO — ACT II / SHOT 2.2 IMPLEMENTATION QA
+DFT-STUDIO — ACT II / SHOT 2.2 — RENDER QA
 
-Mathematics:
-- Parseval isolated test module: 5 passed.
-- Complete-basis time/spectral equality: PASS (absolute tolerance 1e-13).
-- Partial-basis energy monotonicity/bounds: PASS.
-- Projection/spectral energy consistency: PASS.
-- S1 source coefficients reused from Bessel II/2.1: PASS.
-- Synthetic/pedagogical evidence classification: explicit.
+Execution:
+- Windows PowerShell 5.1, Python 3.13, project .venv.
+- Renderer SHA-256 verified: ee512801d048a1f63decc6a370df93375809931d43ca75d44059d906f9becdd7.
+- Parseval tests: 5 passed.
+- Cinema camera/transition tests: 3 passed.
+- Total focused pre-render tests: 8 passed.
 
-Code:
-- Renderer syntax compilation in isolated staging workspace: PASS.
-- Full repository pytest: PENDING.
-- Ruff: PENDING.
-- Current-head GitHub Actions: PENDING; previous runs failed and their log blobs were unavailable through the connector.
+Render:
+- 14/14 chunks rendered; 0 resumed; 2 workers; 33.05 s.
+- Cache fingerprint: ebfd48c0750675da92beb8965996583ddca09cac4b72bf904f4e8aa40b3d2d26.
 
-Media:
-- MP4 render: NOT RUN.
-- FFprobe final validation: NOT RUN.
-- Contact sheet generation/review: NOT RUN.
-- Full FFmpeg decode: NOT RUN.
-- ZIP integrity: NOT RUN.
+Video:
+- Path: outputs/DFT_STUDIO_ACT_II_SHOT_2_2_PARSEVAL_1080p24.mp4
+- SHA-256: c28cf7e26e7cfddf8883669b07ff4f437bf54f1a96d496461faf71a92d625e39
+- H.264; 1920x1080; 24/1 fps; 672 frames; 28.000 s.
+- FFprobe: PASS.
+- Full FFmpeg decode: PASS.
 
-Do not mark II/2.2 complete or add it to completed_shots until all media and visual QA gates pass.
+Audio:
+- WAV SHA-256: 7e6c52176ff718ebd4a5aec53a83c4c26427d397e86492ff9e49515134fc2bb4
+- AAC output stereo 48 kHz.
+- Measured dominant peak (20–500 Hz): 44.0357 Hz.
+- RMS 0.2882; peak 0.6212.
+
+Package:
+- ZIP path: outputs/DFT_STUDIO_ACT_II_SHOT_2_2_PARSEVAL_1080p24.zip
+- SHA-256: cddb4d662ff96874134cc3c699859f11ddc52a8b186cc1a5d46b5fd79595babd
+- ZIP integrity: PASS.
+
+Contact sheet:
+- Path: qa/shot_2_2/ACT_II_SHOT_2_2_ebfd48c07506_CONTACT_SHEET.jpg
+- SHA-256: 4f9a8dc8c6196b9db98bfc34f5988775f7d0feb4a18c035172bba485b18a3c9
+- Generated: PASS.
+- Human visual inspection: PENDING — attach the contact sheet for review.
+
+Not claimed:
+- Full repository test suite: not run.
+- GitHub Actions CI: not green; runner allocation failure observed.
+- Voiceover recording and final feature mix: pending.
+
+Editorial status: rendered workprint; visual approval pending.

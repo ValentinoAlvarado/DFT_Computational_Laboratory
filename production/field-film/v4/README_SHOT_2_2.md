@@ -33,3 +33,14 @@ python production/shots/act_ii_shot_2_2.py --assemble
 ```
 
 This source has been implemented and syntax-checked. The MP4 workprint remains pending until render and visual/media QA gates are executed.
+
+
+## Actual Windows render
+
+- 14/14 chunks rendered, two workers, 33.05 s.
+- 672 frames, 1920×1080, 24 fps, H.264, 28 s.
+- FFprobe, full decode and ZIP integrity passed.
+- MP4 SHA-256: c28cf7e26e7cfddf8883669b07ff4f437bf54f1a96d496461faf71a92d625e39.
+- ZIP SHA-256: cddb4d662ff96874134cc3c699859f11ddc52a8b186cc1a5d46b5fd79595babd.
+- Contact sheet generated at qa/shot_2_2/ACT_II_SHOT_2_2_ebfd48c07506_CONTACT_SHEET.jpg; SHA-256 4f9a8dc8c6196b9db98bfc34f5988775f7d0feb4a18c035172bba485b18a3c9.
+- Visual review still required. Upload the contact sheet before marking the shot approved.
