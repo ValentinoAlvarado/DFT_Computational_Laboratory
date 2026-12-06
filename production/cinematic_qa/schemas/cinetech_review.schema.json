@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dft-studio.local/schemas/cinetech-review-v1.json",
+  "title": "DFT-STUDIO CineTech review",
+  "type": "object",
+  "required": ["schema", "video", "reviews"],
+  "properties": {
+    "schema": {"const": "dft-studio-cinetech-review-v1"},
+    "video": {"type": "string"},
+    "reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["shot_id", "time_range_seconds", "frames", "dimensions"],
+        "properties": {
+          "shot_id": {"type": "string"},
+          "time_range_seconds": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}], "minItems": 2, "maxItems": 2},
+          "frames": {"type": "array"},
+          "dimensions": {
+            "type": "object",
+            "required": ["shot_scale", "shot_angle", "composition", "camera_movement", "lighting", "color", "focal_length"],
+            "properties": {
+              "shot_scale": {"$ref": "#/$defs/rating"},
+              "shot_angle": {"$ref": "#/$defs/rating"},
+              "composition": {"$ref": "#/$defs/rating"},
+              "camera_movement": {"$ref": "#/$defs/rating"},
+              "lighting": {"$ref": "#/$defs/rating"},
+              "color": {"$ref": "#/$defs/rating"},
+              "focal_length": {"$ref": "#/$defs/rating"}
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rating": {
+      "type": "object",
+      "required": ["score_1_to_5", "confidence_1_to_5", "evidence", "timestamp_seconds"],
+      "properties": {
+        "score_1_to_5": {"type": ["integer", "null"], "minimum": 1, "maximum": 5},
+        "confidence_1_to_5": {"type": ["integer", "null"], "minimum": 1, "maximum": 5},
+        "evidence": {"type": "string"},
+        "timestamp_seconds": {"type": ["number", "null"]}
+      }
+    }
+  }
+}

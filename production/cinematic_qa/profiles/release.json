@@ -1,0 +1,51 @@
+{
+  "schema": "dft-studio-cinematic-qa-v1",
+  "preview_shot_seconds": 14,
+  "provider_timeout_seconds": 7200,
+  "native": {
+    "sampling_interval_seconds": 0.5,
+    "resize_width": 384,
+    "motion_pixel_threshold": 0.1,
+    "moving_pixel_ratio_threshold": 0.0004,
+    "thresholds": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 60,
+      "fps_tolerance": 0.01,
+      "duration_tolerance_seconds": 2,
+      "minimum_active_interval_ratio": 0.3,
+      "maximum_static_run_seconds": 2,
+      "maximum_dark_frame_ratio": 0.05
+    }
+  },
+  "providers": {
+    "vbench": {
+      "enabled": false,
+      "required": false,
+      "python": null,
+      "device": "auto",
+      "dimensions": [
+        "motion_smoothness",
+        "dynamic_degree",
+        "aesthetic_quality",
+        "imaging_quality"
+      ],
+      "full_info_json": null
+    },
+    "dover": {
+      "enabled": false,
+      "required": false,
+      "python": null,
+      "repo_dir": null,
+      "opt_config": null,
+      "device": "cuda"
+    },
+    "vmaf": {
+      "enabled": false,
+      "required": false
+    }
+  },
+  "cinetech": {
+    "required_for_release": true
+  }
+}
