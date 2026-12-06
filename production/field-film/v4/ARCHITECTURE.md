@@ -86,3 +86,25 @@ The renderer `production/shots/act_i_shot_1_4b.py` composes a one-sided local re
 Scientific distinction: the lower bound `||f-S_N||_infinity >= A` follows from the one-sided jump limit. It is not the finite Gibbs crest excess (~0.179A for large N). The shot keeps these quantities separate and never assigns a derivative to the discontinuous target function.
 
 Five visual workprints are now complete (158 seconds). The next source-defined plane is **II/2.1 — Geometría en L2: producto interno y desigualdad de Bessel** (32 seconds), on page 6 of the uploaded script.
+
+
+## V5.1 — Multi-viewport scene graph and acceleration
+
+The next layer is no longer a fixed gutter-plus-field compositor. `SceneGraph` accepts independent `ViewportSpec` objects, each with normalized geometry, ordered nodes, camera ID, opacity, background and z-index. A viewport can hold multiple reusable nodes. Implemented nodes: `PlotNode`, `BarChartNode`, `HeatmapNode`, `RasterImageNode`, `PolylineNode`, `TextNode` and `LegacyLayerNode`.
+
+Layout strategies:
+- `GridLayout`: concurrent 2×2, 3×2 or arbitrary N-panel charts.
+- `MosaicLayout`: unequal cell spans.
+- `HeroWithInsetsLayout`: full-canvas hero with floating analytical views.
+- `FreeformLayout`: authored normalized rectangles and explicit overlays.
+- `LayoutTransition`: smoothstep movement/resize and z-order change between layouts.
+
+Performance modules:
+- `ArrayArtifactCache`: canonical parameter + source-array SHA-256 cache, NPZ without pickle, atomic writes.
+- `ChunkedRenderFarm`: bounded subprocess concurrency, individual logs, valid-chunk resume and FFprobe validator.
+- Plot axis limits and source series are prepared at node construction, not recalculated each frame.
+- Benchmark script reports throughput, mean frame time and p95; no fixed speedup claim is valid until measured on the target workstation.
+
+Example composition: waveform, Fourier magnitude bars, complex-plane trajectory and truncation error can be viewed concurrently in a 2×2 grid or transformed into a complex-plane hero with floating insets. Layout is chosen by mathematical narrative, not a permanent screen split.
+
+Compatibility is maintained through `LegacyLayerNode`, so earlier visual layers can migrate incrementally into the graph rather than being rewritten all at once.
