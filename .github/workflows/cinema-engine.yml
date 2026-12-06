@@ -9,8 +9,10 @@ on:
       - "src/dft_studio/cinema/**"
       - "src/dft_studio/mathematics/**"
       - "tests/cinema/**"
+      - "production/shots/**"
       - ".github/workflows/cinema-engine.yml"
       - "pyproject.toml"
+      - "production/field-film/v4/manifests/**"
   pull_request:
     paths:
       - "src/dft_studio/cinema/**"
