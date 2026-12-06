@@ -218,6 +218,9 @@ def test_bessel_and_parseval_are_distinguished_visually() -> None:
     assert 'parseval_label = Tex(r"\\text{PARSEVAL}"' in source
     assert "bar_width * (0.12 + 0.56 * tracker.get_value())" in source
     assert "bar_width * (0.08 + 0.92 * tracker.get_value())" in source
+    assert "bar_width = 9.30" in source
+    assert "x_left + bar_width / 2, y_bessel" in source
+    assert "x_left + bar_width / 2, y_parseval" in source
 
 
 def test_artwork_and_equation_bands_are_runtime_checked() -> None:

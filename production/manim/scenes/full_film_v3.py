@@ -564,11 +564,10 @@ class FullFilmAct(MovingCameraScene):
 
     def _projection_family(self, family: str, tracker: ValueTracker) -> VGroup:
         if family == "bessel_parseval":
-            bar_width = 4.65
+            bar_width = 9.30
             bar_height = 0.38
-            x_left = -5.35
-            x_right = 0.70
-            y_bessel = 0.78
+            x_left = -4.65
+            y_bessel = 0.72
             y_parseval = -0.72
 
             bessel_track = Rectangle(
@@ -578,7 +577,7 @@ class FullFilmAct(MovingCameraScene):
             parseval_track = Rectangle(
                 width=bar_width, height=bar_height,
                 stroke_color=INK, stroke_width=0.9,
-            ).move_to([x_right + bar_width / 2, y_parseval, 0])
+            ).move_to([x_left + bar_width / 2, y_parseval, 0])
 
             bessel_fill = always_redraw(
                 lambda: Rectangle(
@@ -596,14 +595,14 @@ class FullFilmAct(MovingCameraScene):
                     height=bar_height,
                     fill_color=RECON, fill_opacity=0.88, stroke_width=0,
                 ).move_to([
-                    x_right + bar_width * (0.08 + 0.92 * tracker.get_value()) / 2,
+                    x_left + bar_width * (0.08 + 0.92 * tracker.get_value()) / 2,
                     y_parseval, 0,
                 ])
             )
             bessel_label = Tex(r"\text{BESSEL}", font_size=17, color=POS)
-            bessel_label.move_to([x_left + 0.45, y_bessel + 0.52, 0])
+            bessel_label.move_to([x_left + 0.65, y_bessel + 0.48, 0])
             parseval_label = Tex(r"\text{PARSEVAL}", font_size=17, color=RECON)
-            parseval_label.move_to([x_right + 0.58, y_parseval + 0.52, 0])
+            parseval_label.move_to([x_left + 0.65, y_parseval + 0.48, 0])
 
             residual = Rectangle(
                 width=bar_width * 0.32, height=bar_height * 0.92,
