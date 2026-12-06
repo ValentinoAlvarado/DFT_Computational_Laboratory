@@ -111,6 +111,8 @@ class FreeformLayout(LayoutStrategy):
 
     def resolve(self, viewport_ids: Iterable[str]) -> tuple[ViewportPlacement, ...]:
         identifiers = tuple(viewport_ids)
+        if len(set(identifiers)) != len(identifiers):
+            raise LayoutError("Requested viewport identifiers must be unique.")
         by_id = {placement.viewport_id: placement for placement in self.placements}
         if len(by_id) != len(self.placements):
             raise LayoutError("Freeform layout contains duplicate viewport identifiers.")
@@ -147,6 +149,8 @@ class HeroWithInsetsLayout(LayoutStrategy):
 
     def resolve(self, viewport_ids: Iterable[str]) -> tuple[ViewportPlacement, ...]:
         identifiers = tuple(viewport_ids)
+        if len(set(identifiers)) != len(identifiers):
+            raise LayoutError("Requested viewport identifiers must be unique.")
         if self.hero_id not in identifiers:
             raise LayoutError("Hero viewport identifier is missing.")
         insets = tuple(identifier for identifier in identifiers if identifier != self.hero_id)
@@ -206,7 +210,47 @@ class MosaicLayout(LayoutStrategy):
             width = column_span * unit_w + (column_span - 1) * self.gap
             height = row_span * unit_h + (row_span - 1) * self.gap
             output.append(ViewportPlacement(identifier, NormalizedRect(x, y, width, height)))
+        for index, left in enumerate(output):
+            for right in output[index + 1:]:
+                if _overlap(left.rect, right.rect):
+                    raise LayoutError(
+                        f"Mosaic cell spans overlap: {left.viewport_id}/{right.viewport_id}."
+                    )
         return tuple(output)
+
+
+@dataclass(frozen=True, slots=True)
+class LayoutTransition:
+    """Interpolate viewport positions to animate a grid into a hero/mosaic layout."""
+
+    start: tuple[ViewportPlacement, ...]
+    end: tuple[ViewportPlacement, ...]
+
+    def __post_init__(self) -> None:
+        start_ids = [item.viewport_id for item in self.start]
+        end_ids = [item.viewport_id for item in self.end]
+        if len(set(start_ids)) != len(start_ids) or len(set(end_ids)) != len(end_ids):
+            raise LayoutError("Layout transitions require unique viewport identifiers.")
+        if set(start_ids) != set(end_ids):
+            raise LayoutError("Start and end layouts must contain identical viewport identifiers.")
+
+    def sample(self, progress: float) -> tuple[ViewportPlacement, ...]:
+        t = float(max(0.0, min(1.0, progress)))
+        t = t * t * (3.0 - 2.0 * t)
+        end_by_id = {item.viewport_id: item for item in self.end}
+        result = []
+        for start_item in self.start:
+            end_item = end_by_id[start_item.viewport_id]
+            a, b = start_item.rect, end_item.rect
+            rect = NormalizedRect(
+                a.x + (b.x - a.x) * t,
+                a.y + (b.y - a.y) * t,
+                a.width + (b.width - a.width) * t,
+                a.height + (b.height - a.height) * t,
+            )
+            z_index = start_item.z_index if t < 0.5 else end_item.z_index
+            result.append(ViewportPlacement(start_item.viewport_id, rect, z_index))
+        return tuple(sorted(result, key=lambda item: item.z_index))
 
 
 def _overlap(left: NormalizedRect, right: NormalizedRect) -> bool:
