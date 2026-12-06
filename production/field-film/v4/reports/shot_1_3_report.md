@@ -16,7 +16,7 @@ At the continuity point \(\theta=\pi/2\), the partial sums converge to \(f(\pi/2
 
 ## Visual treatment
 
-A 3D scalar surface \(S_N(\theta,N)\) grows as harmonic order increases. Height and a diverging signed-amplitude palette encode the real partial sum. The jump track and a continuity-point track are highlighted independently. The camera performs a continuous approach to the jump midpoint. STIX/TeX equations stay in a separate left gutter over pure black.
+A 3D scalar surface \(S_N(\theta,N)\) grows as harmonic order increases. Height and a diverging signed-amplitude palette encode the real partial sum. The jump track and a continuity-point track are highlighted independently. The camera performs a continuous approach to the jump midpoint, then pulls back so the entire field remains inside the active viewport at the final frame. STIX/TeX equations stay in a separate left gutter over pure black.
 
 ## Audio
 
