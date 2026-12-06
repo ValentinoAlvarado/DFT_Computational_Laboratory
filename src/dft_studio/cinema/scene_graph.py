@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Protocol
@@ -256,13 +257,21 @@ class ViewportSpec:
             raise ValueError("Viewport opacity must lie in [0, 1].")
 
 
-class SceneGraph:
-    """Render a freeform, multi-plot scene with independent viewport cameras.
+@dataclass(frozen=True, slots=True)
+class StaticRasterCacheStats:
+    hits: int
+    misses: int
+    evictions: int
+    entries: int
+    bytes_used: int
 
-    A scene may contain a single full-frame view, a grid of many plots, a hero
-    view with insets, or any art-directed mosaic. Overlap is allowed deliberately
-    and resolved by viewport z-order. Nodes inside a viewport are alpha-composited
-    in declaration order.
+
+class SceneGraph:
+    """Render freeform multi-viewport scenes with independent cameras.
+
+    Static raster nodes are rendered once per viewport size and cached in an
+    in-memory LRU. Time-dependent nodes (reveals and legacy layers) bypass it.
+    The cache has a hard byte limit so a large mosaic cannot grow without bound.
     """
 
     def __init__(
@@ -271,6 +280,7 @@ class SceneGraph:
         viewports: Sequence[ViewportSpec],
         background: RGB = (0, 0, 0),
         camera_rigs: Mapping[str, CameraRig] | None = None,
+        static_cache_max_bytes: int = 256 * 1024 * 1024,
     ) -> None:
         width, height = resolution
         if width <= 0 or height <= 0:
@@ -280,12 +290,20 @@ class SceneGraph:
         identifiers = [item.viewport_id for item in viewports]
         if len(set(identifiers)) != len(identifiers):
             raise ValueError("Viewport identifiers must be unique.")
-        if any(len(background_value) != 3 for background_value in (background,)):
+        if len(background) != 3:
             raise ValueError("Scene graph background must be RGB.")
+        if static_cache_max_bytes < 0:
+            raise ValueError("static_cache_max_bytes must be non-negative.")
         self.resolution = resolution
         self.viewports = tuple(sorted(viewports, key=lambda item: item.z_index))
         self.background = background
         self.camera_rigs = dict(camera_rigs or {})
+        self.static_cache_max_bytes = int(static_cache_max_bytes)
+        self._static_tiles: OrderedDict[tuple[int, int, int], Image.Image] = OrderedDict()
+        self._static_cache_bytes = 0
+        self._static_cache_hits = 0
+        self._static_cache_misses = 0
+        self._static_cache_evictions = 0
 
     @classmethod
     def from_layout(
@@ -296,6 +314,7 @@ class SceneGraph:
         background: RGB = (0, 0, 0),
         camera_rigs: Mapping[str, CameraRig] | None = None,
         camera_ids: Mapping[str, str] | None = None,
+        static_cache_max_bytes: int = 256 * 1024 * 1024,
     ) -> SceneGraph:
         placements = layout.resolve(content.keys())
         viewports = tuple(
@@ -308,7 +327,74 @@ class SceneGraph:
             )
             for placement in placements
         )
-        return cls(resolution, viewports, background, camera_rigs)
+        return cls(
+            resolution,
+            viewports,
+            background,
+            camera_rigs,
+            static_cache_max_bytes=static_cache_max_bytes,
+        )
+
+    @property
+    def static_cache_stats(self) -> StaticRasterCacheStats:
+        return StaticRasterCacheStats(
+            hits=self._static_cache_hits,
+            misses=self._static_cache_misses,
+            evictions=self._static_cache_evictions,
+            entries=len(self._static_tiles),
+            bytes_used=self._static_cache_bytes,
+        )
+
+    def clear_static_cache(self) -> None:
+        self._static_tiles.clear()
+        self._static_cache_bytes = 0
+        self._static_cache_hits = 0
+        self._static_cache_misses = 0
+        self._static_cache_evictions = 0
+
+    @staticmethod
+    def _is_static_node(node: SceneNode) -> bool:
+        if isinstance(node, (TextNode, RasterImageNode, HeatmapNode, BarChartNode)):
+            return True
+        if isinstance(node, PlotNode):
+            return node.reveal_start_seconds is None
+        if isinstance(node, PolylineNode):
+            return node.reveal_start_seconds is None and node.reveal_end_seconds is None
+        return False
+
+    @staticmethod
+    def _render_node_tile(
+        node: SceneNode,
+        context: ViewportContext,
+        size: tuple[int, int],
+    ) -> Image.Image:
+        pixels = np.asarray(node.render(context), dtype=np.uint8)
+        if pixels.ndim != 3 or pixels.shape[2] not in (3, 4):
+            raise ValueError(
+                f"Node {getattr(node, 'node_id', type(node).__name__)} returned invalid image shape."
+            )
+        tile = Image.fromarray(pixels, "RGB" if pixels.shape[2] == 3 else "RGBA")
+        if tile.size != size:
+            tile = tile.resize(size, Image.Resampling.LANCZOS)
+        return tile.convert("RGBA")
+
+    def _remember_static_tile(
+        self,
+        key: tuple[int, int, int],
+        tile: Image.Image,
+    ) -> None:
+        tile_bytes = tile.width * tile.height * 4
+        if self.static_cache_max_bytes == 0 or tile_bytes > self.static_cache_max_bytes:
+            return
+        existing = self._static_tiles.pop(key, None)
+        if existing is not None:
+            self._static_cache_bytes -= existing.width * existing.height * 4
+        while self._static_tiles and self._static_cache_bytes + tile_bytes > self.static_cache_max_bytes:
+            _, removed = self._static_tiles.popitem(last=False)
+            self._static_cache_bytes -= removed.width * removed.height * 4
+            self._static_cache_evictions += 1
+        self._static_tiles[key] = tile
+        self._static_cache_bytes += tile_bytes
 
     def render(
         self,
@@ -329,25 +415,35 @@ class SceneGraph:
         else:
             positions = {}
             ordered_viewports = self.viewports
+
         canvas = Image.new("RGBA", (width, height), (*self.background, 255))
         for viewport in ordered_viewports:
             rect = positions[viewport.viewport_id].rect if layout_positions is not None else viewport.rect
             x, y, panel_width, panel_height = rect.to_pixels(width, height)
+            viewport_size = (panel_width, panel_height)
             camera_state: Mapping[str, object] = frame.camera_state
             if viewport.camera_id is not None:
                 if viewport.camera_id not in self.camera_rigs:
                     raise KeyError(f"Missing camera rig {viewport.camera_id!r}.")
                 camera_state = self.camera_rigs[viewport.camera_id].sample(frame.time_seconds)
-            panel_context = ViewportContext(frame, viewport.viewport_id, (panel_width, panel_height), camera_state)
-            panel = Image.new("RGBA", (panel_width, panel_height), viewport.background or (0, 0, 0, 0))
+            panel_context = ViewportContext(frame, viewport.viewport_id, viewport_size, camera_state)
+            panel = Image.new("RGBA", viewport_size, viewport.background or (0, 0, 0, 0))
+
             for node in viewport.nodes:
-                pixels = np.asarray(node.render(panel_context), dtype=np.uint8)
-                if pixels.ndim != 3 or pixels.shape[2] not in (3, 4):
-                    raise ValueError(f"Node {getattr(node, 'node_id', type(node).__name__)} returned invalid image shape.")
-                tile = Image.fromarray(pixels, "RGB" if pixels.shape[2] == 3 else "RGBA")
-                if tile.size != (panel_width, panel_height):
-                    tile = tile.resize((panel_width, panel_height), Image.Resampling.LANCZOS)
-                panel = Image.alpha_composite(panel, tile.convert("RGBA"))
+                if self._is_static_node(node):
+                    cache_key = (id(node), panel_width, panel_height)
+                    tile = self._static_tiles.get(cache_key)
+                    if tile is not None:
+                        self._static_cache_hits += 1
+                        self._static_tiles.move_to_end(cache_key)
+                    else:
+                        self._static_cache_misses += 1
+                        tile = self._render_node_tile(node, panel_context, viewport_size)
+                        self._remember_static_tile(cache_key, tile)
+                else:
+                    tile = self._render_node_tile(node, panel_context, viewport_size)
+                panel = Image.alpha_composite(panel, tile)
+
             if viewport.opacity < 1.0:
                 alpha = np.asarray(panel.getchannel("A"), dtype=np.uint8)
                 alpha = np.rint(alpha.astype(np.float32) * viewport.opacity).astype(np.uint8)
