@@ -211,7 +211,7 @@ def validate_review(data: dict[str, Any], expected_shot_ids: set[str]) -> dict[s
                 problems.append(f"{shot_id}/{dimension}: evidence timestamp is outside this shot")
                 continue
             scored += 1
-             score_values.append(score)
+            score_values.append(score)
 
     expected_dimensions = len(expected_shot_ids) * len(DIMENSIONS)
     is_complete = (
