@@ -1,0 +1,16 @@
+{
+  "project": "DFT-STUDIO — El espectro y el plano complejo",
+  "production_version": "V4",
+  "governing_script": "DFT-STUDIO_Guion_Definitivo_v3.pdf",
+  "governing_consultancy": "CONSULTORIA_V4_NOTEBOOKLM.txt",
+  "approved_visual_standard": "DFT-STUDIO_REBOOT_V3_FIELD_CINEMA",
+  "completed_shots": ["I/1.1", "I/1.2"],
+  "in_progress_next": "I/1.3",
+  "completed_visual_runtime_seconds": 65,
+  "full_film_status": "in_production; not a completed master",
+  "narration_status": "recording pending",
+  "master_mix_status": "pending",
+  "audio_motif": "recurring low-frequency signature; FFT peak approximately 44 Hz in the procedural score stems for shots 1.1 and 1.2",
+  "shot_1_2_video": "outputs/DFT_STUDIO_ACT_I_SHOT_1_2_COMPLEX_FOURIER_1080p24.mp4",
+  "shot_1_2_delivery_package": "DFT_STUDIO_ACT_I_SHOT_1_2_DELIVERY.zip"
+}
