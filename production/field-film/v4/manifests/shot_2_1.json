@@ -1,0 +1,62 @@
+{
+  "project": "DFT-STUDIO — El espectro y el plano complejo",
+  "production_version": "V5 object-oriented engine / V4 visual workprints",
+  "act": "II",
+  "shot_id": "2.1",
+  "title": "Geometría en L²: producto interno y desigualdad de Bessel",
+  "source": {
+    "document": "DFT-STUDIO_Guion_Definitivo_v3.pdf",
+    "page": 6,
+    "classification": "THEOREM_DEMONSTRATION"
+  },
+  "duration_seconds": 32,
+  "frames": 768,
+  "resolution": "1920x1080",
+  "fps": "24/1",
+  "mathematical_model": {
+    "inner_product": "<f,g> = integral_-pi^pi f(t) conjugate(g(t)) dt",
+    "basis": "e_n(t)=exp(i*n*t)/sqrt(2*pi), n=-24,...,24",
+    "subspace": "V_N=span{e_-N,...,e_N}",
+    "projection": "S_N=P_VN f = sum_{n=-N}^N <f,e_n> e_n",
+    "residual": "r_N=f-S_N perpendicular to V_N",
+    "bessel": "sum_{n=-N}^N |<f,e_n>|^2 <= ||f||_L2^2",
+    "data_class": "S1 synthetic deterministic pedagogical coefficient sequence; not measured data from a source paper."
+  },
+  "visual_design": {
+    "geometry": "3D schematic orthogonal projection; original vector white, projection cyan, residual amber",
+    "right_angle": "90-degree cue",
+    "subspace_disclaimer": "The displayed 3D plane is an illustrative slice. V_N remains an abstract subspace and is not claimed to have dimension three.",
+    "energy_ledger": "Fixed total energy; projected portion cyan; residual portion amber; orders 0,1,2,4,8,12,24",
+    "typography": "STIX/TeX in reserved left gutter",
+    "background": "pure black RGB(0,0,0)",
+    "camera": "continuous keyframed orbit/dolly"
+  },
+  "audio": {
+    "nominal_fundamental_hz": 41,
+    "fm_depth_hz": 3.2,
+    "fm_rate_hz": 0.05555555555555555,
+    "harmonic_partials": [
+      1,
+      2,
+      3
+    ],
+    "right_angle_click_hz": 880,
+    "click_relative_time_seconds": 12.7,
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "voiceover": "not recorded"
+  },
+  "deliverables": {
+    "video": "DFT_STUDIO_ACT_II_SHOT_2_1_BESSEL_1080p24.mp4",
+    "package": "DFT_STUDIO_ACT_II_SHOT_2_1_DELIVERY.zip",
+    "contact_sheet": "ACT_II_SHOT_2_1_CONTACT_SHEET.jpg",
+    "quality": "32 seconds, 768 frames, 1920x1080, 24fps; H.264 + AAC stereo 48kHz; full FFmpeg decode verified; ZIP integrity verified"
+  },
+  "reproduction": {
+    "chunks": 16,
+    "frames_per_chunk": 48,
+    "final_chunk_frames": 48,
+    "command": "PYTHONPATH=src python production/shots/act_ii_shot_2_1.py --chunk-index N; then --assemble"
+  },
+  "status": "complete_visual_workprint"
+}
