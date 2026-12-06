@@ -35,7 +35,7 @@ def test_peak_width_contracts_with_inverse_harmonic_order() -> None:
 
 def test_gibbs_profile_uses_scaled_local_coordinate() -> None:
     model = GibbsPhenomenon()
-    xi = np.linspace(0.0, 5.0, 501)
+    xi = np.unique(np.concatenate((np.linspace(0.0, 5.0, 501), [np.pi])))
     values = model.local_profile(xi, 200)
 
     assert values.shape == xi.shape
