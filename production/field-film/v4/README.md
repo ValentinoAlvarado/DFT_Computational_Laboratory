@@ -18,6 +18,7 @@ See [V2 master prompt](../../../prompt/MASTER_PROMPT_DFT_STUDIO_FULL_FILM.md), [
 - Act I / Shot 1.3 — Dirichlet conditions and pointwise convergence: 28 s, 672 frames.
 - Act I / Shot 1.4 — Gibbs overshoot and its universal limit: 30 s, 720 frames.
 - Act I / Shot 1.4B — L² convergence versus L∞ non-convergence: 35 s, 840 frames.
+- Act II / Shot 2.1 — complex L² product, orthogonal projection and Bessel: 32 s, 768 frames.
 
 Total completed visual workprint runtime: **190 seconds**. All six workprints are 1920×1080, 24 fps, H.264 with AAC stereo audio at 48 kHz and passed full FFmpeg decode verification.
 
