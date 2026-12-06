@@ -23,7 +23,7 @@ class HarmonicPartial:
 
 @dataclass(frozen=True, slots=True)
 class FrequencySignature:
-    """A recurring tonal identity whose phase remains continuous across shots."""
+    """A recurring tonal identity whose phase and gain remain continuous."""
 
     fundamental_hz: float = 41.0
     drift_hz_per_second: float = 0.0
@@ -33,14 +33,18 @@ class FrequencySignature:
         HarmonicPartial(3, 0.16, 0.47),
     )
     stereo_phase_offset: float = 0.035
+    output_gain: float = 0.55
 
     def __post_init__(self) -> None:
         if self.fundamental_hz <= 0:
             raise ValueError("fundamental_hz must be positive.")
-        if self.fundamental_hz + self.drift_hz_per_second < 0:
-            raise ValueError("Frequency sweep cannot become negative.")
         if not self.partials:
             raise ValueError("At least one harmonic partial is required.")
+        if not 0.0 <= self.output_gain <= 1.0:
+            raise ValueError("output_gain must be in [0, 1].")
+        peak_bound = self.output_gain * sum(partial.amplitude for partial in self.partials)
+        if peak_bound > 1.0:
+            raise ValueError("Configured harmonic sum can clip; lower amplitudes or gain.")
 
     def render(
         self,
@@ -48,13 +52,19 @@ class FrequencySignature:
         duration_seconds: float,
         sample_rate: int = 48_000,
     ) -> NDArray[np.float32]:
-        """Render stereo float audio at absolute timeline positions.
+        """Render stereo float audio on absolute time with fixed gain.
 
-        Using absolute time rather than resetting phase to zero at every shot
-        boundary prevents discontinuities when adjacent score stems are joined.
+        Phase and amplitude are never normalized independently per chunk. Thus
+        adjacent renders are sample-identical to one render over the combined
+        interval and can be concatenated without phase or gain pumping.
         """
         if start_seconds < 0 or duration_seconds <= 0 or sample_rate <= 0:
             raise ValueError("Invalid audio interval or sample rate.")
+        end_seconds = start_seconds + duration_seconds
+        end_frequency = self.fundamental_hz + self.drift_hz_per_second * end_seconds
+        if min(self.fundamental_hz, end_frequency) <= 0:
+            raise ValueError("Frequency sweep must remain strictly positive over the interval.")
+
         count = round(duration_seconds * sample_rate)
         time = start_seconds + np.arange(count, dtype=np.float64) / sample_rate
         cycles = (
@@ -67,6 +77,6 @@ class FrequencySignature:
             phase = 2.0 * np.pi * partial.multiplier * cycles + partial.phase_radians
             left += partial.amplitude * np.sin(phase)
             right += partial.amplitude * np.sin(phase + self.stereo_phase_offset)
-        peak = max(float(np.max(np.abs(left))), float(np.max(np.abs(right))), 1e-12)
-        stereo = np.column_stack((left, right)) / peak
-        return stereo.astype(np.float32)
+
+        stereo = np.column_stack((left, right)) * self.output_gain
+        return np.clip(stereo, -1.0, 1.0).astype(np.float32)
