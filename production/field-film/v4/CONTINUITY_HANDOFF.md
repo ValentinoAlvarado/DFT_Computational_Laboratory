@@ -66,3 +66,11 @@ The source catalog, formula bank, scene code, full-film renderer, validator, tes
 The first V3 commit accidentally assigned the film launcher contents to the dependency-installer path. This caused PowerShell's `NamedParameterNotFound` error for `-SkipDirectionProof`. Corrected in commit `d654e34`: the installer path now points to the installer script (with the declared switch), the film launcher path points to the renderer launcher, and its argument collection uses `$RenderArgs` rather than PowerShell's automatic `$Args`. Added regression tests for the two distinct file roles and required Manim imports.
 
 The issue is a repository file-path wiring defect, not a local environment problem. Pull the latest branch before rerunning.
+
+
+## Installer blocker — MiKTeX CLI and stale uv.lock
+
+Local Windows execution installed MiKTeX 25.12, then reported the deprecated MPM `--install` switch and an unknown package. The installer has been updated to use the documented MiKTeX CLI sequence:
+`miktex packages update-package-database` then `miktex packages install dvisvgm`.
+
+The same execution revealed that `pyproject.toml` declares `matplotlib>=3.8` and `Pillow>=10` under the `dev` extra, while the current `uv.lock` project record only lists `pytest` and `ruff`. A locked sync correctly rejected the drift. The installer now checks the lock, runs `uv lock` only when stale, verifies `uv lock --check`, then syncs with `--locked --active --inexact` so existing extra packages are not removed. This generates a local `uv.lock` change that must be reviewed and committed after successful setup. No virtual environment is created or replaced.

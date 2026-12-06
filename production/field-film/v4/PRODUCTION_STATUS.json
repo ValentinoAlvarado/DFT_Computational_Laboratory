@@ -193,5 +193,20 @@
     "resolution": "installer and launcher now occupy their intended paths; installer declares -SkipDirectionProof; launcher uses $RenderArgs",
     "regression_tests": "new tests verify script separation, switch declaration, correct --all argument and required Manim primitive imports",
     "status": "corrected_in_remote_branch; local rerun pending"
+  },
+  "last_installer_diagnosis": {
+    "date": "2026-12-06",
+    "root_causes": [
+      "MiKTeX MPM --install=dvisvgm is deprecated and returned unknown package; switch to miktex packages update-package-database and miktex packages install dvisvgm.",
+      "pyproject.toml dev extra includes matplotlib>=3.8 and Pillow>=10 but uv.lock project dev extra only includes pytest and ruff; uv sync --locked therefore correctly rejects lock drift."
+    ],
+    "fix": {
+      "miktex_cli": "use miktex packages update-package-database followed by miktex packages install dvisvgm",
+      "uv_lock": "uv lock --check; run uv lock only when stale; verify; then uv sync --locked --active --inexact --extra dev --extra cinema",
+      "preserve_environment": "--inexact preserves packages outside this project's lock",
+      "lockfile_change": "uv.lock is expected to change locally and must be reviewed and committed."
+    },
+    "local_rerun": "pending",
+    "status": "fix_prepared_pending_user_rerun"
   }
 }

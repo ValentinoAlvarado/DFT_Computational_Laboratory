@@ -70,10 +70,17 @@ try {
         if (Test-Path $MiktexBin) { $env:PATH = $MiktexBin + ';' + $env:PATH }
         $MiktexSystemBin = Join-Path $env:ProgramFiles 'MiKTeX\miktex\bin\x64'
         if (Test-Path $MiktexSystemBin) { $env:PATH = $MiktexSystemBin + ';' + $env:PATH }
-        $Mpm = Get-Command mpm -ErrorAction SilentlyContinue
-        if ($Mpm) {
-            & $Mpm.Source --install=dvisvgm
-            if ($LASTEXITCODE -ne 0) { throw 'MiKTeX package manager could not install dvisvgm.' }
+        $Miktex = Get-Command miktex -ErrorAction SilentlyContinue
+        if (-not $Miktex) {
+            throw 'MiKTeX CLI (miktex.exe) was not found. Add the MiKTeX\miktex\bin\x64 directory to PATH and rerun.'
+        }
+        Write-Host 'Updating MiKTeX package database...' -ForegroundColor Cyan
+        & $Miktex.Source packages update-package-database
+        if ($LASTEXITCODE -ne 0) { throw 'MiKTeX could not update its package database.' }
+        Write-Host 'Installing the dvisvgm vector converter package...' -ForegroundColor Cyan
+        & $Miktex.Source packages install dvisvgm
+        if ($LASTEXITCODE -ne 0) {
+            throw 'MiKTeX package installation failed for dvisvgm. Run: miktex packages info dvisvgm'
         }
     }
 
@@ -89,11 +96,28 @@ try {
     Require-Command 'latex' 'LaTeX equations' | Out-Null
     Require-Command 'dvisvgm' 'vector LaTeX output for Manim' | Out-Null
 
-    # Use the repository's exact uv.lock when uv is available; otherwise resolve the project extras into the active interpreter.
+    # Reconcile uv.lock against pyproject.toml before a locked sync.
+    # The V3 dev extra includes Matplotlib and Pillow; the previous lock did not.
     $Uv = Get-Command uv -ErrorAction SilentlyContinue
     if ($Uv) {
-        & $Uv.Source sync --locked --active --extra dev --extra cinema
-        if ($LASTEXITCODE -ne 0) { throw 'uv sync --locked --active --extra dev --extra cinema failed.' }
+        Write-Host 'Checking uv.lock against pyproject.toml...' -ForegroundColor Cyan
+        & $Uv.Source lock --check
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning 'uv.lock is stale. Regenerating it while preserving existing locked versions where possible.'
+            & $Uv.Source lock
+            if ($LASTEXITCODE -ne 0) { throw 'uv lock could not reconcile uv.lock with pyproject.toml.' }
+            & $Uv.Source lock --check
+            if ($LASTEXITCODE -ne 0) { throw 'uv.lock still does not match pyproject.toml after regeneration.' }
+            Write-Warning 'uv.lock has been updated locally. Review and commit this lockfile change after the render environment passes.'
+        }
+        Write-Host 'Synchronizing existing .venv from the reconciled lockfile...' -ForegroundColor Cyan
+        & $Uv.Source sync --locked --active --inexact --extra dev --extra cinema
+        if ($LASTEXITCODE -ne 0) { throw 'uv sync --locked --active --inexact --extra dev --extra cinema failed.' }
+        $LockChanges = & git status --short -- uv.lock
+        if ($LockChanges) {
+            Write-Host 'uv.lock was updated locally:' -ForegroundColor Yellow
+            Write-Host $LockChanges
+        }
     } else {
         & $Python -m pip install -e '.[dev,cinema]' --upgrade
         if ($LASTEXITCODE -ne 0) { throw 'pip could not install project extras [dev,cinema].' }

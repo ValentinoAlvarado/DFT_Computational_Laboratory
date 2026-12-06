@@ -101,3 +101,21 @@ def test_installer_python_version_query_is_powershell5_safe() -> None:
         "+ chr(46) + str(sys.version_info[1]))'"
     ) in installer
     assert 'print(f"{sys.version_info.major}' not in installer
+
+
+def test_installer_uses_current_miktex_package_cli() -> None:
+    installer_path = ROOT / "scripts" / "cinema" / "install_v3_render_environment.ps1"
+    installer = installer_path.read_text(encoding="utf-8")
+    assert "packages update-package-database" in installer
+    assert "packages install dvisvgm" in installer
+    assert "mpm" not in installer
+    assert "--install=dvisvgm" not in installer
+
+
+def test_installer_reconciles_stale_uv_lock_without_removing_extras() -> None:
+    installer_path = ROOT / "scripts" / "cinema" / "install_v3_render_environment.ps1"
+    installer = installer_path.read_text(encoding="utf-8")
+    assert "lock --check" in installer
+    assert "$Uv.Source lock" in installer
+    assert "sync --locked --active --inexact --extra dev --extra cinema" in installer
+    assert "Review and commit this lockfile change" in installer
