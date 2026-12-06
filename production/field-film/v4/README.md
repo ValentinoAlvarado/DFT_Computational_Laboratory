@@ -1,5 +1,16 @@
 # DFT-STUDIO — Field Film Production V4 / Engine V5
 
+
+## V5 engine — flexible multi-view and performance layer
+
+A shot is now a SceneGraph, not a fixed left-text/right-image template. Viewport strategies include responsive grids, asymmetric mosaics, hero-with-insets and freeform layouts. LayoutTransition interpolates the composition and z-order continuously. Nodes include line plots, bar charts, heatmaps, raster references, polylines and text; every viewport may have an independent camera.
+
+Expensive numerical arrays use content-addressed NPZ caching keyed by canonical parameters and source-array fingerprints. ChunkedRenderFarm supervises bounded independent processes, validates outputs and resumes valid chunks. No numeric speedup is claimed until the benchmark is run on the same workstation and quality settings.
+
+See [V2 master prompt](../../../prompt/MASTER_PROMPT_DFT_STUDIO_FULL_FILM.md), [scene composition/render farm guide](../../../docs/film/SCENE_COMPOSITION_AND_RENDER_FARM.md) and [four-view example](../../../examples/cinema/multiview_fourier_dashboard.py).
+
+
+
 ## Completed visual workprints
 
 - Act I / Shot 1.1 — Fourier heat bar: 35 s, 840 frames.
