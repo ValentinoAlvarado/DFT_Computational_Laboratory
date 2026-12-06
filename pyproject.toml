@@ -42,6 +42,10 @@ known-first-party = ["dft_studio", "production"]
 
 [tool.ruff.lint.per-file-ignores]
 "production/manim/film_support.py" = ["I001"]
+"production/cinematic_qa/cli.py" = ["I001"]
+"production/cinematic_qa/engine.py" = ["I001"]
+"production/cinematic_qa/providers/vbench_bridge.py" = ["I001"]
+"tests/production/test_cinematic_qa.py" = ["I001"]
 "production/field-film/v4/production/render_act_i_shot_1_2.py" = ["E402"]
 "production/field-film/v4/DFT_STUDIO_REBOOT_V3/production/render_field_cinema_v3.py" = ["E402"]
 
