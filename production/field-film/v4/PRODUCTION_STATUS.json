@@ -19,11 +19,12 @@
     "ConjugateFourierPair",
     "FiniteFourierSeries",
     "FiniteZTransform",
-    "DirichletSquareWave"
+    "DirichletSquareWave",
+    "GibbsNormComparison"
   ],
   "test_suite": "tests/cinema/",
-  "local_test_result": "43 passed (Python 3.13.5 / pytest 9.0.2); compileall PASS",
-  "github_actions_state": "previous CI runs failed but their log blobs were unavailable; do not describe GitHub CI as green until a fresh run is verified",
+  "local_test_result": "59 passed (Python 3.13.5 / pytest 9.0.2); compileall PASS",
+  "github_actions_state": "recent GitHub Actions runs failed; logs/artifacts unavailable via connector; do not claim CI is green",
   "shot_1_2_source_migration": "renderer source refactored to shared Fourier/audio/typography classes; rerender equivalence still pending",
   "shot_1_3": "complete visual workprint; 28 seconds, 672 frames, 1920x1080, 24fps, H.264/AAC; full decode PASS",
   "next_shot": "II/2.1 — Geometría en L2: producto interno y desigualdad de Bessel",
@@ -73,6 +74,21 @@
     "package_sha256": "966f8dd12f2e962a659269961fcd68c9a09c5f134a9a4ba52a861ef03b77cb33",
     "contact_sheet_sha256": "aa701c0bb664642b2b73d8f431edd1a96346cf733de8ef90eba11a91847887ae",
     "audio_measured_dominant_peak_20_500_hz": 38,
-    "key_result": "L2 norm tends to zero by Parseval; liminf of essential-supremum error is bounded below by A; S_N'(0)=2A(M+1)/pi grows linearly with cutoff."
+    "key_result": "L2 norm tends to zero by Parseval; liminf of essential-supremum error is bounded below by A; S_N'(0)=2A(M+1)/pi grows linearly with cutoff.",
+    "audio": {
+      "source": "DFT_STUDIO_ACT_I_SHOT_1_4B_SCORE.wav",
+      "measured_dominant_peak_20_500_hz": 38,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "rms": 0.2881312772540339,
+      "peak": 0.51763916015625
+    },
+    "qa": {
+      "focused_tests": "59 passed",
+      "compileall": "PASS",
+      "full_ffmpeg_decode": "PASS",
+      "contact_sheet_review": "PASS",
+      "delivery_package_integrity": "PASS"
+    }
   }
 }
