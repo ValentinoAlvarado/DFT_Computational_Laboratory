@@ -1,0 +1,59 @@
+{
+  "project": "DFT-STUDIO — El espectro y el plano complejo",
+  "production_version": "V4",
+  "act": "I",
+  "shot_id": "1.2",
+  "title": "Serie trigonométrica real y forma compleja exponencial",
+  "source": {
+    "document": "DFT-STUDIO_Guion_Definitivo_v3.pdf",
+    "page": 5,
+    "classification": "DEMOSTRACIÓN"
+  },
+  "mathematical_model": {
+    "real_series": "a_n cos(n omega_0 t) + b_n sin(n omega_0 t)",
+    "complex_coefficients": "c_n = (a_n - i b_n)/2; c_-n = conjugate(c_n)",
+    "complex_pair": "c_n exp(i n omega_0 t) + c_-n exp(-i n omega_0 t)",
+    "real_projection": "2 Re(c_n exp(i n omega_0 t))",
+    "imaginary_cancellation": "Im(c_n exp(i n omega_0 t) + c_-n exp(-i n omega_0 t)) = 0",
+    "illustrative_reconstruction": "S_N(theta) = (4/pi) sum_{m=0}^{M} sin((2m+1)theta)/(2m+1)",
+    "scope_note": "The square-wave reconstruction is illustrative. Dirichlet convergence and Gibbs are reserved for shots 1.3 and 1.4."
+  },
+  "visualization": {
+    "domain": "complex plane C",
+    "frequency_polarity": {
+      "positive": "cyan; counterclockwise",
+      "negative": "amber; clockwise"
+    },
+    "geometry": "conjugate phasors, vector sum and real-axis projection",
+    "camera": "single continuous composition; no split-screen",
+    "typography": "STIX/TeX in a dedicated left gutter, clear of active geometry",
+    "background": "pure black"
+  },
+  "audio": {
+    "source_track": "DFT_STUDIO_ACT_I_SHOT_1_2_SCORE.wav",
+    "source_format": "48 kHz stereo PCM",
+    "encoded_format": "AAC stereo, 48 kHz",
+    "continuity_motif": "shared low-frequency tonal signature with shot 1.1",
+    "measured_dominant_spectral_peak_hz": 44.0,
+    "harmonic_relation": "upper partials enter with the conjugate Fourier pairs",
+    "voiceover": "not recorded; original procedural score only"
+  },
+  "deliverable": {
+    "file": "DFT_STUDIO_ACT_I_SHOT_1_2_COMPLEX_FOURIER_1080p24.mp4",
+    "duration_seconds": 30.0,
+    "frames": 720,
+    "resolution": [1920, 1080],
+    "fps": "24/1",
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2
+  },
+  "qa": {
+    "full_decode": "PASS",
+    "expected_frame_count": 720,
+    "contact_sheet": "ACT_I_SHOT_1_2_CONTACT_SHEET.jpg",
+    "probe": "SHOT_1_2_FINAL_PROBE.json"
+  },
+  "status": "complete_visual_workprint"
+}
