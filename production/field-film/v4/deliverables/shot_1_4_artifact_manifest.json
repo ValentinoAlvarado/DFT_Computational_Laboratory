@@ -1,0 +1,40 @@
+{
+  "production": "DFT-STUDIO V5 / V4 visual workprints",
+  "shot": "Act I / 1.4",
+  "video": {
+    "filename": "DFT_STUDIO_ACT_I_SHOT_1_4_GIBBS_1080p24.mp4",
+    "duration_seconds": 30,
+    "frames": 720,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "codec": "H.264",
+    "sha256": "2217118949ef1818e0cf2928e412a35de8c5d311f615caed326e7d8d1a568bcd"
+  },
+  "audio": {
+    "filename": "DFT_STUDIO_ACT_I_SHOT_1_4_SCORE.wav",
+    "duration_seconds": 30,
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sha256": "1a634f9e740813d11c3493181091cfa7951ba00594dfe756c5871bdb5d8ab9c2",
+    "nominal_fundamental_hz": 41,
+    "fm_depth_hz": 3.2,
+    "fm_rate_hz": 0.05555555555555555,
+    "measured_dominant_peak_20_500_hz": 38
+  },
+  "contact_sheet": {
+    "filename": "ACT_I_SHOT_1_4_CONTACT_SHEET.jpg",
+    "sha256": "06c7247751e27a6057c1919ce22d3b51073ffe56c5c88f5153e95ea2d287ffbb"
+  },
+  "package": {
+    "filename": "DFT_STUDIO_ACT_I_SHOT_1_4_DELIVERY.zip",
+    "sha256": "3abecf3559834744e3c3c77f8365ba438e55a3740dee8126e89bef81b5478995",
+    "byte_size": 11994282,
+    "file_count": 47
+  },
+  "verification": {
+    "focused_tests": "53 passed",
+    "compileall": "PASS",
+    "full_decode": "PASS"
+  },
+  "repository_note": "Source code, tests, manifests, reports and hashes are committed to GitHub. MP4/ZIP are delivered as conversation artifacts; binary media are not claimed to be Git LFS objects."
+}
