@@ -17,8 +17,12 @@ from matplotlib.font_manager import FontProperties, findfont
 from matplotlib.mathtext import MathTextParser
 
 BASE = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(PROJECT_ROOT / "src"))
 ENGINE = BASE / 'DFT_STUDIO_REBOOT_V3' / 'production'
 sys.path.insert(0, str(ENGINE))
+from dft_studio.cinema.audio_signature import FrequencySignature, HarmonicPartial
+from dft_studio.mathematics.fourier import ConjugateFourierPair, FiniteFourierSeries
 from render_field_cinema_v3 import make_side_panel, compose_panel, W, H, FPS, PANEL_W, WHITE
 
 OUT = BASE / 'outputs'
@@ -120,8 +124,9 @@ def add_math_label(base: Image.Image, expression: str, position, size=25, color=
 
 
 def square_partial(theta: np.ndarray, max_odd: int) -> np.ndarray:
-    odds = np.arange(1, max_odd + 1, 2, dtype=np.float64)
-    return (4.0 / np.pi) * np.sum(np.sin(odds[:, None] * theta[None, :]) / odds[:, None], axis=0)
+    """Evaluate the odd-harmonic model through the shared Fourier domain layer."""
+    series = FiniteFourierSeries.square_wave_partial(max_odd)
+    return series.evaluate_real(theta)
 
 
 def make_score(path: Path):
@@ -130,10 +135,20 @@ def make_score(path: Path):
     t = np.arange(n, dtype=np.float64) / sr
     fade = np.minimum(1.0, t/1.4) * np.minimum(1.0, (DURATION-t)/1.8)
     # Persistent low-frequency signature shared with shot 1.1.
-    base_f = 41.0 + 3.2*np.sin(2*np.pi*t/18.0)
-    phase = 2*np.pi*np.cumsum(base_f)/sr
-    left = 0.024*np.sin(phase) + 0.009*np.sin(2*phase+0.45) + 0.004*np.sin(3*phase+0.9)
-    right = 0.024*np.sin(phase+0.035) + 0.009*np.sin(2*phase+0.48) + 0.004*np.sin(3*phase+0.94)
+    signature = FrequencySignature(
+        fundamental_hz=41.0,
+        modulation_depth_hz=3.2,
+        modulation_rate_hz=1.0 / 18.0,
+        partials=(
+            HarmonicPartial(1, 1.0, 0.0),
+            HarmonicPartial(2, 0.375, 0.45),
+            HarmonicPartial(3, 1.0 / 6.0, 0.90),
+        ),
+        stereo_phase_offset=0.035,
+        output_gain=0.024,
+    )
+    base_stereo = signature.render(0.0, DURATION, sr).astype(np.float64)
+    left, right = base_stereo[:, 0].copy(), base_stereo[:, 1].copy()
     for idx, t0 in enumerate((7.0, 11.0, 15.0, 19.0)):
         env = np.clip((t-t0)/0.8, 0, 1) * np.clip((t0+1.2-t)/0.8, 0, 1)
         freq = (82.0, 123.0, 205.0, 287.0)[idx]
@@ -203,14 +218,25 @@ def build_field_frame(t: float) -> np.ndarray:
             running = 0.0
             pair_components = []
             for n in harmonics:
-                r = 2.0/(math.pi*n)
-                angle = n*theta - math.pi/2.0
-                xp = ox + (r*math.cos(angle))*SCALE
-                yp = oy - (r*math.sin(angle))*SCALE
-                xm = ox + (r*math.cos(angle))*SCALE
-                ym = oy + (r*math.sin(angle))*SCALE
-                contribution = 2.0*r*math.cos(angle)
-                pair_components.append((n, (xp, yp), (xm, ym), contribution))
+                pair_model = ConjugateFourierPair.from_real_coefficients(
+                    harmonic=n,
+                    omega0_rad_s=1.0,
+                    cosine_coefficient=0.0,
+                    sine_coefficient=4.0 / (math.pi * n),
+                )
+                phasors = pair_model.evaluate(theta)
+                positive = complex(phasors.positive.item())
+                negative = complex(phasors.negative.item())
+                plus_tip = (
+                    ox + positive.real * SCALE,
+                    oy - positive.imag * SCALE,
+                )
+                minus_tip = (
+                    ox + negative.real * SCALE,
+                    oy - negative.imag * SCALE,
+                )
+                contribution = float(phasors.resultant.real)
+                pair_components.append((n, plus_tip, minus_tip, contribution))
                 running += contribution
             for n, plus_tip, minus_tip, contribution in pair_components:
                 age = smooth(min(1.0, (t-(10.5 + max(0,n-3)*0.72))/0.65)) if n > 1 else 1.0
