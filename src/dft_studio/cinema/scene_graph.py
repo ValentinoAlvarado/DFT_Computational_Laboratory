@@ -8,7 +8,7 @@ from typing import Protocol
 
 import numpy as np
 from numpy.typing import NDArray
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from dft_studio.cinema.interfaces import CameraRig, VisualizationLayer
 from dft_studio.cinema.layouts import LayoutStrategy, NormalizedRect, ViewportPlacement
@@ -308,13 +308,22 @@ class SceneGraph:
         )
         return cls(resolution, viewports, background, camera_rigs)
 
-    def render(self, frame: FrameContext) -> NDArray[np.uint8]:
+    def render(
+        self,
+        frame: FrameContext,
+        layout_positions: Mapping[str, NormalizedRect] | None = None,
+    ) -> NDArray[np.uint8]:
         width, height = self.resolution
         if frame.resolution != self.resolution:
             raise ValueError("FrameContext resolution does not match SceneGraph resolution.")
+        if layout_positions is not None:
+            expected = {item.viewport_id for item in self.viewports}
+            if set(layout_positions) != expected:
+                raise ValueError("Dynamic layout positions must cover every viewport exactly once.")
         canvas = Image.new("RGBA", (width, height), (*self.background, 255))
         for viewport in self.viewports:
-            x, y, panel_width, panel_height = viewport.rect.to_pixels(width, height)
+            rect = layout_positions[viewport.viewport_id] if layout_positions is not None else viewport.rect
+            x, y, panel_width, panel_height = rect.to_pixels(width, height)
             camera_state: Mapping[str, object] = frame.camera_state
             if viewport.camera_id is not None:
                 if viewport.camera_id not in self.camera_rigs:
@@ -336,3 +345,128 @@ class SceneGraph:
                 panel.putalpha(Image.fromarray(alpha, "L"))
             canvas.alpha_composite(panel, (x, y))
         return np.asarray(canvas.convert("RGB"), dtype=np.uint8)
+
+
+@dataclass(frozen=True, slots=True)
+class RasterImageNode:
+    """Fit a source raster into a viewport without modifying the source asset."""
+
+    node_id: str
+    pixels: NDArray[np.uint8]
+    fit: str = "contain"
+    background: RGBA = (0, 0, 0, 0)
+
+    def __post_init__(self) -> None:
+        pixels = np.asarray(self.pixels, dtype=np.uint8).copy()
+        if pixels.ndim != 3 or pixels.shape[2] not in (3, 4):
+            raise ValueError("Raster image must have RGB or RGBA shape.")
+        if self.fit not in {"contain", "cover", "stretch"}:
+            raise ValueError("fit must be contain, cover or stretch.")
+        pixels.setflags(write=False)
+        object.__setattr__(self, "pixels", pixels)
+
+    def render(self, context: ViewportContext) -> NDArray[np.uint8]:
+        width, height = context.size
+        mode = "RGB" if self.pixels.shape[2] == 3 else "RGBA"
+        source = Image.fromarray(self.pixels, mode)
+        if self.fit == "cover":
+            fitted = ImageOps.fit(source, (width, height), method=Image.Resampling.LANCZOS)
+        elif self.fit == "stretch":
+            fitted = source.resize((width, height), Image.Resampling.LANCZOS)
+        else:
+            fitted = ImageOps.contain(source, (width, height), method=Image.Resampling.LANCZOS)
+            background = Image.new("RGBA", (width, height), self.background)
+            background.alpha_composite(fitted.convert("RGBA"), (
+                (width - fitted.width) // 2, (height - fitted.height) // 2
+            ))
+            fitted = background
+        return np.asarray(fitted.convert("RGBA"), dtype=np.uint8)
+
+
+@dataclass(frozen=True, slots=True)
+class HeatmapNode:
+    """Fixed-scale diverging heatmap with a reusable three-anchor color map."""
+
+    node_id: str
+    values: NDArray[np.float64]
+    limits: tuple[float, float]
+    low_color: RGB = (49, 139, 203)
+    center_color: RGB = (20, 27, 36)
+    high_color: RGB = (243, 157, 72)
+    interpolation: int = Image.Resampling.BILINEAR
+
+    def __post_init__(self) -> None:
+        values = np.asarray(self.values, dtype=np.float64).copy()
+        if values.ndim != 2 or min(values.shape) < 2:
+            raise ValueError("Heatmap values must be a 2D array at least 2x2.")
+        if not np.all(np.isfinite(values)):
+            raise ValueError("Heatmap contains non-finite values.")
+        if self.limits[1] <= self.limits[0]:
+            raise ValueError("Heatmap limits must be strictly increasing.")
+        values.setflags(write=False)
+        object.__setattr__(self, "values", values)
+
+    def render(self, context: ViewportContext) -> NDArray[np.uint8]:
+        minimum, maximum = self.limits
+        midpoint = 0.5 * (minimum + maximum)
+        values = np.clip(self.values, minimum, maximum)
+        below = np.clip((values - minimum) / max(midpoint - minimum, 1e-12), 0.0, 1.0)
+        above = np.clip((values - midpoint) / max(maximum - midpoint, 1e-12), 0.0, 1.0)
+        low = np.asarray(self.low_color, dtype=np.float64)
+        center = np.asarray(self.center_color, dtype=np.float64)
+        high = np.asarray(self.high_color, dtype=np.float64)
+        lower_rgb = low + below[..., None] * (center - low)
+        upper_rgb = center + above[..., None] * (high - center)
+        rgb = np.where((values <= midpoint)[..., None], lower_rgb, upper_rgb)
+        pixels = np.rint(np.clip(rgb, 0, 255)).astype(np.uint8)
+        image = Image.fromarray(pixels, "RGB")
+        resized = image.resize(context.size, self.interpolation)
+        return np.asarray(resized, dtype=np.uint8)
+
+
+@dataclass(frozen=True, slots=True)
+class BarChartNode:
+    """Discrete coefficient/energy bars for spectra and mode-by-mode ledgers."""
+
+    node_id: str
+    values: NDArray[np.float64]
+    labels: tuple[str, ...] = ()
+    title: str = ""
+    color: RGB = (102, 206, 242)
+    y_max: float | None = None
+
+    def __post_init__(self) -> None:
+        values = np.asarray(self.values, dtype=np.float64).reshape(-1).copy()
+        if values.size < 1 or not np.all(np.isfinite(values)):
+            raise ValueError("Bar chart requires finite values.")
+        if self.labels and len(self.labels) != values.size:
+            raise ValueError("Bar labels must match the values.")
+        if self.y_max is not None and self.y_max <= 0:
+            raise ValueError("y_max must be positive.")
+        values.setflags(write=False)
+        object.__setattr__(self, "values", values)
+
+    def render(self, context: ViewportContext) -> NDArray[np.uint8]:
+        width, height = context.size
+        image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(image)
+        font = ImageFont.load_default()
+        left, top, right, bottom = 30, 34, width - 12, height - 30
+        maximum = self.y_max or max(float(np.max(self.values)), 1e-12)
+        count = self.values.size
+        slot = (right - left) / count
+        bar_width = max(1, int(slot * 0.68))
+        draw.line((left, bottom, right, bottom), fill=(145, 169, 189, 210), width=1)
+        if self.title:
+            draw.text((left, 8), self.title, font=font, fill=(225, 235, 244, 245))
+        for index, value in enumerate(self.values):
+            x_center = left + (index + 0.5) * slot
+            bar_height = np.clip(value / maximum, 0.0, 1.0) * (bottom - top)
+            x0 = round(x_center - bar_width / 2)
+            x1 = round(x_center + bar_width / 2)
+            y0 = round(bottom - bar_height)
+            draw.rectangle((x0, y0, x1, bottom), fill=(*self.color, 235))
+            if self.labels and (count <= 12 or index % max(1, count // 8) == 0):
+                draw.text((x0, bottom + 5), self.labels[index], font=font,
+                          fill=(153, 177, 196, 220))
+        return np.asarray(image, dtype=np.uint8)
