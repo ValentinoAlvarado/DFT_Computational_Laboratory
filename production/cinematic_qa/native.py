@@ -128,7 +128,11 @@ def analyze_motion(
                     continue
                 height, width = frame.shape[:2]
                 target_height = max(1, round(height * resize_width / max(width, 1)))
-                frame = cv2.resize(frame, (resize_width, target_height), interpolation=cv2.INTER_AREA)
+                frame = cv2.resize(
+                    frame,
+                    (resize_width, target_height),
+                    interpolation=cv2.INTER_AREA,
+                )
                 gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
                 sampled += 1
 
@@ -188,8 +192,13 @@ def analyze_motion(
     finally:
         capture.release()
 
+    status = (
+        "PASS"
+        if results and all(row["sampled_frames"] >= 2 for row in results)
+        else "FAIL"
+    )
     return {
-        "status": "PASS" if results and all(row["sampled_frames"] >= 2 for row in results) else "FAIL",
+        "status": status,
         "method": "OpenCV Farneback dense optical flow on downscaled grayscale samples",
         "sampling_interval_seconds": interval_seconds,
         "resize_width": resize_width,

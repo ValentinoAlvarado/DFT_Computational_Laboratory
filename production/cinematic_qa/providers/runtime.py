@@ -83,7 +83,10 @@ def run_vbench(
             "device": provider.get("device", "auto"),
             "results_path": str(result_path),
             "results": data,
-            "interpretation": "Advisory: VBench custom_input supports only its documented custom dimensions; scores are not a cinematic certification.",
+            "interpretation": (
+                "Advisory: VBench custom_input supports only its documented custom "
+                "dimensions; scores are not a cinematic certification."
+            ),
             "log": str(log_path),
         }
     except subprocess.TimeoutExpired:
@@ -102,7 +105,11 @@ def run_vbench(
 
 def parse_dover_fused_score(text: str) -> float | None:
     patterns = (
-        r"Normalized fused overall (?:quality )?score(?:\s*\(scale in \[0,1\]\))?\s*:\s*(0(?:\.\d+)?|1(?:\.0+)?)(?=$|\s|[,;\)])",
+        (
+            r"Normalized fused overall (?:quality )?score"
+            r"(?:\s*\(scale in \[0,1\]\))?\s*:\s*"
+            r"(0(?:\.\d+)?|1(?:\.0+)?)(?=$|\s|[,;\)])"
+        ),
         r"fused overall[^0-9]*([0-9]+(?:\.[0-9]+)?)",
     )
     for pattern in patterns:
@@ -176,7 +183,10 @@ def run_dover(
             "fused_quality_score_0_to_1": score,
             "device": provider.get("device", "cuda"),
             "log": str(log_path),
-            "interpretation": "Advisory UGC-VQA estimate; not calibrated as a film-school or scientific-animation grade.",
+            "interpretation": (
+                "Advisory UGC-VQA estimate; not calibrated as a film-school "
+                "or scientific-animation grade."
+            ),
         }
     except subprocess.TimeoutExpired:
         return {
@@ -239,9 +249,20 @@ def run_vmaf(
         "-f", "null", "-",
     ]
     try:
-        result = subprocess.run(command, capture_output=True, text=True, check=False, timeout=timeout_seconds)
+        result = subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=timeout_seconds,
+        )
     except subprocess.TimeoutExpired:
-        return {"provider": "VMAF", "status": "FAILED", "required": required, "error": f"Timed out after {timeout_seconds} seconds."}
+        return {
+            "provider": "VMAF",
+            "status": "FAILED",
+            "required": required,
+            "error": f"Timed out after {timeout_seconds} seconds.",
+        }
     if result.returncode or not log_path.is_file():
         return {
             "provider": "VMAF", "status": "FAILED", "required": required,
@@ -255,5 +276,8 @@ def run_vmaf(
     return {
         "provider": "VMAF", "status": "PASS", "required": required,
         "mean_vmaf": float(score), "results_path": str(log_path),
-        "interpretation": "Reference-based perceptual fidelity only; not an aesthetic or cinematographic score.",
+        "interpretation": (
+            "Reference-based perceptual fidelity only; not an aesthetic "
+            "or cinematographic score."
+        ),
     }

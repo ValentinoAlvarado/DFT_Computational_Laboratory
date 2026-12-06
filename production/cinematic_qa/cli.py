@@ -62,7 +62,7 @@ def command_prepare_review(args: argparse.Namespace) -> int:
         samples_per_shot=args.samples_per_shot,
     )
     print(f"Review packet: {packet}")
-    print(f"Edit the scores/evidence in that JSON, then run validate-review.")
+    print("Edit the scores/evidence in that JSON, then run validate-review.")
     return 0
 
 
@@ -83,7 +83,11 @@ def command_validate_review(args: argparse.Namespace) -> int:
 def command_doctor(args: argparse.Namespace) -> int:
     checks: dict[str, Any] = {}
     for command in ("ffmpeg", "ffprobe"):
-        checks[command] = {"available": shutil.which(command) is not None, "path": shutil.which(command)}
+        command_path = shutil.which(command)
+        checks[command] = {
+            "available": command_path is not None,
+            "path": command_path,
+        }
     checks["opencv"] = {"available": importlib.util.find_spec("cv2") is not None}
     checks["vbench"] = {"available": importlib.util.find_spec("vbench") is not None}
     checks["torch"] = {"available": importlib.util.find_spec("torch") is not None}
@@ -108,14 +112,20 @@ def build_parser() -> argparse.ArgumentParser:
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    evaluate = subparsers.add_parser("evaluate", help="Run native QA and configured model providers.")
+    evaluate = subparsers.add_parser(
+        "evaluate",
+        help="Run native QA and configured model providers.",
+    )
     _add_video_arguments(evaluate)
     evaluate.add_argument("--review", type=Path, help="Completed CineTech review JSON.")
     evaluate.add_argument("--reference-video", type=Path, help="Reference video for optional VMAF.")
     evaluate.add_argument("--output-dir", type=Path)
     evaluate.set_defaults(func=command_evaluate)
 
-    review = subparsers.add_parser("prepare-review", help="Extract frames and build a seven-dimension review packet.")
+    review = subparsers.add_parser(
+        "prepare-review",
+        help="Extract frames and build a seven-dimension review packet.",
+    )
     _add_video_arguments(review)
     review.add_argument(
         "--output-dir",
@@ -125,7 +135,10 @@ def build_parser() -> argparse.ArgumentParser:
     review.add_argument("--samples-per-shot", type=int, default=3)
     review.set_defaults(func=command_prepare_review)
 
-    validate = subparsers.add_parser("validate-review", help="Validate the completed per-shot review contract.")
+    validate = subparsers.add_parser(
+        "validate-review",
+        help="Validate the completed per-shot review contract.",
+    )
     validate.add_argument("--review", required=True, type=Path)
     validate.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
     validate.add_argument("--timing-mode", choices=("master", "preview"), default="master")

@@ -121,7 +121,10 @@ def test_cinetech_review_requires_evidence_and_timecodes_for_all_dimensions() ->
                     dimension: {
                         "score_1_to_5": 4,
                         "confidence_1_to_5": 4,
-                        "evidence": "The two rotating vectors remain clearly separated in the sampled frames.",
+                        "evidence": (
+                            "The two rotating vectors remain clearly separated "
+                            "in the sampled frames."
+                        ),
                         "timestamp_seconds": 7.0,
                     }
                     for dimension in DIMENSIONS

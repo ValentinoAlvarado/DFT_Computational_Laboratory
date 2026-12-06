@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -156,7 +156,11 @@ def evaluate_video(
             )
     except (QAExecutionError, OSError, ValueError) as exc:
         findings.append(
-            {"severity": "ERROR", "code": "NATIVE_QA_EXECUTION_FAILED", "evidence": {"error": str(exc)}}
+            {
+                "severity": "ERROR",
+                "code": "NATIVE_QA_EXECUTION_FAILED",
+                "evidence": {"error": str(exc)},
+            }
         )
 
     provider_timeout = int(profile.get("provider_timeout_seconds", 7200))
@@ -230,7 +234,7 @@ def evaluate_video(
     warnings = [item for item in findings if item["severity"] == "WARNING"]
     report: dict[str, Any] = {
         "schema": "dft-studio-cinematic-qa-report-v1",
-        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "created_at_utc": datetime.now(UTC).isoformat(),
         "project": "DFT-STUDIO V3",
         "timing_mode": timing_mode,
         "act_filter": act,
@@ -258,7 +262,8 @@ def evaluate_video(
             "aggregate_cinematic_score": None,
             "reason": (
                 "Incompatible model scores are not collapsed into a fake universal score. "
-                "Technical integrity, motion, perceptual predictors and expert review remain separate."
+                "Technical integrity, motion, perceptual predictors and expert "
+                "review remain separate."
             ),
         },
     }

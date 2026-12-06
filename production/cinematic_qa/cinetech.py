@@ -21,13 +21,25 @@ DIMENSIONS = (
 )
 
 DIMENSION_GUIDANCE = {
-    "shot_scale": "Does the scale of the subject support the mathematical idea and change of detail?",
+    "shot_scale": (
+        "Does the scale of the subject support the mathematical idea "
+        "and change of detail?"
+    ),
     "shot_angle": "Is the viewing angle deliberate and mathematically legible?",
-    "composition": "Is visual hierarchy clear? Are geometry and equations separated, balanced and unobstructed?",
-    "camera_movement": "Is camera movement motivated, smooth and synchronized with the mathematical event?",
+    "composition": (
+        "Is visual hierarchy clear? Are geometry and equations separated, "
+        "balanced and unobstructed?"
+    ),
+    "camera_movement": (
+        "Is camera movement motivated, smooth and synchronized with "
+        "the mathematical event?"
+    ),
     "lighting": "Does contrast guide attention without crushing fine vector/LaTeX details?",
     "color": "Are colors semantically consistent and restrained rather than decorative?",
-    "focal_length": "Does framing preserve geometric relationships without distracting distortion or excessive zoom?",
+    "focal_length": (
+        "Does framing preserve geometric relationships without distracting "
+        "distortion or excessive zoom?"
+    ),
 }
 
 
@@ -48,7 +60,9 @@ def prepare_review_packet(
         for sample_index in range(samples_per_shot):
             fraction = (sample_index + 1) / (samples_per_shot + 1)
             timestamp = start + duration * fraction
-            image = output_dir / "frames" / f"shot_{segment['shot_id'].replace('.', '_')}_{sample_index + 1}.jpg"
+            shot_token = segment["shot_id"].replace(".", "_")
+            image_name = f"shot_{shot_token}_{sample_index + 1}.jpg"
+            image = output_dir / "frames" / image_name
             image.parent.mkdir(parents=True, exist_ok=True)
             result = subprocess.run(
                 [
@@ -95,7 +109,10 @@ def prepare_review_packet(
         )
     packet = {
         "schema": "dft-studio-cinetech-review-v1",
-        "reference": "CineTechBench seven-dimension taxonomy; project review packet, not the official benchmark result",
+        "reference": (
+            "CineTechBench seven-dimension taxonomy; project review packet, "
+            "not the official benchmark result"
+        ),
         "video": str(video.resolve()),
         "sampling": {"frames_per_shot": samples_per_shot},
         "scoring": {
@@ -155,7 +172,6 @@ def validate_review(data: dict[str, Any], expected_shot_ids: set[str]) -> dict[s
     missing = sorted(expected_shot_ids - set(actual_ids))
     extra = sorted(set(actual_ids) - expected_shot_ids)
     scored = 0
-    evidence_count = 0
     score_values: list[int] = []
     problems: list[str] = []
 
@@ -183,7 +199,9 @@ def validate_review(data: dict[str, Any], expected_shot_ids: set[str]) -> dict[s
                 problems.append(f"{shot_id}/{dimension}: confidence_1_to_5 must be an integer 1..5")
                 continue
             if not isinstance(evidence, str) or len(evidence.strip()) < 8:
-                problems.append(f"{shot_id}/{dimension}: evidence must contain at least 8 characters")
+                problems.append(
+                    f"{shot_id}/{dimension}: evidence must contain at least 8 characters"
+                )
                 continue
             if not isinstance(timestamp, (int, float)):
                 problems.append(f"{shot_id}/{dimension}: timestamp_seconds is required")
@@ -193,12 +211,20 @@ def validate_review(data: dict[str, Any], expected_shot_ids: set[str]) -> dict[s
                 problems.append(f"{shot_id}/{dimension}: evidence timestamp is outside this shot")
                 continue
             scored += 1
-            evidence_count += 1
-            score_values.append(score)
+             score_values.append(score)
 
     expected_dimensions = len(expected_shot_ids) * len(DIMENSIONS)
+    is_complete = (
+        not missing
+        and not extra
+        and not problems
+        and scored == expected_dimensions
+    )
+    mean_score = (
+        round(sum(score_values) / len(score_values), 3) if score_values else None
+    )
     return {
-        "status": "PASS" if not missing and not extra and not problems and scored == expected_dimensions else "INCOMPLETE",
+        "status": "PASS" if is_complete else "INCOMPLETE",
         "expected_shots": len(expected_shot_ids),
         "reviewed_shots": len(actual_ids) - len(missing),
         "missing_shot_ids": missing,
@@ -206,6 +232,6 @@ def validate_review(data: dict[str, Any], expected_shot_ids: set[str]) -> dict[s
         "scored_dimensions": scored,
         "expected_dimensions": expected_dimensions,
         "completion_ratio": round(scored / expected_dimensions, 4) if expected_dimensions else 1.0,
-        "mean_score_1_to_5": round(sum(score_values) / len(score_values), 3) if score_values else None,
+        "mean_score_1_to_5": mean_score,
         "problems": problems,
     }

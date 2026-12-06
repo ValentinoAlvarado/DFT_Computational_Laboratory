@@ -62,7 +62,14 @@ def main() -> int:
     if not output.is_file():
         raise RuntimeError(f"VBench completed without writing its expected result: {output}")
     data = json.loads(output.read_text(encoding="utf-8"))
-    print(json.dumps({"status": "PASS", "device": device, "dimensions": args.dimensions, "results_path": str(output), "results": data}, ensure_ascii=False))
+    payload = {
+        "status": "PASS",
+        "device": device,
+        "dimensions": args.dimensions,
+        "results_path": str(output),
+        "results": data,
+    }
+    print(json.dumps(payload, ensure_ascii=False))
     return 0
 
 
