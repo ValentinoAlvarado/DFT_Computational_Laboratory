@@ -48,6 +48,7 @@ class RenderJob:
     expected_width: int | None = None
     expected_height: int | None = None
     fps: int | None = None
+    working_directory: Path | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,7 +120,7 @@ class ChunkedRenderFarm:
         started = time.perf_counter()
         completed = subprocess.run(
             job.command,
-            cwd=job.output_path.parent,
+            cwd=job.working_directory or job.output_path.parent,
             capture_output=True,
             text=True,
             check=False,
@@ -195,6 +196,7 @@ def jobs_for_chunk_script(
     expected_width: int | None = None,
     expected_height: int | None = None,
     fps: int | None = None,
+    working_directory: str | Path | None = None,
 ) -> tuple[RenderJob, ...]:
     """Create subprocess jobs for scripts exposing a zero-based chunk-index flag."""
 
@@ -204,5 +206,6 @@ def jobs_for_chunk_script(
     for chunk in plan.chunks:
         output = output_root / output_pattern.format(index=chunk.index, start=chunk.start_frame, end=chunk.end_frame)
         command = (python_executable, str(script_path), chunk_flag, str(chunk.index), *extra_args)
-        jobs.append(RenderJob(chunk, command, output, expected_width, expected_height, fps))
+        cwd = Path(working_directory).resolve() if working_directory is not None else script_path.parent
+        jobs.append(RenderJob(chunk, command, output, expected_width, expected_height, fps, cwd))
     return tuple(jobs)
