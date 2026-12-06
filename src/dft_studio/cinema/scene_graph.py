@@ -313,7 +313,7 @@ class SceneGraph:
     def render(
         self,
         frame: FrameContext,
-        layout_positions: Mapping[str, NormalizedRect] | None = None,
+        layout_positions: Sequence[ViewportPlacement] | None = None,
     ) -> NDArray[np.uint8]:
         width, height = self.resolution
         if frame.resolution != self.resolution:
