@@ -74,5 +74,6 @@ def escape_tex_text(value: str) -> str:
         "Ω": r"\ensuremath{\Omega}",
         "Σ": r"\ensuremath{\Sigma}",
         "∂": r"\ensuremath{\partial}",
+        "Ł": r"\L{}",
     }
     return "".join(math_symbols.get(char, replacements.get(char, char)) for char in value)

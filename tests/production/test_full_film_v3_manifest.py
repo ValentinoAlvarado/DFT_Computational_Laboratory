@@ -135,7 +135,7 @@ def test_tex_prose_sanitizer_removes_pdf_control_glyphs_from_all_shot_labels() -
     assert escaped_first == "LAGUNA --- MARCO CLÁSICO"
 
     luczak_title = next(shot["title"] for shot in catalog["shots"] if shot["shot_id"] == "9.5")
-    assert "Łuczak" in escape_tex_text(luczak_title)
+    assert r"\L{}uczak" in escape_tex_text(luczak_title)
 
     for shot in catalog["shots"]:
         labels = [shot.get("title", ""), *shot.get("evidence_tags", [])]
