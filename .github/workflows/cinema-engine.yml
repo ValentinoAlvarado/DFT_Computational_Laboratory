@@ -14,6 +14,7 @@ on:
   pull_request:
     paths:
       - "src/dft_studio/cinema/**"
+      - "src/dft_studio/mathematics/**"
       - "tests/cinema/**"
       - ".github/workflows/cinema-engine.yml"
       - "pyproject.toml"
