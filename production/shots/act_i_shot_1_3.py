@@ -272,8 +272,10 @@ class DirichletPointwiseConvergenceShot(BaseShot):
                 CameraKeyframe(0.0, (3.15, -4.8, 2.8), (0.0, 0.88, 0.0), 36.0),
                 CameraKeyframe(7.0, (2.65, -4.2, 2.35), (0.0, 0.84, 0.0), 34.0),
                 CameraKeyframe(17.0, (1.75, -3.75, 1.85), (0.0, 0.82, 0.0), 32.0),
-                CameraKeyframe(24.0, (0.55, -2.2, 0.95), (0.0, 0.18, 0.0), 29.0),
-                CameraKeyframe(28.0, (0.10, -1.50, 0.40), (0.0, 0.03, 0.0), 26.0),
+                # Pull back after the convergence close-up; keep the complete field
+                # inside the active viewport at the final frame.
+                CameraKeyframe(24.0, (1.80, -4.40, 2.20), (0.0, 0.78, 0.0), 35.0),
+                CameraKeyframe(28.0, (2.40, -5.30, 3.00), (0.0, 0.85, 0.0), 37.0),
             )
         )
         self.layer = DirichletSurfaceLayer(self.model)
