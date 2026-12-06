@@ -15,6 +15,36 @@ from dft_studio.cinema.field_geometry import (
     ProjectedCoordinates,
 )
 from dft_studio.cinema.layout import CollisionEngine, LayoutCollisionError, Placement
+from dft_studio.cinema.layouts import (
+    FreeformLayout,
+    GridLayout,
+    HeroWithInsetsLayout,
+    LayoutError,
+    MosaicLayout,
+    NormalizedRect,
+    ViewportPlacement,
+)
+from dft_studio.cinema.scene_graph import (
+    LegacyLayerNode,
+    PlotNode,
+    PlotSeries,
+    PolylineNode,
+    SceneGraph,
+    TextNode,
+    ViewportContext,
+    ViewportSpec,
+)
+from dft_studio.cinema.artifact_cache import ArrayArtifactCache, CacheStats
+from dft_studio.cinema.renderfarm import (
+    ChunkPlan,
+    ChunkedRenderFarm,
+    FrameChunk,
+    RenderFarmError,
+    RenderJob,
+    RenderJobResult,
+    ffprobe_frame_validator,
+    jobs_for_chunk_script,
+)
 from dft_studio.cinema.models import FrameContext, Rect, ShotSpec, TimeRange
 from dft_studio.cinema.rendering import CompositionalShotRenderer, FrameRenderError
 from dft_studio.cinema.timeline import (
@@ -32,6 +62,29 @@ from dft_studio.cinema.typography import (
 )
 
 __all__ = [
+    "ArrayArtifactCache",
+    "CacheStats",
+    "ChunkPlan",
+    "ChunkedRenderFarm",
+    "FrameChunk",
+    "FreeformLayout",
+    "GridLayout",
+    "HeroWithInsetsLayout",
+    "LayoutError",
+    "LegacyLayerNode",
+    "MosaicLayout",
+    "NormalizedRect",
+    "PlotNode",
+    "PlotSeries",
+    "PolylineNode",
+    "RenderFarmError",
+    "RenderJob",
+    "RenderJobResult",
+    "SceneGraph",
+    "TextNode",
+    "ViewportContext",
+    "ViewportPlacement",
+    "ViewportSpec",
     "BaseShot",
     "BaseTransition",
     "CameraKeyframe",
@@ -47,6 +100,8 @@ __all__ = [
     "FrameCompositor",
     "FrameContext",
     "FrameRenderError",
+    "ffprobe_frame_validator",
+    "jobs_for_chunk_script",
     "FrequencySignature",
     "HarmonicPartial",
     "KeyframedCameraRig",
