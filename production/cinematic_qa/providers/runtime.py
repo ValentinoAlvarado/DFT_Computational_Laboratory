@@ -197,17 +197,25 @@ def run_vmaf(
     reference_video: Path | None,
     output_dir: Path,
     *,
+    enabled: bool = False,
     required: bool = False,
+    timeout_seconds: int = 7200,
 ) -> dict[str, Any]:
-    """Run reference-based VMAF only when a genuine reference video is supplied."""
+    """Run reference-based VMAF only when enabled and given a genuine reference."""
     import shutil
-    executable = shutil.which("ffmpeg")
+    if not enabled:
+        return _skip(
+            "VMAF",
+            "Not enabled in the selected QA profile.",
+            required=required,
+        )
     if reference_video is None:
         return _skip(
             "VMAF",
             "No reference video was supplied; VMAF is not a no-reference metric.",
             required=required,
         )
+    executable = shutil.which("ffmpeg")
     if not executable:
         return {
             "provider": "VMAF", "status": "FAILED", "required": required,
@@ -230,7 +238,10 @@ def run_vmaf(
         "-lavfi", f"[0:v][1:v]libvmaf=log_fmt=json:log_path={log_path.as_posix()}",
         "-f", "null", "-",
     ]
-    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, check=False, timeout=timeout_seconds)
+    except subprocess.TimeoutExpired:
+        return {"provider": "VMAF", "status": "FAILED", "required": required, "error": f"Timed out after {timeout_seconds} seconds."}
     if result.returncode or not log_path.is_file():
         return {
             "provider": "VMAF", "status": "FAILED", "required": required,

@@ -6,7 +6,7 @@ from pathlib import Path
 from production.cinematic_qa.cinetech import DIMENSIONS, validate_review
 from production.cinematic_qa.engine import load_profile
 from production.cinematic_qa.native import evaluate_native_gate
-from production.cinematic_qa.providers import parse_dover_fused_score
+from production.cinematic_qa.providers import parse_dover_fused_score, run_vmaf
 from production.cinematic_qa.segments import build_segments
 
 
@@ -196,3 +196,30 @@ def test_vbench_custom_input_profile_uses_only_supported_dimensions() -> None:
         "dynamic_degree", "aesthetic_quality", "imaging_quality",
     }
     assert set(profile["providers"]["vbench"]["dimensions"]) <= allowed
+
+def test_vmaf_is_skipped_without_reference_and_preserves_required_flag(tmp_path: Path) -> None:
+    video = tmp_path / "render.mp4"
+    video.write_bytes(b"not inspected because VMAF is disabled")
+    skipped = run_vmaf(
+        video,
+        None,
+        tmp_path / "vmaf",
+        enabled=False,
+        required=True,
+    )
+    assert skipped["status"] == "SKIPPED"
+    assert skipped["required"] is True
+
+
+def test_vmaf_is_not_run_without_reference_even_when_enabled(tmp_path: Path) -> None:
+    video = tmp_path / "render.mp4"
+    video.write_bytes(b"not inspected because there is no reference")
+    skipped = run_vmaf(
+        video,
+        None,
+        tmp_path / "vmaf",
+        enabled=True,
+        required=False,
+    )
+    assert skipped["status"] == "SKIPPED"
+    assert "no reference" in skipped["reason"].lower()

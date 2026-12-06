@@ -174,7 +174,9 @@ def evaluate_video(
         "vmaf": run_vmaf(
             video, reference_video,
             provider_output / "vmaf",
+            enabled=bool(provider_config.get("vmaf", {}).get("enabled", False)),
             required=bool(provider_config.get("vmaf", {}).get("required", False)),
+            timeout_seconds=provider_timeout,
         ),
     }
     for name, result in providers.items():
