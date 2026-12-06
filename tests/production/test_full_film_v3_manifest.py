@@ -4,6 +4,8 @@ import ast
 import json
 from pathlib import Path
 
+from production.manim.tex_text import escape_tex_text
+
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG_PATH = ROOT / "production" / "manim" / "film_v3_shot_catalog.json"
 FORMULA_PATH = ROOT / "production" / "manim" / "shot_math_v3.json"
@@ -124,25 +126,22 @@ def test_installer_reconciles_stale_uv_lock_without_removing_extras() -> None:
     assert "sync --locked --active --inexact --extra dev --extra cinema" in installer
     assert "Review and commit this lockfile change" in installer
 
-
 def test_tex_prose_sanitizer_removes_pdf_control_glyphs_from_all_shot_labels() -> None:
     catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
-    source = SCENE_PATH.read_text(encoding="utf-8")
-    tree = ast.parse(source)
-    helper = next(
-        node
-        for node in ast.walk(tree)
-        if isinstance(node, ast.FunctionDef) and node.name == "_escape_tex_text"
+    first = catalog["shots"][0]["evidence_tags"][0]
+    escaped_first = escape_tex_text(
+        first.strip("[]").replace("LAGUNA DEL CORPUS", "LAGUNA")
     )
-    helper_source = ast.get_source_segment(source, helper)
-    assert helper_source is not None
-    assert 'value = value.replace("\\x16", " — ")' in helper_source
-    assert r"\x7F-\x9F" in helper_source
+    assert escaped_first == "LAGUNA --- MARCO CLÁSICO"
+
+    luczak_title = next(shot["title"] for shot in catalog["shots"] if shot["shot_id"] == "9.5")
+    assert "Łuczak" in escape_tex_text(luczak_title)
 
     for shot in catalog["shots"]:
         labels = [shot.get("title", ""), *shot.get("evidence_tags", [])]
         for label in labels:
+            escaped = escape_tex_text(label.strip("[]"))
             assert not any(
-                (ord(char) < 32 or 0x7F <= ord(char) <= 0x9F) and char != "\x16"
-                for char in label
-            ), f"Unexpected control character in visible label for shot {shot['shot_id']}"
+                ord(char) < 32 or 0x7F <= ord(char) <= 0x9F
+                for char in escaped
+            ), f"Control character survived TeX sanitation in shot {shot['shot_id']}"

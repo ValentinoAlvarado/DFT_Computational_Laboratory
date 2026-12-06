@@ -52,6 +52,8 @@ from manim import (
     linear,
 )
 
+from production.manim.tex_text import escape_tex_text as _escape_tex_text
+
 ROOT = Path(__file__).resolve().parents[3]
 CATALOG_PATH = ROOT / "production" / "manim" / "film_v3_shot_catalog.json"
 FORMULA_PATH = ROOT / "production" / "manim" / "shot_math_v3.json"
@@ -104,70 +106,6 @@ def _responsive_formula(expression: str) -> str:
         return r"\begin{aligned}" + r"\\[0.14em]".join(fragments) + r"\end{aligned}"
     return expression
 
-
-def _escape_tex_text(value: str) -> str:
-    """Escape prose for Tex, removing PDF-extraction control glyphs first."""
-    # Some PDF text layers encode separators as C0 controls (notably U+0016).
-    # Preserve that separator as an em dash and strip all remaining C0/C1 controls
-    # before handing user-visible prose to LaTeX.
-    value = value.replace("\x16", " — ")
-    value = re.sub(r"[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]", " ", value)
-    value = re.sub(r"\s+", " ", value).strip()
-    replacements = {
-        "\\": r"\textbackslash{}",
-        "&": r"\&",
-        "%": r"\%",
-        "$": r"\$",
-        "#": r"\#",
-        "_": r"\_",
-        "{": r"\{",
-        "}": r"\}",
-    }
-    math_symbols = {
-        "²": r"\ensuremath{^{2}}",
-        "³": r"\ensuremath{^{3}}",
-        "₀": r"\ensuremath{_{0}}",
-        "₁": r"\ensuremath{_{1}}",
-        "₂": r"\ensuremath{_{2}}",
-        "₄": r"\ensuremath{_{4}}",
-        "₆": r"\ensuremath{_{6}}",
-        "ₙ": r"\ensuremath{_{n}}",
-        "ℓ": r"\ensuremath{\ell}",
-        "ℝ": r"\ensuremath{\mathbb{R}}",
-        "ℂ": r"\ensuremath{\mathbb{C}}",
-        "∞": r"\ensuremath{\infty}",
-        "→": r"\ensuremath{\to}",
-        "←": r"\ensuremath{\leftarrow}",
-        "↔": r"\ensuremath{\leftrightarrow}",
-        "−": r"\ensuremath{-}",
-        "–": "--",
-        "—": "---",
-        "°": r"\ensuremath{^\circ}",
-        "≤": r"\ensuremath{\leq}",
-        "≥": r"\ensuremath{\geq}",
-        "×": r"\ensuremath{\times}",
-        "∈": r"\ensuremath{\in}",
-        "∩": r"\ensuremath{\cap}",
-        "∪": r"\ensuremath{\cup}",
-        "≠": r"\ensuremath{\neq}",
-        "≈": r"\ensuremath{\approx}",
-        "∼": r"\ensuremath{\sim}",
-        "∝": r"\ensuremath{\propto}",
-        "π": r"\ensuremath{\pi}",
-        "ω": r"\ensuremath{\omega}",
-        "α": r"\ensuremath{\alpha}",
-        "λ": r"\ensuremath{\lambda}",
-        "σ": r"\ensuremath{\sigma}",
-        "Δ": r"\ensuremath{\Delta}",
-        "δ": r"\ensuremath{\delta}",
-        "φ": r"\ensuremath{\phi}",
-        "θ": r"\ensuremath{\theta}",
-        "μ": r"\ensuremath{\mu}",
-        "Ω": r"\ensuremath{\Omega}",
-        "Σ": r"\ensuremath{\Sigma}",
-        "∂": r"\ensuremath{\partial}",
-    }
-    return "".join(math_symbols.get(char, replacements.get(char, char)) for char in value)
 
 def _polyline(points: np.ndarray, color: str = INK, width: float = 1.5) -> VMobject:
     values = np.asarray(points, dtype=float)
