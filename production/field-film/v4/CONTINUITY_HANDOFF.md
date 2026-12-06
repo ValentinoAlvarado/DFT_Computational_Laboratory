@@ -64,7 +64,7 @@ Local focused tests: 53 passed (Python 3.13.5 / pytest 9.0.2). Bytecode compilat
 
 ## Next production task
 
-Act I / Shot 1.4B — compare convergence in L2 with failure of convergence in L-infinity for Fourier partial sums. Do not simply repeat the 8.95% Gibbs plot. Design the proof around norm/topology: integrated squared error vs maximum error, finite N, neighborhood near the jump, and correct normalization. Check the exact source wording/evidence in the script before production.
+Act II / Shot 2.1 — Geometry in L2: inner product and Bessel inequality (32 seconds; source PDF page 6). The previous Shot 1.4B already ends on the orthogonal residual, so continue from that same Hilbert-space subspace with basis vectors, projection and Bessel's energy inequality. Design the proof around norm/topology: integrated squared error vs maximum error, finite N, neighborhood near the jump, and correct normalization. Check the exact source wording/evidence in the script before production.
 
 ## Required work discipline
 
@@ -78,3 +78,11 @@ Act I / Shot 1.4B — compare convergence in L2 with failure of convergence in L
 8. Update manifests, report, checksums, status and README.
 9. Commit in small milestones. Deliver MP4/ZIP separately; do not claim binary upload to Git LFS without verifying it.
 10. End each session with the exact next task and latest commit.
+
+
+### Shot 1.4B checksum / QA
+- MP4 SHA-256: `6a477ae4de8053723a03aafb908bfb3ff93f48c411d64e27b77ad5ea3de4066`
+- ZIP SHA-256: `966f8dd12f2e962a659269961fcd68c9a09c5f134a9a4ba52a861ef03b77cb33`
+- Contact sheet SHA-256: `aa701c0bb664642b2b73d8f431edd1a96346cf733de8ef90eba11a91847887ae`
+- QA: 840 frames / 35.000 s; FFmpeg decode PASS; 59 focused tests PASS; compileall PASS.
+- Mathematical guardrail: `liminf ||f-S_N||_infinity >= A > 0`; do not confuse this lower bound with the finite Gibbs overshoot.
