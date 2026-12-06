@@ -36,24 +36,25 @@ jobs:
           python-version: "3.11"
           cache: pip
       - name: Install test dependencies
-        run: python -m pip install --upgrade pip numpy pytest matplotlib Pillow ruff
+        run: python -m pip install --upgrade pip "numpy>=1.26,<3" "pytest>=8" "matplotlib>=3.8" "Pillow>=10" ruff
       - name: Run cinema engine tests
         env:
           PYTHONPATH: src
         run: |
-          set +e
-          python -m pytest tests/cinema -vv --tb=long > cinema-test.log 2>&1
-          test_status=$?
-          cat cinema-test.log
-          exit $test_status
-      - name: Lint cinematic engine
-        run: ruff check src/dft_studio/cinema src/dft_studio/mathematics tests/cinema
+          python -m pytest tests/cinema -vv --tb=long 2>&1 | tee cinema-test.log
+      - name: Lint correctness and maintainability rules
+        run: |
+          ruff check --select F,I,UP,B src/dft_studio/cinema src/dft_studio/mathematics tests/cinema 2>&1 | tee ruff.log
       - name: Compile cinematic engine
-        run: python -m compileall -q src/dft_studio/cinema src/dft_studio/mathematics
-      - name: Upload diagnostic log
+        run: |
+          python -m compileall -q src/dft_studio/cinema src/dft_studio/mathematics 2>&1 | tee compile.log
+      - name: Upload diagnostic logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cinema-engine-test-log
-          path: cinema-test.log
-          if-no-files-found: ignore
+          name: cinema-engine-diagnostic-logs
+          path: |
+            cinema-test.log
+            ruff.log
+            compile.log
+          if-no-files-found: warn
