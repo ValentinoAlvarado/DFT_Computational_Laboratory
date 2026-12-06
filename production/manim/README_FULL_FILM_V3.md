@@ -55,6 +55,24 @@ Para rehacer todos los actos y no reutilizar renders válidos:
 .\production\scripts\run_full_film_v3.ps1 -Force
 ```
 
+
+## Control de calidad cinematográfica obligatorio
+
+El ensamblado del máster ejecuta production/cinematic_qa antes de conformar la
+pista musical y crear el paquete de entrega. El gate render_gate comprueba
+integridad, decodificación y movimiento por plano; si falla, el empaquetado se
+detiene. También genera el scorecard y el paquete de revisión CineTech para los
+45 planos.
+
+Consulta docs/production/DFT_STUDIO_CINEMATIC_QA_ARCHITECTURE.md para configurar
+VBench y DOVER en entornos separados, ejecutar VMAF con una referencia y
+completar la revisión de siete dimensiones.
+
+El gate nativo del render no equivale a la aprobación editorial. Para la
+aprobación final usa el perfil release.json junto con la revisión CineTech
+completa; este perfil exige evidencia y timecodes para los siete criterios de
+cada plano.
+
 ## Salidas
 
 - outputs/DFT_STUDIO_V3_FULL_FILM/DFT_STUDIO_V3_PICTURE_MASTER_1080p60.mp4

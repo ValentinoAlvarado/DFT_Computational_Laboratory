@@ -245,3 +245,24 @@ def test_act_render_cache_is_invalidated_when_sources_change() -> None:
     assert 'cached.get("source_fingerprint") != source_fingerprint' in renderer
     assert 'cached.get("video_sha256") != sha256(destination)' in renderer
     assert "source manifest missing" in renderer
+
+def test_full_film_renderer_runs_native_cinematic_qa_before_packaging() -> None:
+    renderer = (ROOT / "production" / "manim" / "render_full_film_v3.py").read_text(encoding="utf-8")
+    assert '"production.cinematic_qa.cli", "evaluate"' in renderer
+    assert '"render_gate.json"' in renderer
+    assert 'qa_report.get("gate", {}).get("status") != "PASS"' in renderer
+    assert '"production.cinematic_qa.cli", "prepare-review"' in renderer
+    assert "CINETECH_REVIEW_PACKET.json" in renderer
+    assert "CINEMATIC_QA_REPORT.json" in renderer
+    assert 'archive.write(frame, arcname=frame.relative_to(OUTPUT).as_posix())' in renderer
+
+
+def test_render_fingerprint_tracks_render_inputs_not_pipeline_orchestration_file() -> None:
+    renderer = (ROOT / "production" / "manim" / "render_full_film_v3.py").read_text(encoding="utf-8")
+    start = renderer.index("def render_input_fingerprint")
+    end = renderer.index("\ndef render_act", start)
+    fingerprint = renderer[start:end]
+    assert "SCENE" in fingerprint
+    assert "shot_math_v3.json" in fingerprint
+    assert "film_v3_shot_catalog.json" in fingerprint
+    assert "Path(__file__).resolve()" not in fingerprint

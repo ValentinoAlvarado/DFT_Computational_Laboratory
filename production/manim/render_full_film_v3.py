@@ -136,7 +136,6 @@ def validate_video(path: Path, expected_duration: float | None = None) -> dict:
 def render_input_fingerprint(preview: bool) -> str:
     """Hash all source inputs that can change a shot's pixels or timing."""
     inputs = [
-        Path(__file__).resolve(),
         SCENE,
         CATALOG,
         ROOT / "production" / "manim" / "shot_math_v3.json",
@@ -418,6 +417,45 @@ def main() -> None:
     ])
     picture_meta = validate_video(picture)
 
+    qa_dir = OUTPUT / "qa" / "cinematic"
+    qa_dir.mkdir(parents=True, exist_ok=True)
+    qa_profile = ROOT / "production" / "cinematic_qa" / "profiles" / "render_gate.json"
+    qa_command = [
+        sys.executable, "-m", "production.cinematic_qa.cli", "evaluate",
+        "--video", str(picture),
+        "--catalog", str(CATALOG),
+        "--timing-mode", "master",
+        "--profile", str(qa_profile),
+        "--output-dir", str(qa_dir),
+    ]
+    run(qa_command, log_path=OUTPUT / "logs" / "cinematic_qa.log")
+    qa_report_path = qa_dir / "CINEMATIC_QA_REPORT.json"
+    qa_scorecard_path = qa_dir / "CINEMATIC_QA_SCORECARD.md"
+    qa_report = json.loads(qa_report_path.read_text(encoding="utf-8"))
+    if qa_report.get("gate", {}).get("status") != "PASS":
+        raise RuntimeError(
+            "Cinematic QA gate failed; picture master will not be packaged. "
+            f"See {qa_report_path} and {qa_scorecard_path}."
+        )
+
+    # Prepare the expert/MLLM review packet for all 45 shots. This is not an
+    # automatic approval: the release profile requires completed evidence.
+    cinetech_dir = OUTPUT / "qa" / "cinetech_review"
+    run(
+        [
+            sys.executable, "-m", "production.cinematic_qa.cli", "prepare-review",
+            "--video", str(picture),
+            "--catalog", str(CATALOG),
+            "--timing-mode", "master",
+            "--profile", str(qa_profile),
+            "--output-dir", str(cinetech_dir),
+            "--samples-per-shot", "3",
+        ],
+        log_path=OUTPUT / "logs" / "cinetech_review_packet.log",
+    )
+    cinetech_packet = cinetech_dir / "CINETECH_REVIEW_PACKET.json"
+    cinetech_prompt = cinetech_dir / "CINETECH_REVIEW_PROMPT.md"
+
     narration_md, narration_srt = write_narration_guides(CATALOG_DATA)
     score_path = OUTPUT / "audio" / "DFT_STUDIO_V3_PROCEDURAL_SCORE_48K_STEREO.wav"
     score_video = OUTPUT / "DFT_STUDIO_V3_SCORE_ONLY_WORKPRINT_1080p60.mp4"
@@ -447,7 +485,7 @@ def main() -> None:
 
     report = {
         "project": "DFT-STUDIO — El espectro y el plano complejo",
-        "status": "full_picture_master_rendered_voiceover_and_visual_approval_pending",
+        "status": "picture_master_rendered_native_cinematic_qa_pass_cinetech_review_and_voiceover_pending",
         "source_script": CATALOG_DATA["source_of_truth"],
         "catalog_shots": len(CATALOG_DATA["shots"]),
         "acts_rendered": rendered,
@@ -456,6 +494,14 @@ def main() -> None:
             "sha256": sha256(picture),
             "media": picture_meta,
             "full_decode": "PASS",
+        },
+        "cinematic_qa": {
+            "gate": qa_report["gate"],
+            "report": str(qa_report_path.relative_to(ROOT)),
+            "scorecard": str(qa_scorecard_path.relative_to(ROOT)),
+            "cinetech_review_status": "PENDING",
+            "review_packet": str(cinetech_packet.relative_to(ROOT)),
+            "review_prompt": str(cinetech_prompt.relative_to(ROOT)),
         },
         "score_only_workprint": None if args.skip_score else {
             "path": str(score_video.relative_to(ROOT)),
@@ -486,6 +532,10 @@ def main() -> None:
     with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         for item in [picture, narration_md, narration_srt, report_path, decode_log]:
             archive.write(item, arcname=item.relative_to(OUTPUT).as_posix())
+        for item in [qa_report_path, qa_scorecard_path, cinetech_packet, cinetech_prompt]:
+            archive.write(item, arcname=item.relative_to(OUTPUT).as_posix())
+        for frame in sorted((cinetech_dir / "frames").rglob("*.jpg")):
+            archive.write(frame, arcname=frame.relative_to(OUTPUT).as_posix())
         if not args.skip_score:
             archive.write(score_video, arcname=score_video.relative_to(OUTPUT).as_posix())
             archive.write(score_path, arcname=score_path.relative_to(OUTPUT).as_posix())
