@@ -1,0 +1,27 @@
+DFT-STUDIO — ACT I / SHOT 1.4B QA
+
+Video:
+  1920x1080, 24/1 fps, 840 frames, 35.000 seconds
+  H.264 / yuv420p
+  Full FFmpeg decode: PASS
+
+Audio:
+  AAC stereo, 48000 Hz
+  Source WAV: 48 kHz stereo PCM
+  Nominal motif: 41 Hz carrier, FM depth 3.2 Hz at 1/18 Hz, 2nd/3rd harmonic partials
+  Measured dominant peak in 20–500 Hz: 38.0 Hz
+  RMS: 0.2881313
+  Peak: 0.5176392
+
+Math (A=1; N=5,15,50,200):
+  S_N'(0): 3.819719, 10.185916, 31.830989, 127.323954
+  L2 squared integral (approx): 0.420625, 0.158949, 0.050923, 0.012732
+  L2 norm (approx): 0.648556, 0.398684, 0.225661, 0.112837
+  L-infinity lower bound: 1.0 for every finite order
+  Gibbs crest excess above plateau: 0.188357, 0.180284, 0.179113, 0.178988
+
+Software QA:
+  Focused test suite: 59 passed
+  Python bytecode compilation: PASS
+  Contact sheet inspection: PASS
+  Full FFmpeg decode: PASS
