@@ -355,7 +355,7 @@ class FullFilmAct(MovingCameraScene):
         if family in {"dirac_sampling_comb", "nyquist_aliasing", "ssvep_bci", "fbg_generator", "medical_industrial_imaging", "cdi_rasm"}:
             return self._sampling_engineering_family(family, tracker)
         if family in {"epistemic_gap_inventory"}:
-            return self._gap_inventory_family()
+            return self._gap_inventory_family(tracker)
         return self._wave_family(family, tracker)
 
     def _wave_family(self, family: str, tracker: ValueTracker) -> VGroup:
@@ -727,9 +727,21 @@ class FullFilmAct(MovingCameraScene):
             photo = ImageMobject(str(_nautilus_photo()))
             photo.scale_to_fit_width(6.0).shift(LEFT * 2.7)
             contour = full_curve.copy().scale(0.86).shift(RIGHT * 2.7)
-            return VGroup(photo, contour)
+            cursor = always_redraw(
+                lambda: Dot(
+                    contour.point_from_proportion((3.0 * tracker.get_value()) % 1.0),
+                    color=COEF, radius=0.075,
+                )
+            )
+            return VGroup(photo, contour, cursor)
         if family == "nautilus_contour":
-            return VGroup(full_curve)
+            cursor = always_redraw(
+                lambda: Dot(
+                    full_curve.point_from_proportion((3.0 * tracker.get_value()) % 1.0),
+                    color=POS, radius=0.07,
+                )
+            )
+            return VGroup(full_curve, cursor)
         if family == "nautilus_arclength_sampling":
             sample_indices = np.linspace(0, len(centered) - 1, 128, dtype=int)
             dots = VGroup(*[Dot(centered[i], color=COEF, radius=0.025) for i in sample_indices])
@@ -742,10 +754,32 @@ class FullFilmAct(MovingCameraScene):
             bars = VGroup()
             for index, k in enumerate(order):
                 height = min(2.6, 2.6 * abs(coefficients[k]) / max(abs(coefficients[order]), default=1))
-                bar = Rectangle(width=0.07, height=max(0.02, height), fill_color=POS if bins[k] >= 0 else NEG, fill_opacity=0.9, stroke_width=0)
-                bar.move_to(np.array([(index - 17.5) * 0.18, -1.6 + height / 2, 0]))
-                bars.add(bar)
-            return VGroup(bars)
+                x_position = (index - 17.5) * 0.18
+                bar_color = POS if bins[k] >= 0 else NEG
+
+                def build_bar(
+                    x_position=x_position,
+                    height=height,
+                    bar_color=bar_color,
+                ):
+                    grown_height = max(0.02, height * (0.06 + 0.94 * tracker.get_value()))
+                    bar = Rectangle(
+                        width=0.07, height=grown_height,
+                        fill_color=bar_color, fill_opacity=0.9, stroke_width=0,
+                    )
+                    return bar.move_to(
+                        np.array([x_position, -1.6 + grown_height / 2, 0])
+                    )
+
+                bars.add(always_redraw(build_bar))
+            scan = always_redraw(
+                lambda: Line(
+                    [-3.25 + 6.5 * tracker.get_value(), -1.72, 0],
+                    [-3.25 + 6.5 * tracker.get_value(), 1.15, 0],
+                    color=COEF, stroke_width=0.9,
+                )
+            )
+            return VGroup(bars, scan)
         # True head-to-tail complex epicycle chain, ordered by coefficient magnitude.
         coefficients = np.fft.fft(z) / len(z)
         bins = (np.fft.fftfreq(len(z)) * len(z)).astype(int)
@@ -812,7 +846,19 @@ class FullFilmAct(MovingCameraScene):
                 Dot(axes.c2p(x, math.sin(7 * x)), color=COEF, radius=0.055)
                 for x in np.linspace(-math.pi, math.pi, 11)
             ])
-            return VGroup(axes, a, b, samples)
+
+            def moving_comparison():
+                x = -math.pi + 2 * math.pi * tracker.get_value()
+                point_a = axes.c2p(x, math.sin(7 * x))
+                point_b = axes.c2p(x, math.sin(3 * x))
+                return VGroup(
+                    Line(point_a, point_b, color=COEF, stroke_width=1.0),
+                    Dot(point_a, color=POS, radius=0.075),
+                    Dot(point_b, color=NEG, radius=0.075),
+                )
+
+            comparison = always_redraw(moving_comparison)
+            return VGroup(axes, a, b, samples, comparison)
         if family == "ssvep_bci":
             head = Circle(radius=1.35, color=INK, stroke_width=1.25)
             electrodes = VGroup()
@@ -834,18 +880,29 @@ class FullFilmAct(MovingCameraScene):
                 Circle(radius=r, color=POS if int(r * 10) % 2 else MUTED, stroke_width=0.85).move_to(ORIGIN)
                 for r in np.linspace(0.45, 2.7, 7)
             ])
+            scan_ray = always_redraw(
+                lambda: Line(
+                    ORIGIN,
+                    2.8 * np.array([
+                        math.cos(6 * math.pi * tracker.get_value()),
+                        math.sin(6 * math.pi * tracker.get_value()),
+                        0,
+                    ]),
+                    color=COEF, stroke_width=1.15,
+                )
+            )
             if family == "cdi_rasm":
                 hole = Circle(radius=0.55, color=BACKGROUND, fill_color=BACKGROUND, fill_opacity=1, stroke_width=0)
                 boundary = Circle(radius=0.56, color=ERROR, stroke_width=1.1)
-                return VGroup(rings, hole, boundary)
+                return VGroup(rings, hole, boundary, scan_ray)
             radial = VGroup(*[
                 Line(ORIGIN, 2.8 * np.array([math.cos(a), math.sin(a), 0]), color=VIOLET, stroke_width=0.6)
                 for a in np.linspace(0, 2 * math.pi, 24, endpoint=False)
             ])
-            return VGroup(rings, radial)
+            return VGroup(rings, radial, scan_ray)
         return VGroup(Circle(radius=1.8, color=POS))
 
-    def _gap_inventory_family(self) -> VGroup:
+    def _gap_inventory_family(self, tracker: ValueTracker) -> VGroup:
         # Evidence inventory as a single full-frame mathematical ledger, not a dashboard.
         rows = [
             (r"\text{Ecuación del calor}", ERROR),
@@ -860,7 +917,17 @@ class FullFilmAct(MovingCameraScene):
             tag = MathTex(label, font_size=30, color=INK).move_to(LEFT * 1.3 + UP * y)
             marker = Circle(radius=0.085, color=color, fill_color=color, fill_opacity=1).move_to(RIGHT * 4.1 + UP * y)
             group.add(line, tag, marker)
-        return group
+
+        focus = always_redraw(
+            lambda: SurroundingRectangle(
+                group[
+                    min(3, int(tracker.get_value() * 4)) * 3:
+                    min(3, int(tracker.get_value() * 4)) * 3 + 3
+                ],
+                color=COEF, buff=0.10, stroke_width=1.0,
+            )
+        )
+        return VGroup(group, focus)
 
 
 class ActI(FullFilmAct):

@@ -227,3 +227,12 @@ def test_artwork_and_equation_bands_are_runtime_checked() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
     assert "art.get_bottom()[1] <= equation.get_top()[1] + 0.12" in source
     assert "title.get_bottom()[1] <= art.get_top()[1] + 0.12" in source
+
+def test_all_previously_static_film_families_have_live_visual_updates() -> None:
+    source = SCENE_PATH.read_text(encoding="utf-8")
+    assert "cursor = always_redraw(" in source
+    assert "grown_height = max(0.02, height * (0.06 + 0.94 * tracker.get_value()))" in source
+    assert "comparison = always_redraw(moving_comparison)" in source
+    assert "scan_ray = always_redraw(" in source
+    assert "focus = always_redraw(" in source
+    assert "return self._gap_inventory_family(tracker)" in source
