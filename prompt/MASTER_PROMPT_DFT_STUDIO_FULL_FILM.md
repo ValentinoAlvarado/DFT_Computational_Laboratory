@@ -161,6 +161,9 @@ Durante prepare/build de cada plano:
 - Genera tablas de cámara, trayectorias o muestras cuando resulte eficiente.
 - Construye nodos visuales una sola vez.
 - Renderiza assets estáticos una vez, salvo que la composición o la cámara requieran lo contrario.
+- Mantén una caché LRU de raster estático por nodo/tamaño de viewport, con límite explícito de memoria y estadísticas de hits/misses/evictions.
+- Los nodos con reveal, deformación temporal, simulación o estado dependiente del frame deben bypassar la caché estática; nunca congeles una animación para conseguir un cache hit.
+- Si un viewport cambia de tamaño, la clave del raster debe incluir ese tamaño; no reutilices sin validación una rasterización de otra resolución.
 
 En el bucle de frames:
 - No ejecutar FFT, eigendecomposition, OpenCV, optimización, simplificación de contornos ni derivación simbólica.
