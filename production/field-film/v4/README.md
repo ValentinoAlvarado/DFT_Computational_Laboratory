@@ -19,7 +19,7 @@ See [V2 master prompt](../../../prompt/MASTER_PROMPT_DFT_STUDIO_FULL_FILM.md), [
 - Act I / Shot 1.4 — Gibbs overshoot and its universal limit: 30 s, 720 frames.
 - Act I / Shot 1.4B — L² convergence versus L∞ non-convergence: 35 s, 840 frames.
 
-Total completed visual workprint runtime: **190 seconds**. All four workprints are 1920×1080, 24 fps, H.264 with AAC stereo audio at 48 kHz and passed full FFmpeg decode verification.
+Total completed visual workprint runtime: **190 seconds**. All six workprints are 1920×1080, 24 fps, H.264 with AAC stereo audio at 48 kHz and passed full FFmpeg decode verification.
 
 ## Object-oriented production engine
 
@@ -64,7 +64,7 @@ Each 48-frame chunk is recoverable independently.
 
 ## QA boundaries
 
-The focused local suite passed **53 tests** under Python 3.13.5 / pytest 9.0.2, and bytecode compilation passed. GitHub Actions is currently not green: recent runs failed and the workflow logs/artifacts were unavailable through the connector. Do not describe CI as successful until a run can be inspected.
+The historical focused suite passed **64 tests** under Python 3.13.5 / pytest 9.0.2 before the V5.1 multi-view/cache/render-farm additions. New regression tests are committed, but current-head pytest, Ruff and compileall have not yet been verified. GitHub Actions has failed runs whose logs/artifacts were unavailable through the connector. Do not describe CI as green.
 
 The Shot 1.2 renderer source is migrated to shared POO models, but equivalence QA from a fresh POO render remains pending. The uploaded script V3 (6 acts, 12 scenes, 45 plans, 41–49 min estimate) and the existing repository timeline manifest (6 acts, 10 scenes, 41 plans, 49:00) remain distinct and require explicit reconciliation.
 
