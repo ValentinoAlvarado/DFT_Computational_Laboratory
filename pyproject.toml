@@ -35,10 +35,10 @@ src = ["src", "tests"]
 exclude = [".venv", "build", "dist", "outputs", "data", "media", "production/shots/**"]
 
 [tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["dft_studio", "production"]
-select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
 "production/manim/film_support.py" = ["I001"]
