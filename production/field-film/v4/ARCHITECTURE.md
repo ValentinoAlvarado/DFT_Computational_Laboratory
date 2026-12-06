@@ -57,3 +57,23 @@ Focused tests are in `tests/cinema/`. The local Python 3.13.5 / pytest 9.0.2 run
 - Existing repository manifest: six acts, ten scenes, 41 planes, 49:00.
 
 These statements are not silently conflated. Timeline reconciliation and master conform remain pending.
+
+
+## Reusable field geometry
+
+Package: `src/dft_studio/cinema/field_geometry.py`
+
+- `PerspectiveProjection`: backend-independent camera-space perspective projection for arbitrary 3D point grids.
+- `DivergingFieldPalette`: fixed signed-scalar encoding with negative, neutral and positive anchors. It is deliberately separate from cyclic complex phase.
+- `ComplexFieldColorMapper`: complex phase maps cyclically to hue; fixed logarithmic modulus controls brightness and relief. At zeros, phase is undefined and saturation is removed.
+- Projection and palette behavior have dedicated regression tests in `tests/cinema/test_field_geometry.py`.
+
+## Gibbs demonstration
+
+The reusable scalar-field renderer is `production/shots/act_i_shot_1_4.py`. It implements `GibbsPhenomenonShot(BaseShot)` and composes a perspective-projected field layer, keyframed camera, signed diverging palette, shared STIX/TeX mathematical gutter and absolute-time procedural audio signature.
+
+The model in `src/dft_studio/mathematics/gibbs.py` evaluates finite odd-harmonic partial sums and the first-crest metrics. It separates finite-order percentages from the asymptotic universal value (8.948987...% of the complete jump). The workprint uses cutoffs 5, 15, 50 and 200, then maps the local angular coordinate to (u=(M+1)\theta) to reveal the limiting profile.
+
+## Latest production checkpoint
+
+Four Act I visual workprints are completed (35 + 30 + 28 + 30 = 123 seconds). Shot 1.4 passed 53 local focused tests, compilation, full decode and contact-sheet review. The MP4 and package are separate conversation artifacts; the Git branch tracks the renderer, reusable code, tests, manifests, reports and checksums, not claimed LFS media objects.
