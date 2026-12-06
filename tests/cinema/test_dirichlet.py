@@ -32,7 +32,13 @@ def test_total_variation_and_periodicity_are_explicit() -> None:
     assert np.allclose(model.evaluate(theta), model.evaluate(theta + 2*np.pi))
 
 
-def test_partial_sum_requires_odd_order() -> None:
+def test_even_cutoff_uses_only_odd_harmonics_below_it() -> None:
     model = DirichletSquareWave()
-    with pytest.raises(ValueError):
-        model.partial_sum(np.linspace(-np.pi, np.pi, 5), 8)
+    theta = np.linspace(-np.pi, np.pi, 257)
+    assert np.allclose(model.partial_sum(theta, 8), model.partial_sum(theta, 7))
+
+
+def test_partial_sum_rejects_non_positive_cutoff() -> None:
+    model = DirichletSquareWave()
+    with pytest.raises(ValueError, match="positive integer"):
+        model.partial_sum(np.linspace(-np.pi, np.pi, 5), 0)
