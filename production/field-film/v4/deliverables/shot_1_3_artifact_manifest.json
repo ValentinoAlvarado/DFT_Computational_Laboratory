@@ -9,7 +9,7 @@
     "fps": 24,
     "video_codec": "H.264",
     "audio_codec": "AAC stereo 48 kHz",
-    "sha256": "01d817605f3ec83bab48c99f7a37b786add56c41a2ae4169b6964ee3ad12dda9",
+    "sha256": "9bf484148189ae0993c589d7e0365ea3a552e4241fc579b08445355287019903",
     "full_decode": "PASS"
   },
   "score": {
@@ -23,12 +23,12 @@
   },
   "contact_sheet": {
     "filename": "ACT_I_SHOT_1_3_CONTACT_SHEET.jpg",
-    "sha256": "3e6ebec4ce13dc64e2a6baba7ca923bbcddff78a2f59382bf254b7de08cc5bf0"
+    "sha256": "1dae3886d7168622eb83d2f59d455339e124aa7954f790fe81e44422c3451343"
   },
   "delivery_package": {
     "filename": "DFT_STUDIO_ACT_I_SHOT_1_3_DELIVERY.zip",
-    "sha256": "255644a6a5be14485333975a9ecb88ccc272bd1b5e1ccbbd10abd131203e5853",
-    "byte_size": 20087144,
+    "sha256": "f241ce6d9c5f7be6e929e67e043583ee9004151ea91c7715c6f55c4ce65f056c",
+    "byte_size": 16877690,
     "includes": [
       "MP4",
       "source renderer",
@@ -50,5 +50,6 @@
     "media_decode": "PASS",
     "github_ci": "not yet verified green; earlier job logs were unavailable"
   },
-  "repository_note": "Binary MP4/ZIP are provided as conversation attachments and their hashes are committed here; this PR does not claim they were pushed as Git LFS objects."
+  "repository_note": "Binary MP4/ZIP are provided as conversation attachments and their hashes are committed here; this PR does not claim they were pushed as Git LFS objects.",
+  "camera_framing": "PASS: final projected field remains inside the viewport after the pull-back"
 }
