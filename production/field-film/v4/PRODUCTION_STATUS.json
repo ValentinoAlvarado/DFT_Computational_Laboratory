@@ -13,7 +13,7 @@
     "II/2.1"
   ],
   "completed_visual_runtime_seconds": 190,
-  "architecture_status": "typed mathematical models, Protocol contracts, abstract shot/transition bases, perspective field projection, diverging scalar palette, complex phase/magnitude mapper, collision-safe layout, STIX/TeX gutter, keyframed cameras, absolute-time audio signature and injected render backend implemented",
+  "architecture_status": "multi-viewport SceneGraph; Grid/Mosaic/Freeform/HeroInset layouts; animated LayoutTransition; Plot/Bar/Heatmap/Raster/Polyline/Text nodes; per-viewport cameras; content-addressed NumPy cache; bounded parallel resumable chunk render farm; legacy VisualizationLayer adapter; benchmark example",
   "mathematical_models": [
     "ComplexPlaneGrid",
     "ComplexPolynomial",
@@ -28,7 +28,7 @@
   "github_actions_state": "recent GitHub Actions runs failed; logs/artifacts unavailable via connector; do not claim CI is green",
   "shot_1_2_source_migration": "renderer source refactored to shared Fourier/audio/typography classes; rerender equivalence still pending",
   "shot_1_3": "complete visual workprint; 28 seconds, 672 frames, 1920x1080, 24fps, H.264/AAC; full decode PASS",
-  "next_shot": "Continue chronologically from the exact next heading after II/2.1 in DFT-STUDIO_Guion_Definitivo_v3.pdf; do not infer plane ID without checking source.",
+  "next_shot": "II/2.2 — Teorema de Parseval y conservación de energía (28 s, source script V3 page 7); verify exact equations and transitions from II/2.1.",
   "full_film_status": "in_production; not a completed master",
   "narration_status": "recording pending",
   "master_mix_status": "pending",
@@ -44,7 +44,7 @@
   "shot_1_3_delivery_package_sha256": "f241ce6d9c5f7be6e929e67e043583ee9004151ea91c7715c6f55c4ce65f056c",
   "focused_test_suite": "64 passed locally",
   "compileall": "PASS",
-  "github_ci_state": "Recent GitHub Actions runs failed; logs/artifacts unavailable via connector; local tests passed; CI is not claimed green.",
+  "github_ci_state": "latest action run failed and connector logs were unavailable; do not claim green until current-head test run and logs are inspected",
   "shot_1_4": {
     "duration_seconds": 30,
     "frames": 720,
@@ -109,5 +109,21 @@
       "full_decode": "PASS",
       "zip_integrity": "PASS"
     }
-  }
+  },
+  "production_prompt": "prompt/MASTER_PROMPT_DFT_STUDIO_FULL_FILM.md",
+  "production_prompt_version": "2.0",
+  "production_prompt_sha256": "1beb15fec254756b3a5fceedb8114cdd6fe7105a",
+  "performance_work": {
+    "committed_modules": [
+      "src/dft_studio/cinema/layouts.py",
+      "src/dft_studio/cinema/scene_graph.py",
+      "src/dft_studio/cinema/artifact_cache.py",
+      "src/dft_studio/cinema/renderfarm.py"
+    ],
+    "example": "examples/cinema/multiview_fourier_dashboard.py",
+    "benchmark": "examples/cinema/benchmark_multiview_render.py",
+    "benchmark_status": "committed; not yet executed on the production workstation",
+    "speedup_claim": "none; measure same hardware, scene, resolution and quality before claiming a multiplier"
+  },
+  "test_status_after_v5_infrastructure": "The prior 64-test checkpoint predates the new multi-view, cache and render-farm tests. Re-run focused tests and lint on the current head before declaring the expanded engine green."
 }
