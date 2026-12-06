@@ -175,6 +175,7 @@ def test_scene_reserves_a_safe_latex_band_and_keeps_artwork_out_of_overlays() ->
 def test_shot_motion_is_bounded_and_preview_is_compact() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
     assert "motion_duration = (" in source
+    assert "import os" in source.split("from manim import", 1)[0]
     assert "6.25 if preview_mode" in source
     assert "min(8.5, max(5.5, duration * 0.22))" in source
     assert "self.wait(hold_duration)" in source
