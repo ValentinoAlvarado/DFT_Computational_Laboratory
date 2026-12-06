@@ -206,6 +206,6 @@ def jobs_for_chunk_script(
     for chunk in plan.chunks:
         output = output_root / output_pattern.format(index=chunk.index, start=chunk.start_frame, end=chunk.end_frame)
         command = (python_executable, str(script_path), chunk_flag, str(chunk.index), *extra_args)
-        cwd = Path(working_directory).resolve() if working_directory is not None else script_path.parent
+        cwd = Path(working_directory).resolve() if working_directory is not None else Path.cwd()
         jobs.append(RenderJob(chunk, command, output, expected_width, expected_height, fps, cwd))
     return tuple(jobs)
