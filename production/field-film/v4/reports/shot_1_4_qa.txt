@@ -1,0 +1,18 @@
+DFT-STUDIO V5 — ACT I / SHOT 1.4 QA
+Video: 1920x1080, 24/1 fps, 720 frames, 30.000 seconds
+Video codec: H.264 / yuv420p
+Audio codec: AAC stereo / 48000 Hz
+Full FFmpeg decode: PASS
+Focused test suite: 53 passed
+Bytecode compilation: PASS
+
+Finite Gibbs overshoot percentages relative to complete jump:
+N=5:   9.417845420974258%
+N=15:  9.014206446135276%
+N=50:  8.955655094414682%
+N=200: 8.949403894977737%
+Asymptotic universal percentage: 8.948987223608240%
+
+Audio score: 41 Hz nominal fundamental with 3.2 Hz sinusoidal FM depth,
+1/18 Hz modulation rate, second and third harmonic partials.
+Measured dominant spectral peak, 20–500 Hz: 38.0 Hz.
