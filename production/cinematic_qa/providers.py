@@ -9,8 +9,8 @@ from pathlib import Path
 from typing import Any
 
 
-def _skip(name: str, reason: str) -> dict[str, Any]:
-    return {"provider": name, "status": "SKIPPED", "reason": reason, "required": False}
+def _skip(name: str, reason: str, *, required: bool = False) -> dict[str, Any]:
+    return {"provider": name, "status": "SKIPPED", "reason": reason, "required": required}
 
 
 def run_vbench(
@@ -22,7 +22,11 @@ def run_vbench(
 ) -> dict[str, Any]:
     provider = config.get("vbench", {})
     if not provider.get("enabled", False):
-        return _skip("VBench", "Not enabled in the selected QA profile.")
+        return _skip(
+            "VBench",
+            "Not enabled in the selected QA profile.",
+            required=bool(provider.get("required", False)),
+        )
     python = provider.get("python") or sys.executable
     dimensions = provider.get(
         "dimensions",
@@ -119,7 +123,11 @@ def run_dover(
 ) -> dict[str, Any]:
     provider = config.get("dover", {})
     if not provider.get("enabled", False):
-        return _skip("DOVER", "Not enabled in the selected QA profile.")
+        return _skip(
+            "DOVER",
+            "Not enabled in the selected QA profile.",
+            required=bool(provider.get("required", False)),
+        )
     repository = Path(provider.get("repo_dir", "")).expanduser()
     python = provider.get("python") or sys.executable
     option_file = Path(provider.get("opt_config") or repository / "dover.yml").expanduser()
@@ -195,7 +203,11 @@ def run_vmaf(
     import shutil
     executable = shutil.which("ffmpeg")
     if reference_video is None:
-        return _skip("VMAF", "No reference video was supplied; VMAF is not a no-reference metric.")
+        return _skip(
+            "VMAF",
+            "No reference video was supplied; VMAF is not a no-reference metric.",
+            required=required,
+        )
     if not executable:
         return {
             "provider": "VMAF", "status": "FAILED", "required": required,

@@ -173,6 +173,9 @@ def test_dover_parser_extracts_only_normalized_fused_score() -> None:
     assert parse_dover_fused_score(
         "Normalized fused overall quality score (scale in [0,1]): 0.7312"
     ) == 0.7312
+    assert parse_dover_fused_score(
+        "Normalized fused overall score (scale in [0,1]): 0.7312"
+    ) == 0.7312
     assert parse_dover_fused_score("No score available") is None
     assert parse_dover_fused_score("Normalized fused overall quality score: 1.9") is None
 
