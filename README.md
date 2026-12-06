@@ -77,11 +77,11 @@ This repository follows a mixed IP strategy. No blanket open-source license is g
 
 ## Current film production checkpoint (V5 engine / V4 visual workprints)
 
-The active production branch is `production/v4-act-i-shot-1-2` and the continuity PR is [#3](https://github.com/ValentinoAlvarado/DFT_Computational_Laboratory/pull/3). Five Act I visual workprints are complete (158 seconds total): Fourier heat bar, conjugate Fourier pair, Dirichlet convergence, Gibbs overshoot and L2-versus-L-infinity convergence. See [production status](production/field-film/v4/PRODUCTION_STATUS.json), [production README](production/field-film/v4/README.md), [object-oriented architecture](production/field-film/v4/ARCHITECTURE.md) and [continuity handoff](production/field-film/v4/CONTINUITY_HANDOFF.md).
+The active production branch is `production/v4-act-i-shot-1-2` and the continuity PR is [#3](https://github.com/ValentinoAlvarado/DFT_Computational_Laboratory/pull/3). Six visual workprints are complete (190 seconds total): I/1.1, I/1.2, I/1.3, I/1.4, I/1.4B and II/2.1. See [production status](production/field-film/v4/PRODUCTION_STATUS.json), [production README](production/field-film/v4/README.md), [object-oriented architecture](production/field-film/v4/ARCHITECTURE.md) and [continuity handoff](production/field-film/v4/CONTINUITY_HANDOFF.md).
 
 **Timeline discrepancy — intentionally unresolved:** the repository manifest currently specifies six acts, ten scenes, 41 planes and 49:00 at 60 fps; the uploaded script V3 describes six acts, twelve scenes, 45 integrated plans and an estimated 41–49 minutes. Do not silently replace either source. A dedicated audit is required before final scheduling and 60 fps conform. Current visual workprints are 24 fps, not the final master.
 
-The local focused test suite passed 59 tests and bytecode compilation passed. Recent GitHub Actions runs failed; logs were unavailable through the connected API, so CI is not claimed green. Recorded narration and final master mix remain pending.
+The previous 64-test checkpoint predates the V5.1 multi-view/cache/render-farm additions. Current-head tests, Ruff and compileall are pending. Recent GitHub Actions attempts failed; logs were unavailable through the connected API, so CI is not claimed green. Recorded narration and final master mix remain pending.
 
 ## V2 production prompt and accelerated cinema engine
 
