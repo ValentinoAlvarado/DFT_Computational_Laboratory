@@ -42,11 +42,7 @@ class ComplexFieldVisual:
 
 
 class ComplexFieldColorMapper:
-    """Map arg(F) to cyclic hue and |F| to calibrated brightness/relief.
-
-    Phase and magnitude are never mixed into one scalar color scale. The fixed
-    logarithmic magnitude range prevents temporal color pumping between frames.
-    """
+    """Map arg(F) to cyclic hue and |F| to calibrated brightness/relief."""
 
     def __init__(self, scale: ComplexFieldScale) -> None:
         self.scale = scale
@@ -57,7 +53,9 @@ class ComplexFieldColorMapper:
         valid = np.isfinite(values.real) & np.isfinite(values.imag)
         phase = np.angle(values)
 
-        log_magnitude = np.log10(np.maximum(magnitude, self.scale.zero_threshold))
+        safe_magnitude = np.where(valid, magnitude, self.scale.zero_threshold)
+        safe_phase = np.where(valid, phase, 0.0)
+        log_magnitude = np.log10(np.maximum(safe_magnitude, self.scale.zero_threshold))
         normalized = np.clip(
             (log_magnitude - self.scale.log10_min)
             / (self.scale.log10_max - self.scale.log10_min),
@@ -70,9 +68,9 @@ class ComplexFieldColorMapper:
         )
 
         # Hue wraps smoothly at -pi/pi. At a zero, phase is undefined; desaturate.
-        hue = np.mod((phase + np.pi) / (2.0 * np.pi), 1.0)
+        hue = np.mod((safe_phase + np.pi) / (2.0 * np.pi), 1.0)
         saturation = np.full(values.shape, self.scale.saturation, dtype=np.float64)
-        saturation[magnitude <= self.scale.zero_threshold] = 0.0
+        saturation[safe_magnitude <= self.scale.zero_threshold] = 0.0
         rgb = self._hsv_to_rgb(hue, saturation, value)
         rgb[~valid] = 0
         normalized[~valid] = 0.0
