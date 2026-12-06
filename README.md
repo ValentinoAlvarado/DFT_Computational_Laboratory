@@ -82,3 +82,13 @@ The active production branch is `production/v4-act-i-shot-1-2` and the continuit
 **Timeline discrepancy — intentionally unresolved:** the repository manifest currently specifies six acts, ten scenes, 41 planes and 49:00 at 60 fps; the uploaded script V3 describes six acts, twelve scenes, 45 integrated plans and an estimated 41–49 minutes. Do not silently replace either source. A dedicated audit is required before final scheduling and 60 fps conform. Current visual workprints are 24 fps, not the final master.
 
 The local focused test suite passed 59 tests and bytecode compilation passed. Recent GitHub Actions runs failed; logs were unavailable through the connected API, so CI is not claimed green. Recorded narration and final master mix remain pending.
+
+## V2 production prompt and accelerated cinema engine
+
+The current autonomous production prompt is [MASTER_PROMPT_DFT_STUDIO_FULL_FILM.md](prompt/MASTER_PROMPT_DFT_STUDIO_FULL_FILM.md) (V2.0). It supersedes the older fixed-layout instructions and defines the reusable multi-view scene graph, layouts, animation of layouts, content-addressed numerical cache, parallel resumable chunk render farm and measured performance requirements.
+
+- [Multi-view composition and render-farm guide](docs/film/SCENE_COMPOSITION_AND_RENDER_FARM.md)
+- [Four-view Fourier dashboard example](examples/cinema/multiview_fourier_dashboard.py)
+- [Workstation benchmark](examples/cinema/benchmark_multiview_render.py)
+
+A shot is not restricted to a left text rail and one right-hand graph. It can compose a hero field with insets, several synchronized plots, heatmaps, spectra, phase portraits, images and floating mathematical callouts. Layout and camera can be independent per viewport.
