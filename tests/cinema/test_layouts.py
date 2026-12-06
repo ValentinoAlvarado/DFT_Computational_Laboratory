@@ -5,9 +5,9 @@ from dft_studio.cinema.layouts import (
     GridLayout,
     HeroWithInsetsLayout,
     LayoutError,
+    LayoutTransition,
     MosaicLayout,
     NormalizedRect,
-    LayoutTransition,
     ViewportPlacement,
 )
 
