@@ -106,7 +106,13 @@ def _responsive_formula(expression: str) -> str:
 
 
 def _escape_tex_text(value: str) -> str:
-    """Escape prose for Tex while mapping mathematical Unicode to real TeX."""
+    """Escape prose for Tex, removing PDF-extraction control glyphs first."""
+    # Some PDF text layers encode separators as C0 controls (notably U+0016).
+    # Preserve that separator as an em dash and strip all remaining C0/C1 controls
+    # before handing user-visible prose to LaTeX.
+    value = value.replace("\\x16", " — ")
+    value = re.sub(r"[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F-\\x9F]", " ", value)
+    value = re.sub(r"\\s+", " ", value).strip()
     replacements = {
         "\\": r"\textbackslash{}",
         "&": r"\&",

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -123,3 +124,31 @@ def test_installer_reconciles_stale_uv_lock_without_removing_extras() -> None:
     assert "$Uv.Source lock" in installer
     assert "sync --locked --active --inexact --extra dev --extra cinema" in installer
     assert "Review and commit this lockfile change" in installer
+
+def test_tex_prose_sanitizer_removes_pdf_control_glyphs_from_all_shot_labels() -> None:
+    catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    tree = ast.parse(SCENE_PATH.read_text(encoding="utf-8"))
+    helper = next(
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.FunctionDef) and node.name == "_escape_tex_text"
+    )
+    isolated_module = ast.Module(body=[helper], type_ignores=[])
+    namespace = {"re": re}
+    exec(compile(isolated_module, str(SCENE_PATH), "exec"), namespace)
+    escape_tex_text = namespace["_escape_tex_text"]
+
+    first_evidence = catalog["shots"][0]["evidence_tags"][0]
+    first_rendered = escape_tex_text(
+        first_evidence.strip("[]").replace("LAGUNA DEL CORPUS", "LAGUNA")
+    )
+    assert first_rendered == "LAGUNA --- MARCO CLÁSICO"
+
+    for shot in catalog["shots"]:
+        labels = [shot.get("title", ""), *shot.get("evidence_tags", [])]
+        for label in labels:
+            rendered = escape_tex_text(label.strip("[]"))
+            assert not any(
+                ord(char) < 32 or 0x7F <= ord(char) <= 0x9F
+                for char in rendered
+            ), f"Control character survived Tex sanitation in shot {shot['shot_id']}"
