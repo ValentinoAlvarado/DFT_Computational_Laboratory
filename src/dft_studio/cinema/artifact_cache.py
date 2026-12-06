@@ -7,6 +7,7 @@ import json
 import os
 import tempfile
 import threading
+import zipfile
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -71,7 +72,7 @@ class ArrayArtifactCache:
                 for name, array in sorted((sources or {}).items())
             },
         }
-        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
         return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
     def get_or_compute(
@@ -112,7 +113,7 @@ class ArrayArtifactCache:
                     name: np.asarray(archive[name]).copy()
                     for name in metadata["arrays"]
                 }
-        except (OSError, ValueError, KeyError, json.JSONDecodeError):
+        except (OSError, ValueError, KeyError, json.JSONDecodeError, EOFError, zipfile.BadZipFile):
             return None
 
     def _save_atomic(
