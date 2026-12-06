@@ -8,6 +8,7 @@ guide are prepared for recording and later final audio conform.
 from __future__ import annotations
 
 import argparse
+from fractions import Fraction
 import hashlib
 import json
 import os
@@ -102,12 +103,24 @@ def probe(path: Path) -> dict:
     }
 
 
+def fps_matches_target(value: str, target_fps: int = FPS, tolerance: float = 0.01) -> bool:
+    """Accept container time-base rounding while rejecting real frame-rate drift."""
+    try:
+        measured = float(Fraction(value))
+    except (ValueError, ZeroDivisionError, OverflowError):
+        return False
+    return abs(measured - target_fps) <= tolerance
+
+
 def validate_video(path: Path, expected_duration: float | None = None) -> dict:
     meta = probe(path)
     if (meta["width"], meta["height"]) != (WIDTH, HEIGHT):
         raise RuntimeError(f"Wrong resolution in {path.name}: {meta}")
-    if meta["fps"] != "60/1":
-        raise RuntimeError(f"Wrong frame rate in {path.name}: {meta}")
+    if not fps_matches_target(meta["fps"]):
+        raise RuntimeError(
+            f"Wrong frame rate in {path.name}: expected {FPS} fps "
+            f"(tolerance ±0.01 fps), got {meta['fps']}."
+        )
     if abs(meta["frames"] - round(meta["duration_seconds"] * FPS)) > 1:
         raise RuntimeError(f"Frame count/duration mismatch in {path.name}: {meta}")
     if expected_duration is not None and abs(meta["duration_seconds"] - expected_duration) > 2.0:

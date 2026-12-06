@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from production.manim.tex_text import escape_tex_text
+from production.manim.render_full_film_v3 import fps_matches_target
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG_PATH = ROOT / "production" / "manim" / "film_v3_shot_catalog.json"
@@ -145,3 +146,15 @@ def test_tex_prose_sanitizer_removes_pdf_control_glyphs_from_all_shot_labels() -
                 ord(char) < 32 or 0x7F <= ord(char) <= 0x9F
                 for char in escaped
             ), f"Control character survived TeX sanitation in shot {shot['shot_id']}"
+
+def test_frame_rate_validation_accepts_mp4_time_base_rounding() -> None:
+    assert fps_matches_target("60/1")
+    assert fps_matches_target("25441280/424021")
+    assert fps_matches_target("600001/10000")
+
+
+def test_frame_rate_validation_rejects_real_drift_and_invalid_values() -> None:
+    assert not fps_matches_target("5994/100")
+    assert not fps_matches_target("30/1")
+    assert not fps_matches_target("N/A")
+    assert not fps_matches_target("0/0")
