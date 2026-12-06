@@ -98,3 +98,47 @@ def test_scene_graph_accepts_dynamic_layout_transition_sample() -> None:
     positions = transition.sample(0.8)
     output = graph.render(_frame(), positions)
     assert output.shape == (540, 960, 3)
+
+
+
+def test_scene_graph_caches_static_node_raster_between_frames() -> None:
+    content = {"main": (_plot("static"),)}
+    graph = SceneGraph.from_layout((960, 540), GridLayout(columns=1), content)
+    first = graph.render(_frame(time=0.0))
+    second = graph.render(_frame(time=1.0))
+
+    assert np.array_equal(first, second)
+    assert graph.static_cache_stats.misses == 1
+    assert graph.static_cache_stats.hits == 1
+    assert graph.static_cache_stats.entries == 1
+
+
+def test_scene_graph_does_not_cache_time_revealed_plots() -> None:
+    x = np.linspace(0.0, 1.0, 100)
+    node = PlotNode(
+        "revealed",
+        (PlotSeries("line", x, np.sin(2*np.pi*x)),),
+        reveal_start_seconds=0.0,
+        reveal_end_seconds=2.0,
+    )
+    graph = SceneGraph.from_layout((960, 540), GridLayout(columns=1), {"main": (node,)})
+    graph.render(_frame(time=0.5))
+    graph.render(_frame(time=1.5))
+
+    assert graph.static_cache_stats.entries == 0
+    assert graph.static_cache_stats.hits == 0
+    assert graph.static_cache_stats.misses == 0
+
+
+def test_static_raster_cache_respects_memory_limit() -> None:
+    graph = SceneGraph.from_layout(
+        (320, 180),
+        GridLayout(columns=1),
+        {"main": (_plot("static"),)},
+        static_cache_max_bytes=1024,
+    )
+    graph.render(_frame(320, 180))
+    graph.render(_frame(320, 180, time=1.0))
+
+    assert graph.static_cache_stats.entries == 0
+    assert graph.static_cache_stats.bytes_used == 0
