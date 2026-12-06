@@ -1,33 +1,34 @@
 # DFT-STUDIO — V5.1 continuity handoff
 
-This file is the durable restart point for future ChatGPT sessions. Treat GitHub as the project source of truth, not conversation memory.
+This is the restart point for future production sessions. GitHub is the source of truth; conversation history is not required.
 
-## Repository / branch
+## Repository
 
 - Repository: ValentinoAlvarado/DFT_Computational_Laboratory
-- Active branch: production/v4-act-i-shot-1-2
-- Active PR: #3 — https://github.com/ValentinoAlvarado/DFT_Computational_Laboratory/pull/3
-- Latest PR title: DFT-STUDIO production engine — multi-view scene graph and render acceleration
-- Do not force-push or rewrite history. Fetch branch head and inspect PR before every work session.
+- Branch: production/v4-act-i-shot-1-2
+- PR: #3 — https://github.com/ValentinoAlvarado/DFT_Computational_Laboratory/pull/3
+- PR title: DFT-STUDIO: V2 master prompt and V5.1 multi-view accelerated cinema engine
+- Latest known PR head at this handoff: 499f5c299655c61db0ddf94ae8ecb271c5c60044
+- Never force-push, reset, clean or rewrite history. Fetch the current head before every new session.
 
-## Governing sources
+## Current master prompt
 
-- DFT-STUDIO_Guion_Definitivo_v3.pdf (23 pages; six acts, twelve scenes, 45 integrated shot headings; estimated 41–49 min).
-- NotebookLM Consultoría V4 (15 mathematical experiments and ten macrosequences).
-- Approved visual reference: DFT_STUDIO_REBOOT_V3_FIELD_CINEMA_PROOF.
-- Existing repository timeline: production/manifests/scene_manifest.json (six acts, ten scenes, 41 planes, 49:00, 60 fps).
-- These two timeline descriptions differ. Do not silently reconcile them; run a traceability/timing audit before final master conform.
+- Markdown: prompt/MASTER_PROMPT_DFT_STUDIO_FULL_FILM.md
+- Plain-text mirror: prompt/MASTER_PROMPT_DFT_STUDIO_FULL_FILM.txt
+- Version: 2.0
+- Git blob SHA: cc10fc9209b5c8a395f629c74cbf1300819f4cce
+- V2 replaces the old fixed left-text/right-image approach. It mandates a graph of multiple synchronized viewports, arbitrary layouts, independent cameras, persistent numerical caching, precomputation, parallel resumable rendering, measurable performance and rigorous source/QA control.
 
-## Approved visual/audio rules
+## Governing source documents and unresolved conflicts
 
-- Pure black RGB(0,0,0), STIX/TeX mathematical typography, thin engineering geometry.
-- No slide/PPT design, no decorative circles or arbitrary overlays.
-- Use ℝ? The main geometric domain is the complex plane C; connect domains through mathematical transformations.
-- For complex fields: cyclic hue = arg(F), fixed-scale brightness/relief = |F|. Signed amplitude, probability density, curvature and residual error each need their own documented scale.
-- Reserve a typography gutter and test formula/geometry collision across dense frame samples. Formula may fade out through black, move, and return; it must never cover active geometry.
-- Transitions should be mathematically motivated and use continuous camera paths/domain transformations.
-- Recurring sound motif: 41 Hz nominal carrier, 3.2 Hz sinusoidal FM depth at 1/18 Hz, 2nd and 3rd partials. Render using absolute film time so phase is not reset at shot boundaries. Verify the actual dominant peak from WAV rather than assuming it equals 41 Hz.
-- Narration has not been recorded. Do not pretend procedural score is voiceover.
+- DFT-STUDIO_Guion_Definitivo_v3.pdf: source for scientific narrative and shot ordering.
+- CONSULTORIA_V4_NOTEBOOKLM.txt: 15 mathematical experiments and ten macrosequences.
+- DFT_STUDIO_REBOOT_V3_FIELD_CINEMA_PROOF: approved visual language reference.
+- FILM-0001 package: proposes 49:00 and 42 scenes.
+- Existing repository manifest: six acts, ten scenes, 41 planes, 49:00, 60 fps.
+- Supplied script V3 has a different scene/shot organization and estimated runtime.
+
+Do not silently merge these timelines. Produce a traceability matrix with source authority, act/scene/shot IDs, duration, frame rate and mapping before authorizing a final master. The current six workprints are 24 fps; the repository master spec has 60 fps. Those are separate production tiers until conform.
 
 ## Completed visual workprints
 
@@ -37,69 +38,73 @@ This file is the durable restart point for future ChatGPT sessions. Treat GitHub
 | I/1.2 | Real trigonometric series / complex exponential form | 30 s | 720 |
 | I/1.3 | Dirichlet pointwise convergence | 28 s | 672 |
 | I/1.4 | Gibbs overshoot and universal limit | 30 s | 720 |
+| I/1.4B | L² convergence versus L∞ non-convergence | 35 s | 840 |
+| II/2.1 | Complex L² product, orthogonal projection and Bessel | 32 s | 768 |
 
-Completed visual runtime: 123 seconds. Workprints are 1920×1080, 24 fps, H.264, AAC stereo 48 kHz; this is not yet the final feature master.
+Total visual workprint runtime: 190 seconds. These are not the feature master. Narration, complete mix, final conform and remaining shots are pending.
 
-Latest shot deliverable: DFT_STUDIO_ACT_I_SHOT_1_4_DELIVERY.zip (provided as conversation artifact; hash below).
-- Shot 1.4 MP4 SHA-256: 2217118949ef1818e0cf2928e412a35de8c5d311f615caed326e7d8d1a568bcd
-- Shot 1.4 ZIP SHA-256: 3abecf3559834744e3c3c77f8365ba438e55a3740dee8126e89bef81b5478995
-- Shot 1.4 contact sheet SHA-256: 06c7247751e27a6057c1919ce22d3b51073ffe56c5c88f5153e95ea2d287ffbb
-- Shot 1.4 local QA: 53 focused tests PASS, compileall PASS, complete FFmpeg decode PASS.
-- Gibbs asymptotic excess: 8.948987223608% of complete jump. Finite cutoffs 5/15/50/200: 9.417845%, 9.014206%, 8.955655%, 8.949404%.
+Key scientific guardrail for I/1.4B: the L∞ lower bound and finite Gibbs overshoot are different quantities. Never assign a derivative to the discontinuous target function.
 
-## Object-oriented engine
+## Architecture — V5.1 multi-view production engine
 
-Core packages:
-- src/dft_studio/mathematics/: complex domains, Fourier pairs, finite DFT/Z-transform and Dirichlet/Gibbs models.
-- src/dft_studio/cinema/: typed models, Protocol contracts, abstract shot/transition bases, camera, transitions, timeline, collision-safe typography, compositing, complex-color mapper, perspective field geometry, signed diverging palette, audio signature and injected render backend.
-- production/shots/: independent resumable shot renderers.
-- tests/cinema/: focused regression tests.
-- .github/workflows/cinema-engine.yml: focused test/lint/compile pipeline.
+Core package: src/dft_studio/cinema/
 
-Use composition as default; apply inheritance only where it creates a stable polymorphic contract. Keep mathematics independent of graphics backends.
+- SceneGraph and ViewportSpec: independent viewport rectangles, node stacks, opacity, background, z-index and optional independent camera.
+- Layout strategies: GridLayout, MosaicLayout, HeroWithInsetsLayout, FreeformLayout.
+- LayoutTransition: smooth interpolation of viewport geometry and z-order.
+- Scene nodes: PlotNode/PlotSeries, BarChartNode, HeatmapNode, RasterImageNode, PolylineNode, TextNode and LegacyLayerNode.
+- ArrayArtifactCache: canonical parameters plus source-array SHA-256, NPZ without pickle, atomic writes and cache statistics.
+- ChunkedRenderFarm: bounded subprocess concurrency, per-chunk logs, valid-chunk resume and optional FFprobe validator.
+- LegacyLayerNode enables gradual migration of prior visual layers.
 
-## QA and CI
+Example: examples/cinema/multiview_fourier_dashboard.py builds concurrent waveform, Fourier bars, complex-plane trajectory and truncation-error views.
+Benchmark: examples/cinema/benchmark_multiview_render.py records throughput, mean frame time and p95.
 
-Local focused tests: 53 passed (Python 3.13.5 / pytest 9.0.2). Bytecode compilation passed. GitHub Actions has recent failed runs; the connected API could not retrieve their logs or artifacts. CI must not be described as green until a fresh accessible run passes.
+The composition is not a fixed two-panel design. A shot can use 1, 2, 3, 4, 6 or more graphs. Use hero-with-insets, asymmetric mosaics or full-frame single views when the mathematics calls for it. A viewport may have an independent camera. Animate layout changes on the absolute film timeline.
+
+## Performance discipline
+
+- Precompute Fourier/FFT/eigen/contour/mask/mesh assets outside the per-frame loop.
+- Cache deterministic results with complete keys: algorithm/version, parameters and source data hashes.
+- Never cache only by time or reuse an asset after its source/normalization/boundary conditions changed.
+- Render independent chunks in bounded subprocess pools; skip a chunk only after validating it.
+- Benchmark on the target workstation with identical hardware, scene, resolution, fps and quality before claiming a speedup. No numeric multiplier has been established yet.
+
+## Test and CI status
+
+The prior 64-test focused suite predates V5.1 multi-view/cache/render-farm additions. New tests exist for layouts, SceneGraph, artifact cache and render farm. Current-head pytest, Ruff and compileall have not yet been verified.
+
+The latest known Actions attempt on the workflow update failed. Logs/artifacts were unavailable through the connected API. CI must not be described as green. Run the current branch head and inspect logs before declaring the new engine validated.
 
 ## Next production task
 
-Act II / Shot 2.1 — Geometry in L2: inner product and Bessel inequality (32 seconds; source PDF page 6). The previous Shot 1.4B already ends on the orthogonal residual, so continue from that same Hilbert-space subspace with basis vectors, projection and Bessel's energy inequality. Design the proof around norm/topology: integrated squared error vs maximum error, finite N, neighborhood near the jump, and correct normalization. Check the exact source wording/evidence in the script before production.
+Continue from the exact next source heading: **Act II / Shot 2.2 — Teorema de Parseval y conservación de energía (28 seconds, script V3 page 7)**.
 
-## Required work discipline
+Before rendering:
+1. Reopen the exact PDF page and verify formula/normalization.
+2. Continue from the orthogonal projection/Bessel result in II/2.1.
+3. Use the new SceneGraph and multi-view layouts; consider simultaneous time-domain energy, spectral coefficient energy and residual if the proof benefits from comparison.
+4. Prepare calculations once and cache them.
+5. Use chunked render farm and benchmark.
+6. Inspect contact sheets, full decode, formula layout and audio continuity.
 
-1. Fetch current branch head, PR, and status.
-2. Inspect local / remote source before editing.
-3. Implement and test math before animating.
-4. Build scene from reusable POO components.
-5. Render in recoverable 48-frame blocks.
-6. Inspect contact sheets and selected native-resolution frames.
-7. Verify ffprobe, exact frames/duration and full FFmpeg decode.
-8. Update manifests, report, checksums, status and README.
-9. Commit in small milestones. Deliver MP4/ZIP separately; do not claim binary upload to Git LFS without verifying it.
-10. End each session with the exact next task and latest commit.
+## Required session discipline
 
+1. Fetch branch head, PR and status.
+2. Reopen the exact source passage for the next shot.
+3. Test mathematics before animation.
+4. Reuse existing models/nodes/layouts/services; no duplicate plotting/compositing stack.
+5. Precompute and cache deterministic work.
+6. Render previews, inspect, then bounded parallel chunks.
+7. Validate exact frame count, dimensions, fps and complete decode.
+8. Update manifests, report, checksums, production status and handoff.
+9. Commit small stable milestones and verify remote files.
+10. Report what is specified, implemented, tested, rendered, inspected and delivered separately.
 
-### Shot 1.4B checksum / QA
-- MP4 SHA-256: `6a477ae4de8053723a03aafb908bfb3ff93f48c411d64e27b77ad5ea3de4066`
-- ZIP SHA-256: `966f8dd12f2e962a659269961fcd68c9a09c5f134a9a4ba52a861ef03b77cb33`
-- Contact sheet SHA-256: `aa701c0bb664642b2b73d8f431edd1a96346cf733de8ef90eba11a91847887ae`
-- QA: 840 frames / 35.000 s; FFmpeg decode PASS; 59 focused tests PASS; compileall PASS.
-- Mathematical guardrail: `liminf ||f-S_N||_infinity >= A > 0`; do not confuse this lower bound with the finite Gibbs overshoot.
+## Approved visual/audio conventions
 
-## V2 master prompt and V5.1 acceleration layer
-
-- Master prompt: `prompt/MASTER_PROMPT_DFT_STUDIO_FULL_FILM.md`, version 2.0; SHA/blob: `1beb15fec254756b3a5fceedb8114cdd6fe7105a`.
-- Multi-view composition and render-farm guide: `docs/film/SCENE_COMPOSITION_AND_RENDER_FARM.md`.
-- Scene graph: `src/dft_studio/cinema/scene_graph.py`.
-- Layout strategies and transitions: `src/dft_studio/cinema/layouts.py`.
-- Content-addressed numerical cache: `src/dft_studio/cinema/artifact_cache.py`.
-- Parallel resumable chunk coordinator: `src/dft_studio/cinema/renderfarm.py`.
-- Example: `examples/cinema/multiview_fourier_dashboard.py`.
-- Benchmark: `examples/cinema/benchmark_multiview_render.py`.
-
-Composition rule: one scene may simultaneously contain waveform, spectrum, complex-plane plot, heatmap, image, equation callouts and error curves. It is not restricted to two panels. Each viewport may have an independent camera; layout geometry and z-order can be animated on the global timeline. Keep a hero shot when a dashboard would distract.
-
-Efficiency rule: precompute expensive numerical assets once and cache them by canonical parameters plus source hashes. Chunk jobs run as bounded subprocesses and can resume individually. Run the benchmark on the target workstation before making numeric speedup claims.
-
-The previously reported 64 passing tests predate this infrastructure batch. Current-head focused tests, Ruff and compileall must be rerun before the expanded engine is declared green. The current GitHub Actions log endpoint has been unavailable; report its status transparently.
+- Black background and STIX/TeX, thin engineering geometry.
+- Complex phase: cyclic hue of arg(F); modulus: fixed-scale brightness/relief.
+- Signed amplitude, curvature, probability, density and residual have independent documented scales.
+- 41 Hz nominal audio motif, FM depth 3.2 Hz at 1/18 Hz, second/third partials; render with absolute film time. Measure the actual dominant spectral peak.
+- Narration remains pending. Procedural score is not voiceover.
