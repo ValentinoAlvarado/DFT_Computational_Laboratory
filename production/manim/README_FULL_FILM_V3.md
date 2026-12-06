@@ -41,6 +41,14 @@ Para ejecutar un acto de diagnóstico:
 .\production\scripts\run_full_film_v3.ps1 -Act 1
 ```
 
+Para revisar ritmo y composición sin esperar el tiempo de locución, genera un **preview visual** independiente (14 s por plano). No sobrescribe el máster temporizado:
+
+```powershell
+.\production\scripts\run_full_film_v3.ps1 -Act 1 -Preview
+```
+
+El preview se guarda como `outputs/DFT_STUDIO_V3_FULL_FILM/acts/DFT_STUDIO_V3_ACT_01_PREVIEW_1080p60.mp4`. El render normal conserva las duraciones estimadas del guion para la futura locución.
+
 Para rehacer todos los actos y no reutilizar renders válidos:
 
 ```powershell

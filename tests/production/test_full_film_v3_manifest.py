@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from production.manim.tex_text import escape_tex_text
-from production.manim.render_full_film_v3 import fps_matches_target
+from production.manim.render_full_film_v3 import PREVIEW_SHOT_SECONDS, fps_matches_target
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG_PATH = ROOT / "production" / "manim" / "film_v3_shot_catalog.json"
@@ -158,3 +158,36 @@ def test_frame_rate_validation_rejects_real_drift_and_invalid_values() -> None:
     assert not fps_matches_target("30/1")
     assert not fps_matches_target("N/A")
     assert not fps_matches_target("0/0")
+
+def test_scene_reserves_a_safe_latex_band_and_keeps_artwork_out_of_overlays() -> None:
+    source = SCENE_PATH.read_text(encoding="utf-8")
+    assert "if equation.width > 11.8:" in source
+    assert "if equation.height > 1.38:" in source
+    assert "font_size=30" in source
+    assert "art.scale_to_fit_height(4.45)" in source
+    assert "art.move_to(UP * 0.34)" in source
+    assert "title = None" in source
+    assert "title_text = (shot.get(\"title\") or \"\").strip()" in source
+    assert "return art.animate" in source
+    assert "frame.animate" not in source
+
+
+def test_shot_motion_is_bounded_and_preview_is_compact() -> None:
+    source = SCENE_PATH.read_text(encoding="utf-8")
+    assert "motion_duration = (" in source
+    assert "6.25 if preview_mode" in source
+    assert "min(8.5, max(5.5, duration * 0.22))" in source
+    assert "self.wait(hold_duration)" in source
+    assert PREVIEW_SHOT_SECONDS == 14.0
+
+
+def test_preview_mode_is_isolated_from_the_full_film_master() -> None:
+    renderer = (ROOT / "production" / "manim" / "render_full_film_v3.py").read_text(encoding="utf-8")
+    launcher = (ROOT / "production" / "scripts" / "run_full_film_v3.ps1").read_text(encoding="utf-8")
+    assert 'destination = act_dir / f"DFT_STUDIO_V3_ACT_{act_number:02d}{suffix}_1080p60.mp4"' in renderer
+    assert 'suffix = "_PREVIEW" if preview else ""' in renderer
+    assert 'render_env["DFT_STUDIO_PREVIEW"] = "1"' in renderer
+    assert 'parser.add_argument("--preview"' in renderer
+    assert "[switch]$Preview" in launcher
+    assert 'if ($Preview) { $RenderArgs += "--preview" }' in launcher
+    assert 'if ($Preview -and $Act -eq 0)' in launcher

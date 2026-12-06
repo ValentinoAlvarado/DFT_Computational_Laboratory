@@ -29,19 +29,20 @@ SCENE = ROOT / "production" / "manim" / "scenes" / "full_film_v3.py"
 OUTPUT = ROOT / "outputs" / "DFT_STUDIO_V3_FULL_FILM"
 ACT_CLASSES = {1: "ActI", 2: "ActII", 3: "ActIII", 4: "ActIV", 5: "ActV", 6: "ActVI"}
 FPS = 60
+PREVIEW_SHOT_SECONDS = 14.0
 WIDTH = 1920
 HEIGHT = 1080
 SAMPLE_RATE = 48_000
 
 
-def run(command: list[str], *, log_path: Path | None = None) -> None:
+def run(command: list[str], *, log_path: Path | None = None, env: dict[str, str] | None = None) -> None:
     print("+", " ".join(str(part) for part in command), flush=True)
     if log_path is None:
-        subprocess.run(command, cwd=ROOT, check=True)
+        subprocess.run(command, cwd=ROOT, check=True, env=env)
         return
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open("w", encoding="utf-8", errors="replace") as log:
-        subprocess.run(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True)
+        subprocess.run(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True, env=env)
     tail = log_path.read_text(encoding="utf-8", errors="replace").splitlines()[-16:]
     print("\n".join(tail), flush=True)
 
@@ -131,30 +132,42 @@ def validate_video(path: Path, expected_duration: float | None = None) -> dict:
     return meta
 
 
-def render_act(act_number: int, *, force: bool) -> tuple[Path, dict]:
+def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[Path, dict]:
     act_name = ACT_CLASSES[act_number]
     act_shots = [shot for shot in CATALOG_DATA["shots"] if shot["act_number"] == act_number]
-    expected = sum(shot_duration(shot) for shot in act_shots)
+    expected = (
+        PREVIEW_SHOT_SECONDS * len(act_shots)
+        if preview
+        else sum(shot_duration(shot) for shot in act_shots)
+    )
     act_dir = OUTPUT / "acts"
     act_dir.mkdir(parents=True, exist_ok=True)
-    destination = act_dir / f"DFT_STUDIO_V3_ACT_{act_number:02d}_1080p60.mp4"
+    suffix = "_PREVIEW" if preview else ""
+    destination = act_dir / f"DFT_STUDIO_V3_ACT_{act_number:02d}{suffix}_1080p60.mp4"
     if destination.exists() and not force:
         try:
             metadata = validate_video(destination, expected)
-            print(f"[RESUME] Act {act_number}: valid existing render ({metadata['duration_seconds']:.2f} s)")
+            print(f"[RESUME] Act {act_number}{' preview' if preview else ''}: valid existing render ({metadata['duration_seconds']:.2f} s)")
             return destination, metadata
         except Exception as exc:
             print(f"[INVALID CACHE] {destination.name}: {exc}; rerendering.")
 
-    media_dir = OUTPUT / "manim_media" / f"act_{act_number:02d}"
+    media_suffix = "_preview" if preview else ""
+    media_dir = OUTPUT / "manim_media" / f"act_{act_number:02d}{media_suffix}"
     if media_dir.exists():
         shutil.rmtree(media_dir)
     command = [
         sys.executable, "-m", "manim", "-qh", "--fps", str(FPS),
         "--media_dir", str(media_dir), str(SCENE), act_name,
     ]
-    log_path = OUTPUT / "logs" / f"{act_name}.log"
-    run(command, log_path=log_path)
+    render_env = os.environ.copy()
+    if preview:
+        render_env["DFT_STUDIO_PREVIEW"] = "1"
+    else:
+        render_env.pop("DFT_STUDIO_PREVIEW", None)
+    log_suffix = "_PREVIEW" if preview else ""
+    log_path = OUTPUT / "logs" / f"{act_name}{log_suffix}.log"
+    run(command, log_path=log_path, env=render_env)
     candidates = list(media_dir.rglob(f"{act_name}.mp4"))
     if len(candidates) != 1:
         raise RuntimeError(f"Expected exactly one Manim output for {act_name}; found {len(candidates)}")
@@ -296,11 +309,14 @@ def write_contact_sheet(video: Path, data: dict) -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Render the complete DFT-STUDIO V3 screenplay.")
     parser.add_argument("--act", type=int, choices=range(1, 7), help="Render one act only and stop.")
+    parser.add_argument("--preview", action="store_true", help="Render a 14-second-per-shot visual preview, separate from the master.")
     parser.add_argument("--all", action="store_true", help="Render/validate all six acts and assemble the picture master.")
     parser.add_argument("--force", action="store_true", help="Rerender existing act files.")
     parser.add_argument("--skip-contact-sheet", action="store_true")
     parser.add_argument("--skip-score", action="store_true")
     args = parser.parse_args()
+    if args.preview and not args.act:
+        parser.error("--preview requires --act and cannot be combined with --all.")
     if not args.act and not args.all:
         args.all = True
     for tool in ("ffmpeg", "ffprobe"):
@@ -313,14 +329,14 @@ def main() -> None:
     CATALOG_DATA = load_catalog()
     OUTPUT.mkdir(parents=True, exist_ok=True)
     if args.act:
-        path, metadata = render_act(args.act, force=args.force)
-        print(json.dumps({"act": args.act, "path": str(path), "media": metadata}, indent=2))
+        path, metadata = render_act(args.act, force=args.force, preview=args.preview)
+        print(json.dumps({"act": args.act, "preview": args.preview, "path": str(path), "media": metadata}, indent=2))
         return
 
     rendered: list[dict] = []
     act_paths: list[Path] = []
     for act_number in range(1, 7):
-        path, metadata = render_act(act_number, force=args.force)
+        path, metadata = render_act(act_number, force=args.force, preview=False)
         act_paths.append(path)
         rendered.append({"act": act_number, "path": str(path.relative_to(ROOT)), "media": metadata, "sha256": sha256(path)})
 

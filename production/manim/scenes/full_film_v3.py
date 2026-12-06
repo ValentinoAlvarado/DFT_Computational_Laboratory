@@ -49,7 +49,7 @@ from manim import (
     Write,
     always_redraw,
     interpolate_color,
-    linear,
+    smooth,
 )
 
 from production.manim.tex_text import escape_tex_text as _escape_tex_text
@@ -198,71 +198,128 @@ class FullFilmAct(MovingCameraScene):
 
     def _render_shot(self, shot: dict, formula: str) -> None:
         shot_id = shot["shot_id"]
-        duration = float(shot["timing_estimate"]["estimated_narration_seconds_at_165_wpm"])
-        duration += float(shot["timing_estimate"]["contemplative_pause_seconds"])
-        duration += float(shot["timing_estimate"]["allocated_transition_seconds"])
-        duration = max(12.0, duration)
+        preview_mode = os.environ.get("DFT_STUDIO_PREVIEW") == "1"
+        if preview_mode:
+            duration = 14.0
+        else:
+            duration = float(shot["timing_estimate"]["estimated_narration_seconds_at_165_wpm"])
+            duration += float(shot["timing_estimate"]["contemplative_pause_seconds"])
+            duration += float(shot["timing_estimate"]["allocated_transition_seconds"])
+            duration = max(12.0, duration)
+
         tracker = ValueTracker(0.0)
-        title = Tex(r"\text{" + _escape_tex_text(shot["title"]) + "}", font_size=26, color=INK)
-        title.scale_to_fit_width(12.5).to_edge(UP, buff=0.24)
-        shot_mark = MathTex(r"\mathrm{" + shot_id.replace(".", r"\,.\,") + r"}", font_size=25, color=COEF)
-        shot_mark.next_to(title, LEFT, buff=0.28)
-        equation = MathTex(_responsive_formula(formula), font_size=38, color=WHITE)
-        equation.scale_to_fit_width(12.0).to_edge(DOWN, buff=0.30)
+
+        # The title is optional in the source screenplay. Do not create an empty
+        # Tex object: it has a zero-sized bounding box and used to misplace shot IDs.
+        title = None
+        title_text = (shot.get("title") or "").strip()
+        if title_text:
+            title = Tex(r"\text{" + _escape_tex_text(title_text) + "}", font_size=25, color=INK)
+            if title.width > 9.6:
+                title.scale_to_fit_width(9.6)
+            title.to_edge(UP, buff=0.22)
+
+        shot_mark = MathTex(r"\mathrm{" + shot_id.replace(".", r"\,.\,") + r"}", font_size=18, color=COEF)
+        shot_mark.to_corner(UP + LEFT, buff=0.32).shift(DOWN * 0.18)
+
         page_label = Tex(
             r"\text{PDF p.\ " + str(shot["source_pdf_page"]) + r"}",
-            font_size=15,
+            font_size=12,
             color=MUTED,
-        ).to_corner(UP + RIGHT, buff=0.28).shift(DOWN * 0.22)
+        ).to_corner(UP + RIGHT, buff=0.32).shift(DOWN * 0.18)
+
         evidence_tags = shot.get("evidence_tags", [])
-        evidence_label = VGroup()
+        evidence_label = None
         if evidence_tags:
             evidence_label = Tex(
-                r"\text{" + _escape_tex_text(evidence_tags[0].strip("[]").replace("LAGUNA DEL CORPUS", "LAGUNA")) + "}",
-                font_size=14,
+                r"\text{" + _escape_tex_text(
+                    evidence_tags[0].strip("[]").replace("LAGUNA DEL CORPUS", "LAGUNA")
+                ) + "}",
+                font_size=12,
                 color=COEF if "DEMOSTRACIÓN" not in evidence_tags[0] else MUTED,
-            ).to_corner(DOWN + RIGHT, buff=0.24).shift(UP * 0.88)
+            )
+            evidence_label.next_to(shot_mark, DOWN, buff=0.08).align_to(shot_mark, LEFT)
+
+        # Typography has its own protected lower band. Fit down only: short
+        # expressions must never be enlarged to fill the screen width.
+        equation = MathTex(_responsive_formula(formula), font_size=30, color=WHITE)
+        if equation.width > 11.8:
+            equation.scale_to_fit_width(11.8)
+        if equation.height > 1.38:
+            equation.scale_to_fit_height(1.38)
+        equation.to_edge(DOWN, buff=0.28)
+
         art = self._build_visual(shot, tracker)
         if not isinstance(art, VGroup):
             art = VGroup(art)
-        visual_bundle = VGroup(art, title, shot_mark, page_label, evidence_label, equation)
-        self.play(
-            FadeIn(title, shift=UP * 0.12),
+        if art.height > 4.45:
+            art.scale_to_fit_height(4.45)
+        if art.width > 12.35:
+            art.scale_to_fit_width(12.35)
+        art.move_to(UP * 0.34)
+
+        overlays = [shot_mark, page_label, equation]
+        if title is not None:
+            overlays.append(title)
+        if evidence_label is not None:
+            overlays.append(evidence_label)
+        visual_bundle = VGroup(art, *overlays)
+
+        entrance = [
             FadeIn(shot_mark),
+            FadeIn(page_label),
             FadeIn(art, scale=0.98),
             Write(equation),
-            run_time=4.5,
+        ]
+        if title is not None:
+            entrance.append(FadeIn(title, shift=UP * 0.08))
+        if evidence_label is not None:
+            entrance.append(FadeIn(evidence_label))
+
+        intro_duration = 1.6
+        exit_duration = 0.55
+        motion_duration = (
+            6.25 if preview_mode
+            else min(8.5, max(5.5, duration * 0.22))
         )
-        camera_animation = self._camera_move(shot, art)
+        hold_duration = max(0.0, duration - intro_duration - motion_duration - exit_duration)
+
+        self.play(*entrance, run_time=intro_duration)
+        subject_animation = self._camera_move(shot, art)
         self.play(
             tracker.animate.set_value(1.0),
-            camera_animation,
-            run_time=max(2.0, duration - 5.3),
-            rate_func=linear,
+            subject_animation,
+            run_time=motion_duration,
+            rate_func=smooth,
         )
-        self.play(FadeOut(visual_bundle), run_time=0.8)
+        if hold_duration > 0:
+            self.wait(hold_duration)
+        self.play(FadeOut(visual_bundle), run_time=exit_duration)
         self.camera.frame.set(width=14.222).move_to(ORIGIN)
 
     def _camera_move(self, shot: dict, art: VGroup):
-        """Translate screenplay camera language into a restrained camera move."""
+        """Translate camera direction into a bounded subject move, not a frame zoom.
+
+        Keeping the camera frame fixed preserves equation/title margins. The
+        artwork carries a restrained scale/translation/rotation so typography
+        cannot be magnified out of the picture.
+        """
         direction = (shot.get("camera_and_sound_direction") or "").lower()
-        frame = self.camera.frame
-        center = art.get_center()
         if "pull-back" in direction or "pull back" in direction or "plano general" in direction:
-            return frame.animate.scale(1.08).move_to(center * 0.12)
+            return art.animate.scale(0.95)
         if "macro" in direction or "zoom-in" in direction or "zoom in" in direction or "dolly-in" in direction or "dolly in" in direction:
-            return frame.animate.scale(0.84).move_to(center)
+            return art.animate.scale(1.065)
         if "orbit" in direction or "órbita" in direction or "orbita" in direction:
-            return frame.animate.rotate(0.075).scale(0.96).move_to(center * 0.08)
+            return art.animate.rotate(0.018).scale(1.025)
         if "tracking" in direction or "travelling" in direction or "travelling" in direction:
-            return frame.animate.scale(0.94).move_to(center + RIGHT * 0.28)
+            return art.animate.shift(RIGHT * 0.24)
         if "pan" in direction or "paneo" in direction:
-            return frame.animate.move_to(center + RIGHT * 0.38)
+            return art.animate.shift(RIGHT * 0.30)
         if "tilt" in direction or "inclin" in direction:
-            return frame.animate.rotate(0.035).move_to(center + UP * 0.12)
+            return art.animate.rotate(0.014).shift(UP * 0.08)
         if "rack focus" in direction or "rack-focus" in direction or "enfoque" in direction:
-            return frame.animate.scale(0.92).move_to(center)
-        return frame.animate.scale(0.965).move_to(center * 0.04 + RIGHT * 0.06)
+            return art.animate.scale(1.035)
+        return art.animate.scale(1.015)
 
     def _build_visual(self, shot: dict, tracker: ValueTracker) -> VGroup:
         family = shot["visual_family"]

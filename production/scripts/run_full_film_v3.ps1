@@ -3,6 +3,7 @@ param(
     [ValidateRange(0, 6)]
     [int]$Act = 0,
     [switch]$Force,
+    [switch]$Preview,
     [switch]$SkipScore,
     [switch]$SkipContactSheet
 )
@@ -11,6 +12,10 @@ $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 Set-Location $RepoRoot
+
+if ($Preview -and $Act -eq 0) {
+    throw "Preview mode requires -Act 1..6; it never replaces the narration-timed full-film master."
+}
 
 $ExpectedBranch = "production/v4-act-i-shot-1-2"
 $CurrentBranch = (& git branch --show-current).Trim()
@@ -79,6 +84,7 @@ $RenderScript = Join-Path $RepoRoot "production\manim\render_full_film_v3.py"
 $RenderArgs = @()
 if ($Act -gt 0) { $RenderArgs += @("--act", [string]$Act) } else { $RenderArgs += "--all" }
 if ($Force) { $RenderArgs += "--force" }
+if ($Preview) { $RenderArgs += "--preview" }
 if ($SkipScore) { $RenderArgs += "--skip-score" }
 if ($SkipContactSheet) { $RenderArgs += "--skip-contact-sheet" }
 & $Python $RenderScript @RenderArgs
