@@ -57,10 +57,13 @@ jobs:
         run: |
           set -o pipefail
           ruff check --select F,I,UP,B src/dft_studio/cinema src/dft_studio/mathematics tests/cinema examples/cinema 2>&1 | tee ruff.log
-      - name: Compile all reusable production code
+      - name: Restore II/2.2 renderer source
+        run: |
+          python production/scripts/restore_compressed_source.py production/shots/act_ii_shot_2_2.py.gz.b64 --output production/shots/act_ii_shot_2_2.py --sha256 ee512801d048a1f63decc6a370df93375809931d43ca75d44059d906f9becdd7
+      - name: Compile all reusable production code and current renderer
         run: |
           set -o pipefail
-          python -m compileall -q src/dft_studio/cinema src/dft_studio/mathematics examples/cinema 2>&1 | tee compile.log
+          python -m compileall -q src/dft_studio/cinema src/dft_studio/mathematics examples/cinema production/shots 2>&1 | tee compile.log
       - name: Upload diagnostic logs
         if: always()
         uses: actions/upload-artifact@v4

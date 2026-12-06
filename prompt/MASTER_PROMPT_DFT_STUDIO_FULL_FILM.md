@@ -1,6 +1,6 @@
-# PROMPT MAESTRO V2.0 — DFT-STUDIO / PELÍCULA CIENTÍFICA COMPLETA
+# PROMPT MAESTRO V2.1 — DFT-STUDIO / PELÍCULA CIENTÍFICA COMPLETA
 
-Versión: 2.0
+Versión: 2.1
 Fecha: 6 de diciembre de 2026
 Proyecto: DFT-STUDIO — El espectro y el plano complejo
 Idioma de guion y locución: español
@@ -60,7 +60,7 @@ Antes de cada sesión:
 4. No repitas planos renderizados ni preguntes por datos fijados.
 5. Si el estado remoto contradice este prompt, informa la discrepancia y actualiza el handoff con evidencia.
 
-La siguiente continuación fuente-confirmada después de II/2.1 es II/2.2 — Teorema de Parseval y conservación de energía (28 s, guion V3, página 7). Verifica el encabezado y sus ecuaciones en la fuente antes de implementarlo.
+El renderizador reproducible de II/2.2 — Teorema de Parseval y conservación de energía (28 s, guion V3, páginas 6–7) está incorporado en production/shots/act_ii_shot_2_2.py.gz.b64 y su manifiesto. El render aún está pendiente: restáuralo con el helper, ejecútalo, inspecciona el contact sheet y exige FFprobe, decodificación completa y ZIP íntegro antes de marcar el plano como completado. El siguiente encabezado fuente del V3 es Plano 3.1 — Paso al límite T→∞, L¹(R) y Plancherel en L²(R).
 
 ## 3. ARQUITECTURA OBJETIVO: MOTOR CINEMATOGRÁFICO REUTILIZABLE
 
@@ -391,3 +391,17 @@ Separa claramente:
 No llames a un piloto “película”. No llames a una previsualización “máster”. No llames a un test “aprobación visual”. No afirmes que un render se ha generado si no existe y se ha verificado. El trabajo parcial debe quedar en Git, con un handoff exacto y reproducible.
 
 **Objetivo final:** una película científicamente rigurosa, visualmente creativa, con múltiples gráficas y composiciones cuando aporten claridad, y un motor de producción reutilizable que evite repetir cálculos, layout, composición y renderizado plano por plano.
+
+
+## 15. CHECKPOINT DE PRODUCCIÓN — II/2.2
+
+Checkpoint de continuidad añadido el 6 de diciembre de 2026:
+- La rama actual y PR #3 siguen siendo la fuente de verdad; vuelve a consultar el HEAD antes de editar.
+- Los seis workprints anteriores suman 190 s. El plano II/2.2 NO se cuenta todavía como workprint ni añade duración hasta que el MP4 exista y pase QA.
+- Modelo nuevo: ParsevalEnergyModel, que reutiliza los coeficientes sintéticos S1 del modelo Bessel de II/2.1 y documenta c_n = a_n/sqrt(2*pi), evitando cambiar de ejemplo entre desigualdad y igualdad.
+- Renderizador: production/shots/act_ii_shot_2_2.py.gz.b64; manifiesto: production/field-film/v4/manifests/shot_2_2.json.
+- Composición: cinco viewports (identidad, densidad temporal, barras espectrales, energía acumulada y residuo) con transición MosaicLayout → HeroWithInsetsLayout. No imponer una división fija izquierda/derecha.
+- Eficiencia: precomputación de arrays, ArrayArtifactCache content-addressed con hash de coeficientes y revisión del renderizador; catorce chunks de 48 fotogramas y validación FFprobe antes de reanudar.
+- Continuidad sonora: el motivo recurrente comienza en el segundo absoluto 190, tras los 190 s de los workprints previos. No se ha grabado voz.
+- Estado real: cinco pruebas matemáticas aisladas pasan y el script fue compilado sintácticamente en staging. No se afirma todavía que el motor completo pase CI ni que el vídeo se haya renderizado.
+- Siguiente acción: restaurar fuente, ejecutar los 14 chunks, ensamblar, revisar contacto, verificar el MP4 y actualizar estado/checksums. Solo después continuar con Plano 3.1.

@@ -1,0 +1,78 @@
+{
+  "project": "DFT-STUDIO — El espectro y el plano complejo",
+  "production_version": "V5.1 reusable cinema engine / V4 film workprints",
+  "act": "II",
+  "shot_id": "2.2",
+  "title": "Teorema de Parseval y conservación de energía",
+  "source": {
+    "document": "DFT-STUDIO_Guion_Definitivo_v3.pdf",
+    "pages": [6, 7],
+    "source_claim": "La energía media temporal coincide con la suma de energías espectrales cuando se completa la base ortonormal.",
+    "equation": "(1/T) integral_{-T/2}^{T/2} |f(t)|^2 dt = sum_{n=-infinity}^{infinity} |c_n|^2",
+    "classification": "THEOREM_DEMONSTRATION"
+  },
+  "duration_seconds": 28,
+  "frames": 672,
+  "resolution": "1920x1080",
+  "fps": "24/1",
+  "mathematical_model": {
+    "class": "ParsevalEnergyModel",
+    "basis": "exp(i*n*t)/sqrt(2*pi), n=-24,...,24 for the shared S1 construction",
+    "fourier_series_coefficients": "c_n = a_n/sqrt(2*pi), where a_n are the Bessel model's normalized-basis coefficients",
+    "normalization": "period mean (1/(2*pi))*integral_{-pi}^{pi}|f(t)|^2dt = sum |c_n|^2",
+    "sample_count": 4096,
+    "data_class": "Synthetic deterministic pedagogical S1 coefficients reused from II/2.1; not measured data from a research source.",
+    "pre_render_identity_tolerance": 1e-13
+  },
+  "visual_design": {
+    "background": "pure black RGB(0,0,0)",
+    "composition": "Five synchronized viewports in an asymmetric 3x2 mosaic, morphing into a hero time-energy plot with four analytical insets.",
+    "viewports": [
+      "Parseval identity and normalization",
+      "time-domain energy density |f(t)|^2 with partial reconstructions N=4 and N=12",
+      "modal spectral energy bars |c_n|^2",
+      "cumulative captured spectral energy compared with fixed total time energy",
+      "orthogonal residual energy versus truncation order"
+    ],
+    "transition": "Mosaic to HeroWithInsets over local seconds 15-21",
+    "color_semantics": {
+      "complete_time_signal": "warm white",
+      "partial_N4": "amber",
+      "partial_N12": "cyan",
+      "spectral_energy": "cyan",
+      "total_energy_reference": "amber",
+      "residual_energy": "amber"
+    },
+    "scientific_disclaimer": "The coefficient sequence is synthetic pedagogical S1 data; it is not experimental data from a cited paper."
+  },
+  "audio": {
+    "absolute_film_start_seconds": 190,
+    "nominal_fundamental_hz": 41,
+    "fm_depth_hz": 3.2,
+    "fm_rate_hz": 0.05555555555555555,
+    "harmonic_partials": [1, 2, 3],
+    "equality_event_click_hz": 880,
+    "equality_event_click_relative_seconds": 24,
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "voiceover": "not recorded"
+  },
+  "render_pipeline": {
+    "scene_graph": "src/dft_studio/cinema/scene_graph.py",
+    "layout_strategies": ["MosaicLayout", "HeroWithInsetsLayout", "LayoutTransition"],
+    "numeric_cache": "ArrayArtifactCache",
+    "static_node_cache": "SceneGraph bounded LRU",
+    "chunk_frames": 48,
+    "chunk_count": 14,
+    "workers_default": 2,
+    "chunk_validation": "ffprobe frame-count, dimensions and FPS",
+    "resume": "Fingerprint-scoped chunk directory; renderer revision, model parameters and source coefficient hash are part of the fingerprint."
+  },
+  "deliverables": {
+    "video": "outputs/DFT_STUDIO_ACT_II_SHOT_2_2_PARSEVAL_1080p24.mp4",
+    "score": "audio/DFT_STUDIO_ACT_II_SHOT_2_2_PARSEVAL_SCORE.wav",
+    "contact_sheet": "qa/shot_2_2/ACT_II_SHOT_2_2_<fingerprint>_CONTACT_SHEET.jpg",
+    "package": "outputs/DFT_STUDIO_ACT_II_SHOT_2_2_PARSEVAL_1080p24.zip"
+  },
+  "status": "renderer_implemented_render_pending"
+}

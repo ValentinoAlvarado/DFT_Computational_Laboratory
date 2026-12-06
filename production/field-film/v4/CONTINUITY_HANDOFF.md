@@ -15,8 +15,8 @@ This is the restart point for future production sessions. GitHub is the source o
 
 - Markdown: prompt/MASTER_PROMPT_DFT_STUDIO_FULL_FILM.md
 - Plain-text mirror: prompt/MASTER_PROMPT_DFT_STUDIO_FULL_FILM.txt
-- Version: 2.0
-- Git blob SHA: 615eb9aff28ecf264221040e0dc43d86bbbbaba2
+- Version: 2.1
+- Git blob SHA: ac1790b691d6ed5d0ea08c44b9be0aaee4d8cfbd
 - V2 replaces the old fixed left-text/right-image approach. It mandates a graph of multiple synchronized viewports, arbitrary layouts, independent cameras, persistent numerical caching, precomputation, parallel resumable rendering, measurable performance and rigorous source/QA control.
 
 ## Governing source documents and unresolved conflicts
@@ -81,7 +81,14 @@ The latest known Actions attempt on the workflow update failed. Logs/artifacts w
 
 ## Next production task
 
-Continue from the exact next source heading: **Act II / Shot 2.2 — Teorema de Parseval y conservación de energía (28 seconds, script V3 page 7)**.
+The renderer for **Act II / Shot 2.2 — Teorema de Parseval y conservación de energía (28 seconds, script V3 pages 6–7)** is committed, but its MP4 is not yet rendered or QA-approved.
+
+1. Restore the compressed source using the committed helper and SHA-256.
+2. Run the renderer to prepare the numerical cache, render 14 chunks, validate them with FFprobe, and assemble the MP4.
+3. Inspect all six contact frames and the contact sheet; verify the mathematical equality and layout transition.
+4. Verify final frame count, dimensions, frame rate, audio continuity, full decode and ZIP integrity.
+5. Only then append II/2.2 to completed_shots and increase completed_visual_runtime_seconds from 190 to 218.
+6. Continue with the next V3 source heading: **Plano 3.1 — Paso al límite T→∞, L¹(R) y Plancherel en L²(R)**.
 
 Before rendering:
 1. Reopen the exact PDF page and verify formula/normalization.
@@ -111,3 +118,14 @@ Before rendering:
 - Signed amplitude, curvature, probability, density and residual have independent documented scales.
 - 41 Hz nominal audio motif, FM depth 3.2 Hz at 1/18 Hz, second/third partials; render with absolute film time. Measure the actual dominant spectral peak.
 - Narration remains pending. Procedural score is not voiceover.
+
+
+## II/2.2 renderer checkpoint — implemented, render pending
+
+- Python source archive: `production/shots/act_ii_shot_2_2.py.gz.b64`.
+- Uncompressed source SHA-256: `ee512801d048a1f63decc6a370df93375809931d43ca75d44059d906f9becdd7`.
+- Model/tests: `src/dft_studio/mathematics/parseval.py`, `tests/cinema/test_parseval.py`; five isolated model tests passed in staging.
+- Composition: five synchronized analytical views; asymmetric MosaicLayout to HeroWithInsetsLayout transition. Uses the existing V5.1 SceneGraph, nodes and layouts.
+- Rendering: 672 frames at 24 fps; fourteen 48-frame chunks; content-addressed model cache and renderer-revision fingerprint; resumable FFprobe-validated jobs.
+- Audio starts at absolute film time 190 s; the recurring score continues the 41 Hz nominal motif with existing FM and harmonics. Voiceover remains unrecorded.
+- Status is implementation only. Do not count II/2.2 or change the 190-second completed runtime until an actual MP4, contact-sheet review, FFprobe, full decode and ZIP integrity all pass.

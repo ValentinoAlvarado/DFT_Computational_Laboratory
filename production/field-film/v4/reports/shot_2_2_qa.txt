@@ -1,0 +1,24 @@
+DFT-STUDIO — ACT II / SHOT 2.2 IMPLEMENTATION QA
+
+Mathematics:
+- Parseval isolated test module: 5 passed.
+- Complete-basis time/spectral equality: PASS (absolute tolerance 1e-13).
+- Partial-basis energy monotonicity/bounds: PASS.
+- Projection/spectral energy consistency: PASS.
+- S1 source coefficients reused from Bessel II/2.1: PASS.
+- Synthetic/pedagogical evidence classification: explicit.
+
+Code:
+- Renderer syntax compilation in isolated staging workspace: PASS.
+- Full repository pytest: PENDING.
+- Ruff: PENDING.
+- Current-head GitHub Actions: PENDING; previous runs failed and their log blobs were unavailable through the connector.
+
+Media:
+- MP4 render: NOT RUN.
+- FFprobe final validation: NOT RUN.
+- Contact sheet generation/review: NOT RUN.
+- Full FFmpeg decode: NOT RUN.
+- ZIP integrity: NOT RUN.
+
+Do not mark II/2.2 complete or add it to completed_shots until all media and visual QA gates pass.

@@ -21,14 +21,15 @@
     "FiniteFourierSeries",
     "FiniteZTransform",
     "DirichletSquareWave",
-    "GibbsNormComparison"
+    "GibbsNormComparison",
+    "ParsevalEnergyModel"
   ],
   "test_suite": "tests/cinema/",
   "local_test_result": "Not yet rerun after V5.1 multi-view/cache/render-farm additions; previous 64-pass checkpoint predates these modules.",
   "github_actions_state": "Latest code workflow attempt failed; logs/artifacts not accessible via connector. Do not claim green.",
   "shot_1_2_source_migration": "renderer source refactored to shared Fourier/audio/typography classes; rerender equivalence still pending",
   "shot_1_3": "complete visual workprint; 28 seconds, 672 frames, 1920x1080, 24fps, H.264/AAC; full decode PASS",
-  "next_shot": "II/2.2 — Teorema de Parseval y conservación de energía (28 s, source script V3 page 7); verify exact equations and transitions from II/2.1.",
+  "next_shot": "Render, inspect and QA II/2.2 — Parseval (28 s). Only after verified media completion advance to the next V3 source heading: Plano 3.1 — Paso al límite T→∞, L¹(R) y Plancherel en L²(R).",
   "full_film_status": "in_production; not a completed master",
   "narration_status": "recording pending",
   "master_mix_status": "pending",
@@ -111,7 +112,7 @@
     }
   },
   "production_prompt": "prompt/MASTER_PROMPT_DFT_STUDIO_FULL_FILM.md",
-  "production_prompt_version": "2.0",
+  "production_prompt_version": "2.1",
   "performance_work": {
     "committed_modules": [
       "src/dft_studio/cinema/layouts.py",
@@ -149,6 +150,28 @@
       "benchmark": "examples/cinema/benchmark_multiview_render.py reports cold first frame, warm mean/median/p95 and cache stats"
     }
   },
-  "test_status_after_v5_infrastructure": "V5.1 layouts, SceneGraph, numerical cache, render farm and static raster cache regression tests are committed but not executed in an accessible current-head environment. Historical 64-pass checkpoint predates these additions.",
-  "production_prompt_git_blob_sha": "615eb9aff28ecf264221040e0dc43d86bbbbaba2"
+  "test_status_after_v5_infrastructure": "Five isolated Parseval model tests passed in staging; full current-head tests, Ruff and CI remain unverified.",
+  "production_prompt_git_blob_sha": "ac1790b691d6ed5d0ea08c44b9be0aaee4d8cfbd",
+  "shot_2_2": {
+    "duration_seconds": 28,
+    "frames": 672,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "source": "DFT-STUDIO_Guion_Definitivo_v3.pdf, pages 6-7",
+    "renderer_archive": "production/shots/act_ii_shot_2_2.py.gz.b64",
+    "renderer_source_sha256": "ee512801d048a1f63decc6a370df93375809931d43ca75d44059d906f9becdd7",
+    "math_model": "ParsevalEnergyModel reuses the synthetic S1 coefficient sequence from Bessel II/2.1 and explicitly converts a_n to c_n=a_n/sqrt(2*pi)",
+    "composition": "five synchronized viewports; asymmetric 3x2 mosaic to HeroWithInsets transition",
+    "rendering": "14 x 48-frame chunks; content-addressed numerical cache; fingerprint-scoped resume; FFprobe chunk validation",
+    "audio_absolute_start_seconds": 190,
+    "status": "renderer_implemented_render_pending",
+    "isolated_parseval_tests": "5 passed under Python 3.13.5 / NumPy 2.3.5 / pytest 9.0.2",
+    "renderer_syntax_compilation": "PASS in isolated staging workspace",
+    "repository_full_suite": "PENDING",
+    "mp4_render": "NOT RUN",
+    "contact_sheet_review": "NOT RUN",
+    "ffprobe_final": "NOT RUN",
+    "full_decode": "NOT RUN",
+    "zip_integrity": "NOT RUN"
+  }
 }
