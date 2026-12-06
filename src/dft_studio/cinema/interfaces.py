@@ -12,14 +12,23 @@ from dft_studio.cinema.models import FrameContext
 
 ComplexArray = NDArray[np.complex128]
 FloatArray = NDArray[np.float64]
+GenericArray = NDArray[np.generic]
 RGBFrame = NDArray[np.uint8]
 
 
 @runtime_checkable
 class MathematicalModel(Protocol):
-    """Evaluate a mathematical field without knowing how it will be displayed."""
+    """Evaluate a real- or complex-valued mathematical model."""
 
-    def evaluate(self, coordinates: FloatArray, time_seconds: float) -> ComplexArray:
+    def evaluate(self, coordinates: GenericArray, time_seconds: float) -> GenericArray:
+        ...
+
+
+@runtime_checkable
+class ComplexFieldModel(Protocol):
+    """Evaluate a complex field F(z,t) over sampled complex coordinates."""
+
+    def evaluate(self, z: ComplexArray, time_seconds: float) -> ComplexArray:
         ...
 
 
@@ -52,7 +61,7 @@ class CameraRig(Protocol):
 
 @runtime_checkable
 class Transition(Protocol):
-    """Map normalized transition progress to a continuous visual state."""
+    """Map normalized transition progress to a continuous state."""
 
     @property
     def duration_seconds(self) -> float:
