@@ -1,10 +1,24 @@
-"""Reusable object-oriented cinematic engine for DFT-STUDIO.
+"""Reusable object-oriented cinematic engine for DFT-STUDIO."""
 
-The package defines stable contracts and reusable primitives. Individual shots
-are assembled from mathematical models, simulations, visual layers, camera rigs,
-transitions, audio motifs and validation rules.
-"""
-
+from dft_studio.cinema.camera import CameraKeyframe, KeyframedCameraRig
+from dft_studio.cinema.complex_color import (
+    ComplexFieldColorMapper,
+    ComplexFieldScale,
+    ComplexFieldVisual,
+)
 from dft_studio.cinema.models import FrameContext, Rect, ShotSpec, TimeRange
+from dft_studio.cinema.transitions import LaplaceToZMap, LaplaceToZTransition
 
-__all__ = ["FrameContext", "Rect", "ShotSpec", "TimeRange"]
+__all__ = [
+    "CameraKeyframe",
+    "ComplexFieldColorMapper",
+    "ComplexFieldScale",
+    "ComplexFieldVisual",
+    "FrameContext",
+    "KeyframedCameraRig",
+    "LaplaceToZMap",
+    "LaplaceToZTransition",
+    "Rect",
+    "ShotSpec",
+    "TimeRange",
+]
