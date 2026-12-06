@@ -1,0 +1,77 @@
+name: DFT-STUDIO Render — II/2.2 Parseval
+
+on:
+  push:
+    branches: ["production/v4-act-i-shot-1-2"]
+    paths:
+      - "production/shots/act_ii_shot_2_2.py.gz.b64"
+      - "src/dft_studio/cinema/**"
+      - "src/dft_studio/mathematics/**"
+      - "tests/cinema/test_parseval.py"
+      - ".github/workflows/render-parseval-shot.yml"
+  pull_request:
+    paths:
+      - "production/shots/act_ii_shot_2_2.py.gz.b64"
+      - "src/dft_studio/cinema/**"
+      - "src/dft_studio/mathematics/**"
+      - "tests/cinema/test_parseval.py"
+      - ".github/workflows/render-parseval-shot.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-parseval-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render-parseval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out production branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install minimal renderer and media toolchain
+        run: |
+          set -o pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install "numpy>=2,<3" "Pillow>=10" "pytest>=8"
+
+      - name: Test Parseval mathematical model
+        env:
+          PYTHONPATH: src
+        run: |
+          set -o pipefail
+          python -m pytest tests/cinema/test_parseval.py -vv --tb=long 2>&1 | tee parseval-tests.log
+
+      - name: Restore and verify shot renderer source
+        run: |
+          python production/scripts/restore_compressed_source.py production/shots/act_ii_shot_2_2.py.gz.b64 --output production/shots/act_ii_shot_2_2.py --sha256 ee512801d048a1f63decc6a370df93375809931d43ca75d44059d906f9becdd7
+
+      - name: Render II/2.2 in bounded resumable chunks
+        run: |
+          set -o pipefail
+          python production/shots/act_ii_shot_2_2.py --workers 2 2>&1 | tee render-shot.log
+
+      - name: Upload workprint, score, contact sheet and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFT-STUDIO-II-2-2-Parseval-${{ github.sha }}
+          path: |
+            outputs/DFT_STUDIO_ACT_II_SHOT_2_2_PARSEVAL_1080p24.mp4
+            outputs/DFT_STUDIO_ACT_II_SHOT_2_2_PARSEVAL_1080p24.zip
+            audio/DFT_STUDIO_ACT_II_SHOT_2_2_PARSEVAL_SCORE.wav
+            qa/shot_2_2/**
+            parseval-tests.log
+            render-shot.log
+          if-no-files-found: warn
+          retention-days: 14
