@@ -1,0 +1,11 @@
+DFT-STUDIO — ACT II / SHOT 2.1 QA
+Video: 1920x1080, 24/1 fps, 768 frames, 32.000 seconds
+Video codec: H.264 / yuv420p
+Audio: AAC stereo 48000 Hz; source PCM WAV 48000 Hz stereo
+Full FFmpeg decode: PASS
+ZIP integrity test: PASS
+Bessel focused tests: 5 passed
+Full focused cinema suite: 64 passed
+compileall: PASS
+Model: deterministic synthetic teaching coefficient sequence (S1), not source-paper data
+Visual disclaimer: 3D projection is a schematic slice; V_N remains abstract
