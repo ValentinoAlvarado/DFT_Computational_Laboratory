@@ -4,8 +4,8 @@ import ast
 import json
 from pathlib import Path
 
-from production.manim.tex_text import escape_tex_text
 from production.manim.render_full_film_v3 import PREVIEW_SHOT_SECONDS, fps_matches_target
+from production.manim.tex_text import escape_tex_text
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG_PATH = ROOT / "production" / "manim" / "film_v3_shot_catalog.json"
@@ -172,13 +172,13 @@ def test_scene_reserves_a_safe_latex_band_and_keeps_artwork_out_of_overlays() ->
     assert "frame.animate" not in source
 
 
-def test_shot_motion_is_bounded_and_preview_is_compact() -> None:
+def test_shot_motion_is_continuous_and_preview_is_compact() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
-    assert "motion_duration = (" in source
+    assert "motion_duration = max(1.0, duration - intro_duration - exit_duration)" in source
+    assert "hold_duration" not in source
+    assert "self.wait(hold_duration)" not in source
+    assert "rate_func=linear" in source
     assert "import os" in source.split("from manim import", 1)[0]
-    assert "6.25 if preview_mode" in source
-    assert "min(8.5, max(5.5, duration * 0.22))" in source
-    assert "self.wait(hold_duration)" in source
     assert PREVIEW_SHOT_SECONDS == 14.0
 
 
