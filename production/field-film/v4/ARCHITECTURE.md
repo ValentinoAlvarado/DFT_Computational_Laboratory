@@ -1,8 +1,8 @@
-# DFT-STUDIO V4 — Object-Oriented Cinematic Engine
+# DFT-STUDIO V5 — Object-Oriented Cinematic Engine
 
 ## Architectural decision
 
-The production is migrating from shot-specific scripts to a reusable, object-oriented cinematic engine. This is incremental: approved renders remain immutable; each shot is migrated only when its new implementation passes numerical, visual and media QA.
+The film is migrating from shot-specific scripts to a reusable, object-oriented cinematic engine. This is incremental: approved renders remain immutable; each shot is migrated only after its replacement passes mathematical, visual, audio and media QA.
 
 ## Layered architecture
 
@@ -14,19 +14,31 @@ The production is migrating from shot-specific scripts to a reusable, object-ori
 6. **Rendering adapters** — Manim, PyVista/VTK, Blender, OpenGL and FFmpeg behind stable contracts.
 7. **Quality gates** — scientific invariants, visual collision checks, audio continuity and encoded-media validation.
 
-## Implemented contracts and services
+## Mathematical domain package
+
+Package: `src/dft_studio/mathematics/`
+
+- `ComplexPlaneGrid`: uniform sampling grid for C.
+- `ComplexPolynomial`: polynomial evaluation and complex roots, with ascending coefficient convention.
+- `ConjugateFourierPair`: real harmonic represented by positive/negative complex phasors; enforces conjugate symmetry.
+- `FiniteFourierSeries`: composition of real harmonics and odd-harmonic square-wave partial sums.
+- `FiniteZTransform`: finite bilateral Laurent polynomial with explicit region-of-convergence membership and z=0 handling.
+
+## Cinematic engine package
 
 Package: `src/dft_studio/cinema/`
 
-- `MathematicalModel`, `Simulation`, `VisualizationLayer`, `CameraRig`, `Transition`, `AudioMotif`, `RenderBackend`, `ValidationRule`: runtime-checkable Protocol ports.
-- `BaseShot`, `BaseTransition`: abstract template-method bases.
-- `ShotSpec`, `TimeRange`, `FrameContext`, `Rect`: immutable domain objects.
-- `ComplexFieldColorMapper`: cyclic phase hue separated from fixed-scale logarithmic magnitude/relief. Zero modulus desaturates because phase is undefined; non-finite samples are masked.
-- `CollisionEngine`: explicit safe-area placement and frame-level formula/geometry collision validation. It fails loudly if no approved placement exists.
-- `FrequencySignature`: procedural harmonic audio whose phase is computed from absolute film time, so adjacent shots join without oscillator resets.
-- `KeyframedCameraRig`: deterministic camera sampling from absolute timeline time.
-- `LaplaceToZMap` / `LaplaceToZTransition`: exact exponential correspondence (z=e^{sT_s}), distinguishing the Laplace plane from the discrete Z plane.
-- `CompositionalShotRenderer`: dependency-injected render backend with frame shape/dtype checks.
+- Protocol ports: `MathematicalModel`, `ComplexFieldModel`, `Simulation`, `VisualizationLayer`, `CameraRig`, `Transition`, `AudioMotif`, `RenderBackend`, `ValidationRule`.
+- Abstract template bases: `BaseShot`, `BaseTransition`.
+- Immutable domain objects: `ShotSpec`, `TimeRange`, `FrameContext`, `Rect`.
+- `ComplexFieldColorMapper`: cyclic hue from arg(F) and fixed-scale logarithmic brightness/height from |F|. Zeros desaturate because phase is undefined; non-finite samples are masked.
+- `CollisionEngine`: measured safe-area placement and explicit failure when equations overlap protected geometry.
+- `MathematicalGutter`, `STIXMathRenderer`, `FrameCompositor`: object-oriented TeX/STIX layout and composition with overflow checks.
+- `FrequencySignature`: absolute-time phase, fixed gain, harmonic partials and optional sinusoidal frequency modulation; adjacent audio chunks match sample-for-sample.
+- `KeyframedCameraRig`: continuous camera sampling on absolute timeline time.
+- `LaplaceToZMap` and `LaplaceToZTransition`: exact exponential correspondence z=exp(s Ts), with stability regions preserved.
+- `CinematicTimeline`: validates shot IDs, gaps, overlaps, frame rates and absolute-time shot lookup.
+- `CompositionalShotRenderer`: injected backend with strict RGB frame shape/dtype checks.
 
 ## SOLID and dependency direction
 
@@ -34,8 +46,8 @@ Mathematical objects know nothing about Manim, VTK, Blender or FFmpeg. Rendering
 
 ## Complex-field visual encoding
 
-For a complex field (F(z,t)):
-- Hue encodes wrapped phase (arg F) continuously.
+For a complex field F(z,t):
+- Hue encodes wrapped phase arg(F) continuously.
 - Brightness and/or surface height encode fixed-scale logarithmic magnitude.
 - Contours are isolines of one named scalar quantity.
 - Zeros have undefined phase and are desaturated.
@@ -44,11 +56,15 @@ For a complex field (F(z,t)):
 
 ## Typography and geometry
 
-Formula placement is measured in output-pixel coordinates. A collision is a QA failure, not a stylistic compromise. Camera paths must be sampled densely, not only at keyframes. Equation motion may contract and move into a reserved gutter before a field or surface expands into the main viewport.
+Formula placement is measured in output-pixel coordinates. A collision is a QA failure, not a stylistic compromise. Camera paths must be sampled densely, not only at keyframes. Equations may contract and move into a reserved gutter before a field or surface expands into the main viewport.
 
 ## Audio continuity
 
-Audio is generated against absolute timeline time. The recurring low-frequency signature and harmonic partials are configurable and measurable from rendered stems. Do not describe a frequency as exact without checking it. Voiceover remains a separate track.
+Audio is generated against absolute timeline time. Fixed gain prevents chunk-to-chunk volume pumping; oscillator phase is not reset at shot boundaries. Harmonic partials and sinusoidal FM are configurable. Do not describe a frequency as exact without checking its source spectrum. Voiceover remains a separate track.
+
+## Pilot migration: Shot 1.2
+
+The renderer source now uses `ConjugateFourierPair`, `FiniteFourierSeries`, `FrequencySignature`, `MathematicalGutter` and `FrameCompositor`. The previously approved MP4 has **not** been re-rendered from the migrated source. Its visual/audio equivalence must be checked before the migration is considered fully validated.
 
 ## Production tiers and timeline reconciliation
 
@@ -61,4 +77,6 @@ These statements are not silently conflated. The timeline must be formally recon
 
 ## Validation and migration
 
-Focused tests are in `tests/cinema/`; GitHub Actions workflow `.github/workflows/cinema-engine.yml` runs them and compiles the package. Preserve approved 1.1/1.2 workprints. Build the Dirichlet/Gibbs experiment on the shared camera, audio, typography and visualization contracts. Migrate old scripts only when replacement equivalence passes QA.
+Focused tests are in `tests/cinema/`. The dedicated GitHub Actions workflow runs those tests, Ruff and bytecode compilation. An earlier run reported failures but its log endpoint was unavailable; do not claim a pass. The latest workflow preserves diagnostic logs as an artifact.
+
+Next: obtain a fresh CI result, correct any defects, re-render Shot 1.2 from migrated source for equivalence, and then implement Shot 1.3 (Dirichlet pointwise convergence) using the shared engine.
