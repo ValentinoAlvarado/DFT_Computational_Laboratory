@@ -1,0 +1,33 @@
+{
+  "production": "DFT-STUDIO V5 / V4 visual workprints",
+  "shot": "Act II / 2.1",
+  "video": {
+    "filename": "DFT_STUDIO_ACT_II_SHOT_2_1_BESSEL_1080p24.mp4",
+    "duration_seconds": 32,
+    "frames": 768,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "codec": "H.264/yuv420p",
+    "audio": "AAC stereo 48 kHz",
+    "full_decode": "PASS"
+  },
+  "audio": {
+    "filename": "DFT_STUDIO_ACT_II_SHOT_2_1_SCORE.wav",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "nominal_fundamental_hz": 41,
+    "fm_depth_hz": 3.2,
+    "fm_rate_hz": 0.05555555555555555,
+    "right_angle_click_hz": 880,
+    "click_relative_time_seconds": 12.7
+  },
+  "contact_sheet": "ACT_II_SHOT_2_1_CONTACT_SHEET.jpg",
+  "package": "DFT_STUDIO_ACT_II_SHOT_2_1_DELIVERY.zip",
+  "qa": {
+    "bessel_tests": "5 passed",
+    "full_cinema_suite": "64 passed",
+    "compileall": "PASS",
+    "ffmpeg_decode": "PASS",
+    "zip_integrity": "PASS"
+  }
+}
