@@ -1,4 +1,4 @@
-# DFT-STUDIO — V5 continuity handoff
+# DFT-STUDIO — V5.1 continuity handoff
 
 This file is the durable restart point for future ChatGPT sessions. Treat GitHub as the project source of truth, not conversation memory.
 
@@ -7,7 +7,7 @@ This file is the durable restart point for future ChatGPT sessions. Treat GitHub
 - Repository: ValentinoAlvarado/DFT_Computational_Laboratory
 - Active branch: production/v4-act-i-shot-1-2
 - Active PR: #3 — https://github.com/ValentinoAlvarado/DFT_Computational_Laboratory/pull/3
-- Latest PR title: DFT-STUDIO: Four Act I workprints and V5 object-oriented cinema engine
+- Latest PR title: DFT-STUDIO production engine — multi-view scene graph and render acceleration
 - Do not force-push or rewrite history. Fetch branch head and inspect PR before every work session.
 
 ## Governing sources
@@ -86,3 +86,20 @@ Act II / Shot 2.1 — Geometry in L2: inner product and Bessel inequality (32 se
 - Contact sheet SHA-256: `aa701c0bb664642b2b73d8f431edd1a96346cf733de8ef90eba11a91847887ae`
 - QA: 840 frames / 35.000 s; FFmpeg decode PASS; 59 focused tests PASS; compileall PASS.
 - Mathematical guardrail: `liminf ||f-S_N||_infinity >= A > 0`; do not confuse this lower bound with the finite Gibbs overshoot.
+
+## V2 master prompt and V5.1 acceleration layer
+
+- Master prompt: `prompt/MASTER_PROMPT_DFT_STUDIO_FULL_FILM.md`, version 2.0; SHA/blob: `1beb15fec254756b3a5fceedb8114cdd6fe7105a`.
+- Multi-view composition and render-farm guide: `docs/film/SCENE_COMPOSITION_AND_RENDER_FARM.md`.
+- Scene graph: `src/dft_studio/cinema/scene_graph.py`.
+- Layout strategies and transitions: `src/dft_studio/cinema/layouts.py`.
+- Content-addressed numerical cache: `src/dft_studio/cinema/artifact_cache.py`.
+- Parallel resumable chunk coordinator: `src/dft_studio/cinema/renderfarm.py`.
+- Example: `examples/cinema/multiview_fourier_dashboard.py`.
+- Benchmark: `examples/cinema/benchmark_multiview_render.py`.
+
+Composition rule: one scene may simultaneously contain waveform, spectrum, complex-plane plot, heatmap, image, equation callouts and error curves. It is not restricted to two panels. Each viewport may have an independent camera; layout geometry and z-order can be animated on the global timeline. Keep a hero shot when a dashboard would distract.
+
+Efficiency rule: precompute expensive numerical assets once and cache them by canonical parameters plus source hashes. Chunk jobs run as bounded subprocesses and can resume individually. Run the benchmark on the target workstation before making numeric speedup claims.
+
+The previously reported 64 passing tests predate this infrastructure batch. Current-head focused tests, Ruff and compileall must be rerun before the expanded engine is declared green. The current GitHub Actions log endpoint has been unavailable; report its status transparently.
