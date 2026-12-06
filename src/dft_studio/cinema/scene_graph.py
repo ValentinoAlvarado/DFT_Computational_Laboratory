@@ -136,7 +136,9 @@ class PlotNode:
                 0.0, 1.0,
             ))
         for item in self.series:
-            count = max(2, min(item.x.size, int(np.ceil(item.x.size * progress))))
+            count = 0 if progress <= 0.0 else max(2, min(item.x.size, int(np.ceil(item.x.size * progress))))
+            if count < 2:
+                continue
             x = item.x[:count]
             y = item.y[:count]
             px = left + (x - x0) / (x1 - x0) * (right - left)
@@ -317,12 +319,19 @@ class SceneGraph:
         if frame.resolution != self.resolution:
             raise ValueError("FrameContext resolution does not match SceneGraph resolution.")
         if layout_positions is not None:
+            positions = {item.viewport_id: item for item in layout_positions}
             expected = {item.viewport_id for item in self.viewports}
-            if set(layout_positions) != expected:
+            if set(positions) != expected or len(positions) != len(layout_positions):
                 raise ValueError("Dynamic layout positions must cover every viewport exactly once.")
+            ordered_viewports = sorted(
+                self.viewports, key=lambda item: positions[item.viewport_id].z_index
+            )
+        else:
+            positions = {}
+            ordered_viewports = self.viewports
         canvas = Image.new("RGBA", (width, height), (*self.background, 255))
-        for viewport in self.viewports:
-            rect = layout_positions[viewport.viewport_id] if layout_positions is not None else viewport.rect
+        for viewport in ordered_viewports:
+            rect = positions[viewport.viewport_id].rect if layout_positions is not None else viewport.rect
             x, y, panel_width, panel_height = rect.to_pixels(width, height)
             camera_state: Mapping[str, object] = frame.camera_state
             if viewport.camera_id is not None:
@@ -357,6 +366,8 @@ class RasterImageNode:
     background: RGBA = (0, 0, 0, 0)
 
     def __post_init__(self) -> None:
+        if not self.node_id.strip():
+            raise ValueError("RasterImageNode requires a node_id.")
         pixels = np.asarray(self.pixels, dtype=np.uint8).copy()
         if pixels.ndim != 3 or pixels.shape[2] not in (3, 4):
             raise ValueError("Raster image must have RGB or RGBA shape.")
