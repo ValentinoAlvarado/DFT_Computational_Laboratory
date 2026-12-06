@@ -8,7 +8,7 @@
 - Act I / Shot 1.4 — Gibbs overshoot and its universal limit: 30 s, 720 frames.
 - Act I / Shot 1.4B — L² convergence versus L∞ non-convergence: 35 s, 840 frames.
 
-Total completed visual workprint runtime: **158 seconds**. All four workprints are 1920×1080, 24 fps, H.264 with AAC stereo audio at 48 kHz and passed full FFmpeg decode verification.
+Total completed visual workprint runtime: **190 seconds**. All four workprints are 1920×1080, 24 fps, H.264 with AAC stereo audio at 48 kHz and passed full FFmpeg decode verification.
 
 ## Object-oriented production engine
 
@@ -46,6 +46,10 @@ python production/shots/act_i_shot_1_4.py --assemble
 ```
 
 Each 48-frame chunk is recoverable independently.
+
+## Act II / Shot 2.1 — Bessel projection
+
+32 seconds. The shot explains the complex L² inner product, a normalized Fourier orthonormal family, projection onto V_N, the orthogonal residual and Bessel's inequality. It uses a deterministic synthetic S1 sequence, clearly distinguished from source-paper measurement. The 3D plane is only a representative slice; V_N remains an abstract subspace. A recurring low-frequency score continues and an 880 Hz resonant click marks the right-angle cue. See [manifest](manifests/shot_2_1.json), [report](reports/shot_2_1_report.md) and [reproduction guide](README_SHOT_2_1.md).
 
 ## QA boundaries
 
