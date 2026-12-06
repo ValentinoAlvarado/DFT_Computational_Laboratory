@@ -3,7 +3,10 @@ import pytest
 
 from dft_studio.cinema.layouts import GridLayout, HeroWithInsetsLayout, NormalizedRect
 from dft_studio.cinema.models import FrameContext
-from dft_studio.cinema.scene_graph import PlotNode, PlotSeries, SceneGraph, TextNode, ViewportSpec
+from dft_studio.cinema.scene_graph import (
+    BarChartNode, HeatmapNode, PlotNode, PlotSeries, RasterImageNode, SceneGraph,
+    TextNode, ViewportSpec,
+)
 
 
 def _frame(width: int = 960, height: int = 540, time: float = 1.0) -> FrameContext:
@@ -70,3 +73,28 @@ def test_scene_graph_rejects_missing_independent_camera() -> None:
     graph = SceneGraph((960, 540), (viewport,))
     with pytest.raises(KeyError, match="camera"):
         graph.render(_frame())
+
+
+
+def test_scene_graph_renders_heatmap_bars_and_source_raster_in_parallel() -> None:
+    heatmap = HeatmapNode("field", np.linspace(-1, 1, 100).reshape(10, 10), (-1, 1))
+    bars = BarChartNode("energy", np.array([0.8, 0.4, 0.25, 0.1]), labels=("0", "1", "2", "3"))
+    source = RasterImageNode("source", np.full((24, 32, 3), 180, dtype=np.uint8))
+    content = {"heat": (heatmap,), "bars": (bars,), "source": (source,)}
+    graph = SceneGraph.from_layout((960, 540), GridLayout(columns=3), content)
+    output = graph.render(_frame())
+    assert output.shape == (540, 960, 3)
+    assert output.sum() > 0
+
+
+def test_scene_graph_accepts_dynamic_layout_transition_sample() -> None:
+    from dft_studio.cinema.layouts import LayoutTransition, ViewportPlacement
+
+    content = {"main": (_plot("main"),), "small": (_plot("small"),)}
+    start = GridLayout(columns=2).resolve(content)
+    end = HeroWithInsetsLayout("main").resolve(content)
+    transition = LayoutTransition(start, end)
+    graph = SceneGraph.from_layout((960, 540), GridLayout(columns=2), content)
+    positions = transition.sample(0.8)
+    output = graph.render(_frame(), positions)
+    assert output.shape == (540, 960, 3)
