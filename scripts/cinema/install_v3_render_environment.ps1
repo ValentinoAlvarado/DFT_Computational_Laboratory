@@ -44,7 +44,7 @@ try {
         Write-Host "Using active virtual environment: $Python"
     }
 
-    $PyVersion = & $Python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")'
+    $PyVersion = & $Python -c 'import sys; print(str(sys.version_info[0]) + chr(46) + str(sys.version_info[1]))'
     if ($LASTEXITCODE -ne 0) { throw 'Could not query Python version.' }
     $VersionParts = $PyVersion.Trim().Split('.') | ForEach-Object { [int]$_ }
     if (($VersionParts[0] -lt 3) -or (($VersionParts[0] -eq 3) -and ($VersionParts[1] -lt 11))) {

@@ -91,3 +91,13 @@ def test_full_film_scene_imports_every_manim_primitive_it_uses() -> None:
     for required in {"Tex", "MathTex", "ParametricFunction", "Square", "interpolate_color"}:
         assert required in manim_imports
         assert required in used_names
+
+
+def test_installer_python_version_query_is_powershell5_safe() -> None:
+    installer_path = ROOT / "scripts" / "cinema" / "install_v3_render_environment.ps1"
+    installer = installer_path.read_text(encoding="utf-8")
+    assert (
+        "$PyVersion = & $Python -c 'import sys; print(str(sys.version_info[0]) "
+        "+ chr(46) + str(sys.version_info[1]))'"
+    ) in installer
+    assert 'print(f"{sys.version_info.major}' not in installer
