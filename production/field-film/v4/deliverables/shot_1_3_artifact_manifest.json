@@ -1,0 +1,54 @@
+{
+  "production": "DFT-STUDIO V5 / V4 visual workprints",
+  "shot": "Act I / 1.3",
+  "video": {
+    "filename": "DFT_STUDIO_ACT_I_SHOT_1_3_DIRICHLET_1080p24.mp4",
+    "duration_seconds": 28,
+    "frames": 672,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "video_codec": "H.264",
+    "audio_codec": "AAC stereo 48 kHz",
+    "sha256": "01d817605f3ec83bab48c99f7a37b786add56c41a2ae4169b6964ee3ad12dda9",
+    "full_decode": "PASS"
+  },
+  "score": {
+    "filename": "DFT_STUDIO_ACT_I_SHOT_1_3_SCORE.wav",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "rms": 0.2881040221,
+    "peak": 0.5202026367,
+    "measured_dominant_peak_20_500_hz": 44.0357142857,
+    "sha256": "da75cc7da2ea9edcc6c7cc9985f534b28de0a636db29e36590b6a25bc96a3af1"
+  },
+  "contact_sheet": {
+    "filename": "ACT_I_SHOT_1_3_CONTACT_SHEET.jpg",
+    "sha256": "3e6ebec4ce13dc64e2a6baba7ca923bbcddff78a2f59382bf254b7de08cc5bf0"
+  },
+  "delivery_package": {
+    "filename": "DFT_STUDIO_ACT_I_SHOT_1_3_DELIVERY.zip",
+    "sha256": "255644a6a5be14485333975a9ecb88ccc272bd1b5e1ccbbd10abd131203e5853",
+    "byte_size": 20087144,
+    "includes": [
+      "MP4",
+      "source renderer",
+      "shared cinema and mathematics packages",
+      "Dirichlet model",
+      "focused tests",
+      "score WAV",
+      "shot manifest",
+      "production report",
+      "contact sheet",
+      "ffprobe metadata",
+      "full decode log",
+      "SHA256 sums"
+    ]
+  },
+  "verification": {
+    "local_tests": "43 passed on Python 3.13.5 / pytest 9.0.2",
+    "compileall": "PASS",
+    "media_decode": "PASS",
+    "github_ci": "not yet verified green; earlier job logs were unavailable"
+  },
+  "repository_note": "Binary MP4/ZIP are provided as conversation attachments and their hashes are committed here; this PR does not claim they were pushed as Git LFS objects."
+}
