@@ -113,7 +113,7 @@ class ArrayArtifactCache:
                     name: np.asarray(archive[name]).copy()
                     for name in metadata["arrays"]
                 }
-        except (OSError, ValueError, KeyError, json.JSONDecodeError, EOFError, zipfile.BadZipFile):
+        except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile):
             return None
 
     def _save_atomic(
