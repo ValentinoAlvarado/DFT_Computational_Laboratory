@@ -307,17 +307,17 @@ class GibbsNormComparisonShot(BaseShot):
             TypographyPanelSpec(
                 label="CONVERGENCIA EN L²",
                 equations=(
-                    EquationSpec(r"e_N(theta)=f(theta)-S_N(theta)", 22),
-                    EquationSpec(r"int_{-pi}^{pi}|e_N(theta)|^2dtheta -> 0", 19),
-                    EquationSpec(r"=16/pi sum_{n>M,n odd}1/n^2", 18),
+                    EquationSpec(r"e_N(\theta)=f(\theta)-S_N(\theta)", 22),
+                    EquationSpec(r"\int_{-\pi}^{\pi}|e_N(\theta)|^2\,d\theta\to0", 19),
+                    EquationSpec(r"=\frac{16}{\pi}\sum_{\substack{n>M\\n\,\mathrm{odd}}}\frac{1}{n^2}", 18),
                 ),
                 notes=("El área cuadrática se contrae.", "Parseval cuantifica la energía residual."),
             ),
             TypographyPanelSpec(
                 label="FALLO EN L∞",
                 equations=(
-                    EquationSpec(r"liminf_{N->infty}||f-S_N||_infty >= A > 0", 17),
-                    EquationSpec(r"S_N'(0)=2(M+1)/pi propto N", 18),
+                    EquationSpec(r"\liminf_{N\to\infty}\|f-S_N\|_\infty\geq A>0", 17),
+                    EquationSpec(r"S_N'(0)=\frac{2(M+1)}{\pi}\propto N", 18),
                 ),
                 notes=("El error máximo conserva una cota A.",
                        "La pendiente es la de S_N; f no es derivable en el salto."),
@@ -326,8 +326,8 @@ class GibbsNormComparisonShot(BaseShot):
                 label="PROYECCIÓN EN HILBERT",
                 equations=(
                     EquationSpec(r"f=S_N+e_N", 24),
-                    EquationSpec(r"e_N perp V_N", 25),
-                    EquationSpec(r"<e_N,v>=0 forall v in V_N", 17),
+                    EquationSpec(r"e_N\perp V_N", 25),
+                    EquationSpec(r"\langle e_N,v\rangle=0\quad\forall v\in V_N", 17),
                 ),
                 notes=("La transición es geométrica, no una identidad de tangentes.",
                        "El residuo es ortogonal al subespacio de aproximación."),
