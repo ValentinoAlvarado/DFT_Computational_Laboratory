@@ -102,7 +102,7 @@ def run_vbench(
 
 def parse_dover_fused_score(text: str) -> float | None:
     patterns = (
-        r"Normalized fused overall quality score[^0-9]*([0-9]+(?:\.[0-9]+)?)",
+        r"Normalized fused overall (?:quality )?score(?:\s*\(scale in \[0,1\]\))?\s*:\s*(0(?:\.\d+)?|1(?:\.0+)?)",
         r"fused overall[^0-9]*([0-9]+(?:\.[0-9]+)?)",
     )
     for pattern in patterns:

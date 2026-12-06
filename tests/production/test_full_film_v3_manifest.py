@@ -264,5 +264,5 @@ def test_render_fingerprint_tracks_render_inputs_not_pipeline_orchestration_file
     fingerprint = renderer[start:end]
     assert "SCENE" in fingerprint
     assert "shot_math_v3.json" in fingerprint
-    assert "film_v3_shot_catalog.json" in fingerprint
+    assert "CATALOG" in fingerprint
     assert "Path(__file__).resolve()" not in fingerprint
