@@ -61,7 +61,7 @@ class ArrayArtifactCache:
         parameters: Mapping[str, object],
         sources: Mapping[str, NDArray[np.generic]] | None = None,
     ) -> str:
-        if not namespace or any(part in namespace for part in ("..", "/", "\\\\")):
+        if not namespace or any(part in namespace for part in ("..", "/", "\\")):
             raise ValueError("namespace must be a non-empty path-safe token.")
         payload = {
             "namespace": namespace,
@@ -127,6 +127,8 @@ class ArrayArtifactCache:
             separators=(",", ":"),
         )
         payload = {name: np.asarray(value) for name, value in arrays.items()}
+        if "__metadata__" in payload:
+            raise ValueError("'__metadata__' is a reserved cache key.")
         payload["__metadata__"] = np.asarray(metadata)
         handle, temporary_name = tempfile.mkstemp(prefix=f".{path.stem}.", suffix=".tmp", dir=path.parent)
         os.close(handle)
