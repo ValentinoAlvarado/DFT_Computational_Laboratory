@@ -30,7 +30,7 @@
       "theta=0 jump track, with exact midpoint zero",
       "theta=pi/2 continuity track, converging to +1"
     ],
-    "camera": "continuous orbital/dolly transition, approximately sixfold macro approach to the jump midpoint at final frame",
+    "camera": "continuous orbital/dolly transition with final pull-back; full field remains inside active viewport at final frame",
     "typography": "STIX/TeX in reserved 640-pixel gutter; field viewport is independent",
     "background": "pure black RGB(0,0,0)"
   },
@@ -49,14 +49,18 @@
     "file": "DFT_STUDIO_ACT_I_SHOT_1_3_DIRICHLET_1080p24.mp4",
     "video_codec": "H.264",
     "audio_codec": "AAC stereo 48 kHz",
-    "full_decode": "PASS"
+    "full_decode": "PASS",
+    "sha256": "9bf484148189ae0993c589d7e0365ea3a552e4241fc579b08445355287019903",
+    "contact_sheet_sha256": "1dae3886d7168622eb83d2f59d455339e124aa7954f790fe81e44422c3451343",
+    "delivery_package_sha256": "f241ce6d9c5f7be6e929e67e043583ee9004151ea91c7715c6f55c4ce65f056c"
   },
   "qa": {
     "unit_tests": "43 passed (Python 3.13.5, pytest 9.0.2)",
     "compileall": "PASS",
     "full_media_decode": "PASS",
     "visual_contact_sheet": "ACT_I_SHOT_1_3_CONTACT_SHEET.jpg",
-    "ffprobe": "SHOT_1_3_FINAL_PROBE.json"
+    "ffprobe": "SHOT_1_3_FINAL_PROBE.json",
+    "camera_framing": "PASS: final projected field bounds remain inside active viewport"
   },
   "status": "complete_visual_workprint"
 }
