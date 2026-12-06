@@ -170,7 +170,7 @@ def ffprobe_frame_validator(ffprobe: str = "ffprobe") -> Validator:
             actual_frames = int(video["nb_read_frames"])
             actual_width, actual_height = int(video["width"]), int(video["height"])
             rate_num, rate_den = (int(value) for value in video["r_frame_rate"].split("/"))
-        except (KeyError, IndexError, ValueError, TypeError, json.JSONDecodeError) as exc:
+        except (KeyError, IndexError, ValueError, TypeError) as exc:
             return (f"ffprobe response is incomplete: {exc}",)
         if actual_frames != job.chunk.frame_count:
             errors.append(f"frame count {actual_frames} != expected {job.chunk.frame_count}")
