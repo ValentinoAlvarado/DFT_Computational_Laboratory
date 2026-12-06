@@ -23,6 +23,20 @@ The shot visualizes the scalar surface of the odd-harmonic Fourier partial sum (
 
 The recurring tonal identity continues from absolute film time 65 s: 41 Hz fundamental, sinusoidal FM depth 3.2 Hz at 1/18 Hz, plus harmonics. The measured dominant peak in the new score stem is approximately 44.04 Hz.
 
+## Reproducing Shot 1.3 (PowerShell)
+
+From the repository root, after installing NumPy, Pillow, Matplotlib and FFmpeg:
+
+```powershell
+$env:PYTHONPATH = "src"
+0..13 | ForEach-Object {
+    python production/shots/act_i_shot_1_3.py --chunk-index $_
+}
+python production/shots/act_i_shot_1_3.py --assemble
+```
+
+Each 48-frame chunk is recoverable independently. The `--assemble` step joins all video chunks without re-encoding and adds the procedural stereo score.
+
 ## Migration / QA boundaries
 
 The Shot 1.2 renderer source is migrated to shared POO models, but its approved MP4 has not been re-rendered from that migrated source. This equivalence check remains pending.
