@@ -14,8 +14,8 @@
   },
   "delivery_package": {
     "filename": "DFT_STUDIO_ACT_I_SHOT_1_2_DELIVERY.zip",
-    "sha256": "4bc6d6d79e4a2ef2d9b508307f343bed0034b5bff8c57fae5cdb427b436ac1e0",
-    "contains": ["MP4", "Python shot renderer", "shared VTK compositor source", "WAV score source", "manifest", "contact sheet", "ffprobe metadata", "production report", "SHA-256 checksums"]
+    "sha256": "d102250f802fe82e0143bab1732f0d8b77a008d7852f39e0cd2a7836c3ac5efe",
+    "contains": ["MP4", "Python shot renderer", "shared VTK compositor source", "WAV score source", "manifest", "contact sheet", "ffprobe metadata", "production report", "media checksums"]
   },
   "repository_note": "MP4 and ZIP are delivered as downloadable artifacts. The branch tracks text source, reusable renderer code, manifests, QA metadata and checksums."
 }
