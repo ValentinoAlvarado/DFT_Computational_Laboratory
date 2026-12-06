@@ -124,6 +124,7 @@ def test_installer_reconciles_stale_uv_lock_without_removing_extras() -> None:
     assert "sync --locked --active --inexact --extra dev --extra cinema" in installer
     assert "Review and commit this lockfile change" in installer
 
+
 def test_tex_prose_sanitizer_removes_pdf_control_glyphs_from_all_shot_labels() -> None:
     catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
     source = SCENE_PATH.read_text(encoding="utf-8")
@@ -136,12 +137,12 @@ def test_tex_prose_sanitizer_removes_pdf_control_glyphs_from_all_shot_labels() -
     helper_source = ast.get_source_segment(source, helper)
     assert helper_source is not None
     assert 'value = value.replace("\\x16", " — ")' in helper_source
-    assert r"\\x7F-\\x9F" in helper_source
+    assert r"\x7F-\x9F" in helper_source
 
     for shot in catalog["shots"]:
         labels = [shot.get("title", ""), *shot.get("evidence_tags", [])]
         for label in labels:
             assert not any(
-                (ord(char) < 32 or 0x7F <= ord(char) <= 0x9F) and char != "\\x16"
+                (ord(char) < 32 or 0x7F <= ord(char) <= 0x9F) and char != "\x16"
                 for char in label
             ), f"Unexpected control character in visible label for shot {shot['shot_id']}"
