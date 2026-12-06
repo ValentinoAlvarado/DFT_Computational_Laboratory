@@ -27,7 +27,7 @@ foreach ($ToolName in @("ffmpeg", "ffprobe")) {
     }
 }
 
-Write-Host "[1/4] Checking Python dependencies..." -ForegroundColor Cyan
+Write-Host "[1/5] Checking Python dependencies..." -ForegroundColor Cyan
 & $Python -c "import numpy, PIL, pytest; print('NumPy', numpy.__version__, '| Pillow', PIL.__version__)"
 if ($LASTEXITCODE -ne 0) {
     throw "The selected interpreter is missing NumPy, Pillow or pytest. Install the repository dependencies into that interpreter; no environment will be created or replaced."
@@ -38,19 +38,25 @@ $ArchivePath = Join-Path $RepoRoot "production\shots\act_ii_shot_2_2.py.gz.b64"
 $RestoreScript = Join-Path $RepoRoot "production\scripts\restore_compressed_source.py"
 $ExpectedSha256 = "ee512801d048a1f63decc6a370df93375809931d43ca75d44059d906f9becdd7"
 
-Write-Host "[2/4] Restoring and verifying the renderer source..." -ForegroundColor Cyan
+Write-Host "[2/5] Restoring and verifying the renderer source..." -ForegroundColor Cyan
 & $Python $RestoreScript $ArchivePath --output $RendererPath --sha256 $ExpectedSha256
 if ($LASTEXITCODE -ne 0) {
     throw "Renderer source restoration or SHA-256 verification failed."
 }
 
-Write-Host "[3/4] Running isolated Parseval mathematical tests..." -ForegroundColor Cyan
+Write-Host "[3/5] Running isolated Parseval mathematical tests..." -ForegroundColor Cyan
 & $Python -m pytest "tests\cinema\test_parseval.py" -q
 if ($LASTEXITCODE -ne 0) {
     throw "Parseval mathematical tests failed. The MP4 render was not started."
 }
 
-Write-Host "[4/4] Rendering Act II / Shot 2.2..." -ForegroundColor Cyan
+Write-Host "[4/5] Testing cinema package imports and transition contracts..." -ForegroundColor Cyan
+& $Python -m pytest "tests\cinema\test_camera_and_transition.py" -q
+if ($LASTEXITCODE -ne 0) {
+    throw "Cinema package import/transition tests failed. The MP4 render was not started."
+}
+
+Write-Host "[5/5] Rendering Act II / Shot 2.2..." -ForegroundColor Cyan
 $RenderArgs = @("--workers", [string]$Workers)
 if ($NoResume) {
     $RenderArgs += "--no-resume"

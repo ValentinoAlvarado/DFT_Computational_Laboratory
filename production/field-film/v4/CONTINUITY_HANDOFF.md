@@ -136,3 +136,17 @@ Before rendering:
 GitHub Actions attempts for the current branch failed before runner assignment: runner_id=0, runner_name empty, steps empty and no logs/artifacts exposed. This is an infrastructure/runner-allocation failure, not a proven renderer test failure.
 
 A local launcher is committed at `production/scripts/run_parseval_shot.ps1`. It reuses .venv\\Scripts\\python.exe if present (otherwise the active python on PATH), verifies NumPy/Pillow/pytest and FFmpeg/FFprobe, restores the renderer by SHA-256, runs the five Parseval tests and renders II/2.2 with two workers by default. It does not create or replace an environment. This launcher has not been executed in this session.
+
+
+## Regression found in local Parseval render attempt
+
+The user's Windows run restored the renderer successfully and passed all five Parseval tests, then failed during Python package import:
+`NameError: name 'dataclass' is not defined` in `src/dft_studio/cinema/transitions.py`.
+
+Root cause: the module declared `@dataclass` on `LaplaceToZMap` but lacked `from dataclasses import dataclass`. Fixed in commit `7c2012f7656d4e99945d03499b13c4a33eea95f2`.
+
+The PowerShell launcher now runs both:
+- `tests/cinema/test_parseval.py`
+- `tests/cinema/test_camera_and_transition.py`
+
+The second suite imports the cinema package and transition module, so this class of import failure is caught before rendering. The renderer still awaits a rerun on the user's Windows workstation; no MP4 is claimed.

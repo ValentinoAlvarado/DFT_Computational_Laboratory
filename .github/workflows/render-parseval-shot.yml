@@ -8,6 +8,7 @@ on:
       - "src/dft_studio/cinema/**"
       - "src/dft_studio/mathematics/**"
       - "tests/cinema/test_parseval.py"
+      - "tests/cinema/test_camera_and_transition.py"
       - ".github/workflows/render-parseval-shot.yml"
   pull_request:
     paths:
@@ -15,6 +16,7 @@ on:
       - "src/dft_studio/cinema/**"
       - "src/dft_studio/mathematics/**"
       - "tests/cinema/test_parseval.py"
+      - "tests/cinema/test_camera_and_transition.py"
       - ".github/workflows/render-parseval-shot.yml"
 
 permissions:
@@ -52,6 +54,13 @@ jobs:
           set -o pipefail
           python -m pytest tests/cinema/test_parseval.py -vv --tb=long 2>&1 | tee parseval-tests.log
 
+      - name: Test cinema imports and transition contracts
+        env:
+          PYTHONPATH: src
+        run: |
+          set -o pipefail
+          python -m pytest tests/cinema/test_camera_and_transition.py -vv --tb=long 2>&1 | tee cinema-import-tests.log
+
       - name: Restore and verify shot renderer source
         run: |
           python production/scripts/restore_compressed_source.py production/shots/act_ii_shot_2_2.py.gz.b64 --output production/shots/act_ii_shot_2_2.py --sha256 ee512801d048a1f63decc6a370df93375809931d43ca75d44059d906f9becdd7
@@ -72,6 +81,7 @@ jobs:
             audio/DFT_STUDIO_ACT_II_SHOT_2_2_PARSEVAL_SCORE.wav
             qa/shot_2_2/**
             parseval-tests.log
+            cinema-import-tests.log
             render-shot.log
           if-no-files-found: warn
           retention-days: 14
