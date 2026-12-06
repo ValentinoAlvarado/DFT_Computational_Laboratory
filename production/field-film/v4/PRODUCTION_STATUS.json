@@ -1,18 +1,11 @@
 {
   "project": "DFT-STUDIO — El espectro y el plano complejo",
   "production_version": "V5 object-oriented cinematic engine / V4 film workprints",
-  "governing_script": "DFT-STUDIO_Guion_Definitivo_v3.pdf",
+  "governing_script": "DFT-STUDIO_Guion_Definitivo.pdf",
   "governing_consultancy": "CONSULTORIA_V4_NOTEBOOKLM.txt",
-  "approved_visual_reference": "DFT_STUDIO_REBOOT_V3_FIELD_CINEMA_PROOF",
-  "completed_shots": [
-    "I/1.1",
-    "I/1.2",
-    "I/1.3",
-    "I/1.4",
-    "I/1.4B",
-    "II/2.1"
-  ],
-  "completed_visual_runtime_seconds": 190,
+  "approved_visual_reference": "docs/art_direction/DFT_STUDIO_CINEMATIC_BIBLE_V3.md",
+  "completed_shots": [],
+  "completed_visual_runtime_seconds": 0,
   "architecture_status": "multi-viewport SceneGraph; Grid/Mosaic/Freeform/HeroInset layouts; animated LayoutTransition; Plot/Bar/Heatmap/Raster/Polyline/Text nodes; per-viewport cameras; content-addressed NumPy cache; bounded parallel resumable chunk render farm; legacy VisualizationLayer adapter; benchmark example",
   "mathematical_models": [
     "ComplexPlaneGrid",
@@ -26,14 +19,14 @@
   ],
   "test_suite": "tests/cinema/",
   "local_test_result": "Windows project .venv: Parseval 5 passed; cinema camera/transition 3 passed. Full repository suite not run.",
-  "github_actions_state": "GitHub Actions runner allocation remained unavailable (runner_id=0, no steps/logs); II/2.2 successfully rendered and technically validated on the user's Windows workstation. GitHub CI is not green.",
+  "github_actions_state": "Previous hosted runner assignments failed before any steps executed (runner_id=0). The local Windows Manim/LaTeX pipeline is the current execution path; CI is not reported green.",
   "shot_1_2_source_migration": "renderer source refactored to shared Fourier/audio/typography classes; rerender equivalence still pending",
   "shot_1_3": "complete visual workprint; 28 seconds, 672 frames, 1920x1080, 24fps, H.264/AAC; full decode PASS",
-  "next_shot": "Review the II/2.2 contact sheet. After visual approval, proceed to V3 Plano 3.1 — Paso al límite T→∞, L¹(R) y Plancherel en L²(R).",
-  "full_film_status": "in_production; not a completed master",
-  "narration_status": "recording pending",
-  "master_mix_status": "pending",
-  "workprint_format": "1920x1080, 24 fps, H.264, AAC stereo 48 kHz",
+  "next_shot": "Run the complete six-act V3 renderer using production/scripts/run_full_film_v3.ps1. Do not mark any V3 shot complete until the full contact sheet and each shot's scientific/visual QA pass.",
+  "full_film_status": "v3_full_film_source_mapped_renderer_prepared_render_pending",
+  "narration_status": "Not recorded. The extracted 45-shot Spanish narration is included in the canonical catalog; no synthetic voice is generated.",
+  "master_mix_status": "pending human voice recording, music balance and final audio conform",
+  "workprint_format": "1920x1080, 60 fps, H.264; LaTeX-vector text",
   "repository_master_spec": "1920x1080, 60 fps; reconciliation with the workprint tier is pending",
   "audio_motif": "41 Hz nominal fundamental with 3.2 Hz sinusoidal FM depth at 1/18 Hz and second/third partials, rendered against absolute film time; dominant measured spectral bin may lie on an FM sideband",
   "last_known_branch": "production/v4-act-i-shot-1-2",
@@ -43,9 +36,9 @@
   "shot_1_3_camera": "final pull-back corrected; full surface remains inside active viewport at t=28 s",
   "shot_1_3_video_sha256": "9bf484148189ae0993c589d7e0365ea3a552e4241fc579b08445355287019903",
   "shot_1_3_delivery_package_sha256": "f241ce6d9c5f7be6e929e67e043583ee9004151ea91c7715c6f55c4ce65f056c",
-  "focused_test_suite": "8 passed across Parseval and cinema camera/transition tests on user's workstation.",
+  "focused_test_suite": "V3 full-film manifest and typography-policy tests are committed; current full repository suite pending execution.",
   "compileall": "Current-head compileall pending.",
-  "github_ci_state": "latest action run failed and connector logs were unavailable; do not claim green until current-head test run and logs are inspected",
+  "github_ci_state": "Not verified green. Prior GitHub-hosted runners failed before steps were assigned; local Windows execution is the current primary path.",
   "shot_1_4": {
     "duration_seconds": 30,
     "frames": 720,
@@ -94,25 +87,12 @@
     }
   },
   "shot_2_1": {
-    "duration_seconds": 32,
-    "frames": 768,
-    "resolution": "1920x1080",
-    "fps": 24,
-    "file": "outputs/DFT_STUDIO_ACT_II_SHOT_2_1_BESSEL_1080p24.mp4",
-    "package": "DFT_STUDIO_ACT_II_SHOT_2_1_DELIVERY.zip",
-    "status": "complete_visual_workprint",
-    "mathematics": "Complex L2 inner product, normalized Fourier basis, orthogonal projection and residual, Bessel inequality",
-    "epistemic_note": "Synthetic pedagogical S1 coefficient sequence; 3D plane is a schematic slice; V_N remains abstract.",
-    "audio": "41 Hz nominal recurring carrier, FM modulation, second/third harmonics, 880 Hz right-angle event click",
-    "qa": {
-      "tests": "64 passed",
-      "compileall": "PASS",
-      "full_decode": "PASS",
-      "zip_integrity": "PASS"
-    }
+    "status": "legacy_partial_prototype_not_accepted_as_full_v3_shot",
+    "official_pdf_shot": "2.2",
+    "note": "The previous Bessel/projection clip covers only a portion of the official screenplay shot 2.2 and does not replace official shot 2.1 on L1/L2 functional spaces."
   },
   "production_prompt": "prompt/MASTER_PROMPT_DFT_STUDIO_FULL_FILM.md",
-  "production_prompt_version": "2.1",
+  "production_prompt_version": "3.0",
   "performance_work": {
     "committed_modules": [
       "src/dft_studio/cinema/layouts.py",
@@ -153,113 +133,58 @@
   "test_status_after_v5_infrastructure": "II/2.2 local focused tests: 5 Parseval + 3 camera/transition passed. Full repository V5.1 suite still not run.",
   "production_prompt_git_blob_sha": "ac1790b691d6ed5d0ea08c44b9be0aaee4d8cfbd",
   "shot_2_2": {
-    "duration_seconds": 28,
-    "frames": 672,
-    "resolution": "1920x1080",
-    "fps": 24,
-    "source": "DFT-STUDIO_Guion_Definitivo_v3.pdf, pages 6-7",
-    "renderer_archive": "production/shots/act_ii_shot_2_2.py.gz.b64",
-    "renderer_source_sha256": "ee512801d048a1f63decc6a370df93375809931d43ca75d44059d906f9becdd7",
-    "math_model": "ParsevalEnergyModel reuses the synthetic S1 coefficient sequence from Bessel II/2.1 and explicitly converts a_n to c_n=a_n/sqrt(2*pi)",
-    "composition": "five synchronized viewports; asymmetric 3x2 mosaic to HeroWithInsets transition",
-    "rendering": "14 x 48-frame chunks; content-addressed numerical cache; fingerprint-scoped resume; FFprobe chunk validation",
-    "audio_absolute_start_seconds": 190,
-    "status": "rendered_visual_workprint_pending_visual_review",
-    "isolated_parseval_tests": "5 passed under Python 3.13.5 / NumPy 2.3.5 / pytest 9.0.2",
-    "renderer_syntax_compilation": "PASS in isolated staging workspace",
-    "repository_full_suite": "PENDING",
-    "mp4_render": "NOT RUN",
-    "contact_sheet_review": "NOT RUN",
-    "ffprobe_final": "NOT RUN",
-    "full_decode": "NOT RUN",
-    "zip_integrity": "NOT RUN",
-    "runner_status": "GitHub-hosted runner unavailable: workflow run 47685501957 attempt 2 completed before runner assignment; runner_id=0, steps=[]",
-    "local_runner_script": "production/scripts/run_parseval_shot.ps1",
-    "local_runner_script_status": "launcher now prechecks Matplotlib as well as NumPy/Pillow/pytest; render still pending",
-    "transition_import_regression": {
-      "symptom": "Local renderer import failed before render with NameError: dataclass is not defined from dft_studio.cinema.transitions",
-      "cause": "transitions.py used @dataclass without importing dataclass",
-      "fix_commit": "7c2012f7656d4e99945d03499b13c4a33eea95f2",
-      "source_change": "from dataclasses import dataclass",
-      "regression_test": "tests/cinema/test_camera_and_transition.py",
-      "local_retest": "pending user pull and execution"
-    },
-    "pre_render_tests": [
-      "tests/cinema/test_parseval.py",
-      "tests/cinema/test_camera_and_transition.py"
-    ],
-    "missing_dependency_found": {
-      "package": "matplotlib",
-      "reason": "src/dft_studio/cinema/typography.py imports Matplotlib MathText and cinema/__init__.py imports the typography backend eagerly.",
-      "declared_project_extra": "dev includes matplotlib>=3.8",
-      "local_current_result": "Parseval tests 5 passed; cinema test collection blocked by ModuleNotFoundError: matplotlib",
-      "action_required": "Install matplotlib>=3.8 into the exact interpreter selected by run_parseval_shot.ps1 before rerunning."
-    },
-    "workflow_status": "isolated workflow now installs matplotlib>=3.8 before cinema import tests",
-    "execution": {
-      "environment": "Windows PowerShell 5.1; project .venv; Python 3.13",
-      "elapsed_seconds": 33.05,
-      "workers": 2,
-      "chunks_total": 14,
-      "chunks_rendered": 14,
-      "chunks_resumed": 0,
-      "fingerprint": "ebfd48c0750675da92beb8965996583ddca09cac4b72bf904f4e8aa40b3d2d26"
-    },
-    "video": {
-      "path": "outputs/DFT_STUDIO_ACT_II_SHOT_2_2_PARSEVAL_1080p24.mp4",
-      "sha256": "c28cf7e26e7cfddf8883669b07ff4f437bf54f1a96d496461faf71a92d625e39",
-      "size_bytes": 2929996,
-      "codec": "h264",
-      "duration_seconds": 28,
-      "frames": 672,
-      "resolution": "1920x1080",
-      "fps": "24/1"
-    },
-    "audio": {
-      "path": "audio/DFT_STUDIO_ACT_II_SHOT_2_2_PARSEVAL_SCORE.wav",
-      "sha256": "7e6c52176ff718ebd4a5aec53a83c4c26427d397e86492ff9e49515134fc2bb4",
-      "absolute_start_seconds": 190,
-      "sample_rate_hz": 48000,
-      "channels": 2,
-      "measured_dominant_peak_20_500_hz": 44.035714285714285,
-      "rms": 0.2881953313406782,
-      "peak": 0.6211554236583106
-    },
-    "contact_sheet": {
-      "path": "qa/shot_2_2/ACT_II_SHOT_2_2_ebfd48c07506_CONTACT_SHEET.jpg",
-      "sha256": "4f9a8dc8c6196b9db98bfc34f5988775f7d0feb4a18c035172bba485b18a3c9",
-      "status": "generated_pending_visual_review"
-    },
-    "probe": {
-      "codec": "h264",
-      "width": 1920,
-      "height": 1080,
-      "fps": "24/1",
-      "frames": 672,
-      "audio_codec": "aac",
-      "audio_sample_rate_hz": 48000,
-      "audio_channels": 2,
-      "duration_seconds": 28,
-      "full_decode": "PASS"
-    },
-    "package": {
-      "path": "outputs/DFT_STUDIO_ACT_II_SHOT_2_2_PARSEVAL_1080p24.zip",
-      "sha256": "cddb4d662ff96874134cc3c699859f11ddc52a8b186cc1a5d46b5fd79595babd",
-      "integrity": "PASS"
-    },
-    "qa": {
-      "parseval_tests": "5 passed",
-      "camera_transition_tests": "3 passed",
-      "chunks": "14/14 rendered",
-      "ffprobe": "PASS",
-      "full_decode": "PASS",
-      "zip_integrity": "PASS",
-      "contact_sheet_review": "PENDING",
-      "visual_approval": "PENDING",
-      "full_repository_suite": "NOT RUN",
-      "github_ci": "NOT VERIFIED"
-    },
-    "visual_review_required": "Upload qa/shot_2_2/ACT_II_SHOT_2_2_ebfd48c07506_CONTACT_SHEET.jpg before approving."
+    "status": "legacy_pillow_scenegraph_prototype_rejected_for_final_v3",
+    "official_pdf_shot": "2.3",
+    "note": "The previously rendered Parseval energy-ledger clip belongs to screenplay shot 2.3. It is technically decodable but visually rejected by the user; it is not a V3 final-film approval."
   },
-  "rendered_visual_runtime_seconds": 218
+  "rendered_visual_runtime_seconds": 0,
+  "governing_script_sha256": "b46a30fe3512b161980c5b2dba415db4efbd8fdc5f553a2e1561cd4d77bf0120",
+  "legacy_prototype_workprints": {
+    "status": "not_approved_for_final_v3_aesthetic",
+    "previous_reported_runtime_seconds": 218,
+    "notes": [
+      "The user's screenshot rejects the recent Pillow/SceneGraph Parseval clip for insufficient mathematical typography and dashboard composition.",
+      "The Parseval clip is screenplay shot 2.3, not 2.2.",
+      "The older Bessel/orthogonal-projection clip only partially covers screenplay 2.2; screenplay 2.1 remains different.",
+      "Earlier shot IDs do not map 1:1 to the definitive PDF."
+    ],
+    "parseval_prototype_sha256": "c28cf7e26e7cfddf8883669b07ff4f437bf54f1a96d496461faf71a92d625e39",
+    "parseval_prototype_package_sha256": "cddb4d662ff96874134cc3c699859f11ddc52a8b186cc1a5d46b5fd79595babd"
+  },
+  "film_v3": {
+    "catalog": "production/manim/film_v3_shot_catalog.json",
+    "math_bank": "production/manim/shot_math_v3.json",
+    "renderer_scene": "production/manim/scenes/full_film_v3.py",
+    "renderer": "production/manim/render_full_film_v3.py",
+    "validator": "production/manim/validate_full_film_v3.py",
+    "windows_launcher": "production/scripts/run_full_film_v3.ps1",
+    "structure": {
+      "acts": 6,
+      "scenes": 12,
+      "explicit_planos": 45,
+      "declared_planos_in_pdf": 36,
+      "unresolved_count_discrepancy": 9
+    },
+    "duration_estimate_seconds": 2343.227272727273,
+    "duration_estimate_timecode": "approximately 39:03; not locked",
+    "frame_rate": 60,
+    "resolution": "1920x1080",
+    "shots_completed": [],
+    "shots_pending": 45,
+    "source_mapping": "all 45 headings and narration blocks extracted from user-provided PDF; source hash recorded in catalog",
+    "visual_policy": "Manim Tex/MathTex for every visible title, label, axis, unit, number and equation; one full-frame mathematical subject per shot; no raster/Pillow text or dashboard layouts",
+    "renderer_state": "source_prepared_not_rendered",
+    "voiceover_recording": "pending_user_recording",
+    "srt_guide": "generated by render pipeline with estimated timings",
+    "final_audio_mix": "pending_recorded_voiceover_and_review",
+    "visual_approval": "pending_contact_sheet_review_for_all_45_shots",
+    "formula_bank_status": "working_draft_pending_shot_by_shot_source_review",
+    "formula_validation_policy": "Automated preflight checks coverage and Tex presence; it does not certify sign conventions, normalizations, units, theorem hypotheses, numerical values or corpus claims. Each formula must be checked against the PDF page and primary paper before visual approval.",
+    "visual_style": "Manim vector graphics with Tex/MathTex for all visible text; one mathematical subject full-frame; shot-specific camera direction; no raster text or dashboard.",
+    "completed_runtime_seconds": 0,
+    "legacy_prototype_runtime_seconds": 218
+  },
+  "legacy_prototype_visual_runtime_seconds": 218,
+  "mathematics_validation": "Every shot's formula is a working expression pending source-by-source review; no automatic TeX-render or count test constitutes scientific approval.",
+  "voiceover_status": "No synthetic or cloned voice. The canonical Spanish narration text is included in all 45 shot records; human recording and final conform are pending."
 }

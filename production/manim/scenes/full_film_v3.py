@@ -1,0 +1,804 @@
+"""Full DFT-STUDIO V3 picture master.
+
+Every readable word, symbol, annotation and equation is rendered through
+LaTeX-backed Tex/MathTex vector objects. No Pillow text, Matplotlib MathText,
+or raster dashboard panels are used. The film is a single chronological camera
+timeline divided into six resumable act renders; each shot gets its own
+mathematical visual family and full-frame subject.
+"""
+from __future__ import annotations
+
+import json
+import math
+import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import numpy as np
+from manim import (
+    BLACK,
+    WHITE,
+    BLUE,
+    GREEN,
+    RED,
+    YELLOW,
+    ORIGIN,
+    UP,
+    DOWN,
+    LEFT,
+    RIGHT,
+    Axes,
+    Arrow,
+    Circle,
+    Create,
+    DashedLine,
+    Dot,
+    Ellipse,
+    FadeIn,
+    FadeOut,
+    ImageMobject,
+    Line,
+    MathTex,
+    MovingCameraScene,
+    Polygon,
+    Rectangle,
+    SurroundingRectangle,
+    Square,
+    Tex,
+    Transform,
+    ValueTracker,
+    VGroup,
+    VMobject,
+    Write,
+    always_redraw,
+    interpolate_color,
+    linear,
+)
+
+ROOT = Path(__file__).resolve().parents[3]
+CATALOG_PATH = ROOT / "production" / "manim" / "film_v3_shot_catalog.json"
+FORMULA_PATH = ROOT / "production" / "manim" / "shot_math_v3.json"
+ASSET_DIR = ROOT / "assets" / "digital-twin" / "nautilus"
+NAUTILUS_SVG = ASSET_DIR / "nautilus_outer_silhouette_v3.svg"
+NAUTILUS_PHOTO_B64 = ASSET_DIR / "nautilus_source_primary.webp.b64"
+NAUTILUS_PHOTO = ROOT / "outputs" / "DFT_STUDIO_V3_FULL_FILM" / "_assets" / "nautilus_source_primary.webp"
+
+INK = "#F1F3F5"
+MUTED = "#82909D"
+GRID = "#42505C"
+HEAT = "#D9A66F"
+POS = "#62D6E7"
+NEG = "#E7A05B"
+COEF = "#D9C17E"
+RECON = "#71D4B2"
+ERROR = "#DC7894"
+VIOLET = "#A99BE7"
+GREEN_TEAL = "#76C8B1"
+BACKGROUND = BLACK
+
+ACT_CLASSES = (1, 2, 3, 4, 5, 6)
+
+
+def _catalog() -> dict:
+    if not CATALOG_PATH.is_file():
+        raise FileNotFoundError(CATALOG_PATH)
+    data = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    shots = data.get("shots", [])
+    ids = [item["shot_id"] for item in shots]
+    if len(ids) != 45 or len(set(ids)) != 45:
+        raise ValueError(f"V3 catalog must contain 45 unique shot IDs; got {len(ids)}.")
+    return data
+
+
+def _formulas() -> dict[str, str]:
+    if not FORMULA_PATH.is_file():
+        raise FileNotFoundError(FORMULA_PATH)
+    data = json.loads(FORMULA_PATH.read_text(encoding="utf-8"))
+    formulas = data.get("formulas", {})
+    if len(formulas) != 45:
+        raise ValueError("All 45 screenplay shots must have a TeX formula entry.")
+    return formulas
+
+
+def _responsive_formula(expression: str) -> str:
+    """Break long equations at semantic TeX separators before scaling."""
+    fragments = [item.strip() for item in expression.split(r",\quad") if item.strip()]
+    if len(fragments) > 1:
+        return r"\begin{aligned}" + r"\\[0.14em]".join(fragments) + r"\end{aligned}"
+    return expression
+
+
+def _escape_tex_text(value: str) -> str:
+    """Escape prose for Tex while mapping mathematical Unicode to real TeX."""
+    replacements = {
+        "\\": r"\textbackslash{}",
+        "&": r"\&",
+        "%": r"\%",
+        "$": r"\$",
+        "#": r"\#",
+        "_": r"\_",
+        "{": r"\{",
+        "}": r"\}",
+    }
+    math_symbols = {
+        "²": r"\ensuremath{^{2}}",
+        "³": r"\ensuremath{^{3}}",
+        "₀": r"\ensuremath{_{0}}",
+        "₁": r"\ensuremath{_{1}}",
+        "₂": r"\ensuremath{_{2}}",
+        "₄": r"\ensuremath{_{4}}",
+        "₆": r"\ensuremath{_{6}}",
+        "ₙ": r"\ensuremath{_{n}}",
+        "ℓ": r"\ensuremath{\ell}",
+        "ℝ": r"\ensuremath{\mathbb{R}}",
+        "ℂ": r"\ensuremath{\mathbb{C}}",
+        "∞": r"\ensuremath{\infty}",
+        "→": r"\ensuremath{\to}",
+        "←": r"\ensuremath{\leftarrow}",
+        "↔": r"\ensuremath{\leftrightarrow}",
+        "−": r"\ensuremath{-}",
+        "≤": r"\ensuremath{\leq}",
+        "≥": r"\ensuremath{\geq}",
+        "×": r"\ensuremath{\times}",
+        "∈": r"\ensuremath{\in}",
+        "∩": r"\ensuremath{\cap}",
+        "∪": r"\ensuremath{\cup}",
+        "≠": r"\ensuremath{\neq}",
+        "≈": r"\ensuremath{\approx}",
+        "∼": r"\ensuremath{\sim}",
+        "∝": r"\ensuremath{\propto}",
+        "π": r"\ensuremath{\pi}",
+        "ω": r"\ensuremath{\omega}",
+        "α": r"\ensuremath{\alpha}",
+        "λ": r"\ensuremath{\lambda}",
+        "σ": r"\ensuremath{\sigma}",
+        "Δ": r"\ensuremath{\Delta}",
+        "δ": r"\ensuremath{\delta}",
+        "φ": r"\ensuremath{\phi}",
+        "θ": r"\ensuremath{\theta}",
+        "μ": r"\ensuremath{\mu}",
+        "Ω": r"\ensuremath{\Omega}",
+        "Σ": r"\ensuremath{\Sigma}",
+        "∂": r"\ensuremath{\partial}",
+    }
+    return "".join(math_symbols.get(char, replacements.get(char, char)) for char in value)
+
+def _polyline(points: np.ndarray, color: str = INK, width: float = 1.5) -> VMobject:
+    values = np.asarray(points, dtype=float)
+    if values.ndim != 2 or values.shape[0] < 2 or values.shape[1] not in (2, 3):
+        raise ValueError("A mathematical polyline requires an N×2 or N×3 array.")
+    if values.shape[1] == 2:
+        values = np.column_stack((values, np.zeros(len(values))))
+    result = VMobject()
+    result.set_points_as_corners(values)
+    result.set_stroke(color=color, width=width)
+    return result
+
+
+def _axes(
+    x_range: tuple[float, float] = (-math.pi, math.pi),
+    y_range: tuple[float, float] = (-1.35, 1.35),
+    x_length: float = 8.8,
+    y_length: float = 3.8,
+) -> Axes:
+    return Axes(
+        x_range=[x_range[0], x_range[1], (x_range[1] - x_range[0]) / 4],
+        y_range=[y_range[0], y_range[1], (y_range[1] - y_range[0]) / 4],
+        x_length=x_length,
+        y_length=y_length,
+        axis_config={"color": MUTED, "stroke_width": 0.85},
+        tips=False,
+    ).shift(UP * 0.15)
+
+
+def _nautilus_points() -> np.ndarray:
+    if not NAUTILUS_SVG.is_file():
+        raise FileNotFoundError(NAUTILUS_SVG)
+    root = ET.parse(NAUTILUS_SVG).getroot()
+    path = next((node for node in root.iter() if node.tag.endswith("path")), None)
+    if path is None:
+        raise ValueError("Nautilus source SVG does not contain a path.")
+    commands = set(re.findall(r"[A-Za-z]", path.attrib.get("d", "")))
+    if not commands.issubset({"M", "L", "Z"}):
+        raise ValueError(f"Unsupported Nautilus path commands: {commands}")
+    numbers = [float(value) for value in re.findall(r"-?\d+(?:\.\d+)?", path.attrib.get("d", ""))]
+    if len(numbers) < 8 or len(numbers) % 2:
+        raise ValueError("Nautilus SVG path is malformed.")
+    points = np.asarray(numbers, dtype=float).reshape(-1, 2)
+    points[:, 0] -= 750.0
+    points[:, 1] = 512.0 - points[:, 1]
+    return points
+
+
+def _nautilus_samples(count: int = 4096) -> np.ndarray:
+    points = _nautilus_points()
+    closed = np.vstack((points, points[0]))
+    lengths = np.linalg.norm(np.diff(closed, axis=0), axis=1)
+    cumulative = np.concatenate(([0.0], np.cumsum(lengths)))
+    targets = np.linspace(0.0, cumulative[-1], count, endpoint=False)
+    x = np.interp(targets, cumulative, closed[:, 0])
+    y = np.interp(targets, cumulative, closed[:, 1])
+    return x + 1j * y
+
+
+def _nautilus_photo() -> Path:
+    import base64
+    import hashlib
+
+    digest = "f1e9194f662148e2aedd5bc97d13a768c8910007e8becacad6be460752f29184"
+    encoded = NAUTILUS_PHOTO_B64.read_text(encoding="ascii").strip()
+    data = base64.b64decode(encoded, validate=True)
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError("Nautilus source photograph checksum mismatch.")
+    NAUTILUS_PHOTO.parent.mkdir(parents=True, exist_ok=True)
+    if not NAUTILUS_PHOTO.exists() or hashlib.sha256(NAUTILUS_PHOTO.read_bytes()).hexdigest() != digest:
+        NAUTILUS_PHOTO.write_bytes(data)
+    return NAUTILUS_PHOTO
+
+
+class FullFilmAct(MovingCameraScene):
+    """Base scene for one act; each shot is a chronological full-frame setup."""
+
+    act_number = 1
+
+    def construct(self) -> None:
+        self.camera.background_color = BACKGROUND
+        self.camera.frame.set(width=14.222).move_to(ORIGIN)
+        catalog = _catalog()
+        formulas = _formulas()
+        shots = [shot for shot in catalog["shots"] if shot["act_number"] == self.act_number]
+        if not shots:
+            raise ValueError(f"No screenplay shots found for Act {self.act_number}.")
+        for shot in shots:
+            self._render_shot(shot, formulas[shot["shot_id"]])
+
+    def _render_shot(self, shot: dict, formula: str) -> None:
+        shot_id = shot["shot_id"]
+        duration = float(shot["timing_estimate"]["estimated_narration_seconds_at_165_wpm"])
+        duration += float(shot["timing_estimate"]["contemplative_pause_seconds"])
+        duration += float(shot["timing_estimate"]["allocated_transition_seconds"])
+        duration = max(12.0, duration)
+        tracker = ValueTracker(0.0)
+        title = Tex(_escape_tex_text(shot["title"]), font_size=26, color=INK)
+        title.scale_to_fit_width(12.5).to_edge(UP, buff=0.24)
+        shot_mark = MathTex(r"\mathrm{" + shot_id.replace(".", r"\,.\,") + r"}", font_size=25, color=COEF)
+        shot_mark.next_to(title, LEFT, buff=0.28)
+        equation = MathTex(_responsive_formula(formula), font_size=38, color=WHITE)
+        equation.scale_to_fit_width(12.0).to_edge(DOWN, buff=0.30)
+        page_label = Tex(
+            r"\text{PDF p.\ " + str(shot["source_pdf_page"]) + r"}",
+            font_size=15,
+            color=MUTED,
+        ).to_corner(UP + RIGHT, buff=0.28).shift(DOWN * 0.22)
+        evidence_tags = shot.get("evidence_tags", [])
+        evidence_label = VGroup()
+        if evidence_tags:
+            evidence_label = Tex(
+                _escape_tex_text(evidence_tags[0].strip("[]").replace("LAGUNA DEL CORPUS", "LAGUNA")),
+                font_size=14,
+                color=COEF if "DEMOSTRACIÓN" not in evidence_tags[0] else MUTED,
+            ).to_corner(DOWN + RIGHT, buff=0.24).shift(UP * 0.88)
+        art = self._build_visual(shot, tracker)
+        if not isinstance(art, VGroup):
+            art = VGroup(art)
+        visual_bundle = VGroup(art, title, shot_mark, page_label, evidence_label, equation)
+        self.play(
+            FadeIn(title, shift=UP * 0.12),
+            FadeIn(shot_mark),
+            FadeIn(art, scale=0.98),
+            Write(equation),
+            run_time=4.5,
+        )
+        camera_animation = self._camera_move(shot, art)
+        self.play(
+            tracker.animate.set_value(1.0),
+            camera_animation,
+            run_time=max(2.0, duration - 5.3),
+            rate_func=linear,
+        )
+        self.play(FadeOut(visual_bundle), run_time=0.8)
+        self.camera.frame.set(width=14.222).move_to(ORIGIN)
+
+    def _camera_move(self, shot: dict, art: VGroup):
+        """Translate screenplay camera language into a restrained camera move."""
+        direction = (shot.get("camera_and_sound_direction") or "").lower()
+        frame = self.camera.frame
+        center = art.get_center()
+        if "pull-back" in direction or "pull back" in direction or "plano general" in direction:
+            return frame.animate.scale(1.08).move_to(center * 0.12)
+        if "macro" in direction or "zoom-in" in direction or "zoom in" in direction or "dolly-in" in direction or "dolly in" in direction:
+            return frame.animate.scale(0.84).move_to(center)
+        if "orbit" in direction or "órbita" in direction or "orbita" in direction:
+            return frame.animate.rotate(0.075).scale(0.96).move_to(center * 0.08)
+        if "tracking" in direction or "travelling" in direction or "travelling" in direction:
+            return frame.animate.scale(0.94).move_to(center + RIGHT * 0.28)
+        if "pan" in direction or "paneo" in direction:
+            return frame.animate.move_to(center + RIGHT * 0.38)
+        if "tilt" in direction or "inclin" in direction:
+            return frame.animate.rotate(0.035).move_to(center + UP * 0.12)
+        if "rack focus" in direction or "rack-focus" in direction or "enfoque" in direction:
+            return frame.animate.scale(0.92).move_to(center)
+        return frame.animate.scale(0.965).move_to(center * 0.04 + RIGHT * 0.06)
+
+    def _build_visual(self, shot: dict, tracker: ValueTracker) -> VGroup:
+        family = shot["visual_family"]
+        if family in {
+            "thermal_diffusion", "eigenmodes", "fourier_series", "gibbs_convergence",
+            "functional_spaces", "continuous_fourier_limit", "plancherel_distributions",
+            "spectral_leakage_windows", "bode_fir_iir", "moving_average_notches",
+            "naval_microgrid", "tokamak_mse", "pmsm_identification", "one_bit_psd",
+            "vehicle_mr_suspension", "nlse_tdse", "gabor_heisenberg_uncertainty",
+        }:
+            return self._wave_family(family, tracker)
+        if family == "nautilus_epicycles":
+            return self._nautilus_family(family, tracker)
+        if family in {
+            "complex_phasors", "epicycle_reconstruction", "complex_residues",
+            "dtft_dft_roots", "laplace_z_mapping", "roc_bibo",
+            "orbital_synthesis", "quaternion_bearings", "drude_von_neumann",
+        }:
+            return self._complex_family(family, tracker)
+        if family in {"orthogonal_projection", "bessel_parseval", "convolution_dpss"}:
+            return self._projection_family(family, tracker)
+        if family in {"fourier_matrix", "fft_butterflies", "directed_graph_fourier_hilbert"}:
+            return self._discrete_algebra_family(family, tracker)
+        if family in {"nautilus_source_boundary", "nautilus_contour", "nautilus_arclength_sampling", "nautilus_dft", "nautilus_full_cycle"}:
+            return self._nautilus_family(family, tracker)
+        if family in {"dirac_sampling_comb", "nyquist_aliasing", "ssvep_bci", "fbg_generator", "medical_industrial_imaging", "cdi_rasm"}:
+            return self._sampling_engineering_family(family, tracker)
+        if family in {"epistemic_gap_inventory"}:
+            return self._gap_inventory_family()
+        return self._wave_family(family, tracker)
+
+    def _wave_family(self, family: str, tracker: ValueTracker) -> VGroup:
+        x_range = (-math.pi, math.pi)
+        axes = _axes(x_range, (-1.4, 1.4), x_length=9.4, y_length=3.9)
+        x_values = np.linspace(x_range[0], x_range[1], 700)
+        def wave(x: np.ndarray) -> np.ndarray:
+            if family == "thermal_diffusion":
+                t = 0.08 + 0.92 * tracker.get_value()
+                result = np.zeros_like(x)
+                for n in range(1, 10, 2):
+                    result += (4 / (n * math.pi)) * np.sin(n * x) * np.exp(-0.16 * n * n * t)
+                return result
+            if family == "eigenmodes":
+                t = 0.08 + 1.5 * tracker.get_value()
+                return sum(np.sin(n * x) * np.exp(-0.075 * n * n * t) / n for n in range(1, 6))
+            if family == "fourier_series":
+                return (4 / math.pi) * sum(np.sin(n * x) / n for n in range(1, 18, 2))
+            if family == "gibbs_convergence":
+                count = 3 + int(28 * tracker.get_value())
+                return (4 / math.pi) * sum(np.sin(n * x) / n for n in range(1, 2 * count, 2))
+            if family == "functional_spaces":
+                return np.exp(-np.abs(x)) * np.cos(2 * x)
+            if family == "continuous_fourier_limit":
+                return np.sinc(x / math.pi) * np.cos(2.2 * x)
+            if family == "plancherel_distributions":
+                return np.exp(-0.75 * x * x) * np.cos(2.5 * x)
+            if family == "spectral_leakage_windows":
+                window = 0.5 - 0.5 * np.cos(2 * math.pi * (x - x_range[0]) / (x_range[1] - x_range[0]))
+                return window * np.sin(7.4 * x + 0.3)
+            if family == "bode_fir_iir":
+                omega = np.abs(x) + 0.1
+                return 1 / np.sqrt(1 + omega ** 4)
+            if family == "moving_average_notches":
+                omega = x
+                numerator = np.sin(4 * omega)
+                denominator = 8 * np.sin(omega / 2)
+                return np.abs(np.where(np.abs(denominator) < 1e-5, 1.0, numerator / denominator))
+            if family == "naval_microgrid":
+                return 0.7 * np.sin(4 * x) + 0.16 * np.sin(12 * x)
+            if family == "tokamak_mse":
+                return 0.9 * np.sin(2 * x + 0.2) * np.cos(0.4 * x)
+            if family == "pmsm_identification":
+                return 0.8 * np.exp(-0.12 * (x - 0.6) ** 2) - 0.65 * np.exp(-0.11 * (x + 1.0) ** 2)
+            if family == "one_bit_psd":
+                return np.sign(np.sin(5 * x + 0.7)) * 0.85
+            if family == "vehicle_mr_suspension":
+                return 0.82 * np.sin(2.2 * x) * np.exp(-0.08 * (x + 3.1))
+            if family == "nlse_tdse":
+                return 1.1 / np.cosh(1.2 * x) * np.cos(1.6 * x - 2 * tracker.get_value())
+            if family == "gabor_heisenberg_uncertainty":
+                sigma = 0.28 + 1.0 * tracker.get_value()
+                return np.exp(-(x * x) / (2 * sigma * sigma))
+            return np.sin(x)
+        plot = lambda: axes.plot(lambda x: float(wave(np.asarray([x]))[0]), x_range=[x_range[0], x_range[1]], color=POS, stroke_width=1.75)
+        if family in {"thermal_diffusion", "eigenmodes", "gibbs_convergence", "nlse_tdse"}:
+            curve = always_redraw(plot)
+        else:
+            curve = plot()
+        marker = always_redraw(
+            lambda: Dot(
+                axes.c2p(
+                    x_range[0] + (x_range[1] - x_range[0]) * tracker.get_value(),
+                    float(wave(np.asarray([x_range[0] + (x_range[1] - x_range[0]) * tracker.get_value()]))[0]),
+                ),
+                radius=0.048,
+                color=COEF,
+            )
+        )
+        reference = DashedLine(axes.c2p(x_range[0], 0), axes.c2p(x_range[1], 0), color=GRID, stroke_width=0.7)
+        return VGroup(axes, reference, curve, marker)
+
+    def _complex_family(self, family: str, tracker: ValueTracker) -> VGroup:
+        center = ORIGIN + UP * 0.05
+        radius = 2.45
+        unit = Circle(radius=radius, color=MUTED, stroke_width=1.05).move_to(center)
+        real_axis = Line(center + LEFT * 4.4, center + RIGHT * 4.4, color=GRID, stroke_width=0.8)
+        imag_axis = Line(center + DOWN * 3.2, center + UP * 3.2, color=GRID, stroke_width=0.8)
+        if family == "epicycle_reconstruction":
+            coefficients = {
+                -8: -0.055 + 0.070j,
+                -4: 0.160 + 0.190j,
+                -2: 0.370 - 0.220j,
+                0: 0.250 + 0.100j,
+                1: 0.860 + 0.100j,
+                3: -0.220 + 0.310j,
+                6: 0.100 - 0.120j,
+                9: 0.045 + 0.035j,
+            }
+            parameters = np.linspace(0.0, 1.0, 900, endpoint=False)
+            target_values = np.asarray([
+                sum(value * np.exp(2j * np.pi * mode * t) for mode, value in coefficients.items())
+                for t in parameters
+            ])
+            model_scale = 2.75 / max(float(np.max(np.abs(target_values))), 1e-12)
+            target_points = np.column_stack((
+                target_values.real * model_scale,
+                target_values.imag * model_scale,
+                np.zeros(len(target_values)),
+            ))
+            target_trace = _polyline(target_points, color=INK, width=0.85)
+
+            def build_fourier_chain() -> VGroup:
+                phase = tracker.get_value()
+                point = 0.0 + 0.0j
+                objects = VGroup()
+                for mode, coefficient in sorted(coefficients.items(), key=lambda item: -abs(item[1])):
+                    vector = coefficient * np.exp(2j * np.pi * mode * phase)
+                    endpoint = point + vector
+                    start_xy = np.array([point.real * model_scale, point.imag * model_scale, 0.0])
+                    end_xy = np.array([endpoint.real * model_scale, endpoint.imag * model_scale, 0.0])
+                    radius = max(0.025, float(abs(vector) * model_scale))
+                    semantic_color = POS if mode >= 0 else NEG
+                    objects.add(
+                        Circle(radius=radius, color=MUTED, stroke_width=0.65).move_to(start_xy),
+                        Line(start_xy, end_xy, color=semantic_color, stroke_width=1.15),
+                    )
+                    point = endpoint
+                objects.add(Dot(
+                    [point.real * model_scale, point.imag * model_scale, 0.0],
+                    color=COEF, radius=0.07,
+                ))
+                return objects
+
+            chain = always_redraw(build_fourier_chain)
+            return VGroup(real_axis, imag_axis, target_trace, chain)
+        if family == "orbital_synthesis":
+            orbital_radii = (0.62, 1.12, 1.66, 2.24, 2.86)
+            orbitals = VGroup()
+            tracers = VGroup()
+            for index, radius in enumerate(orbital_radii):
+                curve = Ellipse(
+                    width=2.0 * radius,
+                    height=1.35 * radius,
+                    color=(POS, NEG, COEF, RECON, VIOLET)[index],
+                    stroke_width=0.8 if index < 4 else 1.35,
+                ).rotate(0.17 * index)
+                orbitals.add(curve)
+                def make_tracer(curve=curve, index=index):
+                    return Dot(
+                        curve.point_from_proportion((tracker.get_value() * (1.0 + 0.08 * index)) % 1.0),
+                        color=(POS, NEG, COEF, RECON, VIOLET)[index],
+                        radius=0.045 + 0.012 * index,
+                    )
+                tracers.add(always_redraw(make_tracer))
+            center = Dot(ORIGIN, color=INK, radius=0.075)
+            return VGroup(orbitals, tracers, center)
+        if family in {"complex_phasors", "epicycle_reconstruction", "nautilus_epicycles"}:
+            first = always_redraw(
+                lambda: Arrow(
+                    center,
+                    center + radius * np.array([math.cos(2 * math.pi * tracker.get_value()), math.sin(2 * math.pi * tracker.get_value()), 0]),
+                    buff=0, color=POS, stroke_width=2.0, max_tip_length_to_length_ratio=0.06,
+                )
+            )
+            second = always_redraw(
+                lambda: Arrow(
+                    center,
+                    center + radius * np.array([math.cos(-2 * math.pi * tracker.get_value() + 0.55), math.sin(-2 * math.pi * tracker.get_value() + 0.55), 0]),
+                    buff=0, color=NEG, stroke_width=1.7, max_tip_length_to_length_ratio=0.06,
+                )
+            )
+            resultant = always_redraw(
+                lambda: Line(first.get_end(), second.get_end(), color=COEF, stroke_width=1.35)
+            )
+            return VGroup(real_axis, imag_axis, unit, first, second, resultant)
+        if family == "complex_residues":
+            pole_a = Dot(center + LEFT * 1.05 + UP * 0.9, color=ERROR, radius=0.075)
+            pole_b = Dot(center + RIGHT * 0.65 + UP * 1.35, color=ERROR, radius=0.075)
+            contour = Circle(radius=2.0, color=COEF, stroke_width=1.8).move_to(center + UP * 0.25)
+            tracer = always_redraw(lambda: Dot(contour.point_from_proportion(tracker.get_value()), color=WHITE, radius=0.065))
+            return VGroup(real_axis, imag_axis, contour, pole_a, pole_b, tracer)
+        if family in {"laplace_z_mapping", "roc_bibo"}:
+            stable = Circle(radius=1.55, color=RECON, stroke_width=1.6).move_to(center)
+            poles = VGroup(
+                Dot(center + RIGHT * 0.65, color=ERROR, radius=0.075),
+                Dot(center + LEFT * 1.9, color=ERROR, radius=0.075),
+                Dot(center + UP * 0.9 + LEFT * 0.3, color=ERROR, radius=0.075),
+            )
+            zeros = VGroup(
+                Circle(radius=0.07, color=POS).move_to(center + LEFT * 0.4 + DOWN * 0.3),
+                Circle(radius=0.07, color=POS).move_to(center + RIGHT * 0.35 + UP * 0.5),
+            )
+            moving = always_redraw(lambda: Dot(center + 2.2 * np.array([math.cos(2 * math.pi * tracker.get_value()), math.sin(2 * math.pi * tracker.get_value()), 0]), color=COEF, radius=0.055))
+            return VGroup(real_axis, imag_axis, stable, poles, zeros, moving)
+        if family == "quaternion_bearings":
+            orbit = Ellipse(width=4.7, height=2.3, color=VIOLET, stroke_width=1.7).move_to(center)
+            orbit.rotate(0.4)
+            trail = always_redraw(lambda: Dot(orbit.point_from_proportion(tracker.get_value()), color=COEF, radius=0.06))
+            return VGroup(real_axis, imag_axis, orbit, trail)
+        if family == "drude_von_neumann":
+            curve = ParametricFunction(
+                lambda t: np.array([t, 0.72 * math.sin(1.8 * t) * math.exp(-0.06 * t * t), 0]),
+                t_range=[-3.2, 3.2], color=VIOLET, stroke_width=1.7,
+            )
+            dot = always_redraw(lambda: Dot(curve.point_from_proportion(tracker.get_value()), color=COEF, radius=0.06))
+            return VGroup(real_axis, imag_axis, unit, curve, dot)
+        return VGroup(real_axis, imag_axis, unit)
+
+    def _projection_family(self, family: str, tracker: ValueTracker) -> VGroup:
+        if family == "bessel_parseval":
+            origin = LEFT * 3.0 + DOWN * 1.25
+            total = Rectangle(width=6.4, height=0.54, stroke_color=INK, stroke_width=1.0).move_to(origin + RIGHT * 3.2)
+            captured = always_redraw(
+                lambda: Rectangle(
+                    width=max(0.02, 6.4 * (0.25 + 0.75 * tracker.get_value())),
+                    height=0.54, fill_color=POS, fill_opacity=0.88, stroke_width=0,
+                ).move_to(origin + RIGHT * (0.5 * 6.4 * (0.25 + 0.75 * tracker.get_value())) + UP * 0)
+            )
+            gap = always_redraw(
+                lambda: Rectangle(
+                    width=max(0.02, 6.4 * (0.75 * (1 - tracker.get_value()))),
+                    height=0.54, fill_color=ERROR, fill_opacity=0.6, stroke_width=0,
+                ).move_to(origin + RIGHT * (6.4 * (0.25 + 0.75 * tracker.get_value()) + 0.5 * 6.4 * 0.75 * (1 - tracker.get_value())))
+            )
+            return VGroup(total, captured, gap)
+        if family == "convolution_dpss":
+            base = Line(LEFT * 4 + DOWN, RIGHT * 4 + DOWN, color=MUTED, stroke_width=1)
+            a = Polygon(LEFT * 2.4 + DOWN, LEFT * 1.3 + UP * 1.8, RIGHT * 0.0 + DOWN, color=POS, fill_opacity=0.08, stroke_width=1.5)
+            b = always_redraw(
+                lambda: Polygon(
+                    RIGHT * (-1.5 + 2.0 * tracker.get_value()) + DOWN,
+                    RIGHT * (-0.4 + 2.0 * tracker.get_value()) + UP * 1.4,
+                    RIGHT * (0.8 + 2.0 * tracker.get_value()) + DOWN,
+                    color=NEG, fill_opacity=0.08, stroke_width=1.5,
+                )
+            )
+            return VGroup(base, a, b)
+        # Orthogonal projection: x = x_N + r_N, with an exact right angle.
+        origin = LEFT * 2.7 + DOWN * 1.35
+        subspace = Polygon(origin + LEFT * 0.1, origin + RIGHT * 4.2, origin + RIGHT * 4.2 + DOWN * 0.2, origin + LEFT * 0.1 + DOWN * 0.2, color=MUTED, fill_opacity=0.06, stroke_width=1.0)
+        projection = origin + RIGHT * (2.0 + 1.3 * tracker.get_value())
+        x_tip = projection + UP * 2.15
+        x_vector = Arrow(origin, x_tip, buff=0, color=INK, stroke_width=2)
+        x_n = Arrow(origin, projection, buff=0, color=POS, stroke_width=2)
+        residual = always_redraw(lambda: Arrow(projection, x_tip, buff=0, color=NEG, stroke_width=1.8))
+        right_angle = SquareSide = VGroup(
+            Line(projection + LEFT * 0.22, projection + LEFT * 0.22 + UP * 0.22, color=COEF, stroke_width=1),
+            Line(projection + LEFT * 0.22 + UP * 0.22, projection + UP * 0.22, color=COEF, stroke_width=1),
+        )
+        return VGroup(subspace, x_vector, x_n, residual, right_angle)
+
+    def _discrete_algebra_family(self, family: str, tracker: ValueTracker) -> VGroup:
+        if family == "fourier_matrix":
+            cells = VGroup()
+            size = 0.38
+            for row in range(8):
+                for col in range(8):
+                    phase = 2 * math.pi * row * col / 8
+                    color = interpolate_color(BLUE, RED, 0.5 + 0.5 * math.sin(phase))
+                    cell = Square(side_length=size, stroke_color=GRID, stroke_width=0.45, fill_color=color, fill_opacity=0.9)
+                    cell.move_to(np.array([(col - 3.5) * size, (3.5 - row) * size, 0]))
+                    cells.add(cell)
+            focus = always_redraw(lambda: SurroundingRectangle(cells[int(7 * tracker.get_value()) * 8:int(7 * tracker.get_value()) * 8 + 8], color=COEF, buff=0.05, stroke_width=1.2))
+            return VGroup(cells, focus)
+        if family == "fft_butterflies":
+            dots = VGroup()
+            edges = VGroup()
+            stages = 4
+            for stage in range(stages + 1):
+                x = -4.2 + stage * 2.1
+                for node in range(8):
+                    y = (3.5 - node) * 0.82
+                    dots.add(Dot([x, y, 0], color=INK, radius=0.045))
+            for stage in range(stages):
+                for node in range(8):
+                    src = np.array([-4.2 + stage * 2.1, (3.5 - node) * 0.82, 0])
+                    partner = node ^ (1 << stage)
+                    dst = np.array([-4.2 + (stage + 1) * 2.1, (3.5 - partner) * 0.82, 0])
+                    edges.add(Line(src, dst, color=POS if node < partner else NEG, stroke_width=0.9, stroke_opacity=0.8))
+            tracer = always_redraw(lambda: Dot([-4.2 + 8.4 * tracker.get_value(), 1.2 * math.sin(2 * math.pi * tracker.get_value()), 0], color=COEF, radius=0.065))
+            return VGroup(edges, dots, tracer)
+        # Directed graph: a cycle basis with a second, denser edge layer.
+        nodes = VGroup()
+        edges = VGroup()
+        pts = []
+        for k in range(20):
+            a = 2 * math.pi * k / 20
+            p = np.array([2.75 * math.cos(a), 2.75 * math.sin(a), 0])
+            pts.append(p)
+            nodes.add(Dot(p, color=POS, radius=0.055))
+        for k in range(20):
+            edges.add(Line(pts[k], pts[(k + 1) % 20], color=MUTED, stroke_width=0.8))
+            edges.add(Line(pts[k], pts[(k + 5) % 20], color=VIOLET, stroke_width=0.55, stroke_opacity=0.7))
+        active = always_redraw(lambda: Dot(pts[int(tracker.get_value() * 19)], color=COEF, radius=0.09))
+        return VGroup(edges, nodes, active)
+
+    def _nautilus_family(self, family: str, tracker: ValueTracker) -> VGroup:
+        z = _nautilus_samples()
+        scale = 4.8 / max(np.max(np.abs(z.real)), np.max(np.abs(z.imag)), 1)
+        centered = np.column_stack((z.real * scale, z.imag * scale, np.zeros(len(z))))
+        full_curve = _polyline(centered, color=INK, width=1.55)
+        if family == "nautilus_source_boundary":
+            photo = ImageMobject(str(_nautilus_photo()))
+            photo.scale_to_fit_width(6.0).shift(LEFT * 2.7)
+            contour = full_curve.copy().scale(0.86).shift(RIGHT * 2.7)
+            return VGroup(photo, contour)
+        if family == "nautilus_contour":
+            return VGroup(full_curve)
+        if family == "nautilus_arclength_sampling":
+            sample_indices = np.linspace(0, len(centered) - 1, 128, dtype=int)
+            dots = VGroup(*[Dot(centered[i], color=COEF, radius=0.025) for i in sample_indices])
+            cursor = always_redraw(lambda: Dot(centered[int(tracker.get_value() * (len(centered) - 1))], color=POS, radius=0.075))
+            return VGroup(full_curve, dots, cursor)
+        if family == "nautilus_dft":
+            coefficients = np.fft.fft(z) / len(z)
+            bins = np.fft.fftfreq(len(z)) * len(z)
+            order = np.argsort(np.abs(coefficients))[-36:]
+            bars = VGroup()
+            for index, k in enumerate(order):
+                height = min(2.6, 2.6 * abs(coefficients[k]) / max(abs(coefficients[order]), default=1))
+                bar = Rectangle(width=0.07, height=max(0.02, height), fill_color=POS if bins[k] >= 0 else NEG, fill_opacity=0.9, stroke_width=0)
+                bar.move_to(np.array([(index - 17.5) * 0.18, -1.6 + height / 2, 0]))
+                bars.add(bar)
+            return VGroup(bars)
+        # True head-to-tail complex epicycle chain, ordered by coefficient magnitude.
+        coefficients = np.fft.fft(z) / len(z)
+        bins = (np.fft.fftfreq(len(z)) * len(z)).astype(int)
+        selected = np.argsort(np.abs(coefficients))[-32:][::-1]
+        selected_modes = bins[selected]
+        selected_coefficients = coefficients[selected]
+        scale = 3.7 / max(float(np.max(np.abs(z))), 1e-12)
+
+        def build_epicycle_chain() -> VGroup:
+            phase = tracker.get_value()
+            count = max(1, min(len(selected), 1 + int(31 * phase)))
+            point = 0.0 + 0.0j
+            objects = VGroup()
+            for mode, coefficient in zip(
+                selected_modes[:count], selected_coefficients[:count], strict=True
+            ):
+                vector = coefficient * np.exp(2j * np.pi * int(mode) * phase)
+                endpoint = point + vector
+                start_xy = np.array([point.real * scale, point.imag * scale, 0.0])
+                end_xy = np.array([endpoint.real * scale, endpoint.imag * scale, 0.0])
+                radius = max(0.025, float(abs(vector) * scale))
+                semantic_color = POS if int(mode) >= 0 else NEG
+                circle = Circle(
+                    radius=radius,
+                    color=MUTED,
+                    stroke_width=0.58,
+                ).move_to(start_xy)
+                vector_line = Line(
+                    start_xy,
+                    end_xy,
+                    color=semantic_color,
+                    stroke_width=1.15,
+                )
+                objects.add(circle, vector_line)
+                point = endpoint
+            tip = Dot(
+                np.array([point.real * scale, point.imag * scale, 0.0]),
+                color=COEF,
+                radius=0.07,
+            )
+            objects.add(tip)
+            return objects
+
+        chain = always_redraw(build_epicycle_chain)
+        target_trace = full_curve.copy().set_stroke(opacity=0.18, width=0.7)
+        return VGroup(target_trace, chain)
+
+    def _sampling_engineering_family(self, family: str, tracker: ValueTracker) -> VGroup:
+        if family == "dirac_sampling_comb":
+            axes = _axes((-4, 4), (-1.25, 1.25), x_length=9.0, y_length=3.6)
+            wave = axes.plot(lambda x: np.sin(2.1 * x), x_range=[-4, 4], color=INK, stroke_width=1.3)
+            impulses = VGroup()
+            for n in range(-5, 6):
+                x = n * 0.62
+                impulses.add(Line(axes.c2p(x, 0), axes.c2p(x, 0.55), color=POS, stroke_width=1.4))
+                impulses.add(Dot(axes.c2p(x, 0.55), color=POS, radius=0.035))
+            marker = always_redraw(lambda: Dot(axes.c2p(-4 + 8 * tracker.get_value(), np.sin(2.1 * (-4 + 8 * tracker.get_value()))), color=COEF, radius=0.06))
+            return VGroup(axes, wave, impulses, marker)
+        if family == "nyquist_aliasing":
+            axes = _axes((-math.pi, math.pi), (-1.2, 1.2), x_length=9, y_length=3.7)
+            a = axes.plot(lambda x: np.sin(7 * x), x_range=[-math.pi, math.pi], color=POS, stroke_width=1.6)
+            b = axes.plot(lambda x: np.sin(3 * x), x_range=[-math.pi, math.pi], color=NEG, stroke_width=1.3)
+            samples = VGroup(*[
+                Dot(axes.c2p(x, math.sin(7 * x)), color=COEF, radius=0.055)
+                for x in np.linspace(-math.pi, math.pi, 11)
+            ])
+            return VGroup(axes, a, b, samples)
+        if family == "ssvep_bci":
+            head = Circle(radius=1.35, color=INK, stroke_width=1.25)
+            electrodes = VGroup()
+            for angle in np.linspace(0, 2 * math.pi, 9, endpoint=False):
+                electrodes.add(Dot([1.1 * math.cos(angle), 1.1 * math.sin(angle), 0], color=POS, radius=0.075))
+            pulse = always_redraw(lambda: Circle(radius=0.55 + 1.25 * tracker.get_value(), color=COEF, stroke_width=1.0, stroke_opacity=1 - tracker.get_value()).move_to(ORIGIN))
+            return VGroup(head, electrodes, pulse)
+        if family == "fbg_generator":
+            stator = Circle(radius=2.1, color=MUTED, stroke_width=1.4)
+            rotor = Circle(radius=0.85, color=INK, stroke_width=1.2)
+            coils = VGroup(*[
+                Circle(radius=0.12, color=POS, stroke_width=1.1).move_to([1.55 * math.cos(a), 1.55 * math.sin(a), 0])
+                for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)
+            ])
+            ray = always_redraw(lambda: Line([0, 0, 0], [2.7 * math.cos(2 * math.pi * tracker.get_value()), 2.7 * math.sin(2 * math.pi * tracker.get_value()), 0], color=COEF, stroke_width=1.3))
+            return VGroup(stator, rotor, coils, ray)
+        if family in {"medical_industrial_imaging", "cdi_rasm"}:
+            rings = VGroup(*[
+                Circle(radius=r, color=POS if int(r * 10) % 2 else MUTED, stroke_width=0.85).move_to(ORIGIN)
+                for r in np.linspace(0.45, 2.7, 7)
+            ])
+            if family == "cdi_rasm":
+                hole = Circle(radius=0.55, color=BACKGROUND, fill_color=BACKGROUND, fill_opacity=1, stroke_width=0)
+                boundary = Circle(radius=0.56, color=ERROR, stroke_width=1.1)
+                return VGroup(rings, hole, boundary)
+            radial = VGroup(*[
+                Line(ORIGIN, 2.8 * np.array([math.cos(a), math.sin(a), 0]), color=VIOLET, stroke_width=0.6)
+                for a in np.linspace(0, 2 * math.pi, 24, endpoint=False)
+            ])
+            return VGroup(rings, radial)
+        return VGroup(Circle(radius=1.8, color=POS))
+
+    def _gap_inventory_family(self) -> VGroup:
+        # Evidence inventory as a single full-frame mathematical ledger, not a dashboard.
+        rows = [
+            (r"\text{Ecuación del calor}", ERROR),
+            (r"\text{Gabor--Heisenberg}", ERROR),
+            (r"\text{Transformada Z}", COEF),
+            (r"\text{Nautilus: }c_k,\ \mathrm{RMSE}(K)", VIOLET),
+        ]
+        group = VGroup()
+        for index, (label, color) in enumerate(rows):
+            y = 1.65 - index * 0.9
+            line = Line(LEFT * 4.7 + UP * y, RIGHT * 4.7 + UP * y, color=GRID, stroke_width=0.6)
+            tag = MathTex(label, font_size=30, color=INK).move_to(LEFT * 1.3 + UP * y)
+            marker = Circle(radius=0.085, color=color, fill_color=color, fill_opacity=1).move_to(RIGHT * 4.1 + UP * y)
+            group.add(line, tag, marker)
+        return group
+
+
+class ActI(FullFilmAct):
+    act_number = 1
+
+
+class ActII(FullFilmAct):
+    act_number = 2
+
+
+class ActIII(FullFilmAct):
+    act_number = 3
+
+
+class ActIV(FullFilmAct):
+    act_number = 4
+
+
+class ActV(FullFilmAct):
+    act_number = 5
+
+
+class ActVI(FullFilmAct):
+    act_number = 6

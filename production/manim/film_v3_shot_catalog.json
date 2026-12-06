@@ -1,0 +1,1508 @@
+{
+  "schema_version": "1.0.0",
+  "project": "DFT-STUDIO — El espectro y el plano complejo",
+  "source_of_truth": {
+    "filename": "DFT-STUDIO_Guion_Definitivo.pdf",
+    "library_ref": "turn390file0",
+    "sha256": "b46a30fe3512b161980c5b2dba415db4efbd8fdc5f553a2e1561cd4d77bf0120",
+    "pdf_pages": 30,
+    "policy": "Preserve all 45 explicit PLANO headings. The cover and final audit say 36; this source-level discrepancy is unresolved and no shot is silently removed.",
+    "nautilus_photo_sha256": "f1e9194f662148e2aedd5bc97d13a768c8910007e8becacad6be460752f29184"
+  },
+  "structure": {
+    "declared_act_count": 6,
+    "declared_scene_count": 12,
+    "declared_shot_count": 36,
+    "explicit_shot_heading_count": 45,
+    "resolved_shot_count": 45,
+    "count_discrepancy": 9,
+    "scenes": [
+      {
+        "scene_number": 1,
+        "title": "El calor, la serie y la fractura de Gibbs",
+        "act_number": 1
+      },
+      {
+        "scene_number": 2,
+        "title": "La geometría de la energía: espacios funcionales, ortogonalidad y Parseval",
+        "act_number": 1
+      },
+      {
+        "scene_number": 3,
+        "title": "El plano complejo y la danza de los epiciclos",
+        "act_number": 1
+      },
+      {
+        "scene_number": 4,
+        "title": "Límite T₀→∞, transformada continua, Plancherel, distribuciones y residuos",
+        "act_number": 2
+      },
+      {
+        "scene_number": 5,
+        "title": "Muestreo ideal, Nyquist–Shannon y aliasing",
+        "act_number": 2
+      },
+      {
+        "scene_number": 6,
+        "title": "DTFT, DFT matricial, FFT, fuga, zero-padding, convolución y Slepian/DPSS",
+        "act_number": 2
+      },
+      {
+        "scene_number": 7,
+        "title": "El Nautilus real: de la fotografía a los epiciclos complejos",
+        "act_number": 3
+      },
+      {
+        "scene_number": 8,
+        "title": "Transformada Z, ROC, polos/ceros y filtros FIR/IIR",
+        "act_number": 4
+      },
+      {
+        "scene_number": 9,
+        "title": "Energía, fusión nuclear y máquinas eléctricas",
+        "act_number": 5
+      },
+      {
+        "scene_number": 10,
+        "title": "Bioseñales, control vehicular e imagen computacional",
+        "act_number": 5
+      },
+      {
+        "scene_number": 11,
+        "title": "EDP, metamateriales, estabilidad de von Neumann y grafos",
+        "act_number": 5
+      },
+      {
+        "scene_number": 12,
+        "title": "Incertidumbre, mal condicionamiento, lagunas y cierre",
+        "act_number": 6
+      }
+    ],
+    "acts": [
+      {
+        "act_number": 1,
+        "title": "El calor, los espacios de Hilbert y la danza de los epiciclos"
+      },
+      {
+        "act_number": 2,
+        "title": "Del continuo al silicio: integración compleja, muestreo, DFT y FFT"
+      },
+      {
+        "act_number": 3,
+        "title": "El caso protagonista: el Nautilus real"
+      },
+      {
+        "act_number": 4,
+        "title": "Transformada Z, ROC, polos/ceros y filtros FIR/IIR"
+      },
+      {
+        "act_number": 5,
+        "title": "Fronteras físicas y de ingeniería"
+      },
+      {
+        "act_number": 6,
+        "title": "Límites infranqueables y síntesis orbital"
+      }
+    ]
+  },
+  "duration": {
+    "pdf_declared_words_approx": 6030,
+    "word_rate_wpm": 165,
+    "estimated_narration_seconds": 2192.727272727273,
+    "pauses_declared_seconds": 30.5,
+    "transitions_declared_seconds_approx": 120,
+    "arithmetic_total_seconds": 2343.227272727273,
+    "pdf_textual_midpoint_estimate": "38 min 30 s",
+    "pdf_arithmetic_reconciliation": "PDF states 6030 words and estimates 36 min 33 s at 165 wpm, then adds ~2 min transitions. Its separate pause table totals 30.5 s; adding all three yields ~39 min 03 s. The duration remains an estimate pending editorial timing.",
+    "extracted_narration_word_count": 5233,
+    "extraction_note": "Narration text extracted from the PDF text layer, with line-wrap and page-furniture normalization. Extracted count is lower than the PDF declared approximate 6030 words; the PDF declared value remains authoritative until proofread."
+  },
+  "visual_standard": {
+    "bible": "docs/art_direction/DFT_STUDIO_CINEMATIC_BIBLE_V3.md",
+    "renderer": "Manim Community + MathTex/Tex vector output",
+    "typography_policy": "Every title, label, annotation, axis mark, unit, metric, reference and equation must be typeset through TeX objects. No Pillow default fonts, ImageFont, Matplotlib MathText, or plain system-font text in final film.",
+    "composition_policy": "One motivated full-frame mathematical subject per shot. No persistent dashboards, 2x2 layouts or fixed left-text/right-graphic template.",
+    "master_resolution": "1920x1080",
+    "master_fps": 60,
+    "line_weight_px": {
+      "construction": [
+        0.45,
+        0.7
+      ],
+      "axis": [
+        0.7,
+        0.9
+      ],
+      "context": [
+        0.8,
+        1.1
+      ],
+      "primary": [
+        1.2,
+        1.6
+      ],
+      "vector": [
+        1.4,
+        1.8
+      ],
+      "emphasis_max": 2.2
+    },
+    "on_screen_policy": "No paragraphs; only equations, symbols, units, geometry, diagrams and concise source labels.",
+    "scientific_traceability": "Preserve DEMOSTRACIÓN / MODELO / APROXIMACIÓN / DATO DEL USUARIO / LAGUNA DEL CORPUS classifications."
+  },
+  "legacy_workprints": {
+    "status": "archived_prototypes_not_v3_final_approvals",
+    "notes": [
+      "The recent Pillow/SceneGraph Parseval workprint is technically decodable but visually rejected by the user; do not use it as the final-film shot.",
+      "That rendered Parseval content matches screenplay shot 2.3, not 2.2.",
+      "The earlier Bessel/orthogonal-projection prototype only partially maps to screenplay shot 2.2; it does not satisfy shot 2.1 functional-spaces material.",
+      "Older shot IDs and runtime totals are not accepted as V3 final-film approvals."
+    ]
+  },
+  "production": {
+    "status": "full_film_v3_rebuild_required",
+    "shots_completed_for_v3": [],
+    "shots_pending": [
+      "1.1",
+      "1.2",
+      "1.3",
+      "1.4",
+      "2.1",
+      "2.2",
+      "2.3",
+      "3.1",
+      "3.2",
+      "4.1",
+      "4.2",
+      "4.3",
+      "5.1",
+      "5.2",
+      "6.1",
+      "6.2",
+      "6.3",
+      "6.4",
+      "6.5",
+      "7.1",
+      "7.2",
+      "7.3",
+      "7.4",
+      "7.5",
+      "7.6",
+      "8.1",
+      "8.2",
+      "8.3",
+      "8.4",
+      "9.1",
+      "9.2",
+      "9.3",
+      "9.4",
+      "9.5",
+      "10.1",
+      "10.2",
+      "10.3",
+      "10.4",
+      "10.5",
+      "11.1",
+      "11.2",
+      "11.3",
+      "12.1",
+      "12.2",
+      "12.3"
+    ],
+    "narration_recording": "pending_user_voice_recording",
+    "final_audio_mix": "pending",
+    "visual_approval": "pending_per_shot_contact_sheet_and_timeline_review"
+  },
+  "shots": [
+    {
+      "shot_id": "1.1",
+      "act_number": 1,
+      "act_title": "El calor, los espacios de Hilbert y la danza de los epiciclos",
+      "scene_number": 1,
+      "scene_title": "El calor, la serie y la fractura de Gibbs",
+      "source_pdf_page": 5,
+      "title": "",
+      "visual_family": "thermal_diffusion",
+      "shot_type": "Simulación física 3D + campo escalar térmico sobre barra nita.",
+      "visual_direction": "Barra unidimensional en x ∈ [0, L] con mapa térmico uniforme. Per l inicial discontinuo u(x, 0) = f (x) (mitad izquierda caliente, derecha fría). Para t > 0, las esquinas se suavizan instantáneamente y vectores de ujo −k ∂x u apuntan hacia la región fría.",
+      "on_screen_source_extract": "[LAGUNA DEL CORPUS MARCO CLÁSICO] [MODELO]: ∂u ∂2u = α 2, x ∈ (0, L), t > 0; u(0, t) = u(L, t) = 0, u(x, 0) = f (x) ∂t ∂x Unidades en ejes: x [m], t [s], α [m2 /s], u [K].",
+      "camera_and_sound_direction": "Plano medio isométrico a 30◦ ; dolly-in lento de t = 0 a 0.5 s. Zumbido grave de 55 Hz ltrado gradualmente hacia un tono puro.",
+      "narration_es": "En el principio no había algoritmos, ni espectros digitales, ni procesadores. Había un problema físico de conducción térmica: cómo evoluciona la temperatura u(x, t) a lo largo de una barra de longitud L cuando conocemos su distribución inicial f (x) y jamos sus extremos a temperatura cero. La ecuación del calor acopla la variación temporal de primer orden con la curvatura espacial de segundo orden mediante la difusividad térmica α. Si proponemos soluciones separables, producto de una función del espacio X(x) y una función del tiempo T (t), la ecuación en derivadas parciales se quiebra en dos ecuaciones ordinarias acopladas por una constante de separación −λ.",
+      "narration_word_count_extracted": 106,
+      "contemplative_pause_seconds": 2.5,
+      "evidence_tags": [
+        "[LAGUNA DEL CORPUS \u0016 MARCO CLÁSICO]",
+        "[MODELO]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1055,
+        "extracted_act_word_count": 932,
+        "estimated_narration_seconds_at_165_wpm": 43.63246195864221,
+        "contemplative_pause_seconds": 2.5,
+        "allocated_transition_seconds": 2.43072807185171,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "1.2",
+      "act_number": 1,
+      "act_title": "El calor, los espacios de Hilbert y la danza de los epiciclos",
+      "scene_number": 1,
+      "scene_title": "El calor, la serie y la fractura de Gibbs",
+      "source_pdf_page": 5,
+      "title": "",
+      "visual_family": "eigenmodes",
+      "shot_type": "Geometría modal 2D apilada en profundidad 3D.",
+      "visual_direction": "Láminas paralelas en z para n = 1, . . . , 5 mostrando sin(nπx/L)e−α(nπ/L) t . Los modos altos decaen cuadráticamente más rápido (n2 ). [MODELO] T ′ (t) X ′′ (x) [DEMOSTRACIÓN] ( nπ )2",
+      "on_screen_source_extract": "= = −λ. λn = , Xn (x) = ( nπx ) αT (t) X(x) L ( nπx −α(nπ/L)2 t ) , u(x, t) = ∞ . ∑ sin n=1 bn sin e L L",
+      "camera_and_sound_direction": "Pan lateral de 45◦ con rack focus de n = 5 a n = 1. Acorde armónico de 5 parciales cuyos armónicos altos se extinguen proporcionalmente a e−n t .",
+      "narration_es": "Las condiciones de frontera seleccionan un espectro discreto de autovalores λn = (nπ/L)2 y autofunciones sinusoidales. Cada modo espacial decae exponencialmente en el tiempo a una tasa proporcional al cuadrado de su número de onda n: las oscilaciones bruscas se disipan casi al instante; las variaciones suaves sobreviven. Pero al evaluar la solución en el instante inicial t = 0, emerge la apuesta radical de Fourier: ¾puede una suma in nita de senos suaves reconstruir cualquier per l inicial f (x), incluso si f (x) tiene esquinas o saltos discontinuos?",
+      "narration_word_count_extracted": 90,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[MODELO]",
+        "[DEMOSTRACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1055,
+        "extracted_act_word_count": 932,
+        "estimated_narration_seconds_at_165_wpm": 37.0464299648849,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.0638257213835276,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "1.3",
+      "act_number": 1,
+      "act_title": "El calor, los espacios de Hilbert y la danza de los epiciclos",
+      "scene_number": 1,
+      "scene_title": "El calor, la serie y la fractura de Gibbs",
+      "source_pdf_page": 6,
+      "title": "",
+      "visual_family": "fourier_series",
+      "shot_type": "Diagrama dual sincronizado + espectro bilateral de líneas.",
+      "visual_direction": "Equivalencia biunívoca entre (an , bn ) y (cn , c−n ) vía identidad de Euler; debajo, barras verticales |cn | y fase ∠cn sobre nω0 .",
+      "on_screen_source_extract": "[DEMOSTRACIÓN] (Fourier.pdf ): ∞ ∞ ∑ ∑ 2π f (t) = a0 + [an cos(nω0 t) + bn sin(nω0 t)] = cn einω0 t , ω0 = n=−∞ T0 n=1 an − ibn an + ibn a0 = c0 , an = cn + c−n , bn = i(cn − c−n ) ⇐⇒ cn = , c−n = (n ≥ 1) 2 2 ∫ T0 /2 cm = f (t)e−imω0 t dt T0 −T0 /2",
+      "camera_and_sound_direction": "Split-screen que se fusiona en el centro; zoom-in al espectro simétrico c−n = cn . Dos pulsos cristalinos por cada par conjugado.",
+      "narration_es": "Extendemos la idea a toda función periódica de período T0 y frecuencia fundamental ω0 = 2π/T0 . La serie trigonométrica clásica suma cosenos y senos con coe cientes reales an y bn . Al aplicar la identidad de Euler, esa misma serie se compacta en una sola familia de exponenciales complejas einω0 t indexadas sobre todos los enteros, positivos y negativos. Si la señal temporal es real, los coe cientes cumplen simetría conjugada: c−n es el complejo conjugado de cn . La llamada frecuencia negativa no es una entidad mística: es el socio algebraico indispensable para cancelar la parte imaginaria de dos rotaciones opuestas y dejar sobre la recta real una oscilación pura.",
+      "narration_word_count_extracted": 111,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1055,
+        "extracted_act_word_count": 932,
+        "estimated_narration_seconds_at_165_wpm": 45.69059695669138,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.5453850563730174,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "1.4",
+      "act_number": 1,
+      "act_title": "El calor, los espacios de Hilbert y la danza de los epiciclos",
+      "scene_number": 1,
+      "scene_title": "El calor, la serie y la fractura de Gibbs",
+      "source_pdf_page": 6,
+      "title": "",
+      "visual_family": "gibbs_convergence",
+      "shot_type": "Grá ca dinámica de sumas parciales SN (t) con lupa de precisión en t0 = 0.",
+      "visual_direction": "Onda cuadrada de salto ∆ = 2 (±1) y sumas SN (t) para N = 3, 9, 25, 101, 501. En t0 = 0, SN (0) = 0; a ambos lados, el sobrepico comprime su ancho como O(1/N ) pero mantiene altura ≈ 8.95% del salto mientras ∥f − SN ∥22 → 0.",
+      "on_screen_source_extract": "[DEMOSTRACIÓN] f ∈ L ([−T /2, T /2]) =⇒ ∥f − S ∥ → 0; Dirichlet =⇒ . [APROXIMACIÓN] Gibbs: sup |S (t) − f (t)| →≈ 0.0895 ∆ ̸= 0. 0 0 N 2 − f (t+ 0 )+f (t0 ) limN →∞ S (t ) = N 0 2 N",
+      "camera_and_sound_direction": "Zoom-in de 10× sobre t0 = 0; zumbido agudo que se estrecha sin extinguirse.",
+      "narration_es": "Pero reconstruir discontinuidades tiene un precio matemático exacto. Bajo las condi- ciones de Dirichlet, en cualquier discontinuidad de salto la serie converge al punto medio aritmético entre los límites izquierdo y derecho. En la norma cuadrática de L2 , el error total de energía tiende a cero conforme añadimos armónicos. Sin embargo, la convergencia no es uniforme: al lado mismo del salto persiste una sobreoscilación el fenómeno de Gibbs cuya anchura se comprime hacia la discontinuidad, pero cuya altura jamás cae por debajo de aproximadamente el 8.95% del salto. No es un error numérico: es la rma inevitable de aproximar un corte abrupto con funciones in nitamente suaves.",
+      "narration_word_count_extracted": 108,
+      "contemplative_pause_seconds": 3,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]",
+        "[APROXIMACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1055,
+        "extracted_act_word_count": 932,
+        "estimated_narration_seconds_at_165_wpm": 44.455715957861884,
+        "contemplative_pause_seconds": 3,
+        "allocated_transition_seconds": 2.476590865660233,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "2.1",
+      "act_number": 1,
+      "act_title": "El calor, los espacios de Hilbert y la danza de los epiciclos",
+      "scene_number": 2,
+      "scene_title": "La geometría de la energía: espacios funcionales, ortogonalidad y Parseval",
+      "source_pdf_page": 7,
+      "title": "",
+      "visual_family": "functional_spaces",
+      "shot_type": "Morfología geométrica 3D + diagrama de Venn analítico.",
+      "visual_direction": "Transición N = 3 → 8 → 32 → ∞ fundiendo vectores en f (t). Diagrama de Venn: e−at u(t) ∈ L1 ∩ L2 ; (1 + |t|)−1 ∈ L2 \\ L1 ; t−1/2 ⊮(0,1) ∈ L1 \\ L2 ; cos(ω0 t) ∈ / L1 , L2 . [DEMOSTRACIÓN] (∫ )1/2",
+      "on_screen_source_extract": "∫∞ ∞ (Fourier.pdf ): ∥x∥1 = −∞ |x(t)| dt < ∞, ∥x∥2 = −∞ |x(t)|2 dt < ∞.",
+      "camera_and_sound_direction": "Dolly-in hacia el plano (t, f (t)) y pan al diagrama de Venn; pulso discreto que se vuelve continuo.",
+      "narration_es": "Para entender por qué Fourier funciona, debemos dejar de ver una señal como un simple dibujo y tratarla como un vector en un espacio de dimensión in nita, donde cada instante t es una coordenada. En análisis de señales conviven dos geometrías distintas: el espacio de Banach L1 (R) de funciones absolutamente integrables condición clásica para la integral directa de Fourier y el espacio de Hilbert L2 (R) de señales de energía nita. Ninguno contiene al otro sobre toda la recta real: 1/(1 + |t|) tiene energía nita en L2 pero área in nita en L1 ; en cambio, t−1/2 en (0, 1) es integrable en L1 pero posee energía in nita fuera de L2 . Solo L2 hereda un producto interno y una geometría euclídea completa.",
+      "narration_word_count_extracted": 127,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1055,
+        "extracted_act_word_count": 932,
+        "estimated_narration_seconds_at_165_wpm": 52.276628950448696,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.9122874068412,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "2.2",
+      "act_number": 1,
+      "act_title": "El calor, los espacios de Hilbert y la danza de los epiciclos",
+      "scene_number": 2,
+      "scene_title": "La geometría de la energía: espacios funcionales, ortogonalidad y Parseval",
+      "source_pdf_page": 7,
+      "title": "",
+      "visual_family": "orthogonal_projection",
+      "shot_type": "Demostración geométrica vectorial + paraboloide de error EN (cn ).",
+      "visual_direction": "Proyección ortogonal xN de x sobre span{ϕ−N , . . . , ϕN } con residuo (x − xN ) ⊥ al subespacio; paraboloide convexo con mínimo único en cn = ⟨x, ϕn ⟩.",
+      "on_screen_source_extract": "∑ [DEMOSTRACIÓN] (Fourier.pdf ): ⟨x, y⟩ = x(t)y(t) dt, |⟨x, y⟩|2 ≤ ∥x∥22 ∥y∥22 , ∥x − ∫ xN ∥22 = ∥x∥22 − |cn |2 + |cn − ⟨x, ϕn ⟩|2 . ∑",
+      "camera_and_sound_direction": "Órbita alrededor del triángulo rectángulo (x, xN , x − xN ) y tilt al mínimo del paraboloide; clic limpio al caer la proyección perpendicular.",
+      "narration_es": "En L2 , el producto interno mide la proyección entre dos señales, acotada siempre por la desigualdad de Cauchy–Schwarz. Cuando aproximamos x como combinación lineal de funciones ortonormales ϕn , la ortogonalidad aniquila todos los términos cruzados del error cuadrático. Com- pletando cuadrados, el error se separa en una constante más una suma de distancias no negativas: el único mínimo global ocurre cuando cada coe ciente cn es exactamente el producto interno ⟨x, ϕn ⟩. Por eso la fórmula integral de Fourier no es una receta arbitraria: es la proyección ortogonal óptima que minimiza la energía del residuo.",
+      "narration_word_count_extracted": 96,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1055,
+        "extracted_act_word_count": 932,
+        "estimated_narration_seconds_at_165_wpm": 39.51619196254389,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.201414102809096,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "2.3",
+      "act_number": 1,
+      "act_title": "El calor, los espacios de Hilbert y la danza de los epiciclos",
+      "scene_number": 2,
+      "scene_title": "La geometría de la energía: espacios funcionales, ortogonalidad y Parseval",
+      "source_pdf_page": 7,
+      "title": "",
+      "visual_family": "bessel_parseval",
+      "shot_type": "Grá ca acumulativa de energía parcial vs. norma total ∥x∥22 .",
+      "visual_direction": "Split-screen : familia incompleta (brecha permanente bajo ∥x∥22 , Bessel) vs. base ortonormal completa (cierre exacto de la brecha, Parseval).",
+      "on_screen_source_extract": "∑ [DEMOSTRACIÓN] (Fourier.pdf ): Bessel ∑ n∈Z |⟨x, ϕn ⟩| ≤ ∥x∥2 ; Parseval (requiere 2 2 completitud) 2 2 n∈Z |cn | = ∥x∥2 ⇐⇒ ∥x − xN ∥2 → 0.",
+      "camera_and_sound_direction": "Split-screen vertical; acorde suspendido en la izquierda y quinta justa estable en la derecha.",
+      "narration_es": "De la identidad de error brota una distinción crucial que nunca debe confundirse. La desigualdad de Bessel vale para cualquier conjunto ortonormal: la energía capturada por los coe cientes jamás supera la energía de la señal. Pero para pasar de la desigualdad a la igualdad de Parseval se exige una hipótesis adicional: la completitud de la base. Si falta un solo modo ortogonal en tu base, Bessel se cumple pero Parseval falla. Solo una base completa de Hilbert garantiza que la energía espectral iguala exactamente a la energía temporal. 1.3 Escena 3: El Plano Complejo y la Danza de los Epiciclos",
+      "narration_word_count_extracted": 102,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1055,
+        "extracted_act_word_count": 932,
+        "estimated_narration_seconds_at_165_wpm": 41.985953960202885,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.3390024842346646,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "3.1",
+      "act_number": 1,
+      "act_title": "El calor, los espacios de Hilbert y la danza de los epiciclos",
+      "scene_number": 3,
+      "scene_title": "El plano complejo y la danza de los epiciclos",
+      "source_pdf_page": 8,
+      "title": "",
+      "visual_family": "complex_phasors",
+      "shot_type": "Geometría en C con proyección sobre el eje real.",
+      "visual_direction": "Fasor cian ck eikω0 t (antihorario) + fasor ámbar c−k e−ikω0 t (horario). Si c−k = ck , las partes imaginarias se anulan sobre Re(z); si |ck | = ̸ |c−k |, trazan una elipse inclinada en C.",
+      "on_screen_source_extract": "[DEMOSTRACIÓN] z (t) = c e k k ikω0 t + c e−ikω0 t ; c −k −k = ck =⇒ zk (t) ∈ R; |ck | ̸= |c−k | =⇒ órbita elíptica en C.",
+      "camera_and_sound_direction": "Vista cenital 2D en C con tilt de 35◦ ; paneo estéreo izquierda/derecha que se centra en mono al formar señal real.",
+      "narration_es": "Observemos cómo nace el movimiento en el plano complejo. Un único fasor ck eikω0 t describe una circunferencia en sentido antihorario; su pareja de frecuencia negativa c−k e−ikω0 t gira a la misma velocidad en sentido contrario. Cuando la señal es real, ambas amplitudes coinciden y las partes imaginarias se aniquilan mutuamente, con nando la suma al eje real. Pero en cuanto rompemos esa simetría y permitimos que |ck | di era de |c−k |, la suma de dos círculos opuestos engendra una elipse en dos dimensiones. Ese es el átomo geométrico con el que construiremos cualquier contorno cerrado.",
+      "narration_word_count_extracted": 100,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1055,
+        "extracted_act_word_count": 932,
+        "estimated_narration_seconds_at_165_wpm": 41.162699960983225,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.2931396904261416,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "3.2",
+      "act_number": 1,
+      "act_title": "El calor, los espacios de Hilbert y la danza de los epiciclos",
+      "scene_number": 3,
+      "scene_title": "El plano complejo y la danza de los epiciclos",
+      "source_pdf_page": 8,
+      "title": "",
+      "visual_family": "epicycle_reconstruction",
+      "shot_type": "Máquina de epiciclos articulados en C + curva de error RMS.",
+      "visual_direction": "Contorno cerrado asimétrico aproximado por zK (t) = |k|≤K ck eikt ∑ para K = 1, 3, 9, 32 ordenados por |ck | decreciente, con curva logarítmica RMSE(K) abajo. [DEMOSTRACIÓN] √ ∑",
+      "on_screen_source_extract": "zK [n] = K i 2π kn , RMSE 1 N −1 2 ∑ c e (K) = n=0 |z[n] − zK [n]| = k N k=−K N √∑ |k|>K |ck | .",
+      "camera_and_sound_direction": "Tracking sobre la punta trazadora y pull-back a cuadrantes K = 1, 3, 9, 32; acorde que añade armónicos al subir K .",
+      "narration_es": "Encadenemos ahora estas rotaciones cabeza con cola, ordenadas de mayor a menor radio |ck |. Con un solo par de armónicos, K igual a uno, apenas obtenemos una elipse. Al sumar hasta K igual a tres, la trayectoria se deforma y captura la asimetría gruesa. Con nueve, aparece la geometría reconocible; con treinta y dos, el trazo abraza la curva objetivo. Y en el ∑panel inferior, el error cuadrático medio desciende exactamente según la cola de energía espectral |k|>K |ck |2 que predice Parseval. Cada epiciclo es un grado de libertad ortogonal.",
+      "narration_word_count_extracted": 92,
+      "contemplative_pause_seconds": 3.5,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1055,
+        "extracted_act_word_count": 932,
+        "estimated_narration_seconds_at_165_wpm": 37.86968396410457,
+        "contemplative_pause_seconds": 3.5,
+        "allocated_transition_seconds": 2.1096885151920506,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "4.1",
+      "act_number": 2,
+      "act_title": "Del continuo al silicio: integración compleja, muestreo, DFT y FFT",
+      "scene_number": 4,
+      "scene_title": "Límite T₀→∞, transformada continua, Plancherel, distribuciones y residuos",
+      "source_pdf_page": 10,
+      "title": "",
+      "visual_family": "continuous_fourier_limit",
+      "shot_type": "Deformación espectral continua de líneas discretas hacia densidad espectral.",
+      "visual_direction": "Replicación fT0 (t) al crecer T0 = 2 s → 6 s → 20 s → ∞; ∆ω = 2π/T0 → dω bajo la envolvente fˆ(ω).",
+      "on_screen_source_extract": "∫∞ [DEMOSTRACIÓN] ∞ ˆ 1 ∑∞ fT0 (t) = 2π ˆ n=−∞ f (n∆ω)e i(n∆ω)t ∆ω . [MODELO] (Fourier.pdf ): ˆ −iωt dt, f (t) = 2π −∞ f (ω)e dω . 1 iωt ∫ f (ω) = −∞ f (t)e",
+      "camera_and_sound_direction": "Zoom-in en ω ; pulsos discretos acelerando hasta fundirse en barrido continuo.",
+      "narration_es": "¾Qué ocurre cuando una señal deja de repetirse? Tomamos un pulso aperiódico f (t) y construimos su extensión periódica fT0 (t) sobre la ventana [−T0 /2, T0 /2]. Sus armónicos están separados por ∆ω = 2π/T0 . Al hacer tender el período T0 hacia el in nito, la separación entre líneas espectrales se vuelve in nitesimal: cada coe ciente individual cn cae como O(1/T0 ), pero el cociente cn /∆ω permanece nito y converge a la densidad espectral 2π f (ω). La suma de Riemann muta en 1 ˆ integral de nida y nace la Transformada Continua de Fourier. El factor 1/(2π) en la síntesis no es un capricho: compensa exactamente la medida angular dω = 2π df .",
+      "narration_word_count_extracted": 114,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]",
+        "[MODELO]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1340,
+        "extracted_act_word_count": 1104,
+        "estimated_narration_seconds_at_165_wpm": 50.31620553359684,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.6141792470858016,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "4.2",
+      "act_number": 2,
+      "act_title": "Del continuo al silicio: integración compleja, muestreo, DFT y FFT",
+      "scene_number": 4,
+      "scene_title": "Límite T₀→∞, transformada continua, Plancherel, distribuciones y residuos",
+      "source_pdf_page": 10,
+      "title": "",
+      "visual_family": "plancherel_distributions",
+      "shot_type": "Escena dual en L2 (R) + mapa distribucional S ′ (R).",
+      "visual_direction": "Izquierda: truncamientos fN (t) = sinc(t)⊮[−N,N ] (t) ∈ L1 ∩ L2 con ∥fˆN − Π∥2 → 0. Derecha: acoplamiento dual en S ′ (R) para δ(t), 1 y u(t).",
+      "on_screen_source_extract": "[DEMOSTRACIÓN] Plancherel (Fourier.pdf ; Upadhyay et al., 2022): ∫ N ∫ ∞ ∫ ∞ −iωt 1 fˆ(ω) = l. i. m.N →∞ f (t)e dt, 2 |f (t)| dt = |fˆ(ω)|2 dω −N −∞ 2π −∞ F{δ(t)} = 1, F{1} = 2πδ(ω), F{u(t)} = πδ(ω) + PV iω .",
+      "camera_and_sound_direction": "Pan horizontal de fˆN (ω) a S ′ (R); clic seco de δ(t) y nota pura de 2πδ(ω).",
+      "narration_es": "Aquí debemos trazar una distinción matemática estricta. Sobre L1 (R) la integral con- verge puntualmente bajo las condiciones su cientes de Dirichlet. Pero señales esenciales como el ltro ideal sinc(t) tienen energía nita en L2 (R) sin ser absolutamente integrables en L1 . Plancherel resuelve esto extendiendo F por densidad como límite en media cuadrática l.i.m. y convirtiendo a √12π F en un operador unitario que conserva la energía. Cuando además salimos de L2 hacia con- stantes, escalones o impulsos, entramos en las distribuciones templadas S ′ (R): allí el escalón de Heaviside exige el valor principal de Cauchy más un impulso en frecuencia cero.",
+      "narration_word_count_extracted": 106,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1340,
+        "extracted_act_word_count": 1104,
+        "estimated_narration_seconds_at_165_wpm": 46.78524374176548,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.43072807185171,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "4.3",
+      "act_number": 2,
+      "act_title": "Del continuo al silicio: integración compleja, muestreo, DFT y FFT",
+      "scene_number": 4,
+      "scene_title": "Límite T₀→∞, transformada continua, Plancherel, distribuciones y residuos",
+      "source_pdf_page": 11,
+      "title": "General)",
+      "visual_family": "complex_residues",
+      "shot_type": "Super cie analítica 3D |F (z)| + contornos en C + contraejemplo SEM.",
+      "visual_direction": "F (z) = f (t)evt e−iut dt con cierre CR + (t > 0) o CR− (t < 0), in- ∫ dentación ϵ → 0 en polos reales y comparativa con ondas dispersadas SEM (Wilks et al., 2025) donde el arco γR no se anula para t < t0 .",
+      "on_screen_source_extract": "[DEMOSTRACIÓN] (Fourier.pdf ; Wilks et al., 2025): f (t) = i Im(zk )>0 Res[fˆ(z)eizt , zk ] ∑ (t > 0, bajo holomorfía meromorfa y Lema de Jordan limR→∞ CR = 0). ∫",
+      "camera_and_sound_direction": "Órbita de 45◦ sobre |F (z)| y split-screen al frente SEM; tono amortiguado por cada polo capturado.",
+      "narration_es": "No confundamos la de nición general de la transformada inversa en L2 (R) con la integración por residuos en el plano complejo. La primera existe para cualquier señal de energía nita como límite en media sobre la recta real. La segunda exige extender el integrando como función meromorfa en C y demostrar que la integral sobre el arco exterior CR se anula por el Lema de Jordan según el signo de t. Si hay polos sobre el eje real, el contorno se indenta aportando semi-residuos y el valor principal. Y como demuestra la expansión en singularidades de ondas dispersadas, si t es demasiado temprano y el arco no decae, la suma de residuos falla mientras la integral de Fourier sobre la recta real sigue siendo exacta.",
+      "narration_word_count_extracted": 126,
+      "contemplative_pause_seconds": 2.5,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1340,
+        "extracted_act_word_count": 1104,
+        "estimated_narration_seconds_at_165_wpm": 55.612648221343875,
+        "contemplative_pause_seconds": 2.5,
+        "allocated_transition_seconds": 2.8893560099369386,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "5.1",
+      "act_number": 2,
+      "act_title": "Del continuo al silicio: integración compleja, muestreo, DFT y FFT",
+      "scene_number": 5,
+      "scene_title": "Muestreo ideal, Nyquist–Shannon y aliasing",
+      "source_pdf_page": 11,
+      "title": "",
+      "visual_family": "dirac_sampling_comb",
+      "shot_type": "Dualidad tiempo-frecuencia con peine de impulsos.",
+      "visual_direction": "xs (t) = x(t) δ(t − nTs ) replicando X̂(ω) cada ωs = 2π/Ts . ∑",
+      "on_screen_source_extract": "[MODELO] xs (t) = ∞ ∑ n=−∞ x(nTs )δ(t−nTs ); [DEMOSTRACIÓN] X̂s (ω) = T1s ∞ ∑ k=−∞ X̂(ω− kωs ).",
+      "camera_and_sound_direction": "Pan sobre ω mostrando k = −1, 0, +1, +2; tren de clics marcando fs .",
+      "narration_es": "Para llevar una señal física a un computador la multiplicamos, en el modelo ideal, por un peine de Dirac separado por el período de muestreo Ts . La transformada de ese peine temporal es otro peine de impulsos en frecuencia, pero con separación recíproca ωs = 2π/Ts . Por el teorema de modulación, multiplicar en el tiempo equivale a convolucionar en frecuencia: el espectro original X̂(ω) se replica periódicamente cada ωs radianes por segundo. Si el espectro está estrictamente acotado por ωM , las réplicas permanecen aisladas mientras ωs > 2ωM .",
+      "narration_word_count_extracted": 87,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[MODELO]",
+        "[DEMOSTRACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1340,
+        "extracted_act_word_count": 1104,
+        "estimated_narration_seconds_at_165_wpm": 38.39920948616601,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 1.9950315306707433,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "5.2",
+      "act_number": 2,
+      "act_title": "Del continuo al silicio: integración compleja, muestreo, DFT y FFT",
+      "scene_number": 5,
+      "scene_title": "Muestreo ideal, Nyquist–Shannon y aliasing",
+      "source_pdf_page": 11,
+      "title": "",
+      "visual_family": "nyquist_aliasing",
+      "shot_type": "Reconstrucción por sinc + pliegue espectral + cadena de adquisición.",
+      "visual_direction": "Arriba: suma de sinc((t − nTs )/Ts ). Abajo: f0 = 7 kHz muestreado a fs = 10 kHz (fN = 5 kHz) idéntico en muestras a fa = 3 kHz. Pie: Sensor → AAF → S&H → ADC → DSP. [DEMOSTRACIÓN] ( )",
+      "on_screen_source_extract": "(fs > 2fM ); fa = |((f0 + ∑∞ t−nTs x(t) = n=−∞ x[n] sinc Ts fs /2) mod fs ) − fs /2| =⇒ 7 kHz@10 kHz 7→ 3 kHz.",
+      "camera_and_sound_direction": "Zoom-in sobre las dos ondas cruzando los mismos puntos de muestreo; tono agudo que rebota en fs /2 hacia 3 kHz.",
+      "narration_es": "Cuando se cumple Nyquist–Shannon, un ltro paso bajo ideal en frecuencia equivale en el tiempo a sumar funciones sinc desplazadas y ponderadas por cada muestra una interpolación per- fecta en teoría, aunque acausal e in nita en la práctica. Pero si violamos la condición y muestreamos por debajo de 2fM , las réplicas se montan unas sobre otras. Dos frecuencias analógicas distintas, como 7 kHz y 3 kHz muestreadas a 10 kHz, generan exactamente la misma secuencia de números. El aliasing no es un fallo de la FFT: es una pérdida irreversible de identi cabilidad que solo un ltro analógico anti-alias previo al conversor puede impedir. 2.3 Escena 6: DTFT en ℓ2 , DFT Matricial, FFT, Fuga, Zero-Padding, Convolución y Slepian/DPSS",
+      "narration_word_count_extracted": 122,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1340,
+        "extracted_act_word_count": 1104,
+        "estimated_narration_seconds_at_165_wpm": 53.84716732542819,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.797630422319893,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "6.1",
+      "act_number": 2,
+      "act_title": "Del continuo al silicio: integración compleja, muestreo, DFT y FFT",
+      "scene_number": 6,
+      "scene_title": "DTFT, DFT matricial, FFT, fuga, zero-padding, convolución y Slepian/DPSS",
+      "source_pdf_page": 12,
+      "title": "",
+      "visual_family": "dtft_dft_roots",
+      "shot_type": "Cilindro 3D desplegado + círculo unitario T con polígono de fasores.",
+      "visual_direction": "Cilindro DTFT 2π -periódico (uniforme en ℓ1 , l.i.m. en ℓ2 ) muestreado en N = 8 raíces WNkn = e−i2πkn/N ; suma poligonal de fasores cerrándose en 0 si m ̸= n.",
+      "on_screen_source_extract": "[DEMOSTRACIÓN] X[k] = n=0 x[n]WN , x[n] = N ∑N −1 kn 1 ∑N −1 k=0 X[k]WN −kn (WN = e −i2π/N ).",
+      "camera_and_sound_direction": "Match-cut cilindro → círculo T; ocho notas en progresión circular.",
+      "narration_es": "En el dominio discreto, la DTFT transforma secuencias de energía nita en ℓ2 (Z) en espectros continuos sobre [−π, π] con periodicidad estricta de 2π convergiendo uniformemente en ℓ1 , y en norma L2 para todo ℓ2 . Para que un procesador digital pueda calcularla, muestreamos ese círculo espectral en N raíces equiespaciadas de la unidad, WN = e−i2π/N , obteniendo la DFT. Su fórmula inversa queda garantizada por una geometría elemental: la suma de las potencias de WN forma un polígono regular cerrado que se anula siempre, salvo cuando los índices coinciden módulo N.",
+      "narration_word_count_extracted": 91,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1340,
+        "extracted_act_word_count": 1104,
+        "estimated_narration_seconds_at_165_wpm": 40.16469038208169,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.086757118287789,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "6.2",
+      "act_number": 2,
+      "act_title": "Del continuo al silicio: integración compleja, muestreo, DFT y FFT",
+      "scene_number": 6,
+      "scene_title": "DTFT, DFT matricial, FFT, fuga, zero-padding, convolución y Slepian/DPSS",
+      "source_pdf_page": 12,
+      "title": "",
+      "visual_family": "fourier_matrix",
+      "shot_type": "Matriz cromática 2D de fase + barra energética dual.  Visualización √ y Geometría: F8 codi cada en fase HSV; F8 F8 = 8I8 y normalización unitaria H U N = FN / N .  En pantalla: [DEMOSTRACIÓN] N FN = N IN , UN UN = IN , FH H ∑N −1 2 k=0 |X[k]| . 1 ∑N −1 n=0 |x[n]| = N  Cámara y Sonido: Pan a FH 8 F8 y zoom-out a simetría hermítica X[N − k] = X[k]. Locución: Vista como álgebra lineal, la DFT es una matriz de Vandermonde FN cuyas las son oscilaciones discretas ortogonales. √ Con la normalización estándar de ingeniería, FH N FN es igual a N IN ; si dividimos por N , obtenemos la matriz unitaria UN , una rotación rígida en CN que conserva las normas euclídeas: el teorema de Parseval discreto. Pero multiplicar esta matriz direc- tamente cuesta N 2 operaciones complejas.",
+      "visual_direction": "",
+      "on_screen_source_extract": "[DEMOSTRACIÓN] N FN = N IN , UN UN = IN , FH H ∑N −1 2 k=0 |X[k]| . 1 ∑N −1 n=0 |x[n]| = N",
+      "camera_and_sound_direction": "Pan a FH 8 F8 y zoom-out a simetría hermítica X[N − k] = X[k].",
+      "narration_es": "Vista como álgebra lineal, la DFT es una matriz de Vandermonde FN cuyas las son oscilaciones discretas ortogonales. √ Con la normalización estándar de ingeniería, FH N FN es igual a N IN ; si dividimos por N , obtenemos la matriz unitaria UN , una rotación rígida en CN que conserva las normas euclídeas: el teorema de Parseval discreto. Pero multiplicar esta matriz direc- tamente cuesta N 2 operaciones complejas.",
+      "narration_word_count_extracted": 67,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1340,
+        "extracted_act_word_count": 1104,
+        "estimated_narration_seconds_at_165_wpm": 29.571805006587613,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 1.536403592585515,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "6.3",
+      "act_number": 2,
+      "act_title": "Del continuo al silicio: integración compleja, muestreo, DFT y FFT",
+      "scene_number": 6,
+      "scene_title": "DTFT, DFT matricial, FFT, fuga, zero-padding, convolución y Slepian/DPSS",
+      "source_pdf_page": 13,
+      "title": "",
+      "visual_family": "fft_butterflies",
+      "shot_type": "Red 3D de mariposas + curva log-log de escalamiento.",
+      "visual_direction": "Mariposas DIT vs. DIF para N = 8 y comparativa N 2 vs. N2 log2 N (para N = 220 : 1.10 × 1012 vs. 1.05 × 107 ).",
+      "on_screen_source_extract": "[DEMOSTRACIÓN] X[k] = E[k] + W O[k], X[k + N/2] = E[k] − W O[k]; MFFT = k N k N 2 log2 N . N",
+      "camera_and_sound_direction": "Travelling axial por las tres etapas de mariposas; cascada rítmica en tres pulsos logarítmicos.",
+      "narration_es": "La FFT de Cooley y Tukey anticipada por Gauss en 1805 no es una transformada distinta: es la factorización recursiva exacta de la DFT cuando N es compuesto. Al separar índices pares e impares en diezmado en el tiempo, o mitades en diezmado en frecuencia, el lema de Danielson– k+N/2 Lanczos y la simetría WN = −WNk permiten reutilizar cada producto en una estructura de mariposa. La complejidad cae de O(N 2 ) a O(N log2 N ): para un millón de muestras, pasamos de más de un billón de productos complejos a diez millones.",
+      "narration_word_count_extracted": 96,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1340,
+        "extracted_act_word_count": 1104,
+        "estimated_narration_seconds_at_165_wpm": 42.37154150197628,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.201414102809096,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "6.4",
+      "act_number": 2,
+      "act_title": "Del continuo al silicio: integración compleja, muestreo, DFT y FFT",
+      "scene_number": 6,
+      "scene_title": "DTFT, DFT matricial, FFT, fuga, zero-padding, convolución y Slepian/DPSS",
+      "source_pdf_page": 13,
+      "title": "",
+      "visual_family": "spectral_leakage_windows",
+      "shot_type": "Comparativa paramétrica + split-screen de zero-padding.",
+      "visual_direction": "Fuga exacta de Dirichlet vs. aproximación asintótica sinc (Makowski & Victor, 2021) al variar α1 ∈ [0, 0.5]; ventanas Rectangular (−13 dB), Hann, Hamming (−43 dB) y Blackman; dos tonos a 0.6/Tobs < ∆fRayleigh con M = 4N mostrando que el zero-padding interpola la misma DTFT sin resolverlos.",
+      "on_screen_source_extract": "[DEMOSTRACIÓN] Dirichlet exacto vs. [APROXIMACIÓN] Re(X ) = cos[π(k − k α1 ) − ϕ1 ]U1 (k) + O(1/k1 ); ∆ffísica = N1Ts vs. ∆fgrilla = M1Ts .",
+      "camera_and_sound_direction": "Zoom-in en k1 y split-screen jo entre N y M = 4N ; velo espectral que cae al aplicar Hamming.",
+      "narration_es": "En la práctica nunca observamos señales in nitas: truncar en M muestras equivale a multiplicar por una ventana rectangular y convolucionar el espectro con su núcleo de Dirichlet. Si la frecuencia coincide con un bin, α1 = 0, los ceros se alinean y no hay fuga. En cuanto cae entre bins, α1 ̸= 0, la fórmula exacta de Dirichlet y su aproximación asintótica en sinc válida cerca del pico con error O(1/k1 ) distribuyen energía a todo el espectro. Las ventanas de Hann, Hamming o Blackman atenúan los lóbulos laterales a costa de ensanchar el lóbulo principal. Y cuidado con el mito del zero-padding: añadir ceros evalúa la misma DTFT en una grilla más densa ∆fM = fs /M para ubicar mejor un pico aislado, pero jamás crea información ni separa dos frecuencias más cercanas que el límite físico de Rayleigh 1/(N Ts ).",
+      "narration_word_count_extracted": 142,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]",
+        "[APROXIMACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1340,
+        "extracted_act_word_count": 1104,
+        "estimated_narration_seconds_at_165_wpm": 62.67457180500658,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 3.256258360405121,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "6.5",
+      "act_number": 2,
+      "act_title": "Del continuo al silicio: integración compleja, muestreo, DFT y FFT",
+      "scene_number": 6,
+      "scene_title": "DTFT, DFT matricial, FFT, fuga, zero-padding, convolución y Slepian/DPSS",
+      "source_pdf_page": 14,
+      "title": "",
+      "visual_family": "convolution_dpss",
+      "shot_type": "Toro 3D desdoblándose + espectro escalonado de autovalores DPSS (Karnik et al., 2021).",
+      "visual_direction": "Toro circular desdoblado en convolución lineal para N ≥ N1 + N2 − 1 y diagramas OLA/OLS. A la derecha, matriz prolata Tn,m = sin(2πW (n−m)) π(n−m) para N = 1000, W = 1/8 (2N W = 250): 244 autovalores en [0.999, 1), 744 en (0, 0.001] y solo 12 en (0.001, 0.999); apilamiento Multitaper de Thomson.",
+      "on_screen_source_extract": "[DEMOSTRACIÓN] Nbloque =∑L + M ∑− 1; ∑ λ = 2N W ; #{k : ϵ < λ < 1 − ϵ} = N −1 [MODELO] P̂MT(f ) = k=0 k k O(log(N W ) log 1ϵ ). 1 K | K−1 k=0 N −1 x[n]v [n]e n=0 | . k −i2πf n 2",
+      "camera_and_sound_direction": "Pan al escalón abrupto DPSS en k = 250; capas estéreo ortogonales convergiendo.",
+      "narration_es": "En el dominio de la DFT, multiplicar espectros equivale a convolucionar sobre un círculo: sin rellenar ambas secuencias hasta N1 + N2 − 1, las colas se pliegan corrompiendo el inicio un principio que Overlap–Add y Overlap–Save explotan por bloques en tiempo real. Y cuando buscamos el límite absoluto de concentración espectral, ninguna señal no nula puede ser a la vez limitada en tiempo y en banda. Slepian, Landau y Pollak resolvieron este problema variacional mediante las secuencias DPSS, autovectores de la matriz prolata. Como demuestran las cotas no asintóticas de Karnik, Romberg y Davenport, casi exactamente 2N W autovalores forman una meseta en torno a 1, la inmensa mayoría restante cae a 0, y solo un puñado logarítmico cruza la transición. Al usar esos K autovectores ortogonales como ventanas independientes, el estimador Multitaper de Thomson reduce la varianza espectral en un factor 1/K sin acortar la señal ni sacri car resolución.",
+      "narration_word_count_extracted": 153,
+      "contemplative_pause_seconds": 3,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]",
+        "[MODELO]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1340,
+        "extracted_act_word_count": 1104,
+        "estimated_narration_seconds_at_165_wpm": 67.5296442687747,
+        "contemplative_pause_seconds": 3,
+        "allocated_transition_seconds": 3.508503726351997,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "7.1",
+      "act_number": 3,
+      "act_title": "El caso protagonista: el Nautilus real",
+      "scene_number": 7,
+      "scene_title": "El Nautilus real: de la fotografía a los epiciclos complejos",
+      "source_pdf_page": 15,
+      "title": "",
+      "visual_family": "nautilus_source_boundary",
+      "shot_type": "Fotografía real calibrada sobre retícula de píxeles con proyección ortogonal 2D.",
+      "visual_direction": "nautilus_source_original.webp centrada sobre grilla u ∈ [0, 1499], v ∈ [0, 1023]. Plano de corte frontal separando la proyección 2D visible de las cámaras internas y del volumen 3D excluidos del modelo.",
+      "on_screen_source_extract": "[DATO DEL USUARIO] W × H = 1500 × 1024 px (1 536 000 px). [MODELO] Silueta exterior cerrada Γ ⊂ R2 (̸= geometría 3D, ̸= septos/cámaras internas).",
+      "camera_and_sound_direction": "Plano cenital ortogonal; dolly-in a 1.35× y rotación breve de 15◦ ; tono de calibración limpio.",
+      "narration_es": "Abandonamos ahora las curvas sintéticas de laboratorio para enfrentar un objeto real: una fotografía de 1500 por 1024 píxeles de un Nautilus. Antes de escribir una sola ecuación, debemos jar con rigor qué es lo que este modelo representa y qué queda fuera de él. No estamos modelando la anatomía tridimensional de la concha, ni la espiral logarítmica idealizada de un libro de texto, ni las cámaras internas ocultas tras la pared calcárea. Nuestro objeto matemático es estrictamente la silueta bidimensional exterior visible en esta proyección plana: una frontera cerrada, asimétrica, capturada en píxeles reales, con todas las irregularidades físicas de un organismo vivo.",
+      "narration_word_count_extracted": 104,
+      "contemplative_pause_seconds": 2,
+      "evidence_tags": [
+        "[DATO DEL USUARIO]",
+        "[MODELO]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 710,
+        "extracted_act_word_count": 614,
+        "estimated_narration_seconds_at_165_wpm": 43.73112229789754,
+        "contemplative_pause_seconds": 2,
+        "allocated_transition_seconds": 2.3848652780431876,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "7.2",
+      "act_number": 3,
+      "act_title": "El caso protagonista: el Nautilus real",
+      "scene_number": 7,
+      "scene_title": "El Nautilus real: de la fotografía a los epiciclos complejos",
+      "source_pdf_page": 15,
+      "title": "cación Poligonal (5.985 → 792 Vértices)",
+      "visual_family": "nautilus_contour",
+      "shot_type": "Segmentación de borde + poligonal cerrada con lupa de 12×.",
+      "visual_direction": "Perímetro exterior antihorario de 5.985 vértices originales mostrando micro-escalones de píxel bajo lupa; simpli cación topológica cerrada a 792 vértices (−86.77%) con Q792 ≡ Q0 .",
+      "on_screen_source_extract": "[DATO DEL USUARIO] Morig = 5.985 vértices → Msimp = 792 vértices (−86.77%); [MODELO] Q792 = Q0 .",
+      "camera_and_sound_direction": "Zoom-in al borde escalonado y zoom-out al anclarse los 792 vértices; secuencia granular de clics digitales.",
+      "narration_es": "Al extraer el contorno exterior cerrado de la máscara segmentada obtenemos una polig- onal discreta de cinco mil novecientos ochenta y cinco vértices. Si observamos de cerca, muchos de esos puntos no aportan curvatura nueva: son simples escalones colineales heredados de la re- jilla cuadrada de píxeles. Al aplicar simpli cación geométrica manteniendo el cierre topológico sin autointersecciones, comprimimos la frontera a setecientos noventa y dos vértices estructurales. Con- servamos la forma macroscópica y las in exiones reales del contorno, pero limpiamos el ruido de discretización de alta frecuencia antes de pasar al análisis armónico.",
+      "narration_word_count_extracted": 95,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[DATO DEL USUARIO]",
+        "[MODELO]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 710,
+        "extracted_act_word_count": 614,
+        "estimated_narration_seconds_at_165_wpm": 39.94669825288718,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.178482705904835,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "7.3",
+      "act_number": 3,
+      "act_title": "El caso protagonista: el Nautilus real",
+      "scene_number": 7,
+      "scene_title": "El Nautilus real: de la fotografía a los epiciclos complejos",
+      "source_pdf_page": 16,
+      "title": "en C)",
+      "visual_family": "nautilus_arclength_sampling",
+      "shot_type": "Transformación (u, v) → C con muestreo uniforme por longitud de arco.",
+      "visual_direction": "Longitud acumulada sr hasta perímetro L = s792 , dividida en N = 4.096 = 212 pasos ∆s = L/4096; traslación al centroide (uc , vc ) e inversión del eje vertical v hacia +y en C.",
+      "on_screen_source_extract": "[DEMOSTRACIÓN] sr = r−1 ∑ j=0 ∥Qj+1 −Qj ∥2 ; [DATO DEL USUARIO] N = 4.096 = 2 , ∆s = L/4096; 12 [MODELO] z[n] = (u(n∆s) − uc ) + i(vc − v(n∆s)).",
+      "camera_and_sound_direction": "Giro e inversión vertical de la grilla de píxeles hacia ejes (Re z, Im z); metrónomo no isócrono.",
+      "narration_es": "Una DFT exige muestras parametrizadas uniformemente. Si tomáramos los setecien- tos noventa y dos vértices directamente, la velocidad de recorrido cambiaría en cada segmento y distorsionaría el espectro. Por eso integramos la longitud de arco acumulada a lo largo de todo el perímetro L y remuestreamos el contorno cerrado en exactamente cuatro mil noventa y seis puntos equidistantes: una potencia exacta de dos, 212 , óptima para la FFT. Finalmente, trasladamos el origen y re ejamos el eje vertical de píxeles para transformar cada par ordenado (u[n], v[n]) en un único número complejo z[n] = x[n] + iy[n]. La silueta biológica es ahora una señal discreta periódica compleja de longitud cuatro mil noventa y seis.",
+      "narration_word_count_extracted": 117,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]",
+        "[DATO DEL USUARIO]",
+        "[MODELO]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 710,
+        "extracted_act_word_count": 614,
+        "estimated_narration_seconds_at_165_wpm": 49.19751258513473,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.682973437798586,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "7.4",
+      "act_number": 3,
+      "act_title": "El caso protagonista: el Nautilus real",
+      "scene_number": 7,
+      "scene_title": "El Nautilus real: de la fotografía a los epiciclos complejos",
+      "source_pdf_page": 16,
+      "title": "cientes ck y Ruptura de Simetría",
+      "visual_family": "nautilus_dft",
+      "shot_type": "Cascada FFT Radix-2 de 12 etapas + espectro bilateral |ck | y arg(ck ).",
+      "visual_direction": "ck = N1 Z[k] para k ∈ {−2048, . . . , 2047}; comparación visual |c+k | = ̸ |c−k | (ruptura de simetría hermítica por z[n] ∈ C \\ R) y ordenamiento por |ck | decreciente.",
+      "on_screen_source_extract": "[DEMOSTRACIÓN] ∑ −1 ck = N1 N −i 2π kn (24.576 productos vs. 16.777.216 en [LAGUNA DE ARCHIVO LOCAL] n=0 z[n]e N DFT directa); valores de {ck , |ck |, arg(ck )} desde JSON local.",
+      "camera_and_sound_direction": "Travelling por 12 capas de mariposas hacia el espectro centrado en c0 ; acorde estéreo asimétrico.",
+      "narration_es": "Aplicamos la Transformada Rápida de Fourier de doce etapas sobre las cuatro mil noventa y seis muestras complejas. En lugar de casi diecisiete millones de productos matriciales, la FFT obtiene el espectro completo en veinticuatro mil quinientas setenta y seis multiplicaciones complejas. El coe ciente c0 ja el centro de gravedad de la curva. Y a diferencia de una señal real, donde las frecuencias positivas y negativas son espejos conjugados, aquí |c+k | y |c−k | di eren: esa asimetría entre giros horarios y antihorarios es precisamente lo que permite a los epiciclos doblar en dos dimensiones y tallar la silueta del Nautilus. Al ordenar los coe cientes de mayor a menor amplitud |ck |, preparamos la máquina de reconstrucción.",
+      "narration_word_count_extracted": 119,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 710,
+        "extracted_act_word_count": 614,
+        "estimated_narration_seconds_at_165_wpm": 50.038495706248156,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.728836231607109,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "7.5",
+      "act_number": 3,
+      "act_title": "El caso protagonista: el Nautilus real",
+      "scene_number": 7,
+      "scene_title": "El Nautilus real: de la fotografía a los epiciclos complejos",
+      "source_pdf_page": 16,
+      "title": "",
+      "visual_family": "nautilus_epicycles",
+      "shot_type": "Cadena articulada de epiciclos sobre nautilus_source_original.webp + curva RMSE(K).",
+      "visual_direction": "Desde c0 , brazos rotatorios ordenados por |ck | decreciente para Marm = 2 → 10 → 50 → 250 → 4096, con caída del RMSE abajo. [DEMOSTRACIÓN]",
+      "on_screen_source_extract": "zK [n] = ∑K c e i 2π N kn ; RMSE (K) = √∑ |k|>K |ck | [px]; [LAGUNA DE ARCHIVO LOCAL] tabla RMSE(K) del informe geométrico local. k=−K k",
+      "camera_and_sound_direction": "Tracking en la punta trazadora y pull-back progresivo hasta encuadrar los 1500 × 1024 px; acorde cristalino estabilizándose.",
+      "narration_es": "Contemplemos la síntesis inversa operando sobre el organismo real. Desde el centroide c0 , encadenamos las circunferencias rotatorias ordenadas por su radio |ck |. Con los primeros modos, apenas una elipse captura la orientación principal de la concha. Al añadir diez armónicos, aparece la asimetría macroscópica entre la región dorsal y la abertura. Con cincuenta, la curva abrazada por los fasores sigue las in exiones del caparazón; con doscientos cincuenta, el trazo complejo se funde con el contorno real de la fotografía. Cada término adicional reduce el error cuadrático medio exactamente según la energía espectral restante que dicta el teorema de Parseval.",
+      "narration_word_count_extracted": 100,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 710,
+        "extracted_act_word_count": 614,
+        "estimated_narration_seconds_at_165_wpm": 42.049156055670714,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.2931396904261416,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "7.6",
+      "act_number": 3,
+      "act_title": "El caso protagonista: el Nautilus real",
+      "scene_number": 7,
+      "scene_title": "El Nautilus real: de la fotografía a los epiciclos complejos",
+      "source_pdf_page": 17,
+      "title": "",
+      "visual_family": "nautilus_full_cycle",
+      "shot_type": "Ciclo completo sin cortes (n = 0 → 4095) + diagrama de veri cación de límites.",
+      "visual_direction": "Estela luminosa cerrándose sobre la fotografía real; al concluir, super- posición entre poligonal de 792 vértices y reconstrucción espectral.",
+      "on_screen_source_extract": "N = 4.096 | Vértices: 5.985 → 792 | Imagen: 1500 × 1024 px | Contorno 2D ✓ | Cámaras/3D ×.",
+      "camera_and_sound_direction": "Plano jo sereno y zoom-out lento al cerrar el lazo; silencio contemplativo.",
+      "narration_es": "Un solo ciclo completo basta para resumir todo lo que hemos demostrado hasta aquí: una forma biológica real, capturada en un millón quinientos treinta y seis mil píxeles, reducida a una poligonal cerrada de setecientos noventa y dos vértices, muestreada en cuatro mil noventa y seis puntos complejos y descompuesta en rotaciones puras sobre el plano complejo. Sin cámaras internas inventadas, sin tridimensionalidad cticia: solo la frontera visible expresada como una suma ortogonal exacta de frecuencias positivas y negativas.",
+      "narration_word_count_extracted": 79,
+      "contemplative_pause_seconds": 5,
+      "evidence_tags": [],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 710,
+        "extracted_act_word_count": 614,
+        "estimated_narration_seconds_at_165_wpm": 33.21883328397986,
+        "contemplative_pause_seconds": 5,
+        "allocated_transition_seconds": 1.811580355436652,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "8.1",
+      "act_number": 4,
+      "act_title": "Transformada Z, ROC, polos/ceros y filtros FIR/IIR",
+      "scene_number": 8,
+      "scene_title": "Transformada Z, ROC, polos/ceros y filtros FIR/IIR",
+      "source_pdf_page": 18,
+      "title": "",
+      "visual_family": "laplace_z_mapping",
+      "shot_type": "Deformación topológica 3D del plano s hacia el plano z .",
+      "visual_direction": "Re(s) < 0 7→ |z| < 1; Re(s) = 0 7→ |z| = 1 (periódico cada ωs ); Re(s) > 0 7→ |z| > 1.",
+      "on_screen_source_extract": "[LAGUNA DEL CORPUS] (Syllabus EE-410, Caps. 6, 7, 9): ∞ ∞ ∮ (z ∈ ROC), ∑ ∑ −n −n X(z) = x[n] z XI (z) = x[n] z , x[n] = X(z) z n−1 dz n=−∞ 2πj C n=0 [MODELO] XDTFT(Ω) = X(z)| z=ejΩ (si |z| = 1 ⊂ ROC); XDFT [k] = X(z)|z=ej2πk/N .",
+      "camera_and_sound_direction": "Morphing 3D cartesiano → polar y dolly-in a |z| = 1; barrido armónico cerrándose en 2π .",
+      "narration_es": "En el Acto III vimos cómo la circunferencia unitaria gobernaba la DFT del Nautilus. Pero para analizar sistemas lineales discretos ltros, controladores y ecuaciones en diferencias debemos extender la variable espectral fuera de esa circunferencia hacia todo el plano complejo z . Aquí es imprescindible una declaración de transparencia documental: aunque el programa de estu- dios del curso EE-410 enlista la Transformada Z bilateral y unilateral, sus propiedades, funciones de transferencia y espacios de estado, los artículos de investigación del cuaderno no imprimen sus ecuaciones generales paso a paso; por ello marcamos explícitamente estas fórmulas clásicas como marco estándar complementario. Bajo el mapeo conforme z = esTs , el semiplano izquierdo continuo Re(s) < 0 se pliega dentro del disco unitario |z| < 1, el eje de frecuencias reales se enrolla per- iódicamente sobre |z| = 1, y el semiplano derecho pasa al exterior |z| > 1. Cuando la circunferencia unitaria pertenece a la región de convergencia, evaluar X(z) sobre |z| = 1 recupera exactamente la DTFT.",
+      "narration_word_count_extracted": 161,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[LAGUNA DEL CORPUS]",
+        "[MODELO]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 635,
+        "extracted_act_word_count": 597,
+        "estimated_narration_seconds_at_165_wpm": 62.27196589005635,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 3.6919549015860884,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "8.2",
+      "act_number": 4,
+      "act_title": "Transformada Z, ROC, polos/ceros y filtros FIR/IIR",
+      "scene_number": 8,
+      "scene_title": "Transformada Z, ROC, polos/ceros y filtros FIR/IIR",
+      "source_pdf_page": 18,
+      "title": "",
+      "visual_family": "roc_bibo",
+      "shot_type": "Super cie 3D |H(z)| con anillos de ROC y respuesta impulsiva h[n].",
+      "visual_direction": "Split-screen : polo causal estable (|d1 | = 0.85 < 1, |z| = 1 ⊂ ROC) vs. polo inestable (|d1 | = 1.15 > 1, |z| = 1 ̸⊂ ROC), más anillo bilateral acausal estable. [LAGUNA DEL CORPUS FORMULACIÓN ESTÁNDAR] H(z) = G ∏M −1 )",
+      "on_screen_source_extract": "; i=1 (1−ci z [DEMOSTRACIÓN] BIBO ⇐⇒ |h[n]| < ∞ ⇐⇒ {|z| = 1} ⊂ ROC; Causal + BIBO ∏N −1 ) k=1 (1−dk z ∑ ⇐⇒ |dk | < 1 ∀k .",
+      "camera_and_sound_direction": "Órbita a 35◦ y tracking del polo cruzando |z| = 1; tono resonante que satura al cruzar |z| = 1.",
+      "narration_es": "En el plano z , una expresión algebraica racional no de ne por sí sola una única se- cuencia temporal: es indispensable especi car su Región de Convergencia, la ROC, el conjunto de puntos z donde la serie converge absolutamente. Un sistema discreto es estable en el sentido entrada acotada–salida acotada, BIBO estable, si y solo si su respuesta al impulso es absolutamente sumable, lo que equivale geométricamente a que la circunferencia unitaria |z| = 1 esté contenida dentro de la ROC. Si además exigimos causalidad, la ROC se extiende hacia el exterior del polo más lejano; por tanto, causalidad y estabilidad BIBO simultáneas exigen que absolutamente todos los polos del sistema residan estrictamente en el interior del círculo unitario.",
+      "narration_word_count_extracted": 119,
+      "contemplative_pause_seconds": 2,
+      "evidence_tags": [
+        "[LAGUNA DEL CORPUS \u0016 FORMULACIÓN ESTÁNDAR]",
+        "[DEMOSTRACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 635,
+        "extracted_act_word_count": 597,
+        "estimated_narration_seconds_at_165_wpm": 46.027105223085115,
+        "contemplative_pause_seconds": 2,
+        "allocated_transition_seconds": 2.728836231607109,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "8.3",
+      "act_number": 4,
+      "act_title": "Transformada Z, ROC, polos/ceros y filtros FIR/IIR",
+      "scene_number": 8,
+      "scene_title": "Transformada Z, ROC, polos/ceros y filtros FIR/IIR",
+      "source_pdf_page": 19,
+      "title": "",
+      "visual_family": "bode_fir_iir",
+      "shot_type": "Construcción vectorial sobre |z| = 1 + diagramas de Bode comparativos.",
+      "visual_direction": "Vectores desde ceros ci y polos dk hacia z = ejΩ (Ω ∈ [0, π]); contraste IIR bilineal (frequency warping ) vs. FIR (todos los polos en z = 0).",
+      "on_screen_source_extract": "[LAGUNA DEL CORPUS FORMULACIÓN ESTÁNDAR] s = 2 1−z −1 Ts 1+z −1 , Ωa = Ts tan(ωd Ts /2); [MODELO] FIR: polos en z = 0 =⇒ ROC = C \\ {0}.",
+      "camera_and_sound_direction": "Tracking polar sobre ejΩ acoplado a Bode |H|dB y fase; ltro pasabajos barrido en tiempo real.",
+      "narration_es": "Evaluar la respuesta en frecuencia consiste en caminar sobre el círculo unitario desde Ω = 0 hasta Nyquist en Ω = π . En cada ángulo, la magnitud de H(ejΩ ) es el producto de las longitudes de los vectores desde los ceros dividido por el producto de las distancias desde los polos. Si acercamos un polo a la circunferencia unitaria, el denominador se encoge y obtenemos ltros IIR selectivos de bajo orden como los diseñados mediante la transformada bilineal, pagando el precio del warping frecuencial y la fase no lineal. Si, por el contrario, con namos todos los polos en el origen z = 0, obtenemos un ltro FIR: su región de convergencia abarca todo el plano complejo perforado en el cero, asegurando estabilidad BIBO incondicional y fase lineal.",
+      "narration_word_count_extracted": 123,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[LAGUNA DEL CORPUS \u0016 FORMULACIÓN ESTÁNDAR]",
+        "[MODELO]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 635,
+        "extracted_act_word_count": 597,
+        "estimated_narration_seconds_at_165_wpm": 47.57423481041572,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.8205618192241544,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "8.4",
+      "act_number": 4,
+      "act_title": "Transformada Z, ROC, polos/ceros y filtros FIR/IIR",
+      "scene_number": 8,
+      "scene_title": "Transformada Z, ROC, polos/ceros y filtros FIR/IIR",
+      "source_pdf_page": 19,
+      "title": "cado del Corpus: Filtro FIR MAF en Cascada y Muescas Exactas (Terriche et al., 2022)",
+      "visual_family": "moving_average_notches",
+      "shot_type": "Plano z exacto de HMAF (z) + Bode acumulativo de 3 bloques MAF.",
+      "visual_direction": "Cancelación exacta polo-cero en z = 1 (HMAF (1) = 1); restantes Nk − 1 ceros en |z| = 1; cascada L-TPAS con TW = 0.02/2 s, 0.02/4 s, 0.02/2 s profundizando muescas en 100, 200, 300 . . . Hz por debajo de −150 dB.",
+      "on_screen_source_extract": "[DEMOSTRACIÓN] (Terriche et al., 2022): HMAF(z) = 1 1−z −Nk Nk 1−z −1 , zm = e j2πm/Nk (m = 1, . . . , Nk − 1), ROC : |z| > 0.",
+      "camera_and_sound_direction": "Split-screen plano z vs. Bode de 3 etapas; tres muescas silenciando armónicos.",
+      "narration_es": "Veamos cómo esta teoría opera en un sistema real del cuaderno: el ltro de media móvil, o MAF, utilizado en el análisis de calidad de energía por Terriche y colaboradores. Su función −Nk de transferencia, N1k 1−z 1−z −1 , ilustra una sutileza crítica: el polo aparente en z = 1 se cancela exacta- mente con el cero en z = 1, dejando ganancia unitaria en corriente continua y con nando todos los polos en el origen z = 0. Los restantes Nk − 1 ceros se distribuyen sobre la circunferencia unitaria, excavando muescas exactas. Al demodular la señal multiplicándola por senos y cosenos fundamen- tales, la componente fundamental baja a frecuencia cero mientras los armónicos característicos se desplazan a múltiplos pares: 100, 200, 300 Hz para una red de 50 Hz. Cascando tres bloques MAF con ventanas de 0.02/2, 0.02/4 y 0.02/2 segundos un ciclo total se ensanchan y profundizan esas muescas por debajo de −150 dB, rechazando incluso interarmónicos y derivas de frecuencia sin lazo PLL y con estabilidad BIBO garantizada. 5 ACTO V: Fronteras Físicas y de Ingeniería 5.1 Escena 9: Energía, Fusión Nuclear y Máquinas Eléctricas",
+      "narration_word_count_extracted": 194,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 635,
+        "extracted_act_word_count": 597,
+        "estimated_narration_seconds_at_165_wpm": 75.03578498553372,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 4.448690999426715,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "9.1",
+      "act_number": 5,
+      "act_title": "Fronteras físicas y de ingeniería",
+      "scene_number": 9,
+      "scene_title": "Energía, fusión nuclear y máquinas eléctricas",
+      "source_pdf_page": 21,
+      "title": "",
+      "visual_family": "naval_microgrid",
+      "shot_type": "Diagrama de micro-red de buque + espectrograma 3D + curvas THD.",
+      "visual_direction": "Propulsores/VFD (80–90% de potencia) en barra principal. S-TPAS (o\u001fine, autovalores [G2 ] − λ[G1 ] = 0 con SVD adaptando ST-FFT sobre datos Fluke a 5 kHz) y L-TPAS (online, dSPACE-1006 a 100 kHz).",
+      "on_screen_source_extract": "Terriche et al. (2022), Appl. Energy 307, 118151 : Deriva 60 Hz → 64 Hz; respuesta transitoria 0.025 s (≈ 1 ciclo vs. 12 ciclos IEC 61000-4-7/30).",
+      "camera_and_sound_direction": "Dolly-in al espectrograma 3D sin fuga y pan a curva THD; zumbido de 60 → 64 Hz resuelto en 25 ms.",
+      "narration_es": "En la micro-red de un buque eléctrico, los propulsores y variadores de frecuencia con- sumen entre el ochenta y el noventa por ciento de la potencia e inyectan severa contaminación armónica mientras la frecuencia de red oscila violentamente. La norma IEC 61000-4-7 recomienda ventanas de doce ciclos para mitigar la fuga, una eternidad ciega ante cargas pulsadas. Terriche y colaboradores resolvieron este dilema con dos estrategias en lazo abierto. Para diagnóstico correc- tivo o\u001fine, la solución por autovalores SVD estima la frecuencia instantánea y adapta la ventana de la ST-FFT, eliminando la fuga y el efecto picket-fence en datos reales muestreados a 5 kHz. Y para monitoreo preventivo en tiempo real sobre dSPACE a 100 kHz, la cascada de tres MAFs rastrea derivas de 60 a 64 Hz con una respuesta transitoria de apenas 0.025 segundos.",
+      "narration_word_count_extracted": 138,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1825,
+        "extracted_act_word_count": 1655,
+        "estimated_narration_seconds_at_165_wpm": 55.33644603131008,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 3.1645327727880757,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "9.2",
+      "act_number": 5,
+      "act_title": "Fronteras físicas y de ingeniería",
+      "scene_number": 9,
+      "scene_title": "Energía, fusión nuclear y máquinas eléctricas",
+      "source_pdf_page": 21,
+      "title": "Victor, 2021)",
+      "visual_family": "tokamak_mse",
+      "shot_type": "Sección toroidal del Tokamak DIII-D + espectro de 5 picos PEM + curva γ vs. M .",
+      "visual_direction": "Moduladores PEM (f1 , f2 ) y PMT a fs = 500 kHz. Ajuste analítico complejo simultáneo de 5 picos (3f2 − f1 , 2f1 , f1 + f2 , 2f2 , 3f1 − f2 ) manteniendo precisión hasta M ≈ 100–115 en disparos `179591` y `179491`.",
+      "on_screen_source_extract": "Makowski & Victor (2021), Rev. Sci. Instrum.: γ = 21 arctan(A2f1 /A2f2 ) − π8 ; fs = 500 kHz, M = 100 =⇒ fr = 5 kHz (10× sobre lock-in analógico de 500 Hz).",
+      "camera_and_sound_direction": "Dolly-in al espectro de 5 picos y zoom en M ∈ [100, 104 ]; batida dual resuelta.",
+      "narration_es": "En el tokamak de fusión DIII-D, medir el per l de corriente del plasma exige conocer el ángulo de inclinación del campo magnético mediante el Efecto Stark Motional. Los moduladores fotoelásticos codi can esa polarización en las componentes 2f1 y 2f2 , pero su respuesta no lineal siembra frecuencias parásitas vecinas: 3f2 − f1 , f1 + f2 y 3f1 − f2 . Un ampli cador lock-in analógico necesita un ltro paso bajo de 500 Hz para separarlas, limitando su respuesta temporal. Makowski y Victor sustituyeron ese hardware por la teoría exacta de fuga espectral que demostramos en el Acto II: muestreando el fotomultiplicador a 500 kHz y ajustando simultáneamente los cinco picos mediante las expresiones analíticas complejas de la FFT, lograron operar con ventanas de apenas 100 puntos, alcanzando una respuesta de 5 kHz diez veces más rápida que el sistema analógico.",
+      "narration_word_count_extracted": 137,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1825,
+        "extracted_act_word_count": 1655,
+        "estimated_narration_seconds_at_165_wpm": 54.935457291952766,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 3.1416013758838144,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "9.3",
+      "act_number": 5,
+      "act_title": "Fronteras físicas y de ingeniería",
+      "scene_number": 9,
+      "scene_title": "Energía, fusión nuclear y máquinas eléctricas",
+      "source_pdf_page": 22,
+      "title": "Rikam et al., 2022)",
+      "visual_family": "quaternion_bearings",
+      "shot_type": "Órbita de Concordia en C + espectro QPSD en H y parámetros de Stokes.",
+      "visual_direction": "Deformación circular → elíptica bajo desequilibrio y fallo (f0 ± fϕ ); descomposición Γxx (f ) = S0 + iS3 + jS1 + kS2 (S3 = 2 Imj {Puv }).",
+      "on_screen_source_extract": "Egole Rikam et al. (2022), MSSP 168, 108656 : 20 rpm (fϕ = 3.45 Hz, f0 = 67.17 Hz); r(IS3 , IS0 ) = 0.99991; LDA 94.2% (IS0 ) y 93.8% (IS3 ).",
+      "camera_and_sound_direction": "Vista cenital de Concordia y rotación 3D a canales (S0 , S3 , S1 , S2 ); batido elíptico trifásico.",
+      "narration_es": "Cuando un rodamiento falla en un motor trifásico, las oscilaciones de par modulan la fase de las corrientes creando bandas laterales en f0 ±fϕ . Pero analizar cada fase por separado pierde la geometría conjunta, y bajo desequilibrio eléctrico la FFT clásica pierde simetría respecto a Nyquist. Egole Rikam y colaboradores proyectaron las tres fases mediante la transformada de Concordia y aplicaron la Transformada Cuaterniónica de Fourier en el álgebra no conmutativa de Hamilton H. La densidad espectral resultante separa la potencia total S0 de los parámetros de Stokes donde S3 = 2 Imj {Puv } mide directamente la polarización circular del campo. Con ventanas Hamming al cincuenta por ciento de solapamiento, los indicadores cuaterniónicos IS0 e IS3 alcanzan tasas de clasi cación del 94.2% y 93.8%.",
+      "narration_word_count_extracted": 126,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1825,
+        "extracted_act_word_count": 1655,
+        "estimated_narration_seconds_at_165_wpm": 50.52458115902225,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.8893560099369386,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "9.4",
+      "act_number": 5,
+      "act_title": "Fronteras físicas y de ingeniería",
+      "scene_number": 9,
+      "scene_title": "Energía, fusión nuclear y máquinas eléctricas",
+      "source_pdf_page": 22,
+      "title": "al., 2025)",
+      "visual_family": "fbg_generator",
+      "shot_type": "Estator instrumentado + espectrograma de 21 h + grá cas radiales Gini.",
+      "visual_direction": "4 transductores (T1–T4, 12 FBGs) en Salto Santiago a fs = 1000 Hz durante 21 h; en hora 6, transición 310 MW (80◦ C) → −5.6 MW (55◦ C); ventanas de 50 Hz y 2 Hz alimentando K-means y Gini.",
+      "on_screen_source_extract": "Dureck et al. (2025), IEEE Sensors Lett.: ∆λB /λB = (1−ρe )ϵZ +(α+η)∆T ; 370 MVA, fs = 1000 Hz, silueta K-means = 0.597.",
+      "camera_and_sound_direction": "Dolly-in al estator, pan por la hora 6 y zoom a burbujas radiales; cambio modal de turbina.",
+      "narration_es": "En el estator de un generador hidroeléctrico de 370 MVA en Salto Santiago, los sensores electrónicos sufren campos electromagnéticos extremos; por ello Dureck y colaboradores instalaron doce redes de Bragg en bra óptica muestreadas a 1000 Hz durante veintiún horas. La longitud de onda re ejada responde tanto a la deformación dinámica como a la deriva térmica. Sin aplicar ltrado previo, calcularon espectros PSD medianos por minuto en ventanas de 50 Hz inferiores a 60 Hz para aislar armónicos eléctricos y de 2 Hz para modos mecánicos. En la sexta hora, cuando la máquina pasa de inyectar 310 MW a operar como compensador síncrono en −5.6 MW, K-means y el criterio de Gini separan ambos regímenes usando únicamente la rma espectral de vibración, sin depender de la temperatura.",
+      "narration_word_count_extracted": 129,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1825,
+        "extracted_act_word_count": 1655,
+        "estimated_narration_seconds_at_165_wpm": 51.72754737709421,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.958150200649723,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "9.5",
+      "act_number": 5,
+      "act_title": "Fronteras físicas y de ingeniería",
+      "scene_number": 9,
+      "scene_title": "Energía, fusión nuclear y máquinas eléctricas",
+      "source_pdf_page": 23,
+      "title": "cación Frecuencial No Lineal de Accionamiento Directo PMSM (uczak, 2021)",
+      "visual_family": "pmsm_identification",
+      "shot_type": "Banco PMSM + Bode ZdB con convergencia de optimización NLS.",
+      "visual_direction": "PMSM de 12 pares de polos (4 masas: 3 resonancias y 3 antirreso- nancias) excitado con chirp 50–500 Hz (819.2 ms, Ts = 100 µs); Levenberg–Marquardt restringido a la banda de 50 a 500 Hz sobre ZdB = 20 log10 |Z|.",
+      "on_screen_source_extract": "uczak (2021), Energies 14(21):7190 : CTTF 4 masas H1,1 (jω); PWM 10 kHz, kT = 17.5 Nm/A, encoder 125 000 imp/rev.",
+      "camera_and_sound_direction": "Pan al Bode y time-lapse de Levenberg–Marquardt; chirp 50–500 Hz excitando 3 resonancias.",
+      "narration_es": "Identi car un modelo continuo en Laplace directamente a partir de datos discretos evita la distorsión de frecuencias de la transformada bilineal. En este accionamiento directo PMSM de doce pares de polos con cuatro masas inerciales, uczak inyectó un chirp lineal plano de 50 a 500 Hz durante 819.2 milisegundos con muestreo de 100 microsegundos. Al dividir las DFTs de velocidad y par, el cociente por encima de los 530 Hz del lazo de corriente se vuelve puro ruido ampli cado, atrayendo hacia errores fatales a cualquier ajuste sin restricciones. Acotando la optimización no lineal de Levenberg–Marquardt estrictamente a la banda excitada y expresando el residuo complejo en decibelios ZdB , el ajuste converge sobre las tres resonancias y tres antirresonancias mecánicas reales.",
+      "narration_word_count_extracted": 124,
+      "contemplative_pause_seconds": 2,
+      "evidence_tags": [],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1825,
+        "extracted_act_word_count": 1655,
+        "estimated_narration_seconds_at_165_wpm": 49.7226036803076,
+        "contemplative_pause_seconds": 2,
+        "allocated_transition_seconds": 2.8434932161284157,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "10.1",
+      "act_number": 5,
+      "act_title": "Fronteras físicas y de ingeniería",
+      "scene_number": 10,
+      "scene_title": "Bioseñales, control vehicular e imagen computacional",
+      "source_pdf_page": 23,
+      "title": "2022)",
+      "visual_family": "ssvep_bci",
+      "shot_type": "Corte occipital + matriz espectral 80 × 9 + curvas de precisión e ITR.",
+      "visual_direction": "9 electrodos a 250 Hz en BETA:SSVEP (40 clases, 8–15.8 Hz, ∆ = 0.2 Hz) y SSMVEP (35 clases, 3–20 Hz, ∆ = 0.5 Hz). Zero-padding separando 11.6, 11.8 y 12.0 Hz frente al colapso picket-fence sin relleno.",
+      "on_screen_source_extract": "Gao et al. (2022), Front. Hum. Neurosci.: BETA (1.0 s) 89.99%, ITR 167.36 bit/min; SSMVEP (0.7 s) 89.84%, ITR 198.64 bit/min.",
+      "camera_and_sound_direction": "Pan a matriz 80 × 9 y zoom-in en 11.6–12.0 Hz; pulsos visuales separados.",
+      "narration_es": "En el Acto II advertimos que el relleno de ceros no aumenta la resolución física de Rayleigh. ¾Por qué entonces funciona en esta interfaz cerebro-computador? En el conjunto de datos BETA, cuarenta estímulos visuales parpadean entre 8 y 15.8 Hz con apenas 0.2 Hz de separación. Con ventanas cortas de un segundo, la DFT sin relleno sufre efecto picket-fence: los picos de 11.6, 11.8 y 12 Hz colapsan en el mismo bin. Al aplicar zero-padding para igualar el paso de grilla con la separación de 0.2 Hz y extraer el fundamental más el segundo armónico sobre nueve electrodos occipitales, Gao y colaboradores entregaron a una red convolucional una matriz espectral donde la envolvente interpolada distingue clases adyacentes, alcanzando 89.99% de precisión y 167.36 bits por minuto en ventanas de un segundo, y 198.64 bits por minuto en 0.7 segundos sobre treinta y cinco estímulos SSMVEP.",
+      "narration_word_count_extracted": 154,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1825,
+        "extracted_act_word_count": 1655,
+        "estimated_narration_seconds_at_165_wpm": 61.7522658610272,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 3.531435123256258,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "10.2",
+      "act_number": 5,
+      "act_title": "Fronteras físicas y de ingeniería",
+      "scene_number": 10,
+      "scene_title": "Bioseñales, control vehicular e imagen computacional",
+      "source_pdf_page": 24,
+      "title": "(Yakimov, 2021)",
+      "visual_family": "one_bit_psd",
+      "shot_type": "Diagrama de eventos discretos tZ i + espectro PSD sin multiplicaciones.",
+      "visual_direction": "Comparación de x0 (t) contra ruido uniforme ξ(t) generando z(t) ∈ {−1, +1} en tZ i ; integración analítica de w(t) reduciendo el periodograma a sumas/restas de Hcos y Hsin .",
+      "on_screen_source_extract": "Yakimov (2021), Devices and Methods of Measurements 12(3), 220–229 : ŜXX (fk ) = m=1 T W (Ak,m + Bk,m ). 1 ∑M ξmax 2 2 M",
+      "camera_and_sound_direction": "Tracking por el tren ±1 hacia el espectro de 9 tonos; clics binarios promediándose.",
+      "narration_es": "¾Cuántos bits necesita realmente un analizador de espectro? Yakimov demostró que basta un único bit de signo si el umbral de comparación es un ruido auxiliar uniforme ξ(t). Al modelar las conmutaciones entre +1 y −1 como eventos discretos en los instantes tZ i e integrar analíticamente las transformadas coseno y seno de la función ventana, el cálculo de periodogramas modi cados promediados se reduce a sumas y restas puras de tablas precalculadas, prescindiendo de multiplicadores digitales y resolviendo componentes espectrales incluso con baja relación señal-ruido.",
+      "narration_word_count_extracted": 86,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1825,
+        "extracted_act_word_count": 1655,
+        "estimated_narration_seconds_at_165_wpm": 34.48503158472947,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 1.9721001337664819,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "10.3",
+      "act_number": 5,
+      "act_title": "Fronteras físicas y de ingeniería",
+      "scene_number": 10,
+      "scene_title": "Bioseñales, control vehicular e imagen computacional",
+      "source_pdf_page": 24,
+      "title": "cación de Carretera y Suspensiones MR (Qiu & Jettanasen, 2026; Wang et al., 2026)",
+      "visual_family": "vehicle_mr_suspension",
+      "shot_type": "Cuarto de vehículo 2-DOF + banco MR + espectro PSD.",
+      "visual_direction": "Izquierda: síntesis por IFFT de carretera y ajuste tiempo-frecuencia (Qiu & Jettanasen). Derecha: control por STFT Hamming en Raspberry Pi a 1 Hz con amortiguador MR (ms = 188 kg, mt = 25 kg, fs = 1.64 Hz, Wang et al.).",
+      "on_screen_source_extract": "Qiu & Jettanasen (2026) : errores RMS 1.15%, −7.39%, −14.97%; Wang et al. (2026), MSSP 242 : mejoras ≥ 31.6% (SMA), 46.3% (SWS), 20.7% (DTD) a 1 Hz (≤ 18.3% en mesa vibra- toria).",
+      "camera_and_sound_direction": "Split-screen PSD IFFT vs. mesa MR; vibración grave atenuada.",
+      "narration_es": "El mismo marco espectral gobierna el contacto entre el vehículo y el terreno. Qiu y Jet- tanasen reconstruyeron mediante IFFT per les temporales de carreteras no pavimentadas y ajustaron su densidad espectral de potencia fusionando rasgos tiempo-frecuencia, logrando errores relativos in- feriores al quince por ciento en aceleración RMS y frecuencia modal dominante. A la inversa, Wang y colaboradores utilizaron la STFT con ventana Hamming para controlar una suspensión semi-activa magnetorreológica con apenas dos acelerómetros: incluso limitando la frecuencia de actualización del actuador a un hercio, el controlador frecuencial mantuvo estabilidad y superó a las estrategias clásicas en al menos un 31.6% en aceleración suspendida.",
+      "narration_word_count_extracted": 106,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1825,
+        "extracted_act_word_count": 1655,
+        "estimated_narration_seconds_at_165_wpm": 42.50480637187586,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.43072807185171,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "10.4",
+      "act_number": 5,
+      "act_title": "Fronteras físicas y de ingeniería",
+      "scene_number": 10,
+      "scene_title": "Bioseñales, control vehicular e imagen computacional",
+      "source_pdf_page": 24,
+      "title": "grafía FBP",
+      "visual_family": "medical_industrial_imaging",
+      "shot_type": "Trilogía espacial 2D/3D en espacio-k y números de onda.",
+      "visual_direction": "(A) fMRI BGRAPPA (96 × 96, 8 bobinas, nA = 2, 3, 4) reduciendo MSE 12%, 10%, 3% y doblando vóxeles motores activos bajo FDR 5% (Sakitis & Rowe, 2024). (B) MIMO-SAR 3D (0.1 THz, 75–110 GHz) por desacoplamiento Taylor k–ω en 3 s vs. 50 982 s BP (Gao et al., 2020). (C) Tomografía FBP (2–10 GHz) en 4 s evitando nulos de antena (Ren et al., 2019).",
+      "on_screen_source_extract": "Métricas y citas veri cadas de los tres estudios sin prosa.",
+      "camera_and_sound_direction": "Pan en tres estaciones (fMRI → MIMO-SAR → FBP); barrido radar a pulso RM.",
+      "narration_es": "En imagen computacional, la transformada de Fourier no es un posprocesado: es el es- pacio donde residen físicamente las mediciones. En resonancia magnética funcional, Sakitis y Rowe formularon GRAPPA en un marco bayesiano en el espacio-k ; al reconstruir líneas omitidas hasta con aceleración cuatro sobre ocho bobinas, redujeron el ruido temporal y detectaron hasta el doble de vóxeles activos en la corteza motora frente al método clásico. En terahercios a 0.1 THz, Gao y colab- oradores desacoplaron frecuencia y número de onda mediante expansión de Taylor y FFTs, evitando la interpolación de Stolt y enfocando escenas tridimensionales en tres segundos donde la retroproyec- ción directa tardaba más de catorce horas. Y en microondas cercanas de 2 a 10 GHz, Ren, Wang y Burkholder evitaron las singularidades de los nulos de antena normalizando una retroproyección rápida por la función de dispersión de punto.",
+      "narration_word_count_extracted": 143,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1825,
+        "extracted_act_word_count": 1655,
+        "estimated_narration_seconds_at_165_wpm": 57.34138972809667,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 3.279189757309383,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "10.5",
+      "act_number": 5,
+      "act_title": "Fronteras físicas y de ingeniería",
+      "scene_number": 10,
+      "scene_title": "Bioseñales, control vehicular e imagen computacional",
+      "source_pdf_page": 25,
+      "title": "",
+      "visual_family": "cdi_rasm",
+      "shot_type": "Espacio-k con obstrucción central + propagador RASM + mosaico del cuaderno.",
+      "visual_direction": "Izquierda: recuperación lineal de hueco de beamstop desde SAC con crecimiento exponencial del número de condición (1.0929 × 105 , Barmherzig et al., 2020). Derecha: RASM (η = 99.7%, > 70 dB SNR) y LS-ASM (35◦ , 17× menos muestras, Wu & Li, 2026). Pie: cápsulas THz CS (0.3 THz), PIII (`SFDF-Nets`), holoscopía NFFT (8.5×), gridding radiométrico y wavelets.",
+      "on_screen_source_extract": "Barmherzig et al. (2020) : κ = 1.0929 × 105 ; Wu & Li (2026), Opt. Commun. 618 : > 70 dB SNR, 17× menos muestras.",
+      "camera_and_sound_direction": "Zoom-in al hueco del beamstop y pan a RASM; silencio tenso → acorde brillante.",
+      "narration_es": "En cristalografía e imagen por difracción coherente, el haz directo obliga a colocar un beamstop opaco que borra el centro del espacio-k . Barmherzig y colaboradores demostraron que las magnitudes perdidas pueden recuperarse linealmente explotando el soporte nito de la autocor- relación, aunque pagando un precio severo: el número de condición crece exponencialmente con el radio del hueco. Y en óptica ondulatoria, Wu y Li superaron los límites de muestreo del espectro angular tradicional: su método RASM adapta la grilla a la energía real del campo incidente evi- tando interpolaciones no uniformes y superando los setenta decibelios de precisión, uniéndose a la reconstrucción terahercios por muestreo compresivo, la holoscopía volumétrica y la interferometría fotónica profunda. 5.3 Escena 11: Ecuaciones en Derivadas Parciales, Metamateriales, Estabilidad de von Neumann y Grafos",
+      "narration_word_count_extracted": 129,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1825,
+        "extracted_act_word_count": 1655,
+        "estimated_narration_seconds_at_165_wpm": 51.72754737709421,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.958150200649723,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "11.1",
+      "act_number": 5,
+      "act_title": "Fronteras físicas y de ingeniería",
+      "scene_number": 11,
+      "scene_title": "EDP, metamateriales, estabilidad de von Neumann y grafos",
+      "source_pdf_page": 25,
+      "title": "",
+      "visual_family": "nlse_tdse",
+      "shot_type": "Evolución de solitón 3D + curvas de convergencia L2 log-log.",
+      "visual_direction": "SSFT en NLSE 1D (Farag et al., 2021) y descomposición diádica de Littlewood–Paley para datos rugosos H 1 bajo Neumann (Bai, Li & Wu, 2022); TDSE con masa m(x) y PML (Gao, May eld & Luo, 2023).",
+      "on_screen_source_extract": "Bai, Li & Wu (2022) : error L2 ≤ O(τ [ln(1/τ )]2 + N −1 ), costo O(N ln N ), sin CFL; Gao et al. (2023) : O(N log N ) por paso.",
+      "camera_and_sound_direction": "Travelling sobre el solitón y zoom a pendientes O(τ ); pulso ondulatorio cristalino.",
+      "narration_es": "Fourier también convierte ecuaciones en derivadas parciales no lineales y cuánticas en álgebra rápida. En la ecuación no lineal de Schrödinger, el método Split-Step alterna la fase no lineal en el espacio con el propagador lineal exacto e−iω ∆t en frecuencia. Y cuando las condiciones iniciales son apenas H 1 bajo frontera de Neumann, Bai, Li y Wu usaron la descomposición diádica de Littlewood–Paley para construir un integrador espectral de costo O(N ln N ) sin restricción CFL. La misma complejidad O(N log N ) alcanzaron Gao, May eld y Luo para la ecuación de Schrödinger con masa efectiva variable mediante subespacios de Krylov y propagadores WKBJ de bajo rango.",
+      "narration_word_count_extracted": 112,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1825,
+        "extracted_act_word_count": 1655,
+        "estimated_narration_seconds_at_165_wpm": 44.91073880801977,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.5683164532772786,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "11.2",
+      "act_number": 5,
+      "act_title": "Fronteras físicas y de ingeniería",
+      "scene_number": 11,
+      "scene_title": "EDP, metamateriales, estabilidad de von Neumann y grafos",
+      "source_pdf_page": 26,
+      "title": "specto a Z)",
+      "visual_family": "drude_von_neumann",
+      "shot_type": "Plano espectral (k, λ) + matriz de ampli cación G(ξ) en [−π, π].",
+      "visual_direction": "Interfaz vacío–Drude (Cassier, Hazard & Joly, 2021): resonancia plas- mónica lineal en t cuando ε+ /ε0 = µ+ /µ0 = −1 en ±Ωp . Derecha: esquema σ para utt = c2 uxx + f con DFT espacial (Atanasova et al., 2025).",
+      "on_screen_source_extract": "Cassier et al. (2021) : autovalor embebido en ±Ωp ; Atanasova et al. (2025) : σ ≥ 41 − 4γ . Etiqueta: Von Neumann (DFT espacial en EDP) ̸= Transformada Z (polos LTI).",
+      "camera_and_sound_direction": "Pan hacia ρ(G(ξ)) cruzando σ = 14 − 4γ ; corte seco de resonancia.",
+      "narration_es": "En una interfaz plana entre el vacío y un metamaterial de Drude, Cassier, Hazard y Joly diagonalizaron las ecuaciones de Maxwell mediante una transformada de Fourier generalizada. Cuando las razones de permitividad y permeabilidad cruzan simultáneamente menos uno, emerge un autovalor embebido de multiplicidad in nita y la amplitud plasmónica crece linealmente en el tiempo. Y en el análisis numérico de la ecuación hiperbólica de onda, Atanasova y colaboradores aplicaron la DFT espacial para construir la matriz de ampli cación G(ξ) y demostrar la condición necesaria y su ciente de convergencia σ ≥ 14 − 4γ1 . Notemos una distinción conceptual esencial: el criterio de von Neumann evalúa el radio espectral de los modos espaciales discretos de una EDP, una herramienta distinta del análisis de polos en el plano z de un ltro LTI.",
+      "narration_word_count_extracted": 130,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1825,
+        "extracted_act_word_count": 1655,
+        "estimated_narration_seconds_at_165_wpm": 52.12853611645153,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.981081597553984,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "11.3",
+      "act_number": 5,
+      "act_title": "Fronteras físicas y de ingeniería",
+      "scene_number": 11,
+      "scene_title": "EDP, metamateriales, estabilidad de von Neumann y grafos",
+      "source_pdf_page": 26,
+      "title": "& Van De Ville)",
+      "visual_family": "directed_graph_fourier_hilbert",
+      "shot_type": "Grafo en roseta (NC = 20, NF = 20) + Midtown Manhattan (1.970 + 252 aristas).",
+      "visual_direction": "Adición mínima de 252 aristas verdes en Manhattan desmantelando blo- ques de Jordan para crear una cubierta de ciclos diagonalizable A′ = UΛU−1 ; GHT según sgn(Im λk ) restaurando fase y amplitud frente al colapso de JNF en los abanicos.",
+      "on_screen_source_extract": "Chan, Cionca & Van De Ville : x̂ = U−1 x, x̃ = U(I + j Ĥ)x̂; Manhattan: 1.970 + 252 aristas.",
+      "camera_and_sound_direction": "Pull-back de la roseta a Manhattan en rojo/azul; pulso fragmentado en ecos direccionales.",
+      "narration_es": "¾Qué sucede cuando abandonamos las rectas y retículas regulares para analizar señales sobre redes dirigidas? En un grafo dirigido, la matriz de adyacencia no es simétrica ni, en general, diagonalizable; si usamos la forma normal de Jordan, la información de fase se destruye en las ramas acíclicas. Chan, Cionca y Van De Ville demostraron que añadir un número mínimo de aristas desmantela los bloques de Jordan y crea una cubierta de ciclos diagonalizable como doscientas cincuenta y dos aristas añadidas sobre las mil novecientas setenta calles de Midtown Manhattan. Al asignar frecuencias positivas y negativas según el signo de la parte imaginaria de cada autovalor, la Transformada de Hilbert en Grafos restaura la envolvente y la fase instantánea sobre topologías irregulares. 6 ACTO VI: Límites Infranqueables y Síntesis Orbital 6.1 Escena 12: Incertidumbre, Mal Condicionamiento, Inventario de Lagunas y Cierre",
+      "narration_word_count_extracted": 141,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 1825,
+        "extracted_act_word_count": 1655,
+        "estimated_narration_seconds_at_165_wpm": 56.53941224938203,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 3.23332696350086,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "12.1",
+      "act_number": 6,
+      "act_title": "Límites infranqueables y síntesis orbital",
+      "scene_number": 12,
+      "scene_title": "Incertidumbre, mal condicionamiento, lagunas y cierre",
+      "source_pdf_page": 28,
+      "title": "cionamiento",
+      "visual_family": "gabor_heisenberg_uncertainty",
+      "shot_type": "Plano tiempo-frecuencia (t, ω) con cajas de Heisenberg.",
+      "visual_direction": "Paquete gaussiano comprimiéndose en t mientras se dilata en ω con- servando σt σω ≥ 21 ; vínculo con Rayleigh, DPSS y CDI.",
+      "on_screen_source_extract": "[LAGUNA DEL CORPUS MARCO CLÁSICO] [DEMOSTRACIÓN] σ σ ≥ t ω (igualdad solo en gaussianas); Rayleigh N1Ts | DPSS O(log(N W ) log 1ϵ ) | CDI ∼ eck0 .",
+      "camera_and_sound_direction": "Plano cenital sobre (t, ω); clic breve estirado a tono puro.",
+      "narration_es": "Toda la potencia de Fourier choca contra fronteras físicas y algebraicas infranqueables. La primera es el principio de incertidumbre de Gabor y Heisenberg: localizar una señal en un intervalo temporal cada vez más estrecho dilata inevitablemente su espectro, imponiendo la cota inferior σt σω ≥ 2 , saturada únicamente por funciones gaussianas. Es la misma ley que ja el límite de Rayleigh en nuestras ventanas de DFT, la misma que restringe a 2N W la dimensión efectiva de las secuencias de Slepian, y la que dispara exponencialmente el mal condicionamiento cuando intentamos extrapolar frecuencias ocultas tras un beamstop.",
+      "narration_word_count_extracted": 95,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[LAGUNA DEL CORPUS \u0016 MARCO CLÁSICO]",
+        "[DEMOSTRACIÓN]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 465,
+        "extracted_act_word_count": 331,
+        "estimated_narration_seconds_at_165_wpm": 48.53062345509475,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.178482705904835,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "12.2",
+      "act_number": 6,
+      "act_title": "Límites infranqueables y síntesis orbital",
+      "scene_number": 12,
+      "scene_title": "Incertidumbre, mal condicionamiento, lagunas y cierre",
+      "source_pdf_page": 28,
+      "title": "ca",
+      "visual_family": "epistemic_gap_inventory",
+      "shot_type": "Matriz tabular limpia de trazabilidad epistémica.",
+      "visual_direction": "Tabla de dos columnas: (1) Ecuación del calor y Gabor–Heisenberg → [LAGUNA DEL CORPUS MARCO CLÁSICO] [LAGUNA DEL COR- ; (2) Transformada Z → PUS FORMULACIÓN ESTÁNDAR] (MAF veri cado en Terriche et al., 2022); (3) Coe cientes c y RMSE(K) del Nautilus → [LAGUNA DE ARCHIVO LOCAL]. k  Cámara y Sonido: Plano jo sobrio con desplazamiento vertical suave. Locución: El rigor cientí co exige declarar con la misma claridad lo que está demostrado en nuestras fuentes y lo que proviene del marco clásico complementario o de archivos locales pendientes de renderizado. El cálculo clásico de la ecuación del calor, la desigualdad de Gabor–Heisenberg y las expresiones explícitas de la Transformada Z listadas en el programa EE-410 pero no desarrolladas *(Nota en los artículos han sido marcadas explícitamente como marco clásico. Y en el caso protagonista del Nautilus, la cadena geométrica completa desde la fotografía de 1500 por 1024 píxeles hasta sus cuatro mil noventa y seis muestras complejas queda lista para inyectar directamente los coe cientes numéricos de tu archivo local. de grabación limpia: léase directamente \u0013...hasta sus cuatro mil noventa y seis muestras complejas...\u0014).*",
+      "on_screen_source_extract": "",
+      "camera_and_sound_direction": "Plano jo sobrio con desplazamiento vertical suave.",
+      "narration_es": "El rigor cientí co exige declarar con la misma claridad lo que está demostrado en nuestras fuentes y lo que proviene del marco clásico complementario o de archivos locales pendientes de renderizado. El cálculo clásico de la ecuación del calor, la desigualdad de Gabor–Heisenberg y las expresiones explícitas de la Transformada Z listadas en el programa EE-410 pero no desarrolladas *(Nota en los artículos han sido marcadas explícitamente como marco clásico. Y en el caso protagonista del Nautilus, la cadena geométrica completa desde la fotografía de 1500 por 1024 píxeles hasta sus cuatro mil noventa y seis muestras complejas queda lista para inyectar directamente los coe cientes numéricos de tu archivo local. de grabación limpia: léase directamente \u0013...hasta sus cuatro mil noventa y seis muestras complejas...\u0014).*",
+      "narration_word_count_extracted": 127,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [
+        "[LAGUNA DEL CORPUS \u0016 MARCO CLÁSICO]"
+      ],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 465,
+        "extracted_act_word_count": 331,
+        "estimated_narration_seconds_at_165_wpm": 64.87778082944247,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.9122874068412,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    },
+    {
+      "shot_id": "12.3",
+      "act_number": 6,
+      "act_title": "Límites infranqueables y síntesis orbital",
+      "scene_number": 12,
+      "scene_title": "Incertidumbre, mal condicionamiento, lagunas y cierre",
+      "source_pdf_page": 28,
+      "title": "cado: De la Barra de Calor al Nautilus y al Universo Espectral",
+      "visual_family": "orbital_synthesis",
+      "shot_type": "Secuencia continua (morphing orbital sin cortes) uni cando los seis actos.",
+      "visual_direction": "Epiciclos del Nautilus sobre nautilus_source_original.webp; pull- back continuo rodeando el contorno con polos/ceros del plano z , matriz UN , red FFT, densidad de Plancherel y barra térmica inicial.",
+      "on_screen_source_extract": "L2 ←→ F ←→ FFT O(N log2 N ) ←→ Z",
+      "camera_and_sound_direction": "Pull-back orbital lento hasta fundido a negro; acorde en quinta justa desvanecién- dose.",
+      "narration_es": "Todo comenzó con una pregunta de física térmica: cómo se disipa el calor en una barra metálica. Para responderla, Fourier descubrió que las funciones viven en un espacio de proyecciones ortogonales donde cada frecuencia es un eje perpendicular. En ese espacio, la conservación de la energía se llama Parseval; en el silicio, su factorización se llama FFT; en el plano complejo, sus rotaciones positivas y negativas dibujan la silueta real de un Nautilus; y fuera del círculo unitario, sus polos y ceros deciden la estabilidad de los sistemas físicos y digitales. Cambiar de base no altera la realidad que medimos: simplemente revela la estructura oculta que siempre estuvo ahí.",
+      "narration_word_count_extracted": 109,
+      "contemplative_pause_seconds": 0,
+      "evidence_tags": [],
+      "production_status": "not_produced_for_final_v3",
+      "timing_estimate": {
+        "declared_act_words": 465,
+        "extracted_act_word_count": 331,
+        "estimated_narration_seconds_at_165_wpm": 55.68250480637188,
+        "contemplative_pause_seconds": 0,
+        "allocated_transition_seconds": 2.4995222625644944,
+        "confidence": "editorial_estimate_not_locked"
+      }
+    }
+  ]
+}

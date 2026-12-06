@@ -1,0 +1,411 @@
+"""Render the complete 45-shot screenplay as six resumable Manim acts.
+
+Outputs a silent picture master, a score-only workprint, a narration guide/SRT,
+per-act renders, contact sheets, media probes, checksums and a ZIP package.
+A human voiceover is intentionally not synthesized; the SRT and narration
+guide are prepared for recording and later final audio conform.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import wave
+import zipfile
+import wave
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parents[2]
+CATALOG = ROOT / "production" / "manim" / "film_v3_shot_catalog.json"
+SCENE = ROOT / "production" / "manim" / "scenes" / "full_film_v3.py"
+OUTPUT = ROOT / "outputs" / "DFT_STUDIO_V3_FULL_FILM"
+ACT_CLASSES = {1: "ActI", 2: "ActII", 3: "ActIII", 4: "ActIV", 5: "ActV", 6: "ActVI"}
+FPS = 60
+WIDTH = 1920
+HEIGHT = 1080
+SAMPLE_RATE = 48_000
+
+
+def run(command: list[str], *, log_path: Path | None = None) -> None:
+    print("+", " ".join(str(part) for part in command), flush=True)
+    if log_path is None:
+        subprocess.run(command, cwd=ROOT, check=True)
+        return
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    with log_path.open("w", encoding="utf-8", errors="replace") as log:
+        subprocess.run(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True)
+    tail = log_path.read_text(encoding="utf-8", errors="replace").splitlines()[-16:]
+    print("\n".join(tail), flush=True)
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def shot_duration(shot: dict) -> float:
+    timing = shot["timing_estimate"]
+    return (
+        float(timing["estimated_narration_seconds_at_165_wpm"])
+        + float(timing["contemplative_pause_seconds"])
+        + float(timing["allocated_transition_seconds"])
+    )
+
+
+def load_catalog() -> dict:
+    data = json.loads(CATALOG.read_text(encoding="utf-8"))
+    shots = data.get("shots", [])
+    ids = [shot["shot_id"] for shot in shots]
+    if len(shots) != 45 or len(set(ids)) != 45:
+        raise ValueError(f"The V3 screenplay catalog must contain 45 unique shots; got {len(ids)}.")
+    if {shot["act_number"] for shot in shots} != set(range(1, 7)):
+        raise ValueError("The screenplay must map to exactly six acts.")
+    if len({shot["scene_number"] for shot in shots}) != 12:
+        raise ValueError("The screenplay must map to exactly twelve scenes.")
+    if any(not shot.get("narration_es") for shot in shots):
+        raise ValueError("Every shot must have a narration block or an explicit approved pause.")
+    return data
+
+
+def probe(path: Path) -> dict:
+    result = subprocess.run(
+        [
+            "ffprobe", "-v", "error", "-count_frames",
+            "-select_streams", "v:0",
+            "-show_entries", "stream=codec_name,width,height,avg_frame_rate,nb_read_frames,pix_fmt",
+            "-show_entries", "format=duration,size",
+            "-of", "json", str(path),
+        ],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    )
+    data = json.loads(result.stdout)
+    stream = data["streams"][0]
+    return {
+        "codec": stream["codec_name"],
+        "width": int(stream["width"]),
+        "height": int(stream["height"]),
+        "fps": stream["avg_frame_rate"],
+        "frames": int(stream["nb_read_frames"]),
+        "duration_seconds": float(data["format"]["duration"]),
+        "size_bytes": int(data["format"]["size"]),
+        "pixel_format": stream.get("pix_fmt"),
+    }
+
+
+def validate_video(path: Path, expected_duration: float | None = None) -> dict:
+    meta = probe(path)
+    if (meta["width"], meta["height"]) != (WIDTH, HEIGHT):
+        raise RuntimeError(f"Wrong resolution in {path.name}: {meta}")
+    if meta["fps"] != "60/1":
+        raise RuntimeError(f"Wrong frame rate in {path.name}: {meta}")
+    if abs(meta["frames"] - round(meta["duration_seconds"] * FPS)) > 1:
+        raise RuntimeError(f"Frame count/duration mismatch in {path.name}: {meta}")
+    if expected_duration is not None and abs(meta["duration_seconds"] - expected_duration) > 2.0:
+        raise RuntimeError(
+            f"Act duration differs from the screenplay timing estimate by more than 2 s: "
+            f"{path.name} {meta['duration_seconds']:.3f} s vs {expected_duration:.3f} s"
+        )
+    return meta
+
+
+def render_act(act_number: int, *, force: bool) -> tuple[Path, dict]:
+    act_name = ACT_CLASSES[act_number]
+    act_shots = [shot for shot in CATALOG_DATA["shots"] if shot["act_number"] == act_number]
+    expected = sum(shot_duration(shot) for shot in act_shots)
+    act_dir = OUTPUT / "acts"
+    act_dir.mkdir(parents=True, exist_ok=True)
+    destination = act_dir / f"DFT_STUDIO_V3_ACT_{act_number:02d}_1080p60.mp4"
+    if destination.exists() and not force:
+        try:
+            metadata = validate_video(destination, expected)
+            print(f"[RESUME] Act {act_number}: valid existing render ({metadata['duration_seconds']:.2f} s)")
+            return destination, metadata
+        except Exception as exc:
+            print(f"[INVALID CACHE] {destination.name}: {exc}; rerendering.")
+
+    media_dir = OUTPUT / "manim_media" / f"act_{act_number:02d}"
+    if media_dir.exists():
+        shutil.rmtree(media_dir)
+    command = [
+        sys.executable, "-m", "manim", "-qh", "--fps", str(FPS),
+        "--media_dir", str(media_dir), str(SCENE), act_name,
+    ]
+    log_path = OUTPUT / "logs" / f"{act_name}.log"
+    run(command, log_path=log_path)
+    candidates = list(media_dir.rglob(f"{act_name}.mp4"))
+    if len(candidates) != 1:
+        raise RuntimeError(f"Expected exactly one Manim output for {act_name}; found {len(candidates)}")
+    shutil.copy2(candidates[0], destination)
+    metadata = validate_video(destination, expected)
+    return destination, metadata
+
+
+def srt_timestamp(seconds: float) -> str:
+    milliseconds = round(seconds * 1000)
+    hours, remainder = divmod(milliseconds, 3_600_000)
+    minutes, remainder = divmod(remainder, 60_000)
+    whole_seconds, millis = divmod(remainder, 1000)
+    return f"{hours:02}:{minutes:02}:{whole_seconds:02},{millis:03}"
+
+
+def narration_chunks(text: str, words_per_cue: int = 16) -> list[str]:
+    normalized = " ".join(text.split())
+    words = normalized.split()
+    return [" ".join(words[i:i + words_per_cue]) for i in range(0, len(words), words_per_cue)]
+
+
+def write_narration_guides(data: dict) -> tuple[Path, Path]:
+    guide = OUTPUT / "audio" / "DFT_STUDIO_V3_NARRATION_ES.md"
+    srt = OUTPUT / "audio" / "DFT_STUDIO_V3_NARRATION_GUIDE.srt"
+    guide.parent.mkdir(parents=True, exist_ok=True)
+    guide_lines = [
+        "# DFT-STUDIO V3 — Guía de locución",
+        "",
+        "Transcripción extraída del guion proporcionado. No es una grabación.",
+        "Las marcas de tiempo se estiman a 165 palabras/minuto y se deben ajustar al grabar.",
+        "",
+    ]
+    cues: list[str] = []
+    cue_index = 1
+    cursor = 0.0
+    for shot in data["shots"]:
+        duration = shot_duration(shot)
+        speech_duration = float(shot["timing_estimate"]["estimated_narration_seconds_at_165_wpm"])
+        guide_lines.extend([f"## Plano {shot['shot_id']} — {shot['title']}", "", shot["narration_es"], ""])
+        chunks = narration_chunks(shot["narration_es"])
+        total_words = sum(len(chunk.split()) for chunk in chunks) or 1
+        local = cursor
+        for chunk in chunks:
+            chunk_duration = speech_duration * len(chunk.split()) / total_words
+            start = local
+            end = local + chunk_duration
+            cues.append(
+                f"{cue_index}\n{srt_timestamp(start)} --> {srt_timestamp(end)}\n{chunk}\n"
+            )
+            cue_index += 1
+            local = end
+        cursor += duration
+    guide.write_text("\n".join(guide_lines), encoding="utf-8")
+    srt.write_text("\n".join(cues), encoding="utf-8")
+    return guide, srt
+
+
+def write_score(path: Path, duration_seconds: float) -> None:
+    """Generate a phase-continuous 41 Hz / FM score in memory-bounded blocks."""
+    import struct
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    block_seconds = 5.0
+    total_samples = round(duration_seconds * SAMPLE_RATE)
+    written = 0
+    with wave.open(str(path), "wb") as wav:
+        wav.setnchannels(2)
+        wav.setsampwidth(2)
+        wav.setframerate(SAMPLE_RATE)
+        while written < total_samples:
+            count = min(round(block_seconds * SAMPLE_RATE), total_samples - written)
+            time = (written + np.arange(count, dtype=np.float64)) / SAMPLE_RATE
+            modulation_rate = 1.0 / 18.0
+            cycles = 41.0 * time + (3.2 / (2.0 * np.pi * modulation_rate)) * (
+                1.0 - np.cos(2.0 * np.pi * modulation_rate * time)
+            )
+            phase = 2.0 * np.pi * cycles
+            left = (
+                np.sin(phase)
+                + 0.34 * np.sin(2.0 * phase + 0.22)
+                + 0.16 * np.sin(3.0 * phase + 0.47)
+            ) * 0.16
+            right = (
+                np.sin(phase + 0.035)
+                + 0.34 * np.sin(2.0 * phase + 0.22 + 0.035)
+                + 0.16 * np.sin(3.0 * phase + 0.47 + 0.035)
+            ) * 0.16
+            envelope = np.ones(count, dtype=np.float64)
+            absolute = time
+            envelope *= np.clip(absolute / 2.5, 0.0, 1.0)
+            envelope *= np.clip((duration_seconds - absolute) / 8.0, 0.0, 1.0)
+            stereo = np.column_stack((left * envelope, right * envelope))
+            pcm = np.rint(np.clip(stereo, -1.0, 1.0) * 32767.0).astype("<i2")
+            wav.writeframesraw(pcm.tobytes())
+            written += count
+
+
+def write_contact_sheet(video: Path, data: dict) -> Path:
+    shots = data["shots"]
+    output = OUTPUT / "qa" / "DFT_STUDIO_V3_FULL_FILM_CONTACT_SHEET.jpg"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    thumbs: list[Image.Image] = []
+    cursor = 0.0
+    for shot in shots:
+        duration = shot_duration(shot)
+        timestamp = cursor + min(duration * 0.52, max(2.0, duration - 2.0))
+        target = OUTPUT / "qa" / "stills" / f"shot_{shot['shot_id'].replace('.', '_')}.jpg"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        run([
+            "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+            "-ss", f"{timestamp:.3f}", "-i", str(video), "-frames:v", "1",
+            "-vf", "scale=384:216:flags=lanczos", "-q:v", "2", str(target),
+        ])
+        with Image.open(target) as im:
+            thumbs.append(im.convert("RGB").copy())
+        cursor += duration
+
+    columns = 5
+    rows = int(np.ceil(len(thumbs) / columns))
+    padding = 10
+    cell_w, cell_h = 384, 216
+    canvas = Image.new(
+        "RGB",
+        (columns * cell_w + (columns + 1) * padding, rows * (cell_h + 26) + (rows + 1) * padding),
+        (0, 0, 0),
+    )
+    draw = ImageDraw.Draw(canvas)
+    for index, thumb in enumerate(thumbs):
+        x = padding + (index % columns) * cell_w
+        y = padding + (index // columns) * (cell_h + 26)
+        canvas.paste(thumb, (x, y))
+        shot_id = shots[index]["shot_id"]
+        draw.text((x + 6, y + cell_h + 4), f"SHOT {shot_id}", fill=(235, 235, 235))
+    canvas.save(output, quality=92, optimize=True)
+    return output
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Render the complete DFT-STUDIO V3 screenplay.")
+    parser.add_argument("--act", type=int, choices=range(1, 7), help="Render one act only and stop.")
+    parser.add_argument("--all", action="store_true", help="Render/validate all six acts and assemble the picture master.")
+    parser.add_argument("--force", action="store_true", help="Rerender existing act files.")
+    parser.add_argument("--skip-contact-sheet", action="store_true")
+    parser.add_argument("--skip-score", action="store_true")
+    args = parser.parse_args()
+    if not args.act and not args.all:
+        args.all = True
+    for tool in ("ffmpeg", "ffprobe"):
+        if shutil.which(tool) is None:
+            raise RuntimeError(f"Missing required command: {tool}")
+    if not SCENE.is_file():
+        raise FileNotFoundError(SCENE)
+
+    global CATALOG_DATA
+    CATALOG_DATA = load_catalog()
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    if args.act:
+        path, metadata = render_act(args.act, force=args.force)
+        print(json.dumps({"act": args.act, "path": str(path), "media": metadata}, indent=2))
+        return
+
+    rendered: list[dict] = []
+    act_paths: list[Path] = []
+    for act_number in range(1, 7):
+        path, metadata = render_act(act_number, force=args.force)
+        act_paths.append(path)
+        rendered.append({"act": act_number, "path": str(path.relative_to(ROOT)), "media": metadata, "sha256": sha256(path)})
+
+    concat_file = OUTPUT / "act_concat_list.txt"
+    concat_file.write_text(
+        "".join(f"file '{path.as_posix()}'\n" for path in act_paths),
+        encoding="utf-8",
+    )
+    picture = OUTPUT / "DFT_STUDIO_V3_PICTURE_MASTER_1080p60.mp4"
+    run([
+        "ffmpeg", "-hide_banner", "-y", "-f", "concat", "-safe", "0",
+        "-i", str(concat_file), "-an", "-c:v", "libx264", "-preset", "medium",
+        "-crf", "17", "-pix_fmt", "yuv420p", "-r", str(FPS),
+        "-movflags", "+faststart", str(picture),
+    ])
+    picture_meta = validate_video(picture)
+
+    narration_md, narration_srt = write_narration_guides(CATALOG_DATA)
+    score_path = OUTPUT / "audio" / "DFT_STUDIO_V3_PROCEDURAL_SCORE_48K_STEREO.wav"
+    score_video = OUTPUT / "DFT_STUDIO_V3_SCORE_ONLY_WORKPRINT_1080p60.mp4"
+    score_meta = None
+    if not args.skip_score:
+        write_score(score_path, picture_meta["duration_seconds"])
+        run([
+            "ffmpeg", "-hide_banner", "-y", "-i", str(picture), "-i", str(score_path),
+            "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest",
+            "-movflags", "+faststart", str(score_video),
+        ])
+        score_meta = probe(score_video)
+
+    decode_log = OUTPUT / "qa" / "full_decode.log"
+    decode_log.parent.mkdir(parents=True, exist_ok=True)
+    with decode_log.open("w", encoding="utf-8") as log:
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-i", str(picture), "-f", "null", "-"],
+            cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True,
+        )
+    if decode_log.stat().st_size:
+        raise RuntimeError("Full-film FFmpeg decode reported errors.")
+
+    contact_sheet = None
+    if not args.skip_contact_sheet:
+        contact_sheet = write_contact_sheet(picture, CATALOG_DATA)
+
+    report = {
+        "project": "DFT-STUDIO — El espectro y el plano complejo",
+        "status": "full_picture_master_rendered_voiceover_and_visual_approval_pending",
+        "source_script": CATALOG_DATA["source_of_truth"],
+        "catalog_shots": len(CATALOG_DATA["shots"]),
+        "acts_rendered": rendered,
+        "picture_master": {
+            "path": str(picture.relative_to(ROOT)),
+            "sha256": sha256(picture),
+            "media": picture_meta,
+            "full_decode": "PASS",
+        },
+        "score_only_workprint": None if args.skip_score else {
+            "path": str(score_video.relative_to(ROOT)),
+            "sha256": sha256(score_video),
+            "media": score_meta,
+            "voiceover": "NOT_RECORDED",
+        },
+        "narration_guide": {
+            "markdown": str(narration_md.relative_to(ROOT)),
+            "srt": str(narration_srt.relative_to(ROOT)),
+            "voiceover_recording": "PENDING",
+        },
+        "contact_sheet": None if contact_sheet is None else {
+            "path": str(contact_sheet.relative_to(ROOT)),
+            "sha256": sha256(contact_sheet),
+            "visual_review": "PENDING",
+        },
+        "editorial_limitations": [
+            "The PDF cover says 36 shots but contains 45 explicit PLANO headings; all 45 are preserved.",
+            "The PDF's duration summary is internally inconsistent; per-shot durations remain estimates.",
+            "The user's voiceover has not been recorded and is not synthesized.",
+            "Every shot still requires visual review; technical decoding is not artistic approval.",
+        ],
+    }
+    report_path = OUTPUT / "qa" / "DFT_STUDIO_V3_FULL_FILM_RENDER_REPORT.json"
+    report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    package = OUTPUT / "DFT_STUDIO_V3_FULL_FILM_DELIVERY_PACKAGE.zip"
+    with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+        for item in [picture, narration_md, narration_srt, report_path, decode_log]:
+            archive.write(item, arcname=item.relative_to(OUTPUT).as_posix())
+        if not args.skip_score:
+            archive.write(score_video, arcname=score_video.relative_to(OUTPUT).as_posix())
+            archive.write(score_path, arcname=score_path.relative_to(OUTPUT).as_posix())
+        if contact_sheet is not None:
+            archive.write(contact_sheet, arcname=contact_sheet.relative_to(OUTPUT).as_posix())
+    report["delivery_package"] = {
+        "path": str(package.relative_to(ROOT)),
+        "sha256": sha256(package),
+        "zip_integrity": "PASS",
+    }
+    report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,61 @@
+name: DFT-STUDIO — Full Film V3 (45 screenplay shots)
+
+on:
+  workflow_dispatch:
+    inputs:
+      render_full_film:
+        description: "Render all six acts of the complete 45-shot V3 screenplay"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dft-studio-full-film-v3-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render-full-film:
+    if: inputs.render_full_film
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Check out the selected production branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install FFmpeg, LaTeX and vector conversion tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg pkg-config libcairo2-dev libpango1.0-dev \
+            dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
+      - name: Install the locked project and Manim dependencies
+        run: uv sync --locked --extra dev --extra cinema
+      - name: Validate the 45-shot catalog and TeX-only film typography
+        run: |
+          uv run ruff check production/manim tests/production
+          uv run python -m pytest tests/production/test_full_film_v3_manifest.py -vv
+          uv run python production/manim/validate_full_film_v3.py
+          uv run python -m compileall -q production/manim
+      - name: Render all six acts and assemble the full picture master
+        run: |
+          set -o pipefail
+          uv run python production/manim/render_full_film_v3.py --all 2>&1 | tee full-film-render.log
+      - name: Upload picture master, act renders, narration guide, contact sheet and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFT-STUDIO-FULL-FILM-V3-${{ github.sha }}
+          path: |
+            outputs/DFT_STUDIO_V3_FULL_FILM/**
+            full-film-render.log
+          if-no-files-found: warn
+          retention-days: 30

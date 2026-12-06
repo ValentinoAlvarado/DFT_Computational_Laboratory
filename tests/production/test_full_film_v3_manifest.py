@@ -1,0 +1,68 @@
+from __future__ import annotations
+
+import ast
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CATALOG_PATH = ROOT / "production" / "manim" / "film_v3_shot_catalog.json"
+FORMULA_PATH = ROOT / "production" / "manim" / "shot_math_v3.json"
+SCENE_PATH = ROOT / "production" / "manim" / "scenes" / "full_film_v3.py"
+
+
+def test_full_screenplay_preserves_all_45_explicit_planos() -> None:
+    catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    shots = catalog["shots"]
+    ids = [shot["shot_id"] for shot in shots]
+    assert len(shots) == 45
+    assert len(set(ids)) == 45
+    assert ids[0] == "1.1"
+    assert ids[-1] == "12.3"
+    assert len({shot["act_number"] for shot in shots}) == 6
+    assert len({shot["scene_number"] for shot in shots}) == 12
+    assert catalog["structure"]["declared_shot_count"] == 36
+    assert catalog["structure"]["explicit_shot_heading_count"] == 45
+    assert catalog["structure"]["count_discrepancy"] == 9
+
+
+def test_every_shot_has_narration_visual_family_and_source_page() -> None:
+    catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    for shot in catalog["shots"]:
+        assert shot["source_pdf_page"] is not None
+        assert shot["visual_family"]
+        assert shot["narration_es"].strip()
+        assert shot["timing_estimate"]["estimated_narration_seconds_at_165_wpm"] > 0
+
+
+def test_every_shot_has_a_tex_formula() -> None:
+    catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    formulas = json.loads(FORMULA_PATH.read_text(encoding="utf-8"))["formulas"]
+    ids = {shot["shot_id"] for shot in catalog["shots"]}
+    assert len(formulas) == 45
+    assert set(formulas) == ids
+    assert all(value.strip() for value in formulas.values())
+
+
+def test_final_scene_uses_tex_objects_not_system_font_text() -> None:
+    tree = ast.parse(SCENE_PATH.read_text(encoding="utf-8"))
+    imported: set[str] = set()
+    names: set[str] = set()
+    classes = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module == "manim":
+            imported.update(alias.name for alias in node.names)
+        if isinstance(node, ast.Name):
+            names.add(node.id)
+        if isinstance(node, ast.ClassDef):
+            classes.add(node.name)
+    assert {"Tex", "MathTex"} <= imported
+    assert not ({"Text", "ImageFont", "ImageDraw", "MathTextParser"} & imported)
+    assert not ({"Text", "ImageFont", "MathTextParser"} & names)
+    assert {"ActI", "ActII", "ActIII", "ActIV", "ActV", "ActVI"} <= classes
+
+
+def test_formula_bank_is_not_misrepresented_as_scientifically_approved() -> None:
+    bank = json.loads(FORMULA_PATH.read_text(encoding="utf-8"))
+    assert bank["validation_policy"]["status"] == (
+        "working_draft_pending_shot_by_shot_source_review"
+    )
