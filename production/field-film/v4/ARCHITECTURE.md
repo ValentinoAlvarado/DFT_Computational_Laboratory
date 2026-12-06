@@ -47,7 +47,7 @@ Act I / Shot 1.3 uses the Dirichlet mathematical model, a dedicated 3D scalar-fi
 
 ## CI / validation
 
-Focused tests are in `tests/cinema/`. The local Python 3.13.5 / pytest 9.0.2 run passed 43 tests and bytecode compilation. Previous GitHub Actions jobs failed but their log blobs were unavailable; no green CI claim is made until a fresh run is inspected.
+Focused tests are in `tests/cinema/`. Historical checkpoints passed 43 and later 64 tests before the V5.1 multi-view/cache/render-farm/static-raster modules were added. The new regression tests are committed, but current-head pytest, Ruff and compileall are not yet verified. Latest GitHub Actions runs failed and the log blobs were unavailable; no green CI claim is made.
 
 ## Production tiers and timeline reconciliation
 
