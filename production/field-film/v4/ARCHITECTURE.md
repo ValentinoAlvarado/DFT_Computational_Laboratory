@@ -77,3 +77,12 @@ The model in `src/dft_studio/mathematics/gibbs.py` evaluates finite odd-harmonic
 ## Latest production checkpoint
 
 Four Act I visual workprints are completed (35 + 30 + 28 + 30 = 123 seconds). Shot 1.4 passed 53 local focused tests, compilation, full decode and contact-sheet review. The MP4 and package are separate conversation artifacts; the Git branch tracks the renderer, reusable code, tests, manifests, reports and checksums, not claimed LFS media objects.
+
+
+## Shot 1.4B — norm-level Fourier convergence
+
+The renderer `production/shots/act_i_shot_1_4b.py` composes a one-sided local residual surface near the jump, a separate L2/L-infinity norm chart, a 12x macro of the finite partial sums and a through-black transition to a Hilbert-space orthogonal projection. The math model is `src/dft_studio/mathematics/gibbs_norms.py`; six focused tests cover Parseval-tail decay, the non-vanishing essential-supremum lower bound, slope growth, amplitude scaling and cutoff parity.
+
+Scientific distinction: the lower bound `||f-S_N||_infinity >= A` follows from the one-sided jump limit. It is not the finite Gibbs crest excess (~0.179A for large N). The shot keeps these quantities separate and never assigns a derivative to the discontinuous target function.
+
+Five visual workprints are now complete (158 seconds). The next source-defined plane is **II/2.1 — Geometría en L2: producto interno y desigualdad de Bessel** (32 seconds), on page 6 of the uploaded script.
