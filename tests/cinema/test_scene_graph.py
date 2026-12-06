@@ -1,0 +1,72 @@
+import numpy as np
+import pytest
+
+from dft_studio.cinema.layouts import GridLayout, HeroWithInsetsLayout, NormalizedRect
+from dft_studio.cinema.models import FrameContext
+from dft_studio.cinema.scene_graph import PlotNode, PlotSeries, SceneGraph, TextNode, ViewportSpec
+
+
+def _frame(width: int = 960, height: int = 540, time: float = 1.0) -> FrameContext:
+    return FrameContext(24, time, 24, (width, height))
+
+
+def _plot(name: str, phase: float = 0.0) -> PlotNode:
+    x = np.linspace(0.0, 1.0, 200)
+    y = np.sin(2 * np.pi * (x + phase))
+    return PlotNode(name, (PlotSeries(name, x, y),), title=name, x_label="t", y_label="f(t)")
+
+
+def test_scene_graph_renders_four_charts_on_one_canvas() -> None:
+    content = {
+        "waveform": (_plot("waveform"),),
+        "spectrum": (_plot("spectrum", 0.1),),
+        "phase": (_plot("phase", 0.2),),
+        "residual": (_plot("residual", 0.3),),
+    }
+    graph = SceneGraph.from_layout((960, 540), GridLayout(columns=2), content)
+    output = graph.render(_frame())
+    assert output.shape == (540, 960, 3)
+    assert output.dtype == np.uint8
+    assert int(output.sum()) > 0
+
+
+def test_hero_layout_composites_insets_above_main_plot() -> None:
+    content = {
+        "hero": (_plot("main complex field"),),
+        "spectrum": (_plot("spectrum"),),
+        "phase": (_plot("phase"),),
+    }
+    graph = SceneGraph.from_layout((960, 540), HeroWithInsetsLayout("hero"), content)
+    output = graph.render(_frame())
+    assert output.shape == (540, 960, 3)
+    assert np.any(output[0:120, 700:950] != 0)
+
+
+def test_freeform_scene_allows_multiple_graphs_and_floating_equation() -> None:
+    from dft_studio.cinema.layouts import FreeformLayout, ViewportPlacement
+
+    layout = FreeformLayout((
+        ViewportPlacement("main", NormalizedRect(0.0, 0.0, 0.7, 1.0), 0),
+        ViewportPlacement("side", NormalizedRect(0.72, 0.04, 0.26, 0.44), 1),
+        ViewportPlacement("equation", NormalizedRect(0.72, 0.54, 0.26, 0.40), 1),
+    ))
+    content = {
+        "main": (_plot("field"),),
+        "side": (_plot("spectrum"),),
+        "equation": (TextNode("formula", "F(z) = sum c[k] z^k", (0.04, 0.08)),),
+    }
+    output = SceneGraph.from_layout((960, 540), layout, content).render(_frame())
+    assert output.shape == (540, 960, 3)
+    assert output.sum() > 0
+
+
+def test_plot_node_rejects_non_finite_series() -> None:
+    with pytest.raises(ValueError, match="non-finite"):
+        PlotSeries("invalid", np.array([0.0, 1.0]), np.array([0.0, np.nan]))
+
+
+def test_scene_graph_rejects_missing_independent_camera() -> None:
+    viewport = ViewportSpec("main", NormalizedRect(0, 0, 1, 1), (_plot("one"),), camera_id="missing")
+    graph = SceneGraph((960, 540), (viewport,))
+    with pytest.raises(KeyError, match="camera"):
+        graph.render(_frame())
