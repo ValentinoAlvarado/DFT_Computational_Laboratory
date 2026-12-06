@@ -50,7 +50,7 @@ from manim import (
     Write,
     always_redraw,
     interpolate_color,
-    smooth,
+    linear,
 )
 
 from production.manim.tex_text import escape_tex_text as _escape_tex_text
@@ -259,6 +259,16 @@ class FullFilmAct(MovingCameraScene):
             art.scale_to_fit_width(12.35)
         art.move_to(UP * 0.34)
 
+        # Fail early rather than exporting a frame where art collides with maths.
+        if art.get_bottom()[1] <= equation.get_top()[1] + 0.12:
+            raise RuntimeError(
+                f"Shot {shot_id}: artwork intrudes into the reserved LaTeX equation band."
+            )
+        if title is not None and title.get_bottom()[1] <= art.get_top()[1] + 0.12:
+            raise RuntimeError(
+                f"Shot {shot_id}: title overlaps the artwork safe area."
+            )
+
         overlays = [shot_mark, page_label, equation]
         if title is not None:
             overlays.append(title)
@@ -277,13 +287,11 @@ class FullFilmAct(MovingCameraScene):
         if evidence_label is not None:
             entrance.append(FadeIn(evidence_label))
 
-        intro_duration = 1.6
-        exit_duration = 0.55
-        motion_duration = (
-            6.25 if preview_mode
-            else min(8.5, max(5.5, duration * 0.22))
-        )
-        hold_duration = max(0.0, duration - intro_duration - motion_duration - exit_duration)
+        intro_duration = 1.20
+        exit_duration = 0.45
+        # The parameter must evolve for the entire shot, including narration time.
+        # There is no static hold after a short opening move.
+        motion_duration = max(1.0, duration - intro_duration - exit_duration)
 
         self.play(*entrance, run_time=intro_duration)
         subject_animation = self._camera_move(shot, art)
@@ -291,10 +299,8 @@ class FullFilmAct(MovingCameraScene):
             tracker.animate.set_value(1.0),
             subject_animation,
             run_time=motion_duration,
-            rate_func=smooth,
+            rate_func=linear,
         )
-        if hold_duration > 0:
-            self.wait(hold_duration)
         self.play(FadeOut(visual_bundle), run_time=exit_duration)
         self.camera.frame.set(width=14.222).move_to(ORIGIN)
 
@@ -367,12 +373,16 @@ class FullFilmAct(MovingCameraScene):
                 t = 0.08 + 1.5 * tracker.get_value()
                 return sum(np.sin(n * x) * np.exp(-0.075 * n * n * t) / n for n in range(1, 6))
             if family == "fourier_series":
-                return (4 / math.pi) * sum(np.sin(n * x) / n for n in range(1, 18, 2))
+                harmonic_count = 1 + int(8 * tracker.get_value())
+                return (4 / math.pi) * sum(
+                    np.sin(n * x) / n for n in range(1, 2 * harmonic_count, 2)
+                )
             if family == "gibbs_convergence":
                 count = 3 + int(28 * tracker.get_value())
                 return (4 / math.pi) * sum(np.sin(n * x) / n for n in range(1, 2 * count, 2))
             if family == "functional_spaces":
-                return np.exp(-np.abs(x)) * np.cos(2 * x)
+                decay = 0.12 + 1.05 * tracker.get_value()
+                return np.exp(-decay * np.abs(x)) * np.cos(2 * x)
             if family == "continuous_fourier_limit":
                 return np.sinc(x / math.pi) * np.cos(2.2 * x)
             if family == "plancherel_distributions":
@@ -405,7 +415,10 @@ class FullFilmAct(MovingCameraScene):
                 return np.exp(-(x * x) / (2 * sigma * sigma))
             return np.sin(x)
         plot = lambda: axes.plot(lambda x: float(wave(np.asarray([x]))[0]), x_range=[x_range[0], x_range[1]], color=POS, stroke_width=1.75)
-        if family in {"thermal_diffusion", "eigenmodes", "gibbs_convergence", "nlse_tdse"}:
+        if family in {
+            "thermal_diffusion", "eigenmodes", "fourier_series",
+            "functional_spaces", "gibbs_convergence", "nlse_tdse",
+        }:
             curve = always_redraw(plot)
         else:
             curve = plot()
@@ -453,7 +466,7 @@ class FullFilmAct(MovingCameraScene):
             target_trace = _polyline(target_points, color=INK, width=0.85)
 
             def build_fourier_chain() -> VGroup:
-                phase = tracker.get_value()
+                phase = 3.0 * tracker.get_value()
                 point = 0.0 + 0.0j
                 objects = VGroup()
                 for mode, coefficient in sorted(coefficients.items(), key=lambda item: -abs(item[1])):
@@ -501,14 +514,14 @@ class FullFilmAct(MovingCameraScene):
             first = always_redraw(
                 lambda: Arrow(
                     center,
-                    center + radius * np.array([math.cos(2 * math.pi * tracker.get_value()), math.sin(2 * math.pi * tracker.get_value()), 0]),
+                    center + radius * np.array([math.cos(6 * math.pi * tracker.get_value()), math.sin(6 * math.pi * tracker.get_value()), 0]),
                     buff=0, color=POS, stroke_width=2.0, max_tip_length_to_length_ratio=0.06,
                 )
             )
             second = always_redraw(
                 lambda: Arrow(
                     center,
-                    center + radius * np.array([math.cos(-2 * math.pi * tracker.get_value() + 0.55), math.sin(-2 * math.pi * tracker.get_value() + 0.55), 0]),
+                    center + radius * np.array([math.cos(-6 * math.pi * tracker.get_value() + 0.55), math.sin(-6 * math.pi * tracker.get_value() + 0.55), 0]),
                     buff=0, color=NEG, stroke_width=1.7, max_tip_length_to_length_ratio=0.06,
                 )
             )
@@ -520,7 +533,7 @@ class FullFilmAct(MovingCameraScene):
             pole_a = Dot(center + LEFT * 1.05 + UP * 0.9, color=ERROR, radius=0.075)
             pole_b = Dot(center + RIGHT * 0.65 + UP * 1.35, color=ERROR, radius=0.075)
             contour = Circle(radius=2.0, color=COEF, stroke_width=1.8).move_to(center + UP * 0.25)
-            tracer = always_redraw(lambda: Dot(contour.point_from_proportion(tracker.get_value()), color=WHITE, radius=0.065))
+            tracer = always_redraw(lambda: Dot(contour.point_from_proportion((3.0 * tracker.get_value()) % 1.0), color=WHITE, radius=0.065))
             return VGroup(real_axis, imag_axis, contour, pole_a, pole_b, tracer)
         if family in {"laplace_z_mapping", "roc_bibo"}:
             stable = Circle(radius=1.55, color=RECON, stroke_width=1.6).move_to(center)
@@ -533,39 +546,73 @@ class FullFilmAct(MovingCameraScene):
                 Circle(radius=0.07, color=POS).move_to(center + LEFT * 0.4 + DOWN * 0.3),
                 Circle(radius=0.07, color=POS).move_to(center + RIGHT * 0.35 + UP * 0.5),
             )
-            moving = always_redraw(lambda: Dot(center + 2.2 * np.array([math.cos(2 * math.pi * tracker.get_value()), math.sin(2 * math.pi * tracker.get_value()), 0]), color=COEF, radius=0.055))
+            moving = always_redraw(lambda: Dot(center + 2.2 * np.array([math.cos(6 * math.pi * tracker.get_value()), math.sin(6 * math.pi * tracker.get_value()), 0]), color=COEF, radius=0.055))
             return VGroup(real_axis, imag_axis, stable, poles, zeros, moving)
         if family == "quaternion_bearings":
             orbit = Ellipse(width=4.7, height=2.3, color=VIOLET, stroke_width=1.7).move_to(center)
             orbit.rotate(0.4)
-            trail = always_redraw(lambda: Dot(orbit.point_from_proportion(tracker.get_value()), color=COEF, radius=0.06))
+            trail = always_redraw(lambda: Dot(orbit.point_from_proportion((3.0 * tracker.get_value()) % 1.0), color=COEF, radius=0.06))
             return VGroup(real_axis, imag_axis, orbit, trail)
         if family == "drude_von_neumann":
             curve = ParametricFunction(
                 lambda t: np.array([t, 0.72 * math.sin(1.8 * t) * math.exp(-0.06 * t * t), 0]),
                 t_range=[-3.2, 3.2], color=VIOLET, stroke_width=1.7,
             )
-            dot = always_redraw(lambda: Dot(curve.point_from_proportion(tracker.get_value()), color=COEF, radius=0.06))
+            dot = always_redraw(lambda: Dot(curve.point_from_proportion((3.0 * tracker.get_value()) % 1.0), color=COEF, radius=0.06))
             return VGroup(real_axis, imag_axis, unit, curve, dot)
         return VGroup(real_axis, imag_axis, unit)
 
     def _projection_family(self, family: str, tracker: ValueTracker) -> VGroup:
         if family == "bessel_parseval":
-            origin = LEFT * 3.0 + DOWN * 1.25
-            total = Rectangle(width=6.4, height=0.54, stroke_color=INK, stroke_width=1.0).move_to(origin + RIGHT * 3.2)
-            captured = always_redraw(
+            bar_width = 4.65
+            bar_height = 0.38
+            x_left = -5.35
+            x_right = 0.70
+            y_bessel = 0.78
+            y_parseval = -0.72
+
+            bessel_track = Rectangle(
+                width=bar_width, height=bar_height,
+                stroke_color=INK, stroke_width=0.9,
+            ).move_to([x_left + bar_width / 2, y_bessel, 0])
+            parseval_track = Rectangle(
+                width=bar_width, height=bar_height,
+                stroke_color=INK, stroke_width=0.9,
+            ).move_to([x_right + bar_width / 2, y_parseval, 0])
+
+            bessel_fill = always_redraw(
                 lambda: Rectangle(
-                    width=max(0.02, 6.4 * (0.25 + 0.75 * tracker.get_value())),
-                    height=0.54, fill_color=POS, fill_opacity=0.88, stroke_width=0,
-                ).move_to(origin + RIGHT * (0.5 * 6.4 * (0.25 + 0.75 * tracker.get_value())) + UP * 0)
+                    width=bar_width * (0.12 + 0.56 * tracker.get_value()),
+                    height=bar_height,
+                    fill_color=POS, fill_opacity=0.88, stroke_width=0,
+                ).move_to([
+                    x_left + bar_width * (0.12 + 0.56 * tracker.get_value()) / 2,
+                    y_bessel, 0,
+                ])
             )
-            gap = always_redraw(
+            parseval_fill = always_redraw(
                 lambda: Rectangle(
-                    width=max(0.02, 6.4 * (0.75 * (1 - tracker.get_value()))),
-                    height=0.54, fill_color=ERROR, fill_opacity=0.6, stroke_width=0,
-                ).move_to(origin + RIGHT * (6.4 * (0.25 + 0.75 * tracker.get_value()) + 0.5 * 6.4 * 0.75 * (1 - tracker.get_value())))
+                    width=bar_width * (0.08 + 0.92 * tracker.get_value()),
+                    height=bar_height,
+                    fill_color=RECON, fill_opacity=0.88, stroke_width=0,
+                ).move_to([
+                    x_right + bar_width * (0.08 + 0.92 * tracker.get_value()) / 2,
+                    y_parseval, 0,
+                ])
             )
-            return VGroup(total, captured, gap)
+            bessel_label = Tex(r"\text{BESSEL}", font_size=17, color=POS)
+            bessel_label.move_to([x_left + 0.45, y_bessel + 0.52, 0])
+            parseval_label = Tex(r"\text{PARSEVAL}", font_size=17, color=RECON)
+            parseval_label.move_to([x_right + 0.58, y_parseval + 0.52, 0])
+
+            residual = Rectangle(
+                width=bar_width * 0.32, height=bar_height * 0.92,
+                fill_color=ERROR, fill_opacity=0.13, stroke_width=0,
+            ).move_to([x_left + bar_width * 0.84, y_bessel, 0])
+            return VGroup(
+                bessel_track, parseval_track, bessel_fill, parseval_fill,
+                bessel_label, parseval_label, residual,
+            )
         if family == "convolution_dpss":
             base = Line(LEFT * 4 + DOWN, RIGHT * 4 + DOWN, color=MUTED, stroke_width=1)
             a = Polygon(LEFT * 2.4 + DOWN, LEFT * 1.3 + UP * 1.8, RIGHT * 0.0 + DOWN, color=POS, fill_opacity=0.08, stroke_width=1.5)
@@ -578,19 +625,54 @@ class FullFilmAct(MovingCameraScene):
                 )
             )
             return VGroup(base, a, b)
-        # Orthogonal projection: x = x_N + r_N, with an exact right angle.
-        origin = LEFT * 2.7 + DOWN * 1.35
-        subspace = Polygon(origin + LEFT * 0.1, origin + RIGHT * 4.2, origin + RIGHT * 4.2 + DOWN * 0.2, origin + LEFT * 0.1 + DOWN * 0.2, color=MUTED, fill_opacity=0.06, stroke_width=1.0)
-        projection = origin + RIGHT * (2.0 + 1.3 * tracker.get_value())
-        x_tip = projection + UP * 2.15
-        x_vector = Arrow(origin, x_tip, buff=0, color=INK, stroke_width=2)
-        x_n = Arrow(origin, projection, buff=0, color=POS, stroke_width=2)
-        residual = always_redraw(lambda: Arrow(projection, x_tip, buff=0, color=NEG, stroke_width=1.8))
-        right_angle = SquareSide = VGroup(
-            Line(projection + LEFT * 0.22, projection + LEFT * 0.22 + UP * 0.22, color=COEF, stroke_width=1),
-            Line(projection + LEFT * 0.22 + UP * 0.22, projection + UP * 0.22, color=COEF, stroke_width=1),
+        # Orthogonal projection onto a rotating one-dimensional subspace.
+        origin = LEFT * 2.3 + DOWN * 0.35
+        x_vector = np.array([2.65, 2.15, 0.0])
+        x_tip = origin + x_vector
+
+        def decomposition():
+            theta = 0.12 + 0.62 * tracker.get_value()
+            direction = np.array([math.cos(theta), math.sin(theta), 0.0])
+            projection_vector = float(np.dot(x_vector, direction)) * direction
+            projection_tip = origin + projection_vector
+            return direction, projection_tip
+
+        subspace = always_redraw(
+            lambda: Line(
+                origin - 3.8 * np.array([
+                    math.cos(0.12 + 0.62 * tracker.get_value()),
+                    math.sin(0.12 + 0.62 * tracker.get_value()), 0.0,
+                ]),
+                origin + 3.8 * np.array([
+                    math.cos(0.12 + 0.62 * tracker.get_value()),
+                    math.sin(0.12 + 0.62 * tracker.get_value()), 0.0,
+                ]),
+                color=MUTED, stroke_width=1.0,
+            )
         )
-        return VGroup(subspace, x_vector, x_n, residual, right_angle)
+        x_arrow = Arrow(origin, x_tip, buff=0, color=INK, stroke_width=2.0)
+        x_n = always_redraw(
+            lambda: Arrow(origin, decomposition()[1], buff=0, color=POS, stroke_width=2.0)
+        )
+        residual = always_redraw(
+            lambda: Arrow(decomposition()[1], x_tip, buff=0, color=NEG, stroke_width=1.8)
+        )
+
+        def right_angle_marker():
+            direction, projection_tip = decomposition()
+            remainder = x_tip - projection_tip
+            remainder_norm = np.linalg.norm(remainder)
+            if remainder_norm < 1e-8:
+                return VGroup()
+            normal = remainder / remainder_norm
+            corner = projection_tip - 0.18 * direction
+            return VGroup(
+                Line(corner, corner + 0.18 * normal, color=COEF, stroke_width=1.0),
+                Line(corner + 0.18 * normal, projection_tip, color=COEF, stroke_width=1.0),
+            )
+
+        right_angle = always_redraw(right_angle_marker)
+        return VGroup(subspace, x_arrow, x_n, residual, right_angle)
 
     def _discrete_algebra_family(self, family: str, tracker: ValueTracker) -> VGroup:
         if family == "fourier_matrix":
@@ -620,7 +702,7 @@ class FullFilmAct(MovingCameraScene):
                     partner = node ^ (1 << stage)
                     dst = np.array([-4.2 + (stage + 1) * 2.1, (3.5 - partner) * 0.82, 0])
                     edges.add(Line(src, dst, color=POS if node < partner else NEG, stroke_width=0.9, stroke_opacity=0.8))
-            tracer = always_redraw(lambda: Dot([-4.2 + 8.4 * tracker.get_value(), 1.2 * math.sin(2 * math.pi * tracker.get_value()), 0], color=COEF, radius=0.065))
+            tracer = always_redraw(lambda: Dot([-4.2 + 8.4 * tracker.get_value(), 1.2 * math.sin(6 * math.pi * tracker.get_value()), 0], color=COEF, radius=0.065))
             return VGroup(edges, dots, tracer)
         # Directed graph: a cycle basis with a second, denser edge layer.
         nodes = VGroup()
@@ -652,7 +734,7 @@ class FullFilmAct(MovingCameraScene):
         if family == "nautilus_arclength_sampling":
             sample_indices = np.linspace(0, len(centered) - 1, 128, dtype=int)
             dots = VGroup(*[Dot(centered[i], color=COEF, radius=0.025) for i in sample_indices])
-            cursor = always_redraw(lambda: Dot(centered[int(tracker.get_value() * (len(centered) - 1))], color=POS, radius=0.075))
+            cursor = always_redraw(lambda: Dot(centered[int((3.0 * tracker.get_value() % 1.0) * (len(centered) - 1))], color=POS, radius=0.075))
             return VGroup(full_curve, dots, cursor)
         if family == "nautilus_dft":
             coefficients = np.fft.fft(z) / len(z)
@@ -674,8 +756,8 @@ class FullFilmAct(MovingCameraScene):
         scale = 3.7 / max(float(np.max(np.abs(z))), 1e-12)
 
         def build_epicycle_chain() -> VGroup:
-            phase = tracker.get_value()
-            count = max(1, min(len(selected), 1 + int(31 * phase)))
+            phase = 3.0 * tracker.get_value()
+            count = max(1, min(len(selected), 1 + int(31 * tracker.get_value())))
             point = 0.0 + 0.0j
             objects = VGroup()
             for mode, coefficient in zip(
@@ -746,7 +828,7 @@ class FullFilmAct(MovingCameraScene):
                 Circle(radius=0.12, color=POS, stroke_width=1.1).move_to([1.55 * math.cos(a), 1.55 * math.sin(a), 0])
                 for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)
             ])
-            ray = always_redraw(lambda: Line([0, 0, 0], [2.7 * math.cos(2 * math.pi * tracker.get_value()), 2.7 * math.sin(2 * math.pi * tracker.get_value()), 0], color=COEF, stroke_width=1.3))
+            ray = always_redraw(lambda: Line([0, 0, 0], [2.7 * math.cos(6 * math.pi * tracker.get_value()), 2.7 * math.sin(6 * math.pi * tracker.get_value()), 0], color=COEF, stroke_width=1.3))
             return VGroup(stator, rotor, coils, ray)
         if family in {"medical_industrial_imaging", "cdi_rasm"}:
             rings = VGroup(*[

@@ -192,3 +192,35 @@ def test_preview_mode_is_isolated_from_the_full_film_master() -> None:
     assert "[switch]$Preview" in launcher
     assert 'if ($Preview) { $RenderArgs += "--preview" }' in launcher
     assert 'if ($Preview -and $Act -eq 0)' in launcher
+
+def test_shots_animate_for_the_full_duration_without_static_hold() -> None:
+    source = SCENE_PATH.read_text(encoding="utf-8")
+    assert "motion_duration = max(1.0, duration - intro_duration - exit_duration)" in source
+    assert "hold_duration" not in source
+    assert "self.wait(hold_duration)" not in source
+    assert "rate_func=linear" in source
+
+
+def test_act_one_visual_families_are_dynamic() -> None:
+    source = SCENE_PATH.read_text(encoding="utf-8")
+    assert 'if family == "fourier_series":' in source
+    assert "harmonic_count = 1 + int(8 * tracker.get_value())" in source
+    assert 'if family == "functional_spaces":' in source
+    assert "decay = 0.12 + 1.05 * tracker.get_value()" in source
+    assert '"functional_spaces", "gibbs_convergence"' in source
+    assert "6 * math.pi * tracker.get_value()" in source
+    assert "phase = 3.0 * tracker.get_value()" in source
+
+
+def test_bessel_and_parseval_are_distinguished_visually() -> None:
+    source = SCENE_PATH.read_text(encoding="utf-8")
+    assert 'bessel_label = Tex(r"\\text{BESSEL}"' in source
+    assert 'parseval_label = Tex(r"\\text{PARSEVAL}"' in source
+    assert "bar_width * (0.12 + 0.56 * tracker.get_value())" in source
+    assert "bar_width * (0.08 + 0.92 * tracker.get_value())" in source
+
+
+def test_artwork_and_equation_bands_are_runtime_checked() -> None:
+    source = SCENE_PATH.read_text(encoding="utf-8")
+    assert "art.get_bottom()[1] <= equation.get_top()[1] + 0.12" in source
+    assert "title.get_bottom()[1] <= art.get_top()[1] + 0.12" in source
