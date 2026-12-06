@@ -122,8 +122,33 @@
     "example": "examples/cinema/multiview_fourier_dashboard.py",
     "benchmark": "examples/cinema/benchmark_multiview_render.py",
     "benchmark_status": "committed; not yet executed on the production workstation",
-    "speedup_claim": "none; measure same hardware, scene, resolution and quality before claiming a multiplier"
+    "speedup_claim": "none; measure same hardware, scene, resolution and quality before claiming a multiplier",
+    "static_raster_cache": {
+      "module": "src/dft_studio/cinema/scene_graph.py",
+      "policy": "bounded LRU by node identity and viewport dimensions",
+      "cached_nodes": [
+        "static PlotNode",
+        "TextNode",
+        "RasterImageNode",
+        "HeatmapNode",
+        "BarChartNode",
+        "non-revealed PolylineNode"
+      ],
+      "bypassed_nodes": [
+        "time-revealed PlotNode",
+        "time-revealed PolylineNode",
+        "LegacyLayerNode"
+      ],
+      "metrics": [
+        "hits",
+        "misses",
+        "evictions",
+        "entries",
+        "bytes_used"
+      ],
+      "benchmark": "examples/cinema/benchmark_multiview_render.py reports cold frame and warm mean/median/p95 plus cache stats"
+    }
   },
-  "test_status_after_v5_infrastructure": "Run tests/cinema, Ruff and compileall against current branch head before using the V5.1 engine for the next production render. Prior 64-test result is historical only.",
-  "production_prompt_git_blob_sha": "cc10fc9209b5c8a395f629c74cbf1300819f4cce"
+  "test_status_after_v5_infrastructure": "V5.1 multi-view/cache/render-farm tests and static raster cache tests are committed but have not been executed in an accessible current-head environment. Previous 64-pass checkpoint predates these additions.",
+  "production_prompt_git_blob_sha": "615eb9aff28ecf264221040e0dc43d86bbbbaba2"
 }
