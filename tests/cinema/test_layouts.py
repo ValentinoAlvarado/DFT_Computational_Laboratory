@@ -7,6 +7,7 @@ from dft_studio.cinema.layouts import (
     LayoutError,
     MosaicLayout,
     NormalizedRect,
+    LayoutTransition,
     ViewportPlacement,
 )
 
@@ -55,3 +56,31 @@ def test_mosaic_layout_supports_asymmetric_spans() -> None:
     placements = layout.resolve(("hero", "spectrum", "residual"))
     assert placements[0].rect.width > placements[1].rect.width
     assert placements[0].rect.height > placements[1].rect.height
+
+
+
+def test_layout_transition_interpolates_viewport_geometry_and_z_order() -> None:
+    start = (
+        ViewportPlacement("hero", NormalizedRect(0.0, 0.0, 0.48, 1.0), 0),
+        ViewportPlacement("spectrum", NormalizedRect(0.52, 0.0, 0.48, 0.48), 0),
+        ViewportPlacement("phase", NormalizedRect(0.52, 0.52, 0.48, 0.48), 0),
+    )
+    end = (
+        ViewportPlacement("hero", NormalizedRect(0.0, 0.0, 1.0, 1.0), 0),
+        ViewportPlacement("spectrum", NormalizedRect(0.68, 0.05, 0.28, 0.26), 10),
+        ViewportPlacement("phase", NormalizedRect(0.68, 0.36, 0.28, 0.26), 10),
+    )
+    transition = LayoutTransition(start, end)
+    halfway = transition.sample(0.5)
+    hero = next(item for item in halfway if item.viewport_id == "hero")
+    inset = next(item for item in halfway if item.viewport_id == "spectrum")
+    assert hero.rect.width > start[0].rect.width
+    assert inset.z_index == 10
+    assert transition.sample(0.0) == start
+    assert transition.sample(1.0) == end
+
+
+def test_mosaic_rejects_overlapping_cell_spans() -> None:
+    layout = MosaicLayout(rows=2, columns=2, cell_spans=((0, 0, 2, 1), (1, 0, 1, 1)))
+    with pytest.raises(LayoutError, match="overlap"):
+        layout.resolve(("left", "overlap"))
