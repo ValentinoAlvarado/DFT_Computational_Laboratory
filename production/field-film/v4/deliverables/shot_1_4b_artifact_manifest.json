@@ -1,0 +1,40 @@
+{
+  "production": "DFT-STUDIO V5 / V4 visual workprints",
+  "shot": "Act I / 1.4B",
+  "video": {
+    "filename": "DFT_STUDIO_ACT_I_SHOT_1_4B_GIBBS_NORMS_1080p24.mp4",
+    "duration_seconds": 35,
+    "frames": 840,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "codec": "H.264/yuv420p",
+    "sha256": "6a477ae4de8053723a03aafb908bfb3ff93f48c411d64e27b77ad5ea3de4066a",
+    "full_decode": "PASS"
+  },
+  "audio": {
+    "filename": "DFT_STUDIO_ACT_I_SHOT_1_4B_SCORE.wav",
+    "duration_seconds": 35,
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sha256": "e1dc4d2f9c9adaa361c525563468230a7cecdfc0b374d98f56f34c1b7cc84b79",
+    "measured_dominant_peak_20_500_hz": 38,
+    "rms": 0.2881312772540339,
+    "peak": 0.51763916015625
+  },
+  "contact_sheet": {
+    "filename": "ACT_I_SHOT_1_4B_CONTACT_SHEET.jpg",
+    "sha256": "aa701c0bb664642b2b73d8f431edd1a96346cf733de8ef90eba11a91847887ae"
+  },
+  "package": {
+    "filename": "DFT_STUDIO_ACT_I_SHOT_1_4B_DELIVERY.zip",
+    "sha256": "966f8dd12f2e962a659269961fcd68c9a09c5f134a9a4ba52a861ef03b77cb33",
+    "bytes": 9909630,
+    "file_count": 21,
+    "zip_integrity": "PASS"
+  },
+  "qa": {
+    "focused_tests": "59 passed",
+    "compileall": "PASS",
+    "full_decode": "PASS"
+  }
+}

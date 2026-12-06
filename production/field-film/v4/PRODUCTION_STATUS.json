@@ -1,0 +1,113 @@
+{
+  "project": "DFT-STUDIO — El espectro y el plano complejo",
+  "production_version": "V5 object-oriented cinematic engine / V4 film workprints",
+  "governing_script": "DFT-STUDIO_Guion_Definitivo_v3.pdf",
+  "governing_consultancy": "CONSULTORIA_V4_NOTEBOOKLM.txt",
+  "approved_visual_reference": "DFT_STUDIO_REBOOT_V3_FIELD_CINEMA_PROOF",
+  "completed_shots": [
+    "I/1.1",
+    "I/1.2",
+    "I/1.3",
+    "I/1.4",
+    "I/1.4B",
+    "II/2.1"
+  ],
+  "completed_visual_runtime_seconds": 190,
+  "architecture_status": "typed mathematical models, Protocol contracts, abstract shot/transition bases, perspective field projection, diverging scalar palette, complex phase/magnitude mapper, collision-safe layout, STIX/TeX gutter, keyframed cameras, absolute-time audio signature and injected render backend implemented",
+  "mathematical_models": [
+    "ComplexPlaneGrid",
+    "ComplexPolynomial",
+    "ConjugateFourierPair",
+    "FiniteFourierSeries",
+    "FiniteZTransform",
+    "DirichletSquareWave",
+    "GibbsNormComparison"
+  ],
+  "test_suite": "tests/cinema/",
+  "local_test_result": "59 passed (Python 3.13.5 / pytest 9.0.2); compileall PASS",
+  "github_actions_state": "recent GitHub Actions runs failed; logs/artifacts unavailable via connector; do not claim CI is green",
+  "shot_1_2_source_migration": "renderer source refactored to shared Fourier/audio/typography classes; rerender equivalence still pending",
+  "shot_1_3": "complete visual workprint; 28 seconds, 672 frames, 1920x1080, 24fps, H.264/AAC; full decode PASS",
+  "next_shot": "Continue chronologically from the exact next heading after II/2.1 in DFT-STUDIO_Guion_Definitivo_v3.pdf; do not infer plane ID without checking source.",
+  "full_film_status": "in_production; not a completed master",
+  "narration_status": "recording pending",
+  "master_mix_status": "pending",
+  "workprint_format": "1920x1080, 24 fps, H.264, AAC stereo 48 kHz",
+  "repository_master_spec": "1920x1080, 60 fps; reconciliation with the workprint tier is pending",
+  "audio_motif": "41 Hz nominal fundamental with 3.2 Hz sinusoidal FM depth at 1/18 Hz and second/third partials, rendered against absolute film time; dominant measured spectral bin may lie on an FM sideband",
+  "last_known_branch": "production/v4-act-i-shot-1-2",
+  "pull_request": 3,
+  "architecture_package": "src/dft_studio/cinema/",
+  "mathematical_package": "src/dft_studio/mathematics/",
+  "shot_1_3_camera": "final pull-back corrected; full surface remains inside active viewport at t=28 s",
+  "shot_1_3_video_sha256": "9bf484148189ae0993c589d7e0365ea3a552e4241fc579b08445355287019903",
+  "shot_1_3_delivery_package_sha256": "f241ce6d9c5f7be6e929e67e043583ee9004151ea91c7715c6f55c4ce65f056c",
+  "focused_test_suite": "64 passed locally",
+  "compileall": "PASS",
+  "github_ci_state": "Recent GitHub Actions runs failed; logs/artifacts unavailable via connector; local tests passed; CI is not claimed green.",
+  "shot_1_4": {
+    "duration_seconds": 30,
+    "frames": 720,
+    "file": "outputs/DFT_STUDIO_ACT_I_SHOT_1_4_GIBBS_1080p24.mp4",
+    "status": "complete_visual_workprint",
+    "video_sha256": "2217118949ef1818e0cf2928e412a35de8c5d311f615caed326e7d8d1a568bcd",
+    "delivery_package_sha256": "3abecf3559834744e3c3c77f8365ba438e55a3740dee8126e89bef81b5478995",
+    "contact_sheet_sha256": "06c7247751e27a6057c1919ce22d3b51073ffe56c5c88f5153e95ea2d287ffbb",
+    "asymptotic_gibbs_percent_of_full_jump": 8.94898722360824,
+    "finite_cutoff_results": {
+      "5": 9.417845420974258,
+      "15": 9.014206446135276,
+      "50": 8.955655094414682,
+      "200": 8.949403894977737
+    },
+    "audio_measured_dominant_peak_20_500_hz": 38
+  },
+  "completed_visual_runtime_note": "35 + 30 + 28 + 30 + 35 + 32 = 190 seconds of visual workprints. Not a final feature master.",
+  "latest_media_decode": "PASS",
+  "shot_1_4b": {
+    "duration_seconds": 35,
+    "frames": 840,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "file": "outputs/DFT_STUDIO_ACT_I_SHOT_1_4B_GIBBS_NORMS_1080p24.mp4",
+    "status": "complete_visual_workprint",
+    "video_sha256": "6a477ae4de8053723a03aafb908bfb3ff93f48c411d64e27b77ad5ea3de4066",
+    "package_sha256": "966f8dd12f2e962a659269961fcd68c9a09c5f134a9a4ba52a861ef03b77cb33",
+    "contact_sheet_sha256": "aa701c0bb664642b2b73d8f431edd1a96346cf733de8ef90eba11a91847887ae",
+    "audio_measured_dominant_peak_20_500_hz": 38,
+    "key_result": "L2 norm tends to zero by Parseval; liminf of essential-supremum error is bounded below by A; S_N'(0)=2A(M+1)/pi grows linearly with cutoff.",
+    "audio": {
+      "source": "DFT_STUDIO_ACT_I_SHOT_1_4B_SCORE.wav",
+      "measured_dominant_peak_20_500_hz": 38,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "rms": 0.2881312772540339,
+      "peak": 0.51763916015625
+    },
+    "qa": {
+      "focused_tests": "59 passed",
+      "compileall": "PASS",
+      "full_ffmpeg_decode": "PASS",
+      "contact_sheet_review": "PASS",
+      "delivery_package_integrity": "PASS"
+    }
+  },
+  "shot_2_1": {
+    "duration_seconds": 32,
+    "frames": 768,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "file": "outputs/DFT_STUDIO_ACT_II_SHOT_2_1_BESSEL_1080p24.mp4",
+    "package": "DFT_STUDIO_ACT_II_SHOT_2_1_DELIVERY.zip",
+    "status": "complete_visual_workprint",
+    "mathematics": "Complex L2 inner product, normalized Fourier basis, orthogonal projection and residual, Bessel inequality",
+    "epistemic_note": "Synthetic pedagogical S1 coefficient sequence; 3D plane is a schematic slice; V_N remains abstract.",
+    "audio": "41 Hz nominal recurring carrier, FM modulation, second/third harmonics, 880 Hz right-angle event click",
+    "qa": {
+      "tests": "64 passed",
+      "compileall": "PASS",
+      "full_decode": "PASS",
+      "zip_integrity": "PASS"
+    }
+  }
+}

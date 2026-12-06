@@ -1,0 +1,117 @@
+{
+  "project": "DFT-STUDIO — EL ESPECTRO Y EL PLANO COMPLEJO",
+  "production_version": "V5 object-oriented engine / V4 visual workprints",
+  "act": "I",
+  "shot_id": "1.4",
+  "title": "El fenómeno de Gibbs y el sobrepico invariante",
+  "source": {
+    "document": "DFT-STUDIO_Guion_Definitivo_v3.pdf",
+    "pages": [
+      5,
+      6
+    ],
+    "classification": "THEOREM_DEMONSTRATION"
+  },
+  "duration_seconds": 30,
+  "frames": 720,
+  "resolution": "1920x1080",
+  "fps": "24/1",
+  "mathematical_model": {
+    "waveform": "periodic square wave f(theta)=-1 on (-pi,0), +1 on (0,pi)",
+    "partial_sum": "S_N(theta)=(4/pi) sum_{1<=n<=N, n odd} sin(n theta)/n",
+    "cutoffs": [
+      5,
+      15,
+      50,
+      200
+    ],
+    "cutoff_convention": "N is the highest included harmonic index; only odd harmonics are retained",
+    "last_odd_harmonic": "M = N if N is odd, otherwise M = N-1",
+    "finite_first_crest": "theta_max = pi/(M+1)",
+    "universal_limit_as_printed_in_script": "lim_{N->infinity} S_N(pi/N) = (2/pi) integral_0^pi sin(u)/u du = 1.178979744472...",
+    "scaled_coordinate": "u=(M+1)theta; finite first crest aligns at u=pi",
+    "overshoot_measure": "100*(peak-plateau)/(full jump)",
+    "asymptotic_overshoot_percent_of_full_jump": 8.94898722360824,
+    "finite_order_results": [
+      {
+        "cutoff": 5,
+        "last_odd_harmonic": 5,
+        "theta_peak": 0.5235987755982988,
+        "peak_value": 1.1883569084194852,
+        "overshoot_percent_of_jump": 9.417845420974258
+      },
+      {
+        "cutoff": 15,
+        "last_odd_harmonic": 15,
+        "theta_peak": 0.19634954084936207,
+        "peak_value": 1.1802841289227055,
+        "overshoot_percent_of_jump": 9.014206446135276
+      },
+      {
+        "cutoff": 50,
+        "last_odd_harmonic": 49,
+        "theta_peak": 0.06283185307179587,
+        "peak_value": 1.1791131018882937,
+        "overshoot_percent_of_jump": 8.955655094414682
+      },
+      {
+        "cutoff": 200,
+        "last_odd_harmonic": 199,
+        "theta_peak": 0.015707963267948967,
+        "peak_value": 1.1789880778995547,
+        "overshoot_percent_of_jump": 8.949403894977737
+      }
+    ],
+    "epistemic_note": "Finite peaks are numerically evaluated from the exact partial sums. The 8.948987... percent figure is the asymptotic universal constant, not the exact finite-N overshoot."
+  },
+  "visualization": {
+    "main_geometry": "3D scalar surface S_N(theta,N), with angle and harmonic cutoff as horizontal coordinates and signed partial-sum amplitude as height",
+    "color": "fixed diverging blue-neutral-amber scale encoding signed amplitude; it is not a complex-phase palette",
+    "surface_transition": "continuous rescaling from theta to u=(M+1)theta to align the finite first crests",
+    "highlight_orders": [
+      5,
+      15,
+      50,
+      200
+    ],
+    "reference_geometry": [
+      "plateau level +1",
+      "finite first-crest markers",
+      "universal limiting crest"
+    ],
+    "typography": "STIX/TeX in reserved 640-pixel left gutter; equation panels fade out and back in through pure black",
+    "background": "pure black RGB(0,0,0)",
+    "camera": "continuous orbital/dolly path; final view keeps the complete rescaled field within the active viewport"
+  },
+  "audio": {
+    "file": "DFT_STUDIO_ACT_I_SHOT_1_4_SCORE.wav",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "absolute_timeline_start_seconds": 93,
+    "signature": "41 Hz fundamental with sinusoidal FM depth 3.2 Hz at 1/18 Hz, plus second and third harmonic partials",
+    "measured_dominant_peak_20_500_hz": 38,
+    "rms": 0.2881287918519012,
+    "peak": 0.52001953125,
+    "voiceover": "not recorded; procedural score only"
+  },
+  "deliverable": {
+    "file": "DFT_STUDIO_ACT_I_SHOT_1_4_GIBBS_1080p24.mp4",
+    "duration_seconds": 30,
+    "frames": 720,
+    "video_codec": "H.264 / yuv420p",
+    "audio_codec": "AAC stereo 48 kHz",
+    "full_decode": "PASS",
+    "sha256": "2217118949ef1818e0cf2928e412a35de8c5d311f615caed326e7d8d1a568bcd",
+    "delivery_package_sha256": "3abecf3559834744e3c3c77f8365ba438e55a3740dee8126e89bef81b5478995",
+    "contact_sheet_sha256": "06c7247751e27a6057c1919ce22d3b51073ffe56c5c88f5153e95ea2d287ffbb"
+  },
+  "qa": {
+    "focused_tests": "53 passed",
+    "compileall": "PASS",
+    "full_media_decode": "PASS",
+    "contact_sheet": "ACT_I_SHOT_1_4_CONTACT_SHEET.jpg",
+    "ffprobe": "SHOT_1_4_FINAL_PROBE.json",
+    "full_decode_log": "SHOT_1_4_FULL_DECODE.log"
+  },
+  "status": "complete_visual_workprint"
+}

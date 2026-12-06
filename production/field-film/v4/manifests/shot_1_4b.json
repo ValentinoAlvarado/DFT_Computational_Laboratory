@@ -1,0 +1,112 @@
+{
+  "project": "DFT-STUDIO — EL ESPECTRO Y EL PLANO COMPLEJO",
+  "production_version": "V5 object-oriented engine / V4 visual workprints",
+  "act": "I",
+  "shot_id": "1.4B",
+  "title": "Anatomía diferencial de Gibbs: convergencia L² frente a fallo en L∞",
+  "source": {
+    "document": "DFT-STUDIO_Guion_Definitivo_v3.pdf",
+    "page": 6,
+    "classification": "DEMONSTRATION"
+  },
+  "duration_seconds": 35,
+  "frames": 840,
+  "resolution": "1920x1080",
+  "fps": "24/1",
+  "mathematical_model": {
+    "target": "Periodic square wave of amplitude A, f=-A on (-pi,0), f=+A on (0,pi), periodically extended; midpoint value at jumps.",
+    "partial_sum": "S_N(theta)=(4A/pi) sum_{1<=n<=N, n odd} sin(n theta)/n",
+    "last_odd_term": "M = largest odd integer <= N",
+    "parseval_identity": "integral_{-pi}^{pi}|f-S_N|^2 dtheta = (16 A^2/pi) sum_{n>M, n odd} 1/n^2 -> 0",
+    "derivative_at_jump": "S_N'(0)=2 A (M+1)/pi, hence proportional to N",
+    "linf_lower_bound": "liminf_{N->infty} ||f-S_N||_infty >= A > 0",
+    "gibbs_distinction": "The first-crest Gibbs excess is separately defined and is not the L-infinity lower bound. The script avoids differentiating f at the discontinuity and does not draw an osculating circle there.",
+    "metrics_A_1": [
+      {
+        "N": 5,
+        "M": 5,
+        "derivative": 3.819718634205488,
+        "l2_squared_integral_approx": 0.420624558976793,
+        "l2_norm_approx": 0.648555748549647,
+        "linf_lower_bound": 1,
+        "gibbs_overshoot": 0.18835690841948516
+      },
+      {
+        "N": 15,
+        "M": 15,
+        "derivative": 10.185916357881302,
+        "l2_squared_integral_approx": 0.15894882969792748,
+        "l2_norm_approx": 0.3986838718808769,
+        "linf_lower_bound": 1,
+        "gibbs_overshoot": 0.1802841289227055
+      },
+      {
+        "N": 50,
+        "M": 49,
+        "derivative": 31.83098861837907,
+        "l2_squared_integral_approx": 0.050922794976442726,
+        "l2_norm_approx": 0.22566079627716182,
+        "linf_lower_bound": 1,
+        "gibbs_overshoot": 0.17911310188829366
+      },
+      {
+        "N": 200,
+        "M": 199,
+        "derivative": 127.32395447351628,
+        "l2_squared_integral_approx": 0.012732289347769555,
+        "l2_norm_approx": 0.11283744656703977,
+        "linf_lower_bound": 1,
+        "gibbs_overshoot": 0.17898807789955473
+      }
+    ],
+    "numerical_note": "The Parseval tail is evaluated by a long finite sum plus an integral remainder estimate. The identity itself is exact; numeric L2 values are labelled approximate."
+  },
+  "visualization": {
+    "opening": "Separate one-sided residual surfaces near theta=0; no polygons bridge the discontinuity.",
+    "encoding": "Diverging blue-neutral-amber encodes signed absolute residual magnitude (not complex phase). Cyan isolines encode squared error.",
+    "sequence": [
+      "3D local residual field",
+      "L2 versus L-infinity comparison by cutoff",
+      "12x macro of finite partial sums and increasing S_N'(0)",
+      "through-black transition to Hilbert-space projection with orthogonal residual"
+    ],
+    "typography": "STIX/TeX in a reserved 640-pixel left gutter; no formula/geometry overlap.",
+    "camera": "Centered overview for the local residual field; zoomed graph for theta near zero; perspective projection for Hilbert-space geometry.",
+    "background": "pure black RGB(0,0,0)"
+  },
+  "audio": {
+    "file": "DFT_STUDIO_ACT_I_SHOT_1_4B_SCORE.wav",
+    "duration_seconds": 35,
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "signature": "41 Hz nominal carrier; 3.2 Hz sinusoidal FM depth at 1/18 Hz; second and third harmonic partials",
+    "measured_dominant_peak_20_500_hz": 38,
+    "rms": 0.2881312772540339,
+    "peak": 0.51763916015625,
+    "voiceover": "not recorded"
+  },
+  "deliverable": {
+    "file": "DFT_STUDIO_ACT_I_SHOT_1_4B_GIBBS_NORMS_1080p24.mp4",
+    "duration_seconds": 35,
+    "frames": 840,
+    "resolution": "1920x1080",
+    "fps": "24/1",
+    "video_codec": "H.264",
+    "pixel_format": "yuv420p",
+    "audio_codec": "AAC stereo 48 kHz",
+    "sha256": "6a477ae4de8053723a03aafb908bfb3ff93f48c411d64e27b77ad5ea3de4066a",
+    "delivery_package": "DFT_STUDIO_ACT_I_SHOT_1_4B_DELIVERY.zip",
+    "package_sha256": "966f8dd12f2e962a659269961fcd68c9a09c5f134a9a4ba52a861ef03b77cb33",
+    "package_bytes": 9909630,
+    "package_files": 21,
+    "contact_sheet": "ACT_I_SHOT_1_4B_CONTACT_SHEET.jpg",
+    "contact_sheet_sha256": "aa701c0bb664642b2b73d8f431edd1a96346cf733de8ef90eba11a91847887ae"
+  },
+  "qa": {
+    "tests": "59 passed",
+    "compileall": "PASS",
+    "full_ffmpeg_decode": "PASS",
+    "contact_sheet_review": "PASS"
+  },
+  "status": "complete_visual_workprint"
+}

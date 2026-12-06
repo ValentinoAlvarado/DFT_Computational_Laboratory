@@ -1,0 +1,66 @@
+{
+  "project": "DFT-STUDIO — EL ESPECTRO Y EL PLANO COMPLEJO",
+  "production_version": "V5 object-oriented engine / V4 visual workprints",
+  "act": "I",
+  "shot_id": "1.3",
+  "title": "Condiciones de Dirichlet y convergencia puntual",
+  "source": {
+    "document": "DFT-STUDIO_Guion_Definitivo_v3.pdf",
+    "page": 5,
+    "classification": "THEOREM_DEMONSTRATION"
+  },
+  "duration_seconds": 28,
+  "frames": 672,
+  "resolution": "1920x1080",
+  "fps": "24/1",
+  "mathematical_model": {
+    "waveform": "periodic square wave f(theta)=-1 on (-pi,0), +1 on (0,pi), period 2pi",
+    "dirichlet_hypotheses": "absolute integrability and bounded variation over one period",
+    "total_variation": 4,
+    "partial_sum": "S_N(theta)=(4/pi) sum_{n odd, 1<=n<=N} sin(n theta)/n",
+    "continuity_point": "theta=pi/2; S_N(theta) converges to f(theta)=+1",
+    "jump_point": "theta_0=0; f(theta_0-)=-1, f(theta_0+)=+1, Fourier limit=(f-+f+)/2=0",
+    "scope_boundary": "This shot demonstrates pointwise convergence and the midpoint rule only. The overshoot magnitude and its invariance are deferred to Shot 1.4 (Gibbs)."
+  },
+  "visualization": {
+    "main_geometry": "3D scalar surface S_N(theta,N), built from odd-harmonic partial sums",
+    "height": "signed Fourier partial-sum amplitude",
+    "color": "diverging blue-neutral-amber map of signed amplitude; not a phase map",
+    "highlight_paths": [
+      "theta=0 jump track, with exact midpoint zero",
+      "theta=pi/2 continuity track, converging to +1"
+    ],
+    "camera": "continuous orbital/dolly transition with final pull-back; full field remains inside active viewport at final frame",
+    "typography": "STIX/TeX in reserved 640-pixel gutter; field viewport is independent",
+    "background": "pure black RGB(0,0,0)"
+  },
+  "audio": {
+    "file": "DFT_STUDIO_ACT_I_SHOT_1_3_SCORE.wav",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "signature": "41 Hz fundamental, sinusoidal frequency modulation depth 3.2 Hz at 1/18 Hz, 2nd and 3rd harmonic partials",
+    "absolute_timeline_start_seconds": 65,
+    "measured_dominant_peak_20_500_hz": 44.0357142857,
+    "rms": 0.2881040221,
+    "peak": 0.5202026367,
+    "voiceover": "not recorded; procedural score only"
+  },
+  "deliverable": {
+    "file": "DFT_STUDIO_ACT_I_SHOT_1_3_DIRICHLET_1080p24.mp4",
+    "video_codec": "H.264",
+    "audio_codec": "AAC stereo 48 kHz",
+    "full_decode": "PASS",
+    "sha256": "9bf484148189ae0993c589d7e0365ea3a552e4241fc579b08445355287019903",
+    "contact_sheet_sha256": "1dae3886d7168622eb83d2f59d455339e124aa7954f790fe81e44422c3451343",
+    "delivery_package_sha256": "f241ce6d9c5f7be6e929e67e043583ee9004151ea91c7715c6f55c4ce65f056c"
+  },
+  "qa": {
+    "unit_tests": "43 passed (Python 3.13.5, pytest 9.0.2)",
+    "compileall": "PASS",
+    "full_media_decode": "PASS",
+    "visual_contact_sheet": "ACT_I_SHOT_1_3_CONTACT_SHEET.jpg",
+    "ffprobe": "SHOT_1_3_FINAL_PROBE.json",
+    "camera_framing": "PASS: final projected field bounds remain inside active viewport"
+  },
+  "status": "complete_visual_workprint"
+}

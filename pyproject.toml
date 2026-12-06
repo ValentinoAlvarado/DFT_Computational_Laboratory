@@ -11,7 +11,7 @@ requires-python = ">=3.11"
 dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "ruff>=0.11"]
+dev = ["pytest>=8.0", "ruff>=0.11", "matplotlib>=3.8", "Pillow>=10"]
 cinema = ["manim>=0.22.1"]
 
 [project.scripts]
@@ -32,13 +32,15 @@ pythonpath = ["src"]
 line-length = 100
 target-version = "py311"
 src = ["src", "tests"]
-exclude = [".venv", "build", "dist", "outputs", "data", "media"]
+exclude = [".venv", "build", "dist", "outputs", "data", "media", "production/shots/**"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
 "production/manim/film_support.py" = ["I001"]
+"production/field-film/v4/production/render_act_i_shot_1_2.py" = ["E402"]
+"production/field-film/v4/DFT_STUDIO_REBOOT_V3/production/render_field_cinema_v3.py" = ["E402"]
 
 [tool.ruff.format]
-exclude = ["production/manim/**"]
+exclude = ["production/manim/**", "production/field-film/**", "production/shots/**"]

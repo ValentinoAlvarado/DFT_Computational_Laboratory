@@ -1,0 +1,5 @@
+# DFT-STUDIO — Act II / Shot 2.1
+Media artifacts are delivered as sandbox files. Source, manifest, renderer archive and QA metadata are committed in this branch.
+MP4: DFT_STUDIO_ACT_II_SHOT_2_1_BESSEL_1080p24.mp4
+ZIP: DFT_STUDIO_ACT_II_SHOT_2_1_DELIVERY.zip
+Contact sheet: ACT_II_SHOT_2_1_CONTACT_SHEET.jpg
