@@ -4,7 +4,11 @@
   "governing_script": "DFT-STUDIO_Guion_Definitivo_v3.pdf",
   "governing_consultancy": "CONSULTORIA_V4_NOTEBOOKLM.txt",
   "approved_visual_reference": "DFT_STUDIO_REBOOT_V3_FIELD_CINEMA_PROOF",
-  "completed_shots": ["I/1.1", "I/1.2", "I/1.3"],
+  "completed_shots": [
+    "I/1.1",
+    "I/1.2",
+    "I/1.3"
+  ],
   "completed_visual_runtime_seconds": 93,
   "architecture_status": "typed mathematical models, Protocol contracts, abstract shot/transition bases, complex field mapping, collision layout, STIX/TeX gutter, keyframed camera, Laplace-to-Z mapping, continuous FM audio signature, absolute-time timeline and injected render backend implemented",
   "mathematical_models": [
@@ -30,5 +34,8 @@
   "last_known_branch": "production/v4-act-i-shot-1-2",
   "pull_request": 3,
   "architecture_package": "src/dft_studio/cinema/",
-  "mathematical_package": "src/dft_studio/mathematics/"
+  "mathematical_package": "src/dft_studio/mathematics/",
+  "shot_1_3_camera": "final pull-back corrected; full surface remains inside active viewport at t=28 s",
+  "shot_1_3_video_sha256": "9bf484148189ae0993c589d7e0365ea3a552e4241fc579b08445355287019903",
+  "shot_1_3_delivery_package_sha256": "f241ce6d9c5f7be6e929e67e043583ee9004151ea91c7715c6f55c4ce65f056c"
 }
