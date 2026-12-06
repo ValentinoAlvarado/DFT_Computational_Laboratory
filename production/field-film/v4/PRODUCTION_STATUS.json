@@ -7,10 +7,11 @@
   "completed_shots": [
     "I/1.1",
     "I/1.2",
-    "I/1.3"
+    "I/1.3",
+    "I/1.4"
   ],
-  "completed_visual_runtime_seconds": 93,
-  "architecture_status": "typed mathematical models, Protocol contracts, abstract shot/transition bases, complex field mapping, collision layout, STIX/TeX gutter, keyframed camera, Laplace-to-Z mapping, continuous FM audio signature, absolute-time timeline and injected render backend implemented",
+  "completed_visual_runtime_seconds": 123,
+  "architecture_status": "typed mathematical models, Protocol contracts, abstract shot/transition bases, perspective field projection, diverging scalar palette, complex phase/magnitude mapper, collision-safe layout, STIX/TeX gutter, keyframed cameras, absolute-time audio signature and injected render backend implemented",
   "mathematical_models": [
     "ComplexPlaneGrid",
     "ComplexPolynomial",
@@ -24,18 +25,39 @@
   "github_actions_state": "previous CI runs failed but their log blobs were unavailable; do not describe GitHub CI as green until a fresh run is verified",
   "shot_1_2_source_migration": "renderer source refactored to shared Fourier/audio/typography classes; rerender equivalence still pending",
   "shot_1_3": "complete visual workprint; 28 seconds, 672 frames, 1920x1080, 24fps, H.264/AAC; full decode PASS",
-  "next_shot": "I/1.4 — Gibbs phenomenon and invariant 8.95 percent overshoot",
+  "next_shot": "I/1.4B — Anatomía de Gibbs: convergencia en L² y fallo en L∞",
   "full_film_status": "in_production; not a completed master",
   "narration_status": "recording pending",
   "master_mix_status": "pending",
   "workprint_format": "1920x1080, 24 fps, H.264, AAC stereo 48 kHz",
   "repository_master_spec": "1920x1080, 60 fps; reconciliation with the workprint tier is pending",
-  "audio_motif": "41 Hz fundamental with sinusoidal 3.2 Hz modulation, harmonic partials, fixed gain and absolute timeline phase",
+  "audio_motif": "41 Hz nominal fundamental with 3.2 Hz sinusoidal FM depth at 1/18 Hz and harmonic partials; each shot score is rendered on absolute film time",
   "last_known_branch": "production/v4-act-i-shot-1-2",
   "pull_request": 3,
   "architecture_package": "src/dft_studio/cinema/",
   "mathematical_package": "src/dft_studio/mathematics/",
   "shot_1_3_camera": "final pull-back corrected; full surface remains inside active viewport at t=28 s",
   "shot_1_3_video_sha256": "9bf484148189ae0993c589d7e0365ea3a552e4241fc579b08445355287019903",
-  "shot_1_3_delivery_package_sha256": "f241ce6d9c5f7be6e929e67e043583ee9004151ea91c7715c6f55c4ce65f056c"
+  "shot_1_3_delivery_package_sha256": "f241ce6d9c5f7be6e929e67e043583ee9004151ea91c7715c6f55c4ce65f056c",
+  "focused_test_suite": "53 passed",
+  "compileall": "PASS",
+  "github_ci_state": "latest remote GitHub Actions attempts failed; workflow logs/artifacts unavailable through connector; do not describe CI as green",
+  "shot_1_4": {
+    "duration_seconds": 30,
+    "frames": 720,
+    "file": "outputs/DFT_STUDIO_ACT_I_SHOT_1_4_GIBBS_1080p24.mp4",
+    "status": "complete_visual_workprint",
+    "video_sha256": "2217118949ef1818e0cf2928e412a35de8c5d311f615caed326e7d8d1a568bcd",
+    "delivery_package_sha256": "3abecf3559834744e3c3c77f8365ba438e55a3740dee8126e89bef81b5478995",
+    "contact_sheet_sha256": "06c7247751e27a6057c1919ce22d3b51073ffe56c5c88f5153e95ea2d287ffbb",
+    "asymptotic_gibbs_percent_of_full_jump": 8.94898722360824,
+    "finite_cutoff_results": {
+      "5": 9.417845420974258,
+      "15": 9.014206446135276,
+      "50": 8.955655094414682,
+      "200": 8.949403894977737
+    },
+    "audio_measured_dominant_peak_20_500_hz": 38
+  },
+  "completed_visual_runtime_note": "35 + 30 + 28 + 30 = 123 seconds; visual workprints, not the final feature master"
 }
