@@ -8,7 +8,7 @@ This is the restart point for future production sessions. GitHub is the source o
 - Branch: production/v4-act-i-shot-1-2
 - PR: #3 — https://github.com/ValentinoAlvarado/DFT_Computational_Laboratory/pull/3
 - PR title: DFT-STUDIO: V2 master prompt and V5.1 multi-view accelerated cinema engine
-- Latest known PR head at this handoff: 499f5c299655c61db0ddf94ae8ecb271c5c60044
+- Latest verified PR head at this handoff: 248e02df4974a8248b2a724dd07408c5b3de95e2
 - Never force-push, reset, clean or rewrite history. Fetch the current head before every new session.
 
 ## Current master prompt
@@ -16,7 +16,7 @@ This is the restart point for future production sessions. GitHub is the source o
 - Markdown: prompt/MASTER_PROMPT_DFT_STUDIO_FULL_FILM.md
 - Plain-text mirror: prompt/MASTER_PROMPT_DFT_STUDIO_FULL_FILM.txt
 - Version: 2.0
-- Git blob SHA: cc10fc9209b5c8a395f629c74cbf1300819f4cce
+- Git blob SHA: 615eb9aff28ecf264221040e0dc43d86bbbbaba2
 - V2 replaces the old fixed left-text/right-image approach. It mandates a graph of multiple synchronized viewports, arbitrary layouts, independent cameras, persistent numerical caching, precomputation, parallel resumable rendering, measurable performance and rigorous source/QA control.
 
 ## Governing source documents and unresolved conflicts
@@ -54,11 +54,14 @@ Core package: src/dft_studio/cinema/
 - LayoutTransition: smooth interpolation of viewport geometry and z-order.
 - Scene nodes: PlotNode/PlotSeries, BarChartNode, HeatmapNode, RasterImageNode, PolylineNode, TextNode and LegacyLayerNode.
 - ArrayArtifactCache: canonical parameters plus source-array SHA-256, NPZ without pickle, atomic writes and cache statistics.
+- Static raster LRU in SceneGraph: caches time-invariant Plot/Text/Raster/Heatmap/Bar/Polyline nodes by object identity and viewport dimensions, with a memory budget and hit/miss/eviction counters; time-dependent reveals and legacy layers bypass the cache.
 - ChunkedRenderFarm: bounded subprocess concurrency, per-chunk logs, valid-chunk resume and optional FFprobe validator.
 - LegacyLayerNode enables gradual migration of prior visual layers.
 
 Example: examples/cinema/multiview_fourier_dashboard.py builds concurrent waveform, Fourier bars, complex-plane trajectory and truncation-error views.
 Benchmark: examples/cinema/benchmark_multiview_render.py records throughput, mean frame time and p95.
+
+Do not claim a measured speedup until examples/cinema/benchmark_multiview_render.py has been run on the production workstation against a matching baseline.
 
 The composition is not a fixed two-panel design. A shot can use 1, 2, 3, 4, 6 or more graphs. Use hero-with-insets, asymmetric mosaics or full-frame single views when the mathematics calls for it. A viewport may have an independent camera. Animate layout changes on the absolute film timeline.
 
