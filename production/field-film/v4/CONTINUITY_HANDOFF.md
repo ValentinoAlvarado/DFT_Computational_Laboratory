@@ -8,7 +8,7 @@ This is the restart point for future production sessions. GitHub is the source o
 - Branch: production/v4-act-i-shot-1-2
 - PR: #3 — https://github.com/ValentinoAlvarado/DFT_Computational_Laboratory/pull/3
 - PR title: DFT-STUDIO: V2 master prompt and V5.1 multi-view accelerated cinema engine
-- Latest verified PR head at this handoff: 248e02df4974a8248b2a724dd07408c5b3de95e2
+- Fetch the exact current PR head from GitHub before editing; the hash in this file is intentionally not treated as authoritative.
 - Never force-push, reset, clean or rewrite history. Fetch the current head before every new session.
 
 ## Current master prompt
