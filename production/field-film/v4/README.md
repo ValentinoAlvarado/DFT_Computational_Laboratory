@@ -6,8 +6,9 @@
 - Act I / Shot 1.2 — Real trigonometric series and complex exponential form: 30 s, 720 frames.
 - Act I / Shot 1.3 — Dirichlet conditions and pointwise convergence: 28 s, 672 frames.
 - Act I / Shot 1.4 — Gibbs overshoot and its universal limit: 30 s, 720 frames.
+- Act I / Shot 1.4B — L² convergence versus L∞ non-convergence: 35 s, 840 frames.
 
-Total completed visual workprint runtime: **123 seconds**. All four workprints are 1920×1080, 24 fps, H.264 with AAC stereo audio at 48 kHz and passed full FFmpeg decode verification.
+Total completed visual workprint runtime: **158 seconds**. All four workprints are 1920×1080, 24 fps, H.264 with AAC stereo audio at 48 kHz and passed full FFmpeg decode verification.
 
 ## Object-oriented production engine
 
@@ -16,7 +17,19 @@ Total completed visual workprint runtime: **123 seconds**. All four workprints a
 - Reusable services: typed shot/frame/timeline objects, camera keyframes, safe-area collision detection, STIX/TeX gutter and frame compositor, complex phase/modulus mapper, perspective projector, diverging signed-field palette, continuous audio signature and backend-injected frame renderer.
 - CI and regression tests: `tests/cinema/` and `.github/workflows/cinema-engine.yml`.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md), [shot 1.4 report](reports/shot_1_4_report.md) and [shot 1.4 reproduction guide](README_SHOT_1_4.md).
+See [ARCHITECTURE.md](ARCHITECTURE.md), [shot 1.4 report](reports/shot_1_4_report.md), [shot 1.4B report](reports/shot_1_4b_report.md) and [shot 1.4B reproduction guide](README_SHOT_1_4B.md).
+
+## Shot 1.4B — L² versus L∞
+
+The source-grounded comparison is recorded in [the manifest](manifests/shot_1_4b.json). Parseval gives the exact full-period L² error identity. The essential supremum remains bounded below by A because the one-sided error tends to A at the jump, while the finite partial-sum derivative grows linearly with N. The tangent shown belongs to S_N, not to the discontinuous target f. A final through-black transition introduces the orthogonal residual in a Hilbert subspace.
+
+Reproduce from the repository root with `PYTHONPATH=src` and FFmpeg:
+
+```powershell
+$env:PYTHONPATH = "src"
+0..17 | ForEach-Object { python production/shots/act_i_shot_1_4b.py --chunk-index $_ }
+python production/shots/act_i_shot_1_4b.py --assemble
+```
 
 ## Shot 1.4 — Gibbs phenomenon
 
