@@ -1,0 +1,43 @@
+name: DFT-STUDIO Cinematic QA
+
+on:
+  push:
+    branches: ["production/v4-act-i-shot-1-2"]
+  pull_request:
+    branches: ["production/v4-act-i-shot-1-2"]
+
+permissions:
+  contents: read
+
+jobs:
+  qa-core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install FFmpeg and project QA dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+          python -m pip install -r requirements/visual-engineering.txt
+
+      - name: Compile Cinematic QA
+        run: python -m compileall -q production/cinematic_qa
+
+      - name: Run deterministic QA contract tests
+        run: python -m pytest tests/production/test_cinematic_qa.py tests/production/test_full_film_v3_manifest.py -q
+
+      - name: Inspect QA runtime
+        run: python -m production.cinematic_qa.cli doctor --profile production/cinematic_qa/profiles/preview.json
+
+      - name: Lint QA modules
+        run: ruff check production/cinematic_qa tests/production/test_cinematic_qa.py
