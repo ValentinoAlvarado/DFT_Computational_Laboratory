@@ -28,9 +28,9 @@ foreach ($ToolName in @("ffmpeg", "ffprobe")) {
 }
 
 Write-Host "[1/5] Checking Python dependencies..." -ForegroundColor Cyan
-& $Python -c "import numpy, PIL, pytest; print('NumPy', numpy.__version__, '| Pillow', PIL.__version__)"
+& $Python -c "import numpy, PIL, pytest, matplotlib; print('NumPy', numpy.__version__, '| Pillow', PIL.__version__, '| Matplotlib', matplotlib.__version__)"
 if ($LASTEXITCODE -ne 0) {
-    throw "The selected interpreter is missing NumPy, Pillow or pytest. Install the repository dependencies into that interpreter; no environment will be created or replaced."
+    throw "The selected interpreter is missing a required package (NumPy, Pillow, pytest or Matplotlib). Install the missing package into this exact interpreter with: & `"$Python`" -m pip install `"matplotlib>=3.8`". No environment will be created or replaced."
 }
 
 $RendererPath = Join-Path $RepoRoot "production\shots\act_ii_shot_2_2.py"

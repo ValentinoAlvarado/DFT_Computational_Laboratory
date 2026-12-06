@@ -175,7 +175,7 @@
     "zip_integrity": "NOT RUN",
     "runner_status": "GitHub-hosted runner unavailable: workflow run 47685501957 attempt 2 completed before runner assignment; runner_id=0, steps=[]",
     "local_runner_script": "production/scripts/run_parseval_shot.ps1",
-    "local_runner_script_status": "updated to run Parseval and cinema transition tests before render",
+    "local_runner_script_status": "launcher now prechecks Matplotlib as well as NumPy/Pillow/pytest; render still pending",
     "transition_import_regression": {
       "symptom": "Local renderer import failed before render with NameError: dataclass is not defined from dft_studio.cinema.transitions",
       "cause": "transitions.py used @dataclass without importing dataclass",
@@ -187,6 +187,14 @@
     "pre_render_tests": [
       "tests/cinema/test_parseval.py",
       "tests/cinema/test_camera_and_transition.py"
-    ]
+    ],
+    "missing_dependency_found": {
+      "package": "matplotlib",
+      "reason": "src/dft_studio/cinema/typography.py imports Matplotlib MathText and cinema/__init__.py imports the typography backend eagerly.",
+      "declared_project_extra": "dev includes matplotlib>=3.8",
+      "local_current_result": "Parseval tests 5 passed; cinema test collection blocked by ModuleNotFoundError: matplotlib",
+      "action_required": "Install matplotlib>=3.8 into the exact interpreter selected by run_parseval_shot.ps1 before rerunning."
+    },
+    "workflow_status": "isolated workflow now installs matplotlib>=3.8 before cinema import tests"
   }
 }

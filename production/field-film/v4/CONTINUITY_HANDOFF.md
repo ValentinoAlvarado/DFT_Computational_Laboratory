@@ -150,3 +150,14 @@ The PowerShell launcher now runs both:
 - `tests/cinema/test_camera_and_transition.py`
 
 The second suite imports the cinema package and transition module, so this class of import failure is caught before rendering. The renderer still awaits a rerun on the user's Windows workstation; no MP4 is claimed.
+
+
+## Local rerun — Matplotlib dependency
+
+The latest Windows execution confirmed:
+- Renderer archive restored with the expected SHA-256.
+- Parseval math tests: 5 passed.
+- The cinema package import regression test then failed during collection because Matplotlib was absent from the Python interpreter selected by the launcher.
+- Matplotlib is required by `src/dft_studio/cinema/typography.py` (`MathTextParser`, font manager) and is already declared in the project's `dev` optional dependencies.
+- The PowerShell launcher now checks Matplotlib before running tests; the isolated GitHub render workflow installs `matplotlib>=3.8`.
+- Install `matplotlib>=3.8` into the exact interpreter selected by the launcher, rerun both test files, then render. No MP4 is yet claimed.
