@@ -8,6 +8,12 @@ from dft_studio.cinema.complex_color import (
     ComplexFieldScale,
     ComplexFieldVisual,
 )
+from dft_studio.cinema.field_geometry import (
+    DivergingFieldPalette,
+    DivergingFieldScale,
+    PerspectiveProjection,
+    ProjectedCoordinates,
+)
 from dft_studio.cinema.layout import CollisionEngine, LayoutCollisionError, Placement
 from dft_studio.cinema.models import FrameContext, Rect, ShotSpec, TimeRange
 from dft_studio.cinema.rendering import CompositionalShotRenderer, FrameRenderError
@@ -17,6 +23,13 @@ from dft_studio.cinema.timeline import (
     TimelineValidationError,
 )
 from dft_studio.cinema.transitions import LaplaceToZMap, LaplaceToZTransition
+from dft_studio.cinema.typography import (
+    EquationSpec,
+    FrameCompositor,
+    MathematicalGutter,
+    STIXMathRenderer,
+    TypographyPanelSpec,
+)
 
 __all__ = [
     "BaseShot",
@@ -28,6 +41,10 @@ __all__ = [
     "ComplexFieldColorMapper",
     "ComplexFieldScale",
     "ComplexFieldVisual",
+    "DivergingFieldPalette",
+    "DivergingFieldScale",
+    "EquationSpec",
+    "FrameCompositor",
     "FrameContext",
     "FrameRenderError",
     "FrequencySignature",
@@ -36,10 +53,15 @@ __all__ = [
     "LaplaceToZMap",
     "LaplaceToZTransition",
     "LayoutCollisionError",
+    "MathematicalGutter",
+    "PerspectiveProjection",
     "Placement",
+    "ProjectedCoordinates",
     "Rect",
+    "STIXMathRenderer",
     "ShotSpec",
     "TimeRange",
     "TimelinePosition",
     "TimelineValidationError",
+    "TypographyPanelSpec",
 ]
