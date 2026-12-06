@@ -189,6 +189,11 @@ class PolylineNode:
     reveal_end_seconds: float | None = None
 
     def __post_init__(self) -> None:
+        if (self.reveal_start_seconds is None) != (self.reveal_end_seconds is None):
+            raise ValueError("Polyline reveal start and end must be configured together.")
+        if self.reveal_start_seconds is not None:
+            if self.reveal_start_seconds < 0 or self.reveal_end_seconds <= self.reveal_start_seconds:
+                raise ValueError("Invalid polyline reveal interval.")
         points = np.asarray(self.points, dtype=np.float64).copy()
         if points.ndim != 2 or points.shape[1] != 2 or len(points) < 2:
             raise ValueError("Polyline points must have shape (N>=2, 2).")
@@ -210,11 +215,14 @@ class PolylineNode:
                 (context.time_seconds - self.reveal_start_seconds)
                 / (self.reveal_end_seconds - self.reveal_start_seconds), 0.0, 1.0
             ))
-        count = max(2, min(len(self.points), int(np.ceil(len(self.points) * progress))))
-        points = self.points[:count]
-        pixels = [(round(float(x) * (width - 1)), round(float(y) * (height - 1)))
-                  for x, y in points]
-        ImageDraw.Draw(image).line(pixels, fill=self.color, width=self.width, joint="curve")
+        count = 0 if progress <= 0.0 else max(
+            2, min(len(self.points), int(np.ceil(len(self.points) * progress)))
+        )
+        if count >= 2:
+            points = self.points[:count]
+            pixels = [(round(float(x) * (width - 1)), round(float(y) * (height - 1)))
+                      for x, y in points]
+            ImageDraw.Draw(image).line(pixels, fill=self.color, width=self.width, joint="curve")
         return np.asarray(image, dtype=np.uint8)
 
 
@@ -251,6 +259,7 @@ class ViewportSpec:
     opacity: float = 1.0
 
     def __post_init__(self) -> None:
+        object.__setattr__(self, "nodes", tuple(self.nodes))
         if not self.viewport_id.strip() or not self.nodes:
             raise ValueError("Viewport requires an id and at least one node.")
         if not 0.0 <= self.opacity <= 1.0:
