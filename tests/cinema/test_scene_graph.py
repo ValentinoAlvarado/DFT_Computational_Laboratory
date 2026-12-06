@@ -142,3 +142,26 @@ def test_static_raster_cache_respects_memory_limit() -> None:
 
     assert graph.static_cache_stats.entries == 0
     assert graph.static_cache_stats.bytes_used == 0
+
+
+def test_polyline_reveal_starts_empty_and_rejects_incomplete_timing() -> None:
+    from dft_studio.cinema.layouts import NormalizedRect
+    from dft_studio.cinema.scene_graph import PolylineNode, ViewportSpec, SceneGraph
+
+    line = PolylineNode(
+        "revealed-line",
+        np.array([[0.0, 0.5], [0.5, 0.1], [1.0, 0.5]]),
+        reveal_start_seconds=2.0,
+        reveal_end_seconds=4.0,
+    )
+    graph = SceneGraph(
+        (960, 540),
+        (ViewportSpec("main", NormalizedRect(0, 0, 1, 1), (line,)),),
+    )
+    before = graph.render(_frame(time=1.0))
+    middle = graph.render(_frame(time=3.0))
+    assert before.sum() == 0
+    assert middle.sum() > 0
+
+    with pytest.raises(ValueError, match="configured together"):
+        PolylineNode("bad", np.array([[0.0, 0.0], [1.0, 1.0]]), reveal_start_seconds=1.0)
