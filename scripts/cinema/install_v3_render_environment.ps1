@@ -77,11 +77,19 @@ try {
         Write-Host 'Updating MiKTeX package database...' -ForegroundColor Cyan
         & $Miktex.Source packages update-package-database
         if ($LASTEXITCODE -ne 0) { throw 'MiKTeX could not update its package database.' }
-        Write-Host 'Installing the dvisvgm vector converter package...' -ForegroundColor Cyan
-        & $Miktex.Source packages install dvisvgm
+        $DvisvgmPackage = 'miktex-dvisvgm-bin-2.9'
+        Write-Host "Checking MiKTeX package '$DvisvgmPackage'..." -ForegroundColor Cyan
+        & $Miktex.Source packages info $DvisvgmPackage
         if ($LASTEXITCODE -ne 0) {
-            throw 'MiKTeX package installation failed for dvisvgm. Run: miktex packages info dvisvgm'
+            throw "MiKTeX does not expose the expected package ID '$DvisvgmPackage'. Inspect 'miktex packages list' and the selected repository."
         }
+        Write-Host "Installing MiKTeX package '$DvisvgmPackage'..." -ForegroundColor Cyan
+        & $Miktex.Source packages install $DvisvgmPackage
+        if ($LASTEXITCODE -ne 0) {
+            throw "MiKTeX package installation failed for '$DvisvgmPackage'."
+        }
+        $MiktexBin = Join-Path $env:LOCALAPPDATA 'Programs\MiKTeX\miktex\bin\x64'
+        if (Test-Path $MiktexBin) { $env:PATH = $MiktexBin + ';' + $env:PATH }
     }
 
     if ($InstallBlender -and -not (Get-Command blender -ErrorAction SilentlyContinue)) {

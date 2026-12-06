@@ -74,3 +74,8 @@ Local Windows execution installed MiKTeX 25.12, then reported the deprecated MPM
 `miktex packages update-package-database` then `miktex packages install dvisvgm`.
 
 The same execution revealed that `pyproject.toml` declares `matplotlib>=3.8` and `Pillow>=10` under the `dev` extra, while the current `uv.lock` project record only lists `pytest` and `ruff`. A locked sync correctly rejected the drift. The installer now checks the lock, runs `uv lock` only when stale, verifies `uv lock --check`, then syncs with `--locked --active --inexact` so existing extra packages are not removed. This generates a local `uv.lock` change that must be reviewed and committed after successful setup. No virtual environment is created or replaced.
+
+
+## MiKTeX package identifier correction
+
+MiKTeX's package identifier is not the generic CTAN name `dvisvgm`. CTAN maps its MiKTeX distribution entry to the exact ID `miktex-dvisvgm-bin-2.9`. The installer now checks that ID with `miktex packages info`, installs that exact ID, adds the MiKTeX binary directory to the current PATH, and then requires `dvisvgm.exe` to resolve. Source: CTAN package page, section "Contained in → MiKTeX as miktex-dvisvgm-bin-2.9".

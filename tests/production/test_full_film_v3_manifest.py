@@ -107,7 +107,10 @@ def test_installer_uses_current_miktex_package_cli() -> None:
     installer_path = ROOT / "scripts" / "cinema" / "install_v3_render_environment.ps1"
     installer = installer_path.read_text(encoding="utf-8")
     assert "packages update-package-database" in installer
-    assert "packages install dvisvgm" in installer
+    assert "packages install dvisvgm" not in installer
+    assert "miktex-dvisvgm-bin-2.9" in installer
+    assert "packages info $DvisvgmPackage" in installer
+    assert "packages install $DvisvgmPackage" in installer
     assert "mpm" not in installer
     assert "--install=dvisvgm" not in installer
 
