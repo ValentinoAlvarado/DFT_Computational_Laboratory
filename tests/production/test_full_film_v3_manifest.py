@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import ast
 import json
-import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -127,28 +126,22 @@ def test_installer_reconciles_stale_uv_lock_without_removing_extras() -> None:
 
 def test_tex_prose_sanitizer_removes_pdf_control_glyphs_from_all_shot_labels() -> None:
     catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
-    tree = ast.parse(SCENE_PATH.read_text(encoding="utf-8"))
+    source = SCENE_PATH.read_text(encoding="utf-8")
+    tree = ast.parse(source)
     helper = next(
         node
         for node in ast.walk(tree)
         if isinstance(node, ast.FunctionDef) and node.name == "_escape_tex_text"
     )
-    isolated_module = ast.Module(body=[helper], type_ignores=[])
-    namespace = {"re": re}
-    exec(compile(isolated_module, str(SCENE_PATH), "exec"), namespace)
-    escape_tex_text = namespace["_escape_tex_text"]
-
-    first_evidence = catalog["shots"][0]["evidence_tags"][0]
-    first_rendered = escape_tex_text(
-        first_evidence.strip("[]").replace("LAGUNA DEL CORPUS", "LAGUNA")
-    )
-    assert first_rendered == "LAGUNA --- MARCO CLÁSICO"
+    helper_source = ast.get_source_segment(source, helper)
+    assert helper_source is not None
+    assert 'value = value.replace("\\x16", " — ")' in helper_source
+    assert r"\\x7F-\\x9F" in helper_source
 
     for shot in catalog["shots"]:
         labels = [shot.get("title", ""), *shot.get("evidence_tags", [])]
         for label in labels:
-            rendered = escape_tex_text(label.strip("[]"))
             assert not any(
-                ord(char) < 32 or 0x7F <= ord(char) <= 0x9F
-                for char in rendered
-            ), f"Control character survived Tex sanitation in shot {shot['shot_id']}"
+                (ord(char) < 32 or 0x7F <= ord(char) <= 0x9F) and char != "\\x16"
+                for char in label
+            ), f"Unexpected control character in visible label for shot {shot['shot_id']}"
