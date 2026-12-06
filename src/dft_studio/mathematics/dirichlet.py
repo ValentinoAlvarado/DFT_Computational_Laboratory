@@ -71,9 +71,13 @@ class DirichletSquareWave:
         theta: NDArray[np.float64] | float,
         highest_odd_harmonic: int,
     ) -> NDArray[np.float64]:
-        """Evaluate S_N(theta)=4A/pi sum_{odd n<=N} sin(n theta)/n."""
-        if highest_odd_harmonic < 1 or highest_odd_harmonic % 2 == 0:
-            raise ValueError("highest_odd_harmonic must be a positive odd integer.")
+        """Evaluate S_N(theta)=4A/pi sum_{odd 1<=n<=N} sin(n theta)/n.
+
+        ``highest_odd_harmonic`` is the cutoff N, not necessarily odd. Even
+        cutoffs naturally select the same odd terms as the preceding integer.
+        """
+        if highest_odd_harmonic < 1:
+            raise ValueError("highest_harmonic_cutoff must be a positive integer.")
         values = np.asarray(theta, dtype=np.float64)
         harmonics = np.arange(1, highest_odd_harmonic + 1, 2, dtype=np.float64)
         shaped = harmonics.reshape((-1,) + (1,) * values.ndim)
