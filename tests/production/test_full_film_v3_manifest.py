@@ -236,3 +236,12 @@ def test_all_previously_static_film_families_have_live_visual_updates() -> None:
     assert "scan_ray = always_redraw(" in source
     assert "focus = always_redraw(" in source
     assert "return self._gap_inventory_family(tracker)" in source
+
+def test_act_render_cache_is_invalidated_when_sources_change() -> None:
+    renderer = (ROOT / "production" / "manim" / "render_full_film_v3.py").read_text(encoding="utf-8")
+    assert "def render_input_fingerprint(preview: bool) -> str:" in renderer
+    assert "RENDER_SCHEMA_VERSION" in renderer
+    assert 'cache_manifest = destination.with_suffix(".render.json")' in renderer
+    assert 'cached.get("source_fingerprint") != source_fingerprint' in renderer
+    assert 'cached.get("video_sha256") != sha256(destination)' in renderer
+    assert "source manifest missing" in renderer

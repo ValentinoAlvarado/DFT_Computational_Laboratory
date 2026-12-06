@@ -30,6 +30,7 @@ OUTPUT = ROOT / "outputs" / "DFT_STUDIO_V3_FULL_FILM"
 ACT_CLASSES = {1: "ActI", 2: "ActII", 3: "ActIII", 4: "ActIV", 5: "ActV", 6: "ActVI"}
 FPS = 60
 PREVIEW_SHOT_SECONDS = 14.0
+RENDER_SCHEMA_VERSION = "dft-studio-v3-continuous-motion-2026-12-06"
 WIDTH = 1920
 HEIGHT = 1080
 SAMPLE_RATE = 48_000
@@ -132,6 +133,37 @@ def validate_video(path: Path, expected_duration: float | None = None) -> dict:
     return meta
 
 
+def render_input_fingerprint(preview: bool) -> str:
+    """Hash all source inputs that can change a shot's pixels or timing."""
+    inputs = [
+        Path(__file__).resolve(),
+        SCENE,
+        CATALOG,
+        ROOT / "production" / "manim" / "shot_math_v3.json",
+        ROOT / "production" / "manim" / "tex_text.py",
+        ROOT / "assets" / "digital-twin" / "nautilus" / "nautilus_outer_silhouette_v3.svg",
+        ROOT / "assets" / "digital-twin" / "nautilus" / "nautilus_source_primary.webp.b64",
+        ROOT / "pyproject.toml",
+    ]
+    payload = {
+        "schema": RENDER_SCHEMA_VERSION,
+        "mode": "preview" if preview else "master",
+        "preview_shot_seconds": PREVIEW_SHOT_SECONDS if preview else None,
+        "fps": FPS,
+        "width": WIDTH,
+        "height": HEIGHT,
+        "quality": "manim-high",
+        "inputs": {},
+    }
+    for path in inputs:
+        if not path.is_file():
+            raise FileNotFoundError(f"Render input missing: {path}")
+        relative = path.relative_to(ROOT).as_posix()
+        payload["inputs"][relative] = sha256(path)
+    encoded = json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
 def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[Path, dict]:
     act_name = ACT_CLASSES[act_number]
     act_shots = [shot for shot in CATALOG_DATA["shots"] if shot["act_number"] == act_number]
@@ -144,13 +176,30 @@ def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[
     act_dir.mkdir(parents=True, exist_ok=True)
     suffix = "_PREVIEW" if preview else ""
     destination = act_dir / f"DFT_STUDIO_V3_ACT_{act_number:02d}{suffix}_1080p60.mp4"
+    cache_manifest = destination.with_suffix(".render.json")
+    source_fingerprint = render_input_fingerprint(preview)
+
     if destination.exists() and not force:
-        try:
-            metadata = validate_video(destination, expected)
-            print(f"[RESUME] Act {act_number}{' preview' if preview else ''}: valid existing render ({metadata['duration_seconds']:.2f} s)")
-            return destination, metadata
-        except Exception as exc:
-            print(f"[INVALID CACHE] {destination.name}: {exc}; rerendering.")
+        if not cache_manifest.is_file():
+            print(
+                f"[STALE CACHE] {destination.name}: source manifest missing; "
+                "rerendering with the current scene."
+            )
+        else:
+            try:
+                cached = json.loads(cache_manifest.read_text(encoding="utf-8"))
+                if cached.get("source_fingerprint") != source_fingerprint:
+                    raise ValueError("render inputs changed since this MP4 was produced")
+                if cached.get("video_sha256") != sha256(destination):
+                    raise ValueError("MP4 checksum does not match its render manifest")
+                metadata = validate_video(destination, expected)
+                print(
+                    f"[RESUME] Act {act_number}{' preview' if preview else ''}: "
+                    f"source-matched render ({metadata['duration_seconds']:.2f} s)"
+                )
+                return destination, metadata
+            except Exception as exc:
+                print(f"[INVALID CACHE] {destination.name}: {exc}; rerendering.")
 
     media_suffix = "_preview" if preview else ""
     media_dir = OUTPUT / "manim_media" / f"act_{act_number:02d}{media_suffix}"
@@ -173,6 +222,21 @@ def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[
         raise RuntimeError(f"Expected exactly one Manim output for {act_name}; found {len(candidates)}")
     shutil.copy2(candidates[0], destination)
     metadata = validate_video(destination, expected)
+    cache_manifest.write_text(
+        json.dumps(
+            {
+                "schema": RENDER_SCHEMA_VERSION,
+                "act": act_number,
+                "preview": preview,
+                "source_fingerprint": source_fingerprint,
+                "video_sha256": sha256(destination),
+                "media": metadata,
+            },
+            indent=2,
+            ensure_ascii=False,
+        ) + "\n",
+        encoding="utf-8",
+    )
     return destination, metadata
 
 
