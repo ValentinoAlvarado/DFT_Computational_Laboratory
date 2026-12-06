@@ -129,3 +129,10 @@ Before rendering:
 - Rendering: 672 frames at 24 fps; fourteen 48-frame chunks; content-addressed model cache and renderer-revision fingerprint; resumable FFprobe-validated jobs.
 - Audio starts at absolute film time 190 s; the recurring score continues the 41 Hz nominal motif with existing FM and harmonics. Voiceover remains unrecorded.
 - Status is implementation only. Do not count II/2.2 or change the 190-second completed runtime until an actual MP4, contact-sheet review, FFprobe, full decode and ZIP integrity all pass.
+
+
+## Execution fallback — Windows PowerShell
+
+GitHub Actions attempts for the current branch failed before runner assignment: runner_id=0, runner_name empty, steps empty and no logs/artifacts exposed. This is an infrastructure/runner-allocation failure, not a proven renderer test failure.
+
+A local launcher is committed at `production/scripts/run_parseval_shot.ps1`. It reuses .venv\\Scripts\\python.exe if present (otherwise the active python on PATH), verifies NumPy/Pillow/pytest and FFmpeg/FFprobe, restores the renderer by SHA-256, runs the five Parseval tests and renders II/2.2 with two workers by default. It does not create or replace an environment. This launcher has not been executed in this session.

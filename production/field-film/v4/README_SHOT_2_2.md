@@ -8,13 +8,15 @@ The renderer source is stored as a gzip+base64 archive so it can be restored exa
 python production/scripts/restore_compressed_source.py production/shots/act_ii_shot_2_2.py.gz.b64 --output production/shots/act_ii_shot_2_2.py --sha256 ee512801d048a1f63decc6a370df93375809931d43ca75d44059d906f9becdd7
 ```
 
-## Render
+## Render on Windows PowerShell
 
-From the repository root, with project dependencies and FFmpeg/FFprobe installed:
+Use the committed runner from the repository root. It reuses .venv\\Scripts\\python.exe when present, checks NumPy/Pillow/pytest and FFmpeg/FFprobe, restores the source by SHA-256, runs the Parseval tests and renders the workprint. It does not create or replace a virtual environment.
 
 ```powershell
-python production/shots/act_ii_shot_2_2.py --workers 2
+.\\production\\scripts\\run_parseval_shot.ps1 -Workers 2
 ```
+
+For a clean chunk rerender, add `-NoResume`.
 
 The default command prepares and caches deterministic numerical arrays, renders fourteen independently validated 48-frame chunks, resumes only valid outputs within the renderer fingerprint directory, assembles the MP4, adds the continuous procedural score, validates the complete decode, generates a contact sheet and creates a ZIP delivery package.
 

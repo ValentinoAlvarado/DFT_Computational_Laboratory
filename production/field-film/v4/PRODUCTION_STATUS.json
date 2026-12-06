@@ -26,7 +26,7 @@
   ],
   "test_suite": "tests/cinema/",
   "local_test_result": "Not yet rerun after V5.1 multi-view/cache/render-farm additions; previous 64-pass checkpoint predates these modules.",
-  "github_actions_state": "Latest code workflow attempt failed; logs/artifacts not accessible via connector. Do not claim green.",
+  "github_actions_state": "The general CI and the isolated II/2.2 render workflow both failed before a runner was assigned (runner_id=0, runner_name empty, no steps, no logs/artifacts exposed). This is an Actions runner-allocation failure; it does not establish whether code/tests/render pass.",
   "shot_1_2_source_migration": "renderer source refactored to shared Fourier/audio/typography classes; rerender equivalence still pending",
   "shot_1_3": "complete visual workprint; 28 seconds, 672 frames, 1920x1080, 24fps, H.264/AAC; full decode PASS",
   "next_shot": "Render, inspect and QA II/2.2 — Parseval (28 s). Only after verified media completion advance to the next V3 source heading: Plano 3.1 — Paso al límite T→∞, L¹(R) y Plancherel en L²(R).",
@@ -172,6 +172,9 @@
     "contact_sheet_review": "NOT RUN",
     "ffprobe_final": "NOT RUN",
     "full_decode": "NOT RUN",
-    "zip_integrity": "NOT RUN"
+    "zip_integrity": "NOT RUN",
+    "runner_status": "GitHub-hosted runner unavailable: workflow run 47685501957 attempt 2 completed before runner assignment; runner_id=0, steps=[]",
+    "local_runner_script": "production/scripts/run_parseval_shot.ps1",
+    "local_runner_script_status": "committed; PowerShell execution not yet tested in this session"
   }
 }
