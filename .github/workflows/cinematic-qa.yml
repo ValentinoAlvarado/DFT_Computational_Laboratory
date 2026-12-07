@@ -34,10 +34,20 @@ jobs:
         run: python -m compileall -q production/cinematic_qa
 
       - name: Run deterministic QA contract tests
-        run: python -m pytest tests/production/test_cinematic_qa.py tests/production/test_full_film_v3_manifest.py -q
+        run: >-
+          python -m pytest
+          tests/production/test_cinematic_qa.py
+          tests/production/test_full_film_v3_manifest.py
+          tests/production/test_video_retention.py
+          tests/production/test_gemini_video_review.py
+          -q
 
       - name: Inspect QA runtime
         run: python -m production.cinematic_qa.cli doctor --profile production/cinematic_qa/profiles/preview.json
 
       - name: Lint QA modules
-        run: ruff check production/cinematic_qa tests/production/test_cinematic_qa.py
+        run: >-
+          ruff check production/cinematic_qa
+          tests/production/test_cinematic_qa.py
+          tests/production/test_video_retention.py
+          tests/production/test_gemini_video_review.py

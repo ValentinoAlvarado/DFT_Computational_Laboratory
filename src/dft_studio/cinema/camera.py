@@ -37,7 +37,7 @@ class KeyframedCameraRig:
             raise ValueError("At least two camera keyframes are required.")
         if any(
             right.time_seconds <= left.time_seconds
-            for left, right in zip(keyframes, keyframes[1:])
+            for left, right in zip(keyframes, keyframes[1:], strict=False)
         ):
             raise ValueError("Camera keyframe times must be strictly increasing.")
         self._keyframes = keyframes

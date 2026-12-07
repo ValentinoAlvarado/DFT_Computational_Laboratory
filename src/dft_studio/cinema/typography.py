@@ -93,7 +93,6 @@ class MathematicalGutter:
         draw.text((x, 316), spec.label, font=self._micro, fill=(154, 179, 198, 238))
 
         max_width = spec.width - x - spec.left_padding
-        tiles: list[Image.Image] = []
         bounds: list[Rect] = []
         y = spec.top_anchor
 

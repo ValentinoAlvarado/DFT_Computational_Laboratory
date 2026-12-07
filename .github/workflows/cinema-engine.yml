@@ -30,7 +30,8 @@ permissions:
 
 concurrency:
   group: cinema-engine-${{ github.ref }}
-  cancel-in-progress: true
+  # Keep validation runs alive while render workflows and later pushes are queued.
+  cancel-in-progress: false
 
 jobs:
   cinema-engine-tests:

@@ -18,7 +18,7 @@ def test_bessel_partial_energy_is_monotone_and_bounded() -> None:
     model = BesselProjectionModel(maximum_mode=24)
     metrics = model.metrics_sequence((0, 1, 2, 4, 8, 12, 24))
     energies = [m.projected_energy for m in metrics]
-    assert all(a <= b + 1e-12 for a, b in zip(energies, energies[1:]))
+    assert all(a <= b + 1e-12 for a, b in zip(energies, energies[1:], strict=False))
     assert all(m.projected_energy <= m.total_energy + 1e-12 for m in metrics)
 
 

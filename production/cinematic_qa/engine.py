@@ -15,12 +15,18 @@ from production.cinematic_qa.native import (
     evaluate_native_gate,
     probe_video,
 )
-from production.cinematic_qa.providers import run_dover, run_vbench, run_vmaf
+from production.cinematic_qa.providers import (
+    run_dover,
+    run_gemini_video,
+    run_vbench,
+    run_vmaf,
+)
 from production.cinematic_qa.segments import build_segments
 
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CATALOG = ROOT / "production" / "manim" / "film_v3_shot_catalog.json"
+DEFAULT_FORMULAS = ROOT / "production" / "manim" / "shot_math_v3.json"
 
 
 def sha256_file(path: Path) -> str:
@@ -40,6 +46,132 @@ def load_profile(path: Path) -> dict[str, Any]:
     if profile.get("schema") != "dft-studio-cinematic-qa-v1":
         raise ValueError(f"Unsupported QA profile schema in {path}.")
     return profile
+
+
+def _build_video_review_context(
+    catalog: dict[str, Any],
+    segments: list[dict[str, Any]],
+    motion: dict[str, Any],
+    *,
+    timing_mode: str,
+    act: int | None,
+    video_path: Path,
+    video_duration_seconds: float,
+) -> dict[str, Any]:
+    """Join the raw-MP4 review with the exact screenplay and mathematical brief."""
+    formulas_data = load_json(DEFAULT_FORMULAS)
+    formulas = formulas_data.get("formulas", {})
+    catalog_shots = {str(item["shot_id"]): item for item in catalog.get("shots", [])}
+    motion_by_id = {
+        str(item["shot_id"]): item
+        for item in motion.get("shots", [])
+        if isinstance(item, dict) and item.get("shot_id") is not None
+    }
+    shot_context: list[dict[str, Any]] = []
+    for segment in segments:
+        shot_id = str(segment["shot_id"])
+        source = catalog_shots.get(shot_id, {})
+        shot_context.append(
+            {
+                **segment,
+                "act_title": source.get("act_title", ""),
+                "scene_title": source.get("scene_title", ""),
+                "shot_type": source.get("shot_type", ""),
+                "on_screen_source_extract": source.get("on_screen_source_extract", ""),
+                "evidence_tags": source.get("evidence_tags", []),
+                "narration_es": source.get("narration_es", ""),
+                "formula_latex": formulas.get(shot_id),
+                "production_status": source.get("production_status", ""),
+                "native_motion_metrics": motion_by_id.get(shot_id),
+            }
+        )
+    return {
+        "project": "DFT-STUDIO V3 — El espectro y el plano complejo",
+        "source_of_truth": catalog.get("source_of_truth"),
+        "source_validation_policy": formulas_data.get("validation_policy", {}),
+        "video": {
+            "file_name": video_path.name,
+            "mime_type": "video/mp4",
+            "duration_seconds": video_duration_seconds,
+            "sha256": sha256_file(video_path),
+            "timing_mode": timing_mode,
+            "act_filter": act,
+        },
+        "screenplay": {
+            "catalog_shot_count": len(catalog.get("shots", [])),
+            "reviewed_shot_count": len(segments),
+            "shots": shot_context,
+        },
+        "native_motion_analysis": {
+            "method": "OpenCV Farneback dense optical flow",
+            "sampling_interval_seconds": "profile-controlled",
+            "results": motion.get("shots", []),
+            "interpretation": (
+                "Use these measurements as complementary diagnostics. They are not "
+                "a substitute for visually inspecting the actual uploaded MP4."
+            ),
+        },
+        "review_constraints": [
+            "The MP4 is the evidence; screenplay and formulas define expected intent only.",
+            "Do not claim that an intended object or motion exists unless visible in the MP4.",
+            "Cite time ranges within the supplied shot and full video duration.",
+            "Do not certify the mathematical proof; only assess visual correspondence.",
+            (
+                "The source formula catalog remains a working draft pending "
+                "shot-by-shot source review."
+            ),
+        ],
+    }
+
+
+def _append_ai_video_findings(
+    findings: list[dict[str, Any]],
+    provider_result: dict[str, Any],
+) -> None:
+    """Translate high-confidence full-video observations into release-gate findings."""
+    review = provider_result.get("review")
+    if provider_result.get("status") != "PASS" or not isinstance(review, dict):
+        return
+    for item in review.get("findings", []):
+        confidence = float(item.get("confidence", 0.0))
+        model_severity = item.get("severity", "INFO")
+        if model_severity == "BLOCKER":
+            severity = "ERROR" if confidence >= 0.75 else "WARNING"
+        elif model_severity == "MAJOR":
+            severity = "ERROR" if confidence >= 0.90 else "WARNING"
+        elif model_severity == "MINOR":
+            severity = "WARNING"
+        else:
+            severity = "INFO"
+        findings.append(
+            {
+                "severity": severity,
+                "code": f"AI_VIDEO_{str(item.get('code', 'FINDING')).upper()}",
+                "shot_id": item.get("shot_id"),
+                "evidence": {
+                    "timestamp_start_seconds": item.get("timestamp_start_seconds"),
+                    "timestamp_end_seconds": item.get("timestamp_end_seconds"),
+                    "category": item.get("category"),
+                    "observed": item.get("observed"),
+                    "expected": item.get("expected"),
+                    "recommendation": item.get("recommendation"),
+                    "confidence": confidence,
+                    "model_severity": model_severity,
+                },
+            }
+        )
+    decision = review.get("overall_assessment", {}).get("decision")
+    confidence = float(review.get("overall_assessment", {}).get("confidence", 0.0))
+    if decision == "REJECT" and confidence >= 0.75:
+        has_blocker = any(item.get("severity") == "ERROR" for item in findings)
+        if not has_blocker:
+            findings.append(
+                {
+                    "severity": "WARNING",
+                    "code": "AI_VIDEO_RECOMMENDATION_REJECT",
+                    "evidence": review["overall_assessment"],
+                }
+            )
 
 
 def _write_markdown(report: dict[str, Any], destination: Path) -> None:
@@ -166,7 +298,25 @@ def evaluate_video(
     provider_timeout = int(profile.get("provider_timeout_seconds", 7200))
     provider_config = profile.get("providers", {})
     provider_output = output_dir / "providers"
+    video_review_context = _build_video_review_context(
+        catalog,
+        segments,
+        motion,
+        timing_mode=timing_mode,
+        act=act,
+        video_path=video,
+        video_duration_seconds=float(media.get("duration_seconds", 0.0)),
+    )
     providers = {
+        "gemini_video": run_gemini_video(
+            video,
+            provider_config,
+            provider_output / "gemini_video",
+            context=video_review_context,
+            expected_shots=segments,
+            duration_seconds=float(media.get("duration_seconds", 0.0)),
+            timeout_seconds=provider_timeout,
+        ),
         "vbench": run_vbench(
             video, provider_config, provider_output / "vbench",
             timeout_seconds=provider_timeout,
@@ -183,6 +333,7 @@ def evaluate_video(
             timeout_seconds=provider_timeout,
         ),
     }
+    _append_ai_video_findings(findings, providers["gemini_video"])
     for name, result in providers.items():
         if result.get("required") and result.get("status") != "PASS":
             findings.append(
@@ -248,7 +399,15 @@ def evaluate_video(
             "shot_count": len(segments),
             "segments": segments,
         },
-        "native": {"decode": decode, "motion": motion},
+        "native": {
+            "method": "OpenCV Farneback dense optical flow",
+            "sampling_interval_seconds": float(
+                profile["native"]["sampling_interval_seconds"]
+            ),
+            "resize_width": int(profile["native"]["resize_width"]),
+            "decode": decode,
+            "motion": motion,
+        },
         "providers": providers,
         "cinetech_review": review_summary,
         "gate": {

@@ -9,9 +9,9 @@ import time
 from pathlib import Path
 
 import numpy as np
+from multiview_fourier_dashboard import build_dashboard
 
 from dft_studio.cinema.models import FrameContext
-from multiview_fourier_dashboard import build_dashboard
 
 
 def render_one(graph, frame_index: int, resolution: tuple[int, int]) -> np.ndarray:

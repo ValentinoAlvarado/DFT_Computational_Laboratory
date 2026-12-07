@@ -53,6 +53,11 @@ from manim import (
     linear,
 )
 
+from dft_studio.mathematics.phasors import (
+    conjugate_phasor_locus,
+    conjugate_phasor_vectors,
+    phasor_asymmetry,
+)
 from production.manim.tex_text import escape_tex_text as _escape_tex_text
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -510,7 +515,68 @@ class FullFilmAct(MovingCameraScene):
                 tracers.add(always_redraw(make_tracer))
             center = Dot(ORIGIN, color=INK, radius=0.075)
             return VGroup(orbitals, tracers, center)
-        if family in {"complex_phasors", "epicycle_reconstruction", "nautilus_epicycles"}:
+        if family == "complex_phasors":
+            # Conjugate-pair construction:
+            # z(t) = r*e^(i theta) + r_minus*e^(-i theta).
+            # For r_minus == r, Im(z) cancels exactly and the yellow endpoint
+            # travels on Re(z). Later, r_minus is reduced smoothly so the
+            # locus opens into an ellipse instead of remaining a decorative
+            # pair of unrelated rotating arrows.
+            phasor_radius = 1.48
+            phasor_circle = Circle(
+                radius=phasor_radius, color=MUTED, stroke_width=1.0
+            ).move_to(center)
+            axis = Line(
+                center + LEFT * 4.45,
+                center + RIGHT * 4.45,
+                color=POS,
+                stroke_width=1.15,
+            )
+            locus = always_redraw(
+                lambda: _polyline(
+                    center + conjugate_phasor_locus(
+                        np.linspace(0.0, 2.0 * math.pi, 241),
+                        radius=phasor_radius,
+                        asymmetry=phasor_asymmetry(tracker.get_value()),
+                    ),
+                    color=COEF,
+                    width=1.05,
+                )
+            )
+
+            def vectors() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+                return conjugate_phasor_vectors(
+                    6.0 * math.pi * tracker.get_value(),
+                    radius=phasor_radius,
+                    asymmetry=phasor_asymmetry(tracker.get_value()),
+                )
+
+            def make_arrow(vector: np.ndarray, color: str, width: float) -> Arrow:
+                endpoint = center + vector
+                if float(np.linalg.norm(vector)) < 0.035:
+                    endpoint = center + RIGHT * 0.035
+                return Arrow(
+                    center,
+                    endpoint,
+                    buff=0,
+                    color=color,
+                    stroke_width=width,
+                    max_tip_length_to_length_ratio=0.075,
+                    max_stroke_width_to_length_ratio=7,
+                )
+
+            positive = always_redraw(lambda: make_arrow(vectors()[0], POS, 2.6))
+            negative = always_redraw(lambda: make_arrow(vectors()[1], NEG, 2.25))
+            resultant = always_redraw(lambda: make_arrow(vectors()[2], COEF, 2.4))
+            yellow_endpoint = always_redraw(
+                lambda: Dot(center + vectors()[2], color="#FFD84D", radius=0.095)
+            )
+            origin = Dot(center, color=INK, radius=0.055)
+            return VGroup(
+                axis, imag_axis, phasor_circle, locus, positive, negative,
+                resultant, yellow_endpoint, origin,
+            )
+        if family in {"epicycle_reconstruction", "nautilus_epicycles"}:
             first = always_redraw(
                 lambda: Arrow(
                     center,

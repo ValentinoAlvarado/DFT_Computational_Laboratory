@@ -432,7 +432,7 @@
       "shot_type": "Geometría en C con proyección sobre el eje real.",
       "visual_direction": "Fasor cian ck eikω0 t (antihorario) + fasor ámbar c−k e−ikω0 t (horario). Si c−k = ck , las partes imaginarias se anulan sobre Re(z); si |ck | = ̸ |c−k |, trazan una elipse inclinada en C.",
       "on_screen_source_extract": "[DEMOSTRACIÓN] z (t) = c e k k ikω0 t + c e−ikω0 t ; c −k −k = ck =⇒ zk (t) ∈ R; |ck | ̸= |c−k | =⇒ órbita elíptica en C.",
-      "camera_and_sound_direction": "Vista cenital 2D en C con tilt de 35◦ ; paneo estéreo izquierda/derecha que se centra en mono al formar señal real.",
+      "camera_and_sound_direction": "Plano 2D ortogonal fijo del plano complejo; acercamiento óptico suave al eje real mientras el marcador sigue la resultante. Sin tilt de perspectiva sobre los ejes matemáticos; paneo estéreo izquierda/derecha que se centra en mono al formarse la señal real.",
       "narration_es": "Observemos cómo nace el movimiento en el plano complejo. Un único fasor ck eikω0 t describe una circunferencia en sentido antihorario; su pareja de frecuencia negativa c−k e−ikω0 t gira a la misma velocidad en sentido contrario. Cuando la señal es real, ambas amplitudes coinciden y las partes imaginarias se aniquilan mutuamente, con nando la suma al eje real. Pero en cuanto rompemos esa simetría y permitimos que |ck | di era de |c−k |, la suma de dos círculos opuestos engendra una elipse en dos dimensiones. Ese es el átomo geométrico con el que construiremos cualquier contorno cerrado.",
       "narration_word_count_extracted": 100,
       "contemplative_pause_seconds": 0,

@@ -28,8 +28,8 @@ from dft_studio.cinema.layouts import (
 )
 from dft_studio.cinema.models import FrameContext, Rect, ShotSpec, TimeRange
 from dft_studio.cinema.renderfarm import (
-    ChunkPlan,
     ChunkedRenderFarm,
+    ChunkPlan,
     FrameChunk,
     RenderFarmError,
     RenderJob,

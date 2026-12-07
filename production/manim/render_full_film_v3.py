@@ -15,22 +15,26 @@ import os
 import shutil
 import subprocess
 import sys
+import uuid
 import wave
 import zipfile
-import wave
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from production.cinematic_qa.video_retention import cleanup_video_artifacts  # noqa: E402
 CATALOG = ROOT / "production" / "manim" / "film_v3_shot_catalog.json"
 SCENE = ROOT / "production" / "manim" / "scenes" / "full_film_v3.py"
 OUTPUT = ROOT / "outputs" / "DFT_STUDIO_V3_FULL_FILM"
 ACT_CLASSES = {1: "ActI", 2: "ActII", 3: "ActIII", 4: "ActIV", 5: "ActV", 6: "ActVI"}
 FPS = 60
 PREVIEW_SHOT_SECONDS = 14.0
-RENDER_SCHEMA_VERSION = "dft-studio-v3-continuous-motion-2026-12-06"
+RENDER_SCHEMA_VERSION = "dft-studio-v3-conjugate-phasors-ai-video-qa-2026-12-07"
 WIDTH = 1920
 HEIGHT = 1080
 SAMPLE_RATE = 48_000
@@ -177,6 +181,15 @@ def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[
     destination = act_dir / f"DFT_STUDIO_V3_ACT_{act_number:02d}{suffix}_1080p60.mp4"
     cache_manifest = destination.with_suffix(".render.json")
     source_fingerprint = render_input_fingerprint(preview)
+    media_suffix = "_preview" if preview else ""
+    # Never destroy an unverified prior work directory. A unique directory
+    # keeps interrupted renders inspectable; managed MP4 intermediates are
+    # eligible for cleanup only when this input fingerprint has a validated
+    # canonical act render and a matching SHA-256 sidecar.
+    media_dir = (
+        OUTPUT / "manim_media"
+        / f"act_{act_number:02d}{media_suffix}_{source_fingerprint[:8]}_{uuid.uuid4().hex[:8]}"
+    )
 
     if destination.exists() and not force:
         if not cache_manifest.is_file():
@@ -196,14 +209,11 @@ def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[
                     f"[RESUME] Act {act_number}{' preview' if preview else ''}: "
                     f"source-matched render ({metadata['duration_seconds']:.2f} s)"
                 )
+                cleanup_video_artifacts(OUTPUT, apply=True)
                 return destination, metadata
             except Exception as exc:
                 print(f"[INVALID CACHE] {destination.name}: {exc}; rerendering.")
 
-    media_suffix = "_preview" if preview else ""
-    media_dir = OUTPUT / "manim_media" / f"act_{act_number:02d}{media_suffix}"
-    if media_dir.exists():
-        shutil.rmtree(media_dir)
     command = [
         sys.executable, "-m", "manim", "-qh", "--fps", str(FPS),
         "--media_dir", str(media_dir), str(SCENE), act_name,
@@ -236,6 +246,7 @@ def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[
         ) + "\n",
         encoding="utf-8",
     )
+    cleanup_video_artifacts(OUTPUT, apply=True)
     return destination, metadata
 
 
@@ -393,7 +404,45 @@ def main() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     if args.act:
         path, metadata = render_act(args.act, force=args.force, preview=args.preview)
-        print(json.dumps({"act": args.act, "preview": args.preview, "path": str(path), "media": metadata}, indent=2))
+        qa_mode = "preview" if args.preview else "master"
+        qa_profile_name = "preview.json" if args.preview else "render_gate.json"
+        qa_profile = ROOT / "production" / "cinematic_qa" / "profiles" / qa_profile_name
+        qa_dir = OUTPUT / "qa" / "act_reviews" / (
+            f"act_{args.act:02d}_{qa_mode}"
+        )
+        qa_dir.mkdir(parents=True, exist_ok=True)
+        qa_command = [
+            sys.executable, "-m", "production.cinematic_qa.cli", "evaluate",
+            "--video", str(path),
+            "--catalog", str(CATALOG),
+            "--timing-mode", qa_mode,
+            "--act", str(args.act),
+            "--profile", str(qa_profile),
+            "--output-dir", str(qa_dir),
+        ]
+        run(
+            qa_command,
+            log_path=OUTPUT / "logs" / f"act_{args.act:02d}_{qa_mode}_cinematic_qa.log",
+        )
+        qa_report_path = qa_dir / "CINEMATIC_QA_REPORT.json"
+        qa_report = json.loads(qa_report_path.read_text(encoding="utf-8"))
+        if qa_report.get("gate", {}).get("status") != "PASS":
+            raise RuntimeError(
+                f"Act {args.act} failed the cinematic QA gate; inspect {qa_report_path}."
+            )
+        gemini = qa_report.get("providers", {}).get("gemini_video", {})
+        print(json.dumps({
+            "act": args.act,
+            "preview": args.preview,
+            "path": str(path),
+            "media": metadata,
+            "cinematic_qa": {
+                "status": qa_report["gate"]["status"],
+                "report": str(qa_report_path),
+                "gemini_video_status": gemini.get("status"),
+                "gemini_video_reason": gemini.get("reason") or gemini.get("error"),
+            },
+        }, indent=2, ensure_ascii=False))
         return
 
     rendered: list[dict] = []

@@ -34,7 +34,7 @@ class CinematicTimeline:
         if len({shot.fps for shot in shots}) != 1:
             raise TimelineValidationError("All shots in one workprint timeline must share FPS.")
 
-        for previous, current in zip(shots, shots[1:]):
+        for previous, current in zip(shots, shots[1:], strict=False):
             if current.time_range.start_seconds < previous.time_range.end_seconds:
                 raise TimelineValidationError(
                     f"Shot {current.shot_id} overlaps {previous.shot_id}."

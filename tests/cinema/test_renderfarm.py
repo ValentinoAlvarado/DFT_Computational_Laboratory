@@ -1,8 +1,8 @@
 import sys
 
 from dft_studio.cinema.renderfarm import (
-    ChunkPlan,
     ChunkedRenderFarm,
+    ChunkPlan,
     RenderJob,
 )
 
