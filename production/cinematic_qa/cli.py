@@ -11,7 +11,12 @@ from pathlib import Path
 from typing import Any
 
 from production.cinematic_qa.cinetech import prepare_review_packet, validate_review
-from production.cinematic_qa.engine import DEFAULT_CATALOG, evaluate_video, load_json
+from production.cinematic_qa.engine import (
+    DEFAULT_CATALOG,
+    evaluate_video,
+    load_json,
+    sha256_file,
+)
 from production.cinematic_qa.segments import build_segments
 from production.cinematic_qa.video_retention import (
     cleanup_video_artifacts,
@@ -104,14 +109,33 @@ def command_doctor(args: argparse.Namespace) -> int:
     profile = load_json(args.profile)
     gemini_config = profile.get("providers", {}).get("gemini_video", {})
     gemini_key_env = str(gemini_config.get("api_key_env", "GEMINI_API_KEY"))
+    source_pdf_env = str(gemini_config.get("source_pdf_env", "DFT_STUDIO_SOURCE_PDF"))
+    source_pdf_value = os.environ.get(source_pdf_env)
+    source_pdf_path = Path(source_pdf_value).expanduser() if source_pdf_value else None
+    expected_source_hash = load_json(DEFAULT_CATALOG).get("source_of_truth", {}).get("sha256")
+    source_pdf_exists = bool(
+        source_pdf_path
+        and source_pdf_path.is_file()
+        and source_pdf_path.suffix.lower() == ".pdf"
+    )
+    source_pdf_hash_matches = bool(
+        source_pdf_exists
+        and expected_source_hash
+        and sha256_file(source_pdf_path) == expected_source_hash
+    )
     checks["gemini_video"] = {
         "enabled": bool(gemini_config.get("enabled", False)),
         "required": bool(gemini_config.get("required", False)),
         "sdk_available": gemini_sdk_available,
         "api_key_env": gemini_key_env,
         "api_key_configured": bool(os.environ.get(gemini_key_env)),
+        "source_pdf_env": source_pdf_env,
+        "source_pdf_required": bool(gemini_config.get("source_pdf_required", False)),
+        "source_pdf_exists": source_pdf_exists,
+        "source_pdf_hash_matches_catalog": source_pdf_hash_matches,
         "model": gemini_config.get("model", "gemini-3.8-flash"),
         "media_processing": gemini_config.get("media_processing", "AGENTIC"),
+        "fallback_media_processing": gemini_config.get("fallback_media_processing", "STATIC"),
     }
     for name in ("vbench", "dover"):
         provider = profile.get("providers", {}).get(name, {})
@@ -129,6 +153,10 @@ def command_doctor(args: argparse.Namespace) -> int:
         and not (
             checks["gemini_video"]["sdk_available"]
             and checks["gemini_video"]["api_key_configured"]
+            and (
+                not checks["gemini_video"]["source_pdf_required"]
+                or checks["gemini_video"]["source_pdf_hash_matches_catalog"]
+            )
         )
     )
     return 2 if missing or gemini_missing else 0
