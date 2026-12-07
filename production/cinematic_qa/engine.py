@@ -115,7 +115,10 @@ def _build_video_review_context(
             "Do not claim that an intended object or motion exists unless visible in the MP4.",
             "Cite time ranges within the supplied shot and full video duration.",
             "Do not certify the mathematical proof; only assess visual correspondence.",
-            "The source formula catalog remains a working draft pending shot-by-shot source review.",
+            (
+                "The source formula catalog remains a working draft pending "
+                "shot-by-shot source review."
+            ),
         ],
     }
 
