@@ -4,8 +4,14 @@ import pytest
 from dft_studio.cinema.layouts import GridLayout, HeroWithInsetsLayout, NormalizedRect
 from dft_studio.cinema.models import FrameContext
 from dft_studio.cinema.scene_graph import (
-    BarChartNode, HeatmapNode, PlotNode, PlotSeries, RasterImageNode, SceneGraph,
-    TextNode, ViewportSpec,
+    BarChartNode,
+    HeatmapNode,
+    PlotNode,
+    PlotSeries,
+    RasterImageNode,
+    SceneGraph,
+    TextNode,
+    ViewportSpec,
 )
 
 
@@ -88,7 +94,7 @@ def test_scene_graph_renders_heatmap_bars_and_source_raster_in_parallel() -> Non
 
 
 def test_scene_graph_accepts_dynamic_layout_transition_sample() -> None:
-    from dft_studio.cinema.layouts import LayoutTransition, ViewportPlacement
+    from dft_studio.cinema.layouts import LayoutTransition
 
     content = {"main": (_plot("main"),), "small": (_plot("small"),)}
     start = GridLayout(columns=2).resolve(content)
@@ -146,7 +152,7 @@ def test_static_raster_cache_respects_memory_limit() -> None:
 
 def test_polyline_reveal_starts_empty_and_rejects_incomplete_timing() -> None:
     from dft_studio.cinema.layouts import NormalizedRect
-    from dft_studio.cinema.scene_graph import PolylineNode, ViewportSpec, SceneGraph
+    from dft_studio.cinema.scene_graph import PolylineNode, SceneGraph, ViewportSpec
 
     line = PolylineNode(
         "revealed-line",
