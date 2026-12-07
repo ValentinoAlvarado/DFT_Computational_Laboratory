@@ -159,7 +159,7 @@ def command_doctor(args: argparse.Namespace) -> int:
             )
         )
     )
-    return 2 if missing or gemini_missing else 0
+    return 2 if missing or (args.strict and gemini_missing) else 0
 
 
 def command_cleanup_videos(args: argparse.Namespace) -> int:
@@ -257,6 +257,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     doctor = subparsers.add_parser("doctor", help="Inspect local and optional QA dependencies.")
     doctor.add_argument("--profile", type=Path, default=DEFAULT_PREVIEW_PROFILE)
+    doctor.add_argument(
+        "--strict",
+        action="store_true",
+        help="Return non-zero when required Gemini SDK, API key or source PDF is missing.",
+    )
     doctor.set_defaults(func=command_doctor)
     return parser
 
