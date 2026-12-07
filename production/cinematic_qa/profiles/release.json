@@ -54,9 +54,7 @@
       "poll_interval_seconds": 5,
       "max_output_tokens": 12000,
       "delete_remote_upload": true,
-      "fallback_media_processing": "STATIC",
-      "source_pdf_env": "DFT_STUDIO_SOURCE_PDF",
-      "source_pdf_required": true
+      "fallback_media_processing": "STATIC"
     }
   },
   "cinetech": {

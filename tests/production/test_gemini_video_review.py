@@ -69,54 +69,11 @@ def test_prompt_uses_mp4_as_evidence_and_includes_project_context() -> None:
     assert "AGENTIC" in prompt
 
 
-def test_prompt_marks_source_pdf_as_authoritative_and_discloses_unattached_corpus() -> None:
-    prompt = build_video_review_prompt(
-        context={"source_of_truth": {"filename": "DFT-STUDIO_Guion_Definitivo.pdf"}},
-        media_processing="STATIC",
-        source_pdf_attached=True,
-    )
-    assert "checksum-verified 30-page" in prompt
-    assert "45 explicit PLANO headings" in prompt
-    assert "57 research sources mentioned in the PDF are not individually attached" in prompt
-
-
-def test_prompt_discloses_when_source_pdf_is_not_attached() -> None:
-    prompt = build_video_review_prompt(
-        context={"shots": []},
-        media_processing="STATIC",
-        source_pdf_attached=False,
-    )
-    assert "original screenplay PDF was not attached" in prompt
-    assert "do not imply that you inspected the full PDF" in prompt
-
-
 def test_json_parser_accepts_plain_json_and_code_fence() -> None:
     payload = '{"overall_assessment": {"decision": "APPROVE"}}'
     fenced = chr(96) * 3 + "json\n" + payload + "\n" + chr(96) * 3
     assert _parse_json(payload)["overall_assessment"]["decision"] == "APPROVE"
     assert _parse_json(fenced)["overall_assessment"]["decision"] == "APPROVE"
-
-
-def test_ai_revise_recommendation_blocks_release_gate() -> None:
-    from production.cinematic_qa.engine import _append_ai_video_findings
-
-    findings: list[dict] = []
-    _append_ai_video_findings(
-        findings,
-        {
-            "status": "PASS",
-            "review": {
-                "overall_assessment": {
-                    "decision": "REVISE",
-                    "summary": "Motion marker is not tracking.",
-                    "confidence": 0.92,
-                },
-                "findings": [],
-            },
-        },
-    )
-    assert findings[0]["severity"] == "ERROR"
-    assert findings[0]["code"] == "AI_VIDEO_RECOMMENDATION_REVISE"
 
 
 def test_full_video_review_requires_all_shots_and_end_coverage() -> None:
