@@ -68,7 +68,7 @@ def build_video_review_prompt(
         "itself as a time-ordered audiovisual asset. Do not pretend that a contact sheet, "
         "single frame, metadata probe, or screenplay description is the video. Do not infer "
         "motion from intention: motion must be visible in the supplied MP4.\n"
-        + source_document_instruction + "\\n"
+        + source_document_instruction + "\n"
         + "CONTEXT: The JSON context below is the full production brief for the exact shots "
         "in this MP4: screenplay timing, shot ID, intended visual, camera direction, "
         "Spanish narration, source PDF page, and the working LaTeX formula. Treat these as "
@@ -346,14 +346,12 @@ def run_gemini_video(
             remote_files.append(remote_pdf_file)
 
         upload_deadline = time.monotonic() + min(wait_seconds, timeout_seconds)
-        active_files: dict[str, Any] = {}
         for uploaded in remote_files:
             current = uploaded
             while True:
                 state = getattr(current, "state", None)
                 state_name = getattr(state, "name", str(state)).upper()
                 if state_name == "ACTIVE":
-                    active_files[str(current.name)] = current
                     break
                 if state_name == "FAILED":
                     raise RuntimeError(
@@ -370,6 +368,14 @@ def run_gemini_video(
                 remote_file = current
             if remote_pdf_file is not None and str(remote_pdf_file.name) == str(current.name):
                 remote_pdf_file = current
+
+        if remote_pdf_file is not None:
+            remote_pdf_mime = str(remote_pdf_file.mime_type or "application/pdf").lower()
+            if remote_pdf_mime != "application/pdf":
+                raise RuntimeError(
+                    "Gemini Files API did not preserve the screenplay as application/pdf: "
+                    f"{remote_pdf_mime}"
+                )
 
         attempt_errors: list[str] = []
         review: dict[str, Any] | None = None
