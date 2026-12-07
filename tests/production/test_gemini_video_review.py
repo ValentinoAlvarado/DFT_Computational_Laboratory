@@ -95,6 +95,20 @@ def test_full_video_review_rejects_finding_outside_shot_time_range() -> None:
         validate_video_review(data, _expected_shots(), duration_seconds=28.0)
 
 
+def test_full_video_review_requires_per_shot_timestamps() -> None:
+    data = _review()
+    data["shot_reviews"][0]["timestamps_seconds"] = []
+    with pytest.raises(ValueError, match="at least one visual-review timestamp"):
+        validate_video_review(data, _expected_shots(), duration_seconds=28.0)
+
+
+def test_full_video_review_requires_coverage_from_the_beginning() -> None:
+    data = _review()
+    data["coverage"]["first_timestamp_seconds"] = 5.0
+    with pytest.raises(ValueError, match="beginning of the MP4"):
+        validate_video_review(data, _expected_shots(), duration_seconds=28.0)
+
+
 def test_full_video_review_rejects_incomplete_video_coverage() -> None:
     data = _review()
     data["coverage"]["full_video_reviewed"] = False
