@@ -8,6 +8,7 @@ from numpy.typing import NDArray
 
 from dft_studio.mathematics.bessel import BesselProjectionModel
 
+
 @dataclass(frozen=True, slots=True)
 class ParsevalEnergyMetrics:
     """Time/spectral energy balance for a selected symmetric Fourier truncation."""
