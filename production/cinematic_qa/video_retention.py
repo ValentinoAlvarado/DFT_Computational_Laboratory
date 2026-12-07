@@ -1,8 +1,8 @@
 """Safe lifecycle management for generated DFT-STUDIO video artifacts.
 
 Deletion is opt-in. The module only deletes:
-1) byte-identical Manim intermediate MP4s whose canonical act copy has a
-   matching render manifest; and
+1) MP4 intermediates inside a known Manim act work directory when its canonical
+   act MP4 and render sidecar are checksum-verified; and
 2) exact MP4 paths explicitly entered and approved in the retention manifest.
 
 Unknown, untracked, unverified, and reference videos are never deleted.
@@ -84,6 +84,8 @@ def register_obsolete_video(
     video = video.expanduser()
     if not video.is_absolute():
         video = root / video
+    if video.is_symlink():
+        raise VideoRetentionError("Symlinks are not eligible for retirement.")
     video = video.resolve(strict=True)
     try:
         relative = video.relative_to(root).as_posix()
@@ -94,7 +96,11 @@ def register_obsolete_video(
     if not reason.strip():
         raise VideoRetentionError("A non-empty retirement reason is required.")
 
-    manifest_path = manifest_path or root / "qa" / MANIFEST_NAME
+    manifest_path = (manifest_path or root / "qa" / MANIFEST_NAME).expanduser().resolve()
+    try:
+        manifest_path.relative_to(root)
+    except ValueError as exc:
+        raise VideoRetentionError("The retention manifest must stay inside the managed output root.") from exc
     data = _read_manifest(manifest_path)
     digest = sha256_file(video)
     entry = {
@@ -141,7 +147,11 @@ def cleanup_video_artifacts(
     root = root.expanduser().resolve()
     if not root.exists() or not root.is_dir():
         raise VideoRetentionError(f"Managed output root does not exist: {root}")
-    manifest_path = manifest_path or root / "qa" / MANIFEST_NAME
+    manifest_path = (manifest_path or root / "qa" / MANIFEST_NAME).expanduser().resolve()
+    try:
+        manifest_path.relative_to(root)
+    except ValueError as exc:
+        raise VideoRetentionError("The retention manifest must stay inside the managed output root.") from exc
     manifest = _read_manifest(manifest_path)
     candidates: list[dict[str, Any]] = []
     blocked: list[dict[str, Any]] = []
@@ -177,19 +187,16 @@ def cleanup_video_artifacts(
             except (OSError, ValueError, json.JSONDecodeError) as exc:
                 blocked.append({"path": str(intermediate), "reason": str(exc)})
                 continue
-            if intermediate_hash != canonical_hash:
-                blocked.append({
-                    "path": str(intermediate),
-                    "reason": "not byte-identical to the validated canonical act MP4; preserved",
-                })
-                continue
             key = (intermediate.relative_to(root).as_posix(), intermediate_hash)
             handled.add(key)
             candidates.append({
                 "path": key[0],
                 "sha256": intermediate_hash,
-                "reason": "byte-identical Manim intermediate; validated canonical act copy retained",
-                "source": "verified_intermediate_duplicate",
+                "reason": (
+                    "MP4 intermediate inside the managed Manim act work directory; "
+                    "the canonical act MP4 and its SHA-256 sidecar are verified"
+                ),
+                "source": "verified_manim_intermediate",
                 "approved": True,
             })
 
@@ -259,7 +266,7 @@ def cleanup_video_artifacts(
         "deleted_count": len(deleted),
         "deleted_paths": deleted,
         "policy": (
-            "Only hash-verified intermediate duplicates and individually approved manifest "
+            "Only hash-verified Manim intermediates and individually approved manifest "
             "entries are eligible. Canonical act renders, picture masters, score workprints, "
             "reference videos, and unknown MP4 files are preserved."
         ),
