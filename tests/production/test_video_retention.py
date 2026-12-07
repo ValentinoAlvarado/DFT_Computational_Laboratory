@@ -51,6 +51,25 @@ def test_cleanup_dry_run_then_deletes_only_verified_intermediate_copy(tmp_path: 
     assert unrelated.is_file()
 
 
+def test_legacy_managed_act_directory_is_cleaned_after_canonical_validation(tmp_path: Path) -> None:
+    canonical = tmp_path / "acts" / "DFT_STUDIO_V3_ACT_01_PREVIEW_1080p60.mp4"
+    legacy_intermediate = (
+        tmp_path / "manim_media" / "act_01_preview" / "videos" / "1080p60" / "ActI.mp4"
+    )
+    canonical.parent.mkdir(parents=True)
+    legacy_intermediate.parent.mkdir(parents=True)
+    canonical.write_bytes(b"validated legacy canonical")
+    legacy_intermediate.write_bytes(b"old Manim intermediate")
+    canonical.with_suffix(".render.json").write_text(
+        json.dumps({"video_sha256": sha256_file(canonical)}),
+        encoding="utf-8",
+    )
+    result = cleanup_video_artifacts(tmp_path, apply=True)
+    assert result["deleted_count"] == 1
+    assert not legacy_intermediate.exists()
+    assert canonical.is_file()
+
+
 def test_intermediate_with_no_verified_canonical_copy_is_preserved(tmp_path: Path) -> None:
     folder = tmp_path / "manim_media" / "act_02_12345678_aaaaaaaa"
     folder.mkdir(parents=True)
