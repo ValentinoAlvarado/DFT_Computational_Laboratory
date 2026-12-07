@@ -88,10 +88,12 @@ def _build_video_review_context(
     return {
         "project": "DFT-STUDIO V3 — El espectro y el plano complejo",
         "source_of_truth": catalog.get("source_of_truth"),
+        "project_structure": catalog.get("structure", {}),
         "source_validation_policy": formulas_data.get("validation_policy", {}),
         "video": {
             "file_name": video_path.name,
             "mime_type": "video/mp4",
+            "sha256": sha256_file(video_path),
             "duration_seconds": video_duration_seconds,
             "timing_mode": timing_mode,
             "act_filter": act,
@@ -204,6 +206,59 @@ def _write_markdown(report: dict[str, Any], destination: Path) -> None:
     for name, result in report.get("providers", {}).items():
         detail = result.get("reason") or result.get("error") or "See raw provider output."
         lines.append(f"- **{name}: {result.get('status')}** — {detail}")
+
+    ai = report.get("providers", {}).get("gemini_video", {})
+    lines.extend(["", "## Direct MP4 AI review", ""])
+    if ai.get("status") == "PASS":
+        assessment = ai.get("overall_assessment", {})
+        coverage = ai.get("coverage", {})
+        lines.extend(
+            [
+                f"- Decision: **{assessment.get('decision', 'UNKNOWN')}** — "
+                f"{assessment.get('summary', '')}",
+                f"- Processing mode: **{ai.get('media_processing')}**; "
+                f"attempted: {', '.join(ai.get('attempted_media_processing', []))}",
+                f"- Model-declared coverage: "
+                f"{coverage.get('first_timestamp_seconds')}–"
+                f"{coverage.get('last_timestamp_seconds')} s of "
+                f"{coverage.get('video_duration_reviewed_seconds')} s; "
+                f"full-video claim: {coverage.get('full_video_reviewed')}",
+                f"- Source screenplay PDF: attached={ai.get('source_pdf_uploaded')}; "
+                f"SHA-256 verified={ai.get('source_pdf_verified_against_catalog')}",
+                f"- Findings: {ai.get('finding_count', 0)} across "
+                f"{ai.get('shot_count_reviewed', 0)} reviewed shots",
+            ]
+        )
+        fallback_reason = ai.get("fallback_reason")
+        if fallback_reason:
+            lines.append(f"- Fallback reason: {fallback_reason}")
+        ai_review = ai.get("review", {})
+        for finding in ai_review.get("findings", []):
+            shot = finding.get("shot_id") or "GLOBAL"
+            start = float(finding.get("timestamp_start_seconds", 0.0))
+            end = float(finding.get("timestamp_end_seconds", start))
+            lines.append(
+                f"- **{finding.get('severity')} / {shot} / {start:.2f}–{end:.2f}s / "
+                f"{finding.get('code')}** — {finding.get('observed')} "
+                f"Recommendation: {finding.get('recommendation')}"
+            )
+    else:
+        lines.append(
+            f"- Status: **{ai.get('status', 'SKIPPED')}** — "
+            f"{ai.get('reason') or ai.get('error') or 'No full-MP4 review was returned.'}"
+        )
+
+    native_config = report.get("native", {})
+    lines.append(
+        f"- Native optical-flow sampling interval: "
+        f"{native_config.get('sampling_interval_seconds', 'not reported')} s "
+        "(not a per-frame 60 FPS inspection)."
+    )
+    lines.append(
+        "- Coverage is the model's timestamped attestation validated against the "
+        "timeline; it is not independent proof that every encoded frame was inspected."
+    )
+
     lines.extend(["", "## CineTech review", ""])
     review = report.get("cinetech_review", {})
     lines.append(
@@ -395,7 +450,13 @@ def evaluate_video(
             "shot_count": len(segments),
             "segments": segments,
         },
-        "native": {"decode": decode, "motion": motion},
+        "native": {
+            "sampling_interval_seconds": float(profile["native"]["sampling_interval_seconds"]),
+            "resize_width": int(profile["native"]["resize_width"]),
+            "method": "OpenCV Farneback dense optical flow",
+            "decode": decode,
+            "motion": motion,
+        },
         "providers": providers,
         "cinetech_review": review_summary,
         "gate": {
