@@ -127,7 +127,9 @@ def register_obsolete_video(
     return entry
 
 
-def _canonical_for_intermediate(root: Path, path: Path) -> Path | None:
+def _canonical_for_intermediate(
+    root: Path, path: Path
+) -> tuple[Path, str | None] | None:
     """Resolve only known Manim act work directories to their final act MP4."""
     try:
         relative = path.relative_to(root / "manim_media")
