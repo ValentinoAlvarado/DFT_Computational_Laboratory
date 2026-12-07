@@ -53,6 +53,11 @@ from manim import (
     linear,
 )
 
+from dft_studio.mathematics.phasors import (
+    conjugate_phasor_locus,
+    conjugate_phasor_vectors,
+    phasor_asymmetry,
+)
 from production.manim.tex_text import escape_tex_text as _escape_tex_text
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -435,13 +440,6 @@ class FullFilmAct(MovingCameraScene):
         reference = DashedLine(axes.c2p(x_range[0], 0), axes.c2p(x_range[1], 0), color=GRID, stroke_width=0.7)
         return VGroup(axes, reference, curve, marker)
 
-    @staticmethod
-    def _complex_phasor_asymmetry(tracker: ValueTracker) -> float:
-        """Smoothly break conjugate amplitude symmetry in the second half."""
-        progress = float(np.clip((tracker.get_value() - 0.58) / 0.27, 0.0, 1.0))
-        smooth = progress * progress * (3.0 - 2.0 * progress)
-        return 0.42 * smooth
-
     def _complex_family(self, family: str, tracker: ValueTracker) -> VGroup:
         center = ORIGIN + UP * 0.05
         radius = 2.45
@@ -536,33 +534,22 @@ class FullFilmAct(MovingCameraScene):
             )
             locus = always_redraw(
                 lambda: _polyline(
-                    np.asarray([
-                        center + np.array([
-                            (phasor_radius + phasor_radius * (
-                                1.0 - self._complex_phasor_asymmetry(tracker)
-                            )) * math.cos(theta),
-                            phasor_radius * self._complex_phasor_asymmetry(tracker)
-                            * math.sin(theta),
-                            0.0,
-                        ])
-                        for theta in np.linspace(0.0, 2.0 * math.pi, 241)
-                    ]),
+                    center + conjugate_phasor_locus(
+                        np.linspace(0.0, 2.0 * math.pi, 241),
+                        radius=phasor_radius,
+                        asymmetry=phasor_asymmetry(tracker.get_value()),
+                    ),
                     color=COEF,
                     width=1.05,
                 )
             )
 
             def vectors() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-                theta = 6.0 * math.pi * tracker.get_value()
-                asymmetry = self._complex_phasor_asymmetry(tracker)
-                positive = phasor_radius * np.array([
-                    math.cos(theta), math.sin(theta), 0.0
-                ])
-                negative_radius = phasor_radius * (1.0 - asymmetry)
-                negative = negative_radius * np.array([
-                    math.cos(-theta), math.sin(-theta), 0.0
-                ])
-                return positive, negative, positive + negative
+                return conjugate_phasor_vectors(
+                    6.0 * math.pi * tracker.get_value(),
+                    radius=phasor_radius,
+                    asymmetry=phasor_asymmetry(tracker.get_value()),
+                )
 
             def make_arrow(vector: np.ndarray, color: str, width: float) -> Arrow:
                 endpoint = center + vector
