@@ -383,9 +383,11 @@ def run_gemini_video(
         generation_deadline = time.monotonic() + timeout_seconds
         for mode in processing_modes:
             try:
-                video_part = types.Part.from_uri(
-                    file_uri=remote_file.uri,
-                    mime_type=remote_file.mime_type or "video/mp4",
+                video_part = types.Part(
+                    file_data=types.FileData(
+                        file_uri=remote_file.uri,
+                        mime_type=remote_file.mime_type or "video/mp4",
+                    ),
                     media_processing=mode,
                 )
                 review_context = dict(context)
