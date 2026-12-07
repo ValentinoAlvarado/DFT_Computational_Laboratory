@@ -1,6 +1,8 @@
 import numpy as np
 import pytest
+
 from dft_studio.mathematics.parseval import ParsevalEnergyModel
+
 
 def test_parseval_time_and_spectral_energy_are_equal_for_complete_basis() -> None:
     model = ParsevalEnergyModel(maximum_mode=24, sample_count=4096)
@@ -14,7 +16,7 @@ def test_partial_spectral_energy_is_monotone_and_bounded() -> None:
     model = ParsevalEnergyModel(maximum_mode=24)
     metrics = model.metrics_sequence((0, 1, 2, 4, 8, 12, 24))
     energy = [item.spectral_energy for item in metrics]
-    assert all(left <= right + 1e-14 for left, right in zip(energy, energy[1:]))
+    assert all(left <= right + 1e-14 for left, right in zip(energy, energy[1:], strict=False))
     assert all(item.spectral_energy <= item.total_time_energy + 1e-13 for item in metrics)
 
 def test_projection_energy_matches_spectral_energy_for_every_partial_basis() -> None:
