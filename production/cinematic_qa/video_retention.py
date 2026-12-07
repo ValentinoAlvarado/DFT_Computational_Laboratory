@@ -123,7 +123,7 @@ def _canonical_for_intermediate(root: Path, path: Path) -> Path | None:
     except ValueError:
         return None
     folder = relative.parts[0] if relative.parts else ""
-    match = re.fullmatch(r"act_(0[1-6])(_preview)?", folder)
+    match = re.fullmatch(r"act_(0[1-6])(_preview)?(?:_[0-9a-f]{8}){0,2}", folder)
     if not match:
         return None
     act_number, preview_suffix = match.groups()
