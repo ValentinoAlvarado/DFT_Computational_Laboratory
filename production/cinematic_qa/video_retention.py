@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -90,7 +91,9 @@ def register_obsolete_video(
     try:
         relative = video.relative_to(root).as_posix()
     except ValueError as exc:
-        raise VideoRetentionError("The video must be inside the managed DFT-STUDIO output root.") from exc
+        raise VideoRetentionError(
+            "The video must be inside the managed DFT-STUDIO output root."
+        ) from exc
     if video.suffix.lower() != ".mp4" or not video.is_file() or video.is_symlink():
         raise VideoRetentionError("Only an existing, regular MP4 file can be retired.")
     if not reason.strip():
@@ -100,7 +103,9 @@ def register_obsolete_video(
     try:
         manifest_path.relative_to(root)
     except ValueError as exc:
-        raise VideoRetentionError("The retention manifest must stay inside the managed output root.") from exc
+        raise VideoRetentionError(
+            "The retention manifest must stay inside the managed output root."
+        ) from exc
     data = _read_manifest(manifest_path)
     digest = sha256_file(video)
     entry = {
@@ -210,8 +215,9 @@ def cleanup_video_artifacts(
                 "path": key[0],
                 "sha256": intermediate_hash,
                 "reason": (
-                    "MP4 intermediate inside a recognized current or legacy Manim act work directory; "
-                    "the canonical act MP4 and its SHA-256 sidecar are verified"
+                    "MP4 intermediate inside a recognized current or legacy "
+                    "Manim act work directory; the canonical act MP4 and its "
+                    "SHA-256 sidecar are verified"
                 ),
                 "source": "verified_manim_intermediate",
                 "approved": True,
@@ -268,7 +274,10 @@ def cleanup_video_artifacts(
         candidate["action"] = "DELETED"
         deleted.append(candidate["path"])
         for entry in manifest["entries"]:
-            if entry.get("path") == candidate["path"] and entry.get("sha256") == candidate["sha256"]:
+            if (
+                entry.get("path") == candidate["path"]
+                and entry.get("sha256") == candidate["sha256"]
+            ):
                 entry["status"] = "deleted"
                 entry["deleted_at_utc"] = datetime.now(UTC).isoformat()
 
