@@ -97,6 +97,28 @@ def test_json_parser_accepts_plain_json_and_code_fence() -> None:
     assert _parse_json(fenced)["overall_assessment"]["decision"] == "APPROVE"
 
 
+def test_ai_revise_recommendation_blocks_release_gate() -> None:
+    from production.cinematic_qa.engine import _append_ai_video_findings
+
+    findings: list[dict] = []
+    _append_ai_video_findings(
+        findings,
+        {
+            "status": "PASS",
+            "review": {
+                "overall_assessment": {
+                    "decision": "REVISE",
+                    "summary": "Motion marker is not tracking.",
+                    "confidence": 0.92,
+                },
+                "findings": [],
+            },
+        },
+    )
+    assert findings[0]["severity"] == "ERROR"
+    assert findings[0]["code"] == "AI_VIDEO_RECOMMENDATION_REVISE"
+
+
 def test_full_video_review_requires_all_shots_and_end_coverage() -> None:
     validate_video_review(_review(), _expected_shots(), duration_seconds=28.0)
 
