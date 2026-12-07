@@ -16,7 +16,12 @@ from production.cinematic_qa.video_retention import (
 def _make_canonical_pair(root: Path) -> tuple[Path, Path]:
     canonical = root / "acts" / "DFT_STUDIO_V3_ACT_01_PREVIEW_1080p60.mp4"
     intermediate = (
-        root / "manim_media" / "act_01_preview_12345678_aaaaaaaa" / "videos" / "1080p60" / "ActI.mp4"
+        root
+        / "manim_media"
+        / "act_01_preview_12345678_aaaaaaaa"
+        / "videos"
+        / "1080p60"
+        / "ActI.mp4"
     )
     canonical.parent.mkdir(parents=True)
     intermediate.parent.mkdir(parents=True)
