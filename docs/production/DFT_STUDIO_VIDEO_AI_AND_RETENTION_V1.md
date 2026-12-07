@@ -91,7 +91,7 @@ El reporte registra el SHA-256 del MP4 que se analizó. Así se puede comprobar 
 
 production/manim/render_full_film_v3.py ejecuta ahora QA después de un render individual de acto:
 - --act N --preview usa el perfil preview y evalúa el MP4 generado;
-- el análisis Gemini es opcional en previews, pero aparece como SKIPPED cuando falta configuración;
+- el análisis Gemini es obligatorio en previews, render_gate y release; si faltan el SDK, la clave API o el PDF fuente verificado, el gate falla y no informa PASS;
 - el render de la película completa utiliza render_gate.json, donde Gemini está marcado como requerido;
 - la ausencia de SDK, clave o respuesta válida hace fallar el gate de entrega, en vez de etiquetar falsamente el archivo como revisado por IA.
 
