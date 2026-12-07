@@ -155,3 +155,40 @@ La dependencia es opcional: google-genai>=2.0,<3. El render matemático y las pr
 ## 7. Estado de validación
 
 La CI valida contratos, contexto, validación de salida y protección de borrado mediante pruebas deterministas. El análisis Gemini real requiere una clave API y un MP4 local; no se simula en CI ni se declara PASS sin una respuesta real del proveedor.
+
+## 8. Guion PDF original como contexto obligatorio
+
+El repositorio no versiona el PDF fuente por separado. El catálogo referencia el archivo:
+
+- Nombre: DFT-STUDIO_Guion_Definitivo.pdf
+- Páginas: 30
+- SHA-256 esperado: b46a30fe3512b161980c5b2dba415db4efbd8fdc5f553a2e1561cd4d77bf0120
+- Estructura documental declarada: 6 actos, 12 escenas, 36 planos; el propio texto contiene 45 encabezados explícitos PLANO. La implementación preserva los 45 y no elimina nueve planos para forzar concordancia con la portada.
+
+Los perfiles preview, render_gate y release requieren el PDF original y la clave Gemini. Configura las variables locales en Windows PowerShell:
+
+    $env:DFT_STUDIO_SOURCE_PDF = "C:\\ruta\\a\\DFT-STUDIO_Guion_Definitivo.pdf"
+    $env:GEMINI_API_KEY = "TU_CLAVE"
+
+La capa calcula SHA-256 antes de subir el PDF y rechaza cualquier versión que no coincida con el hash del catálogo. Gemini recibe dos archivos independientes:
+
+1. MP4 original (video/mp4), evidencia visual y temporal que debe revisar.
+2. Guion PDF original (application/pdf), especificación autoritativa de planos, geometría, fórmula, narración y dirección cinematográfica.
+
+El JSON derivado del catálogo y de las 45 fórmulas LaTeX también se incorpora al prompt. Las 57 fuentes científicas citadas por el guion no están empaquetadas individualmente en el repositorio; el prompt prohíbe afirmar que el modelo las ha leído.
+
+Para obtener el PDF, colócalo en una ruta local que puedas conservar. No se sube al repositorio GitHub. Diagnóstico:
+
+    python -m production.cinematic_qa.cli doctor --profile production/cinematic_qa/profiles/preview.json --strict
+
+La salida muestra si SDK, API key y PDF están disponibles, y si el SHA-256 del PDF coincide con el catálogo. Nunca imprime la clave.
+
+## 9. Modos de comprensión de vídeo y muestreo local
+
+El perfil intenta primero AGENTIC y hace fallback a STATIC si la llamada, la generación JSON o la validación de cobertura fallan. El resultado registra el modo realmente utilizado, los modos intentados y la causa del fallback.
+
+- AGENTIC: navegación dinámica de la línea temporal por el modelo; es el modo preferido para analizar eventos y movimientos.
+- STATIC: procesamiento fijo a 1 FPS; es el fallback y puede omitir movimientos rápidos.
+- OpenCV/Farneback: análisis local independiente a 4 Hz (intervalo de 0,25 s) en los perfiles del proyecto. Es complementario, no una inspección de todos los 60 fotogramas por segundo.
+
+La cobertura temporal exigida por el contrato es una declaración del modelo validada contra los límites de cada plano. No es una prueba criptográfica de que el modelo observó cada frame. El MP4 permanece como evidencia principal y las limitaciones de muestreo se registran en el informe.
