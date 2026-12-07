@@ -160,16 +160,28 @@ def _append_ai_video_findings(
         )
     decision = review.get("overall_assessment", {}).get("decision")
     confidence = float(review.get("overall_assessment", {}).get("confidence", 0.0))
-    if decision == "REJECT" and confidence >= 0.75:
-        has_blocker = any(item.get("severity") == "ERROR" for item in findings)
-        if not has_blocker:
+    if decision in {"REJECT", "REVISE"} and confidence >= 0.75:
+        has_ai_blocker = any(
+            item.get("severity") == "ERROR"
+            and str(item.get("code", "")).startswith("AI_VIDEO_")
+            for item in findings
+        )
+        if not has_ai_blocker:
             findings.append(
                 {
-                    "severity": "WARNING",
-                    "code": "AI_VIDEO_RECOMMENDATION_REJECT",
+                    "severity": "ERROR",
+                    "code": f"AI_VIDEO_RECOMMENDATION_{decision}",
                     "evidence": review["overall_assessment"],
                 }
             )
+    elif decision == "CONDITIONAL_APPROVAL" and confidence >= 0.75:
+        findings.append(
+            {
+                "severity": "WARNING",
+                "code": "AI_VIDEO_RECOMMENDATION_CONDITIONAL",
+                "evidence": review["overall_assessment"],
+            }
+        )
 
 
 def _write_markdown(report: dict[str, Any], destination: Path) -> None:
