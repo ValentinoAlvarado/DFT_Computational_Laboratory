@@ -11,6 +11,7 @@ import json
 import os
 import re
 import time
+
 from pathlib import Path
 from typing import Any
 
@@ -119,7 +120,7 @@ def _parse_json(text: str) -> dict[str, Any]:
     except json.JSONDecodeError:
         start, end = stripped.find("{"), stripped.rfind("}")
         if start < 0 or end <= start:
-            raise ValueError("Gemini response did not contain a JSON object.")
+            raise ValueError("Gemini response did not contain a JSON object.") from None
         data = json.loads(stripped[start:end + 1])
     if not isinstance(data, dict):
         raise ValueError("Gemini video review must be a JSON object.")
@@ -332,7 +333,6 @@ def run_gemini_video(
     remote_file = None
     remote_pdf_file = None
     client = None
-    response_text = ""
     remote_deleted = False
     remote_pdf_deleted = False
     remote_cleanup_warning = None
@@ -437,7 +437,6 @@ def run_gemini_video(
                     expected_shots,
                     duration_seconds=duration_seconds,
                 )
-                response_text = attempt_text
                 review = candidate_review
                 used_media_processing = mode
                 break
@@ -461,7 +460,10 @@ def run_gemini_video(
                     client.files.delete(name=uploaded.name)
                     if remote_file is not None and str(uploaded.name) == str(remote_file.name):
                         remote_deleted = True
-                    if remote_pdf_file is not None and str(uploaded.name) == str(remote_pdf_file.name):
+                    if (
+                        remote_pdf_file is not None
+                        and str(uploaded.name) == str(remote_pdf_file.name)
+                    ):
                         remote_pdf_deleted = True
                 except Exception as cleanup_exc:
                     remote_cleanup_warning = (
@@ -498,7 +500,10 @@ def run_gemini_video(
             "limitations": [
                 "Gemini inspects the uploaded original MP4, but its visual sampling is model-controlled.",
                 "Native optical-flow QA remains the frame-level motion diagnostic.",
-                "The model reviews visual correspondence; it does not certify mathematical proofs.",
+                (
+                "The model reviews visual correspondence; it does not certify "
+                "mathematical proofs."
+            ),
             ],
         }
     except Exception as exc:
