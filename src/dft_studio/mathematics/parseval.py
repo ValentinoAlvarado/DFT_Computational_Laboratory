@@ -1,8 +1,11 @@
 """Numerical Parseval energy accounting for a finite complex Fourier series."""
 from __future__ import annotations
+
 from dataclasses import dataclass
+
 import numpy as np
 from numpy.typing import NDArray
+
 from dft_studio.mathematics.bessel import BesselProjectionModel
 
 @dataclass(frozen=True, slots=True)
