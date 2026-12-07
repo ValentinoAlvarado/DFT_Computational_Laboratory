@@ -435,6 +435,13 @@ class FullFilmAct(MovingCameraScene):
         reference = DashedLine(axes.c2p(x_range[0], 0), axes.c2p(x_range[1], 0), color=GRID, stroke_width=0.7)
         return VGroup(axes, reference, curve, marker)
 
+    @staticmethod
+    def _complex_phasor_asymmetry(tracker: ValueTracker) -> float:
+        """Smoothly break conjugate amplitude symmetry in the second half."""
+        progress = float(np.clip((tracker.get_value() - 0.58) / 0.27, 0.0, 1.0))
+        smooth = progress * progress * (3.0 - 2.0 * progress)
+        return 0.42 * smooth
+
     def _complex_family(self, family: str, tracker: ValueTracker) -> VGroup:
         center = ORIGIN + UP * 0.05
         radius = 2.45
@@ -510,7 +517,76 @@ class FullFilmAct(MovingCameraScene):
                 tracers.add(always_redraw(make_tracer))
             center = Dot(ORIGIN, color=INK, radius=0.075)
             return VGroup(orbitals, tracers, center)
-        if family in {"complex_phasors", "epicycle_reconstruction", "nautilus_epicycles"}:
+        if family == "complex_phasors":
+            # Conjugate-pair construction:
+            # z(t) = r*e^(i theta) + r_minus*e^(-i theta).
+            # For r_minus == r, Im(z) cancels exactly and the yellow endpoint
+            # travels on Re(z). Later, r_minus is reduced smoothly so the
+            # locus opens into an ellipse instead of remaining a decorative
+            # pair of unrelated rotating arrows.
+            phasor_radius = 1.48
+            axis = Line(
+                center + LEFT * 4.45,
+                center + RIGHT * 4.45,
+                color=POS,
+                stroke_width=1.15,
+            )
+            locus = always_redraw(
+                lambda: _polyline(
+                    np.asarray([
+                        center + np.array([
+                            (phasor_radius + phasor_radius * (
+                                1.0 - self._complex_phasor_asymmetry(tracker)
+                            )) * math.cos(theta),
+                            phasor_radius * self._complex_phasor_asymmetry(tracker)
+                            * math.sin(theta),
+                            0.0,
+                        ])
+                        for theta in np.linspace(0.0, 2.0 * math.pi, 241)
+                    ]),
+                    color=COEF,
+                    width=1.05,
+                )
+            )
+
+            def vectors() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+                theta = 6.0 * math.pi * tracker.get_value()
+                asymmetry = self._complex_phasor_asymmetry(tracker)
+                positive = phasor_radius * np.array([
+                    math.cos(theta), math.sin(theta), 0.0
+                ])
+                negative_radius = phasor_radius * (1.0 - asymmetry)
+                negative = negative_radius * np.array([
+                    math.cos(-theta), math.sin(-theta), 0.0
+                ])
+                return positive, negative, positive + negative
+
+            def make_arrow(vector: np.ndarray, color: str, width: float) -> Arrow:
+                endpoint = center + vector
+                if float(np.linalg.norm(vector)) < 0.035:
+                    endpoint = center + RIGHT * 0.035
+                return Arrow(
+                    center,
+                    endpoint,
+                    buff=0,
+                    color=color,
+                    stroke_width=width,
+                    max_tip_length_to_length_ratio=0.075,
+                    max_stroke_width_to_length_ratio=7,
+                )
+
+            positive = always_redraw(lambda: make_arrow(vectors()[0], POS, 2.6))
+            negative = always_redraw(lambda: make_arrow(vectors()[1], NEG, 2.25))
+            resultant = always_redraw(lambda: make_arrow(vectors()[2], COEF, 2.4))
+            yellow_endpoint = always_redraw(
+                lambda: Dot(center + vectors()[2], color="#FFD84D", radius=0.095)
+            )
+            origin = Dot(center, color=INK, radius=0.055)
+            return VGroup(
+                axis, imag_axis, unit, locus, positive, negative,
+                resultant, yellow_endpoint, origin,
+            )
+        if family in {"epicycle_reconstruction", "nautilus_epicycles"}:
             first = always_redraw(
                 lambda: Arrow(
                     center,
