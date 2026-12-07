@@ -160,7 +160,9 @@ def cleanup_video_artifacts(
     try:
         manifest_path.relative_to(root)
     except ValueError as exc:
-        raise VideoRetentionError("The retention manifest must stay inside the managed output root.") from exc
+        raise VideoRetentionError(
+            "The retention manifest must stay inside the managed output root."
+        ) from exc
     manifest = _read_manifest(manifest_path)
     candidates: list[dict[str, Any]] = []
     blocked: list[dict[str, Any]] = []
