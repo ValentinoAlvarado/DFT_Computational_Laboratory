@@ -23,16 +23,18 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from production.cinematic_qa.video_retention import cleanup_video_artifacts
-
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from production.cinematic_qa.video_retention import cleanup_video_artifacts
 CATALOG = ROOT / "production" / "manim" / "film_v3_shot_catalog.json"
 SCENE = ROOT / "production" / "manim" / "scenes" / "full_film_v3.py"
 OUTPUT = ROOT / "outputs" / "DFT_STUDIO_V3_FULL_FILM"
 ACT_CLASSES = {1: "ActI", 2: "ActII", 3: "ActIII", 4: "ActIV", 5: "ActV", 6: "ActVI"}
 FPS = 60
 PREVIEW_SHOT_SECONDS = 14.0
-RENDER_SCHEMA_VERSION = "dft-studio-v3-continuous-motion-2026-12-06"
+RENDER_SCHEMA_VERSION = "dft-studio-v3-conjugate-phasors-ai-video-qa-2026-12-07"
 WIDTH = 1920
 HEIGHT = 1080
 SAMPLE_RATE = 48_000
@@ -181,8 +183,9 @@ def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[
     source_fingerprint = render_input_fingerprint(preview)
     media_suffix = "_preview" if preview else ""
     # Never destroy an unverified prior work directory. A unique directory
-    # keeps interrupted renders inspectable; only byte-identical MP4 duplicates
-    # are eligible for deletion after the canonical act copy passes validation.
+    # keeps interrupted renders inspectable; managed MP4 intermediates are
+    # eligible for cleanup only when this input fingerprint has a validated
+    # canonical act render and a matching SHA-256 sidecar.
     media_dir = (
         OUTPUT / "manim_media"
         / f"act_{act_number:02d}{media_suffix}_{source_fingerprint[:8]}_{uuid.uuid4().hex[:8]}"
