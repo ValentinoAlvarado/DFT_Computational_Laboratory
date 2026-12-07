@@ -525,6 +525,9 @@ class FullFilmAct(MovingCameraScene):
             # locus opens into an ellipse instead of remaining a decorative
             # pair of unrelated rotating arrows.
             phasor_radius = 1.48
+            phasor_circle = Circle(
+                radius=phasor_radius, color=MUTED, stroke_width=1.0
+            ).move_to(center)
             axis = Line(
                 center + LEFT * 4.45,
                 center + RIGHT * 4.45,
@@ -583,7 +586,7 @@ class FullFilmAct(MovingCameraScene):
             )
             origin = Dot(center, color=INK, radius=0.055)
             return VGroup(
-                axis, imag_axis, unit, locus, positive, negative,
+                axis, imag_axis, phasor_circle, locus, positive, negative,
                 resultant, yellow_endpoint, origin,
             )
         if family in {"epicycle_reconstruction", "nautilus_epicycles"}:
