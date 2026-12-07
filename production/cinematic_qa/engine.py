@@ -93,6 +93,7 @@ def _build_video_review_context(
             "file_name": video_path.name,
             "mime_type": "video/mp4",
             "duration_seconds": video_duration_seconds,
+            "sha256": sha256_file(video_path),
             "timing_mode": timing_mode,
             "act_filter": act,
         },
@@ -398,7 +399,15 @@ def evaluate_video(
             "shot_count": len(segments),
             "segments": segments,
         },
-        "native": {"decode": decode, "motion": motion},
+        "native": {
+            "method": "OpenCV Farneback dense optical flow",
+            "sampling_interval_seconds": float(
+                profile["native"]["sampling_interval_seconds"]
+            ),
+            "resize_width": int(profile["native"]["resize_width"]),
+            "decode": decode,
+            "motion": motion,
+        },
         "providers": providers,
         "cinetech_review": review_summary,
         "gate": {
