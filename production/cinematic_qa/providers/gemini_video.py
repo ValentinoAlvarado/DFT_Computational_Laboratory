@@ -225,8 +225,10 @@ def run_gemini_video(
     poll_seconds = float(provider.get("poll_interval_seconds", 5.0))
     max_tokens = int(provider.get("max_output_tokens", 12000))
     remote_file = None
+    client = None
     response_text = ""
     remote_deleted = False
+    remote_cleanup_warning = None
     started = time.monotonic()
     try:
         client = genai.Client(api_key=api_key)
@@ -255,7 +257,8 @@ def run_gemini_video(
             context=context,
             media_processing=media_processing,
         )
-        response = client.models.generate_content(
+        generation_deadline = time.monotonic() + timeout_seconds
+        chunks = client.models.generate_content_stream(
             model=model,
             contents=[video_part, prompt],
             config=types.GenerateContentConfig(
@@ -264,7 +267,12 @@ def run_gemini_video(
                 max_output_tokens=max_tokens,
             ),
         )
-        response_text = response.text or ""
+        for chunk in chunks:
+            if time.monotonic() > generation_deadline:
+                raise TimeoutError(
+                    f"Gemini full-video review exceeded {timeout_seconds} seconds."
+                )
+            response_text += chunk.text or ""
         if not response_text.strip():
             raise RuntimeError("Gemini returned an empty video-review response.")
         review = _parse_json(response_text)
@@ -278,6 +286,13 @@ def run_gemini_video(
             json.dumps(review, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
+        if remote_file is not None and bool(provider.get("delete_remote_upload", True)):
+            try:
+                client.files.delete(name=remote_file.name)
+                remote_deleted = True
+                remote_file = None
+            except Exception as cleanup_exc:
+                remote_cleanup_warning = f"{type(cleanup_exc).__name__}: {cleanup_exc}"
         return {
             "provider": "Gemini full-video review",
             "status": "PASS",
@@ -288,6 +303,7 @@ def run_gemini_video(
             "mime_type": "video/mp4",
             "video_name": video.name,
             "uploaded_file_deleted_after_review": remote_deleted,
+            "remote_cleanup_warning": remote_cleanup_warning,
             "review_path": str(review_path),
             "overall_assessment": review["overall_assessment"],
             "coverage": review["coverage"],
@@ -308,9 +324,17 @@ def run_gemini_video(
             error=f"{type(exc).__name__}: {exc}",
         )
     finally:
-        if remote_file is not None and bool(provider.get("delete_remote_upload", True)):
+        if (
+            client is not None
+            and remote_file is not None
+            and bool(provider.get("delete_remote_upload", True))
+        ):
             try:
                 client.files.delete(name=remote_file.name)
-                remote_deleted = True
+            except Exception:
+                pass
+        if client is not None:
+            try:
+                client.close()
             except Exception:
                 pass
