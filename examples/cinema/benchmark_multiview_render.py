@@ -9,7 +9,6 @@ import time
 from pathlib import Path
 
 import numpy as np
-
 from multiview_fourier_dashboard import build_dashboard
 
 from dft_studio.cinema.models import FrameContext
