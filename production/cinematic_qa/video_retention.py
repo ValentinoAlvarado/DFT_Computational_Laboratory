@@ -130,7 +130,7 @@ def _canonical_for_intermediate(root: Path, path: Path) -> Path | None:
         return None
     folder = relative.parts[0] if relative.parts else ""
     match = re.fullmatch(
-        r"act_(0[1-6])(_preview)?_([0-9a-f]{8})_([0-9a-f]{8})",
+        r"act_(0[1-6])(_preview)?(?:_([0-9a-f]{8})_([0-9a-f]{8}))?",
         folder,
     )
     if not match:
@@ -194,11 +194,12 @@ def cleanup_video_artifacts(
                 canonical_hash = sha256_file(canonical)
                 if render_data.get("video_sha256") != canonical_hash:
                     raise ValueError("canonical checksum does not match its render manifest")
-                recorded_fingerprint = str(render_data.get("source_fingerprint", ""))
-                if not recorded_fingerprint.startswith(source_fingerprint_prefix):
-                    raise ValueError(
-                        "canonical render source fingerprint does not match this work directory"
-                    )
+                if source_fingerprint_prefix is not None:
+                    recorded_fingerprint = str(render_data.get("source_fingerprint", ""))
+                    if not recorded_fingerprint.startswith(source_fingerprint_prefix):
+                        raise ValueError(
+                            "canonical render source fingerprint does not match this work directory"
+                        )
                 intermediate_hash = sha256_file(intermediate)
             except (OSError, ValueError, json.JSONDecodeError) as exc:
                 blocked.append({"path": str(intermediate), "reason": str(exc)})
@@ -209,7 +210,7 @@ def cleanup_video_artifacts(
                 "path": key[0],
                 "sha256": intermediate_hash,
                 "reason": (
-                    "MP4 intermediate inside the managed Manim act work directory; "
+                    "MP4 intermediate inside a recognized current or legacy Manim act work directory; "
                     "the canonical act MP4 and its SHA-256 sidecar are verified"
                 ),
                 "source": "verified_manim_intermediate",
@@ -282,7 +283,8 @@ def cleanup_video_artifacts(
         "deleted_count": len(deleted),
         "deleted_paths": deleted,
         "policy": (
-            "Only hash-verified Manim intermediates and individually approved manifest "
+            "Only Manim intermediates in recognized act work directories with verified canonical "
+            "renders, plus individually approved manifest "
             "entries are eligible. Canonical act renders, picture masters, score workprints, "
             "reference videos, and unknown MP4 files are preserved."
         ),
