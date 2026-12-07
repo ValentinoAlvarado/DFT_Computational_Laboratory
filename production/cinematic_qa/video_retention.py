@@ -129,12 +129,16 @@ def _canonical_for_intermediate(root: Path, path: Path) -> Path | None:
     except ValueError:
         return None
     folder = relative.parts[0] if relative.parts else ""
-    match = re.fullmatch(r"act_(0[1-6])(_preview)?(?:_[0-9a-f]{8}){0,2}", folder)
+    match = re.fullmatch(
+        r"act_(0[1-6])(_preview)?_([0-9a-f]{8})_([0-9a-f]{8})",
+        folder,
+    )
     if not match:
         return None
-    act_number, preview_suffix = match.groups()
+    act_number, preview_suffix, source_fingerprint_prefix, _run_id = match.groups()
     suffix = preview_suffix or ""
-    return root / "acts" / f"DFT_STUDIO_V3_ACT_{act_number}{suffix.upper()}_1080p60.mp4"
+    canonical = root / "acts" / f"DFT_STUDIO_V3_ACT_{act_number}{suffix.upper()}_1080p60.mp4"
+    return canonical, source_fingerprint_prefix
 
 
 def cleanup_video_artifacts(
@@ -164,8 +168,15 @@ def cleanup_video_artifacts(
             if intermediate.is_symlink():
                 blocked.append({"path": str(intermediate), "reason": "symlink"})
                 continue
-            canonical = _canonical_for_intermediate(root, intermediate)
-            if canonical is None or not canonical.is_file():
+            resolved = _canonical_for_intermediate(root, intermediate)
+            if resolved is None:
+                blocked.append({
+                    "path": str(intermediate),
+                    "reason": "not a fingerprinted managed Manim work directory; preserved",
+                })
+                continue
+            canonical, source_fingerprint_prefix = resolved
+            if not canonical.is_file():
                 blocked.append({
                     "path": str(intermediate),
                     "reason": "no canonical act render found; preserved",
@@ -183,6 +194,11 @@ def cleanup_video_artifacts(
                 canonical_hash = sha256_file(canonical)
                 if render_data.get("video_sha256") != canonical_hash:
                     raise ValueError("canonical checksum does not match its render manifest")
+                recorded_fingerprint = str(render_data.get("source_fingerprint", ""))
+                if not recorded_fingerprint.startswith(source_fingerprint_prefix):
+                    raise ValueError(
+                        "canonical render source fingerprint does not match this work directory"
+                    )
                 intermediate_hash = sha256_file(intermediate)
             except (OSError, ValueError, json.JSONDecodeError) as exc:
                 blocked.append({"path": str(intermediate), "reason": str(exc)})
