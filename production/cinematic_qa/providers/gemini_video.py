@@ -139,6 +139,22 @@ def validate_video_review(
         )
         for item in expected_shots
     }
+    reviews_by_id = {
+        str(item["shot_id"]): item
+        for item in reviews
+        if isinstance(item, dict)
+    }
+    for shot_id, (low, high) in allowed_ranges.items():
+        shot_review = reviews_by_id[shot_id]
+        timestamps = shot_review.get("timestamps_seconds")
+        if not isinstance(timestamps, list) or not timestamps:
+            raise ValueError(f"Shot {shot_id} must include at least one visual-review timestamp.")
+        if any(
+            not isinstance(timestamp, (int, float))
+            or not low <= float(timestamp) <= high
+            for timestamp in timestamps
+        ):
+            raise ValueError(f"Shot {shot_id} has a review timestamp outside its timeline.")
     for finding in findings:
         if not isinstance(finding, dict):
             raise ValueError("Each Gemini finding must be an object.")
@@ -168,9 +184,18 @@ def validate_video_review(
         raise ValueError("Gemini coverage must be an object.")
     if coverage.get("full_video_reviewed") is not True:
         raise ValueError("Gemini did not attest that the full MP4 was reviewed.")
+    first = coverage.get("first_timestamp_seconds")
     last = coverage.get("last_timestamp_seconds")
+    reviewed_duration = coverage.get("video_duration_reviewed_seconds")
+    if not isinstance(first, (int, float)) or float(first) > 1.0:
+        raise ValueError("Gemini coverage does not start at the beginning of the MP4.")
     if not isinstance(last, (int, float)) or float(last) < duration_seconds - 1.0:
         raise ValueError("Gemini coverage does not reach the end of the MP4.")
+    if (
+        not isinstance(reviewed_duration, (int, float))
+        or float(reviewed_duration) < duration_seconds - 1.0
+    ):
+        raise ValueError("Gemini reviewed duration is shorter than the supplied MP4.")
 
 
 def run_gemini_video(
@@ -214,13 +239,32 @@ def run_gemini_video(
     if not video.is_file():
         return _result(status="FAILED", required=required, error=f"MP4 not found: {video}")
     output_dir.mkdir(parents=True, exist_ok=True)
+    if video.suffix.lower() != ".mp4":
+        return _result(
+            status="FAILED", required=required,
+            error=f"Expected an MP4 input, received: {video.suffix or 'no extension'}",
+        )
+    if duration_seconds <= 0:
+        return _result(
+            status="FAILED", required=required,
+            error="A positive ffprobe duration is required before sending the MP4 to Gemini.",
+        )
     model = str(provider.get("model", "gemini-3.8-flash"))
     media_processing = str(provider.get("media_processing", "AGENTIC")).upper()
+    fallback_processing = str(provider.get("fallback_media_processing", "STATIC")).upper()
     if media_processing not in {"STATIC", "AGENTIC"}:
         return _result(
             status="FAILED", required=required,
             error="media_processing must be STATIC or AGENTIC.",
         )
+    if fallback_processing not in {"STATIC", "AGENTIC"}:
+        return _result(
+            status="FAILED", required=required,
+            error="fallback_media_processing must be STATIC or AGENTIC.",
+        )
+    processing_modes = [media_processing]
+    if fallback_processing != media_processing:
+        processing_modes.append(fallback_processing)
     wait_seconds = int(provider.get("upload_processing_timeout_seconds", 1800))
     poll_seconds = float(provider.get("poll_interval_seconds", 5.0))
     max_tokens = int(provider.get("max_output_tokens", 12000))
@@ -248,39 +292,58 @@ def run_gemini_video(
             time.sleep(max(1.0, poll_seconds))
             remote_file = client.files.get(name=remote_file.name)
 
-        video_part = types.Part.from_uri(
-            file_uri=remote_file.uri,
-            mime_type=remote_file.mime_type or "video/mp4",
-            media_processing=media_processing,
-        )
-        prompt = build_video_review_prompt(
-            context=context,
-            media_processing=media_processing,
-        )
+        attempt_errors: list[str] = []
+        review: dict[str, Any] | None = None
+        used_media_processing: str | None = None
         generation_deadline = time.monotonic() + timeout_seconds
-        chunks = client.models.generate_content_stream(
-            model=model,
-            contents=[video_part, prompt],
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                temperature=0.1,
-                max_output_tokens=max_tokens,
-            ),
-        )
-        for chunk in chunks:
-            if time.monotonic() > generation_deadline:
-                raise TimeoutError(
-                    f"Gemini full-video review exceeded {timeout_seconds} seconds."
+        for mode in processing_modes:
+            try:
+                video_part = types.Part.from_uri(
+                    file_uri=remote_file.uri,
+                    mime_type=remote_file.mime_type or "video/mp4",
+                    media_processing=mode,
                 )
-            response_text += chunk.text or ""
-        if not response_text.strip():
-            raise RuntimeError("Gemini returned an empty video-review response.")
-        review = _parse_json(response_text)
-        validate_video_review(
-            review,
-            expected_shots,
-            duration_seconds=duration_seconds,
-        )
+                prompt = build_video_review_prompt(
+                    context=context,
+                    media_processing=mode,
+                )
+                attempt_text = ""
+                chunks = client.models.generate_content_stream(
+                    model=model,
+                    contents=[video_part, prompt],
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        temperature=0.1,
+                        max_output_tokens=max_tokens,
+                    ),
+                )
+                for chunk in chunks:
+                    if time.monotonic() > generation_deadline:
+                        raise TimeoutError(
+                            f"Gemini full-video review exceeded {timeout_seconds} seconds."
+                        )
+                    attempt_text += chunk.text or ""
+                if not attempt_text.strip():
+                    raise RuntimeError("Gemini returned an empty video-review response.")
+                candidate_review = _parse_json(attempt_text)
+                validate_video_review(
+                    candidate_review,
+                    expected_shots,
+                    duration_seconds=duration_seconds,
+                )
+                response_text = attempt_text
+                review = candidate_review
+                used_media_processing = mode
+                break
+            except Exception as attempt_exc:
+                attempt_errors.append(f"{mode}: {type(attempt_exc).__name__}: {attempt_exc}")
+                if time.monotonic() >= generation_deadline:
+                    break
+        if review is None or used_media_processing is None:
+            raise RuntimeError(
+                "Gemini MP4 review failed in all configured processing modes. "
+                + " | ".join(attempt_errors)
+            )
         review_path = output_dir / "GEMINI_FULL_VIDEO_REVIEW.json"
         review_path.write_text(
             json.dumps(review, indent=2, ensure_ascii=False) + "\n",
@@ -299,7 +362,9 @@ def run_gemini_video(
             "required": required,
             "model": model,
             "input_mode": "original_mp4_via_gemini_files_api",
-            "media_processing": media_processing,
+            "media_processing": used_media_processing,
+            "attempted_media_processing": processing_modes,
+            "fallback_reason": attempt_errors[0] if attempt_errors else None,
             "mime_type": "video/mp4",
             "video_name": video.name,
             "uploaded_file_deleted_after_review": remote_deleted,
