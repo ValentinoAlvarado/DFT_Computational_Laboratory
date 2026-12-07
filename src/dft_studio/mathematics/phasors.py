@@ -8,15 +8,12 @@ import numpy as np
 from numpy.typing import NDArray
 
 
-FloatArray = NDArray[np.float64]
-
-
 def conjugate_phasor_vectors(
     theta: float,
     *,
     radius: float = 1.48,
     asymmetry: float = 0.0,
-) -> tuple[FloatArray, FloatArray, FloatArray]:
+) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
     """Return positive, negative and resultant vectors in the complex plane.
 
     z(theta) = r*exp(+i theta) + r*(1-a)*exp(-i theta).
@@ -40,11 +37,11 @@ def conjugate_phasor_vectors(
 
 
 def conjugate_phasor_locus(
-    theta: FloatArray,
+    theta: NDArray[np.float64],
     *,
     radius: float = 1.48,
     asymmetry: float = 0.0,
-) -> FloatArray:
+) -> NDArray[np.float64]:
     """Sample the complete resultant locus as an N×3 array."""
     angles = np.asarray(theta, dtype=np.float64)
     if angles.ndim != 1 or angles.size < 2 or not np.isfinite(angles).all():
