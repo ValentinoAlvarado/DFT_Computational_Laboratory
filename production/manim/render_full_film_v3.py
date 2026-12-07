@@ -15,9 +15,9 @@ import os
 import shutil
 import subprocess
 import sys
+import uuid
 import wave
 import zipfile
-import uuid
 from pathlib import Path
 
 import numpy as np
@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from production.cinematic_qa.video_retention import cleanup_video_artifacts
+from production.cinematic_qa.video_retention import cleanup_video_artifacts  # noqa: E402
 CATALOG = ROOT / "production" / "manim" / "film_v3_shot_catalog.json"
 SCENE = ROOT / "production" / "manim" / "scenes" / "full_film_v3.py"
 OUTPUT = ROOT / "outputs" / "DFT_STUDIO_V3_FULL_FILM"
@@ -405,7 +405,8 @@ def main() -> None:
     if args.act:
         path, metadata = render_act(args.act, force=args.force, preview=args.preview)
         qa_mode = "preview" if args.preview else "master"
-        qa_profile = ROOT / "production" / "cinematic_qa" / "profiles" / "preview.json"
+        qa_profile_name = "preview.json" if args.preview else "render_gate.json"
+        qa_profile = ROOT / "production" / "cinematic_qa" / "profiles" / qa_profile_name
         qa_dir = OUTPUT / "qa" / "act_reviews" / (
             f"act_{args.act:02d}_{qa_mode}"
         )
