@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -12,10 +13,15 @@ from typing import Any
 from production.cinematic_qa.cinetech import prepare_review_packet, validate_review
 from production.cinematic_qa.engine import DEFAULT_CATALOG, evaluate_video, load_json
 from production.cinematic_qa.segments import build_segments
+from production.cinematic_qa.video_retention import (
+    cleanup_video_artifacts,
+    register_obsolete_video,
+)
 
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PREVIEW_PROFILE = ROOT / "production" / "cinematic_qa" / "profiles" / "preview.json"
+DEFAULT_OUTPUT_ROOT = ROOT / "outputs" / "DFT_STUDIO_V3_FULL_FILM"
 
 
 def _add_video_arguments(parser: argparse.ArgumentParser) -> None:
@@ -91,7 +97,22 @@ def command_doctor(args: argparse.Namespace) -> int:
     checks["opencv"] = {"available": importlib.util.find_spec("cv2") is not None}
     checks["vbench"] = {"available": importlib.util.find_spec("vbench") is not None}
     checks["torch"] = {"available": importlib.util.find_spec("torch") is not None}
+    try:
+        gemini_sdk_available = importlib.util.find_spec("google.genai") is not None
+    except ModuleNotFoundError:
+        gemini_sdk_available = False
     profile = load_json(args.profile)
+    gemini_config = profile.get("providers", {}).get("gemini_video", {})
+    gemini_key_env = str(gemini_config.get("api_key_env", "GEMINI_API_KEY"))
+    checks["gemini_video"] = {
+        "enabled": bool(gemini_config.get("enabled", False)),
+        "required": bool(gemini_config.get("required", False)),
+        "sdk_available": gemini_sdk_available,
+        "api_key_env": gemini_key_env,
+        "api_key_configured": bool(os.environ.get(gemini_key_env)),
+        "model": gemini_config.get("model", "gemini-3.8-flash"),
+        "media_processing": gemini_config.get("media_processing", "AGENTIC"),
+    }
     for name in ("vbench", "dover"):
         provider = profile.get("providers", {}).get(name, {})
         checks[name] = {
@@ -102,7 +123,39 @@ def command_doctor(args: argparse.Namespace) -> int:
         }
     print(json.dumps(checks, indent=2, ensure_ascii=False))
     missing = [name for name in ("ffmpeg", "ffprobe") if not checks[name]["available"]]
-    return 2 if missing else 0
+    gemini_missing = (
+        checks["gemini_video"]["enabled"]
+        and checks["gemini_video"]["required"]
+        and not (
+            checks["gemini_video"]["sdk_available"]
+            and checks["gemini_video"]["api_key_configured"]
+        )
+    )
+    return 2 if missing or gemini_missing else 0
+
+
+def command_cleanup_videos(args: argparse.Namespace) -> int:
+    report = cleanup_video_artifacts(
+        args.root,
+        apply=args.apply,
+        manifest_path=args.manifest,
+    )
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    return 0
+
+
+def command_retire_video(args: argparse.Namespace) -> int:
+    entry = register_obsolete_video(
+        args.root,
+        args.video,
+        reason=args.reason,
+        approved_for_deletion=args.approve_deletion,
+        manifest_path=args.manifest,
+    )
+    print(json.dumps(entry, indent=2, ensure_ascii=False))
+    if not args.approve_deletion:
+        print("Retirement is registered but not approved; no file was deleted.")
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -145,6 +198,34 @@ def build_parser() -> argparse.ArgumentParser:
     validate.add_argument("--act", type=int, choices=range(1, 7))
     validate.add_argument("--profile", type=Path, default=DEFAULT_PREVIEW_PROFILE)
     validate.set_defaults(func=command_validate_review)
+
+    cleanup = subparsers.add_parser(
+        "cleanup-videos",
+        help="Dry-run or apply hash-guarded cleanup of obsolete/duplicate generated MP4 files.",
+    )
+    cleanup.add_argument("--root", type=Path, default=DEFAULT_OUTPUT_ROOT)
+    cleanup.add_argument("--manifest", type=Path)
+    cleanup.add_argument(
+        "--apply",
+        action="store_true",
+        help="Actually delete verified duplicates and individually approved obsolete MP4 files.",
+    )
+    cleanup.set_defaults(func=command_cleanup_videos)
+
+    retire = subparsers.add_parser(
+        "retire-video",
+        help="Register one exact generated MP4 as obsolete; deletion approval is explicit.",
+    )
+    retire.add_argument("--root", type=Path, default=DEFAULT_OUTPUT_ROOT)
+    retire.add_argument("--manifest", type=Path)
+    retire.add_argument("--video", required=True, type=Path, help="Path relative to --root.")
+    retire.add_argument("--reason", required=True)
+    retire.add_argument(
+        "--approve-deletion",
+        action="store_true",
+        help="Authorize deletion of this exact path and SHA-256, subject to revalidation.",
+    )
+    retire.set_defaults(func=command_retire_video)
 
     doctor = subparsers.add_parser("doctor", help="Inspect local and optional QA dependencies.")
     doctor.add_argument("--profile", type=Path, default=DEFAULT_PREVIEW_PROFILE)
