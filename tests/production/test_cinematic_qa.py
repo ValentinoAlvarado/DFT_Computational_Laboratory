@@ -191,6 +191,9 @@ def test_profiles_keep_model_dependencies_optional_and_release_review_mandatory(
     assert not preview["providers"]["dover"]["enabled"]
     assert preview["providers"]["gemini_video"]["media_processing"] == "AGENTIC"
     assert preview["providers"]["gemini_video"]["fallback_media_processing"] == "STATIC"
+    assert preview["providers"]["gemini_video"]["required"] is True
+    assert preview["providers"]["gemini_video"]["source_pdf_required"] is True
+    assert preview["native"]["sampling_interval_seconds"] == 0.25
     assert preview["cinetech"]["required_for_release"] is False
     assert release["cinetech"]["required_for_release"] is True
 
