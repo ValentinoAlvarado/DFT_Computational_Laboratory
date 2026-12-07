@@ -16,14 +16,17 @@ from production.cinematic_qa.video_retention import (
 def _make_canonical_pair(root: Path) -> tuple[Path, Path]:
     canonical = root / "acts" / "DFT_STUDIO_V3_ACT_01_PREVIEW_1080p60.mp4"
     intermediate = (
-        root / "manim_media" / "act_01_preview" / "videos" / "1080p60" / "ActI.mp4"
+        root / "manim_media" / "act_01_preview_12345678_aaaaaaaa" / "videos" / "1080p60" / "ActI.mp4"
     )
     canonical.parent.mkdir(parents=True)
     intermediate.parent.mkdir(parents=True)
     canonical.write_bytes(b"validated preview bitstream")
     intermediate.write_bytes(canonical.read_bytes())
     canonical.with_suffix(".render.json").write_text(
-        json.dumps({"video_sha256": sha256_file(canonical)}),
+        json.dumps({
+            "video_sha256": sha256_file(canonical),
+            "source_fingerprint": "12345678" + "0" * 56,
+        }),
         encoding="utf-8",
     )
     return canonical, intermediate
@@ -49,7 +52,7 @@ def test_cleanup_dry_run_then_deletes_only_verified_intermediate_copy(tmp_path: 
 
 
 def test_intermediate_with_no_verified_canonical_copy_is_preserved(tmp_path: Path) -> None:
-    folder = tmp_path / "manim_media" / "act_02"
+    folder = tmp_path / "manim_media" / "act_02_12345678_aaaaaaaa"
     folder.mkdir(parents=True)
     orphan = folder / "ActII.mp4"
     orphan.write_bytes(b"orphan work product")
