@@ -50,11 +50,13 @@
       "api_key_env": "GEMINI_API_KEY",
       "model": "gemini-3.8-flash",
       "media_processing": "AGENTIC",
+      "fallback_media_processing": "STATIC",
       "upload_processing_timeout_seconds": 1800,
       "poll_interval_seconds": 5,
       "max_output_tokens": 12000,
       "delete_remote_upload": true,
-      "fallback_media_processing": "STATIC"
+      "source_pdf_env": "DFT_STUDIO_SOURCE_PDF",
+      "source_pdf_required": true
     }
   },
   "cinetech": {
