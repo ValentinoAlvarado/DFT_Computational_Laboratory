@@ -498,7 +498,10 @@ def run_gemini_video(
             "review": review,
             "elapsed_seconds": round(time.monotonic() - started, 3),
             "limitations": [
-                "Gemini inspects the uploaded original MP4, but its visual sampling is model-controlled.",
+                (
+                    "Gemini inspects the uploaded original MP4, but its visual sampling "
+                    "is model-controlled."
+                ),
                 "Native optical-flow QA remains the frame-level motion diagnostic.",
                 (
                 "The model reviews visual correspondence; it does not certify "
