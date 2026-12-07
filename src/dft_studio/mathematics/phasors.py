@@ -1,4 +1,5 @@
 """Pure geometry helpers for conjugate Fourier phasors and their locus."""
+
 from __future__ import annotations
 
 import math
