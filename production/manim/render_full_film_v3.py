@@ -34,7 +34,7 @@ OUTPUT = ROOT / "outputs" / "DFT_STUDIO_V3_FULL_FILM"
 ACT_CLASSES = {1: "ActI", 2: "ActII", 3: "ActIII", 4: "ActIV", 5: "ActV", 6: "ActVI"}
 FPS = 60
 PREVIEW_SHOT_SECONDS = 14.0
-RENDER_SCHEMA_VERSION = "dft-studio-v3-conjugate-phasors-ai-video-qa-2026-12-07"
+RENDER_SCHEMA_VERSION = "dft-studio-v3-general-complex-phasors-fourier-rmse-act-gate-2026-12-08"
 WIDTH = 1920
 HEIGHT = 1080
 SAMPLE_RATE = 48_000
@@ -168,6 +168,7 @@ def render_input_fingerprint(preview: bool) -> str:
 
 
 def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[Path, dict]:
+    """Render to a candidate; never replace a canonical act before QA passes."""
     act_name = ACT_CLASSES[act_number]
     act_shots = [shot for shot in CATALOG_DATA["shots"] if shot["act_number"] == act_number]
     expected = (
@@ -182,10 +183,6 @@ def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[
     cache_manifest = destination.with_suffix(".render.json")
     source_fingerprint = render_input_fingerprint(preview)
     media_suffix = "_preview" if preview else ""
-    # Never destroy an unverified prior work directory. A unique directory
-    # keeps interrupted renders inspectable; managed MP4 intermediates are
-    # eligible for cleanup only when this input fingerprint has a validated
-    # canonical act render and a matching SHA-256 sidecar.
     media_dir = (
         OUTPUT / "manim_media"
         / f"act_{act_number:02d}{media_suffix}_{source_fingerprint[:8]}_{uuid.uuid4().hex[:8]}"
@@ -195,7 +192,7 @@ def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[
         if not cache_manifest.is_file():
             print(
                 f"[STALE CACHE] {destination.name}: source manifest missing; "
-                "rerendering with the current scene."
+                "rendering a QA candidate."
             )
         else:
             try:
@@ -207,12 +204,11 @@ def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[
                 metadata = validate_video(destination, expected)
                 print(
                     f"[RESUME] Act {act_number}{' preview' if preview else ''}: "
-                    f"source-matched render ({metadata['duration_seconds']:.2f} s)"
+                    f"source-matched canonical render ({metadata['duration_seconds']:.2f} s)"
                 )
-                cleanup_video_artifacts(OUTPUT, apply=True)
                 return destination, metadata
             except Exception as exc:
-                print(f"[INVALID CACHE] {destination.name}: {exc}; rerendering.")
+                print(f"[INVALID CACHE] {destination.name}: {exc}; rendering a QA candidate.")
 
     command = [
         sys.executable, "-m", "manim", "-qh", "--fps", str(FPS),
@@ -228,17 +224,25 @@ def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[
     run(command, log_path=log_path, env=render_env)
     candidates = list(media_dir.rglob(f"{act_name}.mp4"))
     if len(candidates) != 1:
-        raise RuntimeError(f"Expected exactly one Manim output for {act_name}; found {len(candidates)}")
-    shutil.copy2(candidates[0], destination)
-    metadata = validate_video(destination, expected)
-    cache_manifest.write_text(
+        raise RuntimeError(
+            f"Expected exactly one Manim output for {act_name}; found {len(candidates)}"
+        )
+
+    candidate_path = act_dir / (
+        f"{destination.stem}.candidate_{uuid.uuid4().hex[:8]}.mp4"
+    )
+    candidate_manifest = candidate_path.with_suffix(".render.json")
+    shutil.copy2(candidates[0], candidate_path)
+    metadata = validate_video(candidate_path, expected)
+    candidate_manifest.write_text(
         json.dumps(
             {
                 "schema": RENDER_SCHEMA_VERSION,
                 "act": act_number,
                 "preview": preview,
+                "candidate": True,
                 "source_fingerprint": source_fingerprint,
-                "video_sha256": sha256(destination),
+                "video_sha256": sha256(candidate_path),
                 "media": metadata,
             },
             indent=2,
@@ -246,8 +250,101 @@ def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[
         ) + "\n",
         encoding="utf-8",
     )
+    print(
+        f"[CANDIDATE] Act {act_number}: {candidate_path.name}; "
+        "the previous canonical MP4 remains untouched until QA passes."
+    )
+    return candidate_path, metadata
+
+
+def evaluate_act(
+    video_path: Path,
+    act_number: int,
+    *,
+    preview: bool = False,
+) -> tuple[Path, dict, Path, dict]:
+    """Run the act gate, then atomically promote its exact reviewed MP4."""
+    qa_mode = "preview" if preview else "master"
+    qa_profile_name = "preview.json" if preview else "render_gate.json"
+    qa_profile = ROOT / "production" / "cinematic_qa" / "profiles" / qa_profile_name
+    qa_dir = OUTPUT / "qa" / "act_reviews" / f"act_{act_number:02d}_{qa_mode}"
+    qa_dir.mkdir(parents=True, exist_ok=True)
+    qa_command = [
+        sys.executable, "-m", "production.cinematic_qa.cli", "evaluate",
+        "--video", str(video_path),
+        "--catalog", str(CATALOG),
+        "--timing-mode", qa_mode,
+        "--act", str(act_number),
+        "--profile", str(qa_profile),
+        "--output-dir", str(qa_dir),
+    ]
+    run(
+        qa_command,
+        log_path=OUTPUT / "logs" / f"act_{act_number:02d}_{qa_mode}_cinematic_qa.log",
+    )
+    qa_report_path = qa_dir / "CINEMATIC_QA_REPORT.json"
+    qa_report = json.loads(qa_report_path.read_text(encoding="utf-8"))
+    if qa_report.get("gate", {}).get("status") != "PASS":
+        raise RuntimeError(
+            f"Act {act_number} failed the cinematic QA gate; the candidate was not promoted. "
+            f"Inspect {qa_report_path}."
+        )
+
+    suffix = "_PREVIEW" if preview else ""
+    canonical_path = OUTPUT / "acts" / (
+        f"DFT_STUDIO_V3_ACT_{act_number:02d}{suffix}_1080p60.mp4"
+    )
+    promoted = video_path.resolve() != canonical_path.resolve()
+    if promoted:
+        candidate_manifest = video_path.with_suffix(".render.json")
+        if not candidate_manifest.is_file():
+            raise RuntimeError(
+                f"Candidate render manifest is missing; refusing to promote {video_path}."
+            )
+        render_data = json.loads(candidate_manifest.read_text(encoding="utf-8"))
+        candidate_hash = sha256(video_path)
+        if render_data.get("video_sha256") != candidate_hash:
+            raise RuntimeError(
+                "Candidate MP4 changed after classification; refusing canonical promotion."
+            )
+        if render_data.get("candidate") is not True:
+            raise RuntimeError("Render sidecar does not identify a QA candidate.")
+        os.replace(video_path, canonical_path)
+        render_data["candidate"] = False
+        render_data["canonical"] = True
+        render_data["cinematic_qa_gate"] = "PASS"
+        render_data["qa_report"] = str(qa_report_path.relative_to(ROOT))
+        render_data["video_sha256"] = sha256(canonical_path)
+        canonical_manifest = canonical_path.with_suffix(".render.json")
+        canonical_manifest.write_text(
+            json.dumps(render_data, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        candidate_manifest.unlink(missing_ok=True)
+
+    final_hash = sha256(canonical_path)
+    if qa_report.get("video", {}).get("sha256") != final_hash:
+        raise RuntimeError(
+            "Reviewed video checksum differs from the promoted canonical render."
+        )
+    qa_report.setdefault("video", {})["path"] = str(canonical_path)
+    qa_report["canonical_promotion"] = {
+        "promoted_after_gate": promoted,
+        "path": str(canonical_path),
+        "sha256": final_hash,
+        "gate": "PASS",
+    }
+    qa_report_path.write_text(
+        json.dumps(qa_report, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    metadata = validate_video(canonical_path)
     cleanup_video_artifacts(OUTPUT, apply=True)
-    return destination, metadata
+    print(
+        f"[ACT ACCEPTED] Act {act_number}: canonical MP4 {canonical_path.name}; "
+        f"QA report {qa_report_path}."
+    )
+    return canonical_path, metadata, qa_report_path, qa_report
 
 
 def srt_timestamp(seconds: float) -> str:
@@ -403,33 +500,12 @@ def main() -> None:
     CATALOG_DATA = load_catalog()
     OUTPUT.mkdir(parents=True, exist_ok=True)
     if args.act:
-        path, metadata = render_act(args.act, force=args.force, preview=args.preview)
-        qa_mode = "preview" if args.preview else "master"
-        qa_profile_name = "preview.json" if args.preview else "render_gate.json"
-        qa_profile = ROOT / "production" / "cinematic_qa" / "profiles" / qa_profile_name
-        qa_dir = OUTPUT / "qa" / "act_reviews" / (
-            f"act_{args.act:02d}_{qa_mode}"
+        candidate_path, _ = render_act(
+            args.act, force=args.force, preview=args.preview
         )
-        qa_dir.mkdir(parents=True, exist_ok=True)
-        qa_command = [
-            sys.executable, "-m", "production.cinematic_qa.cli", "evaluate",
-            "--video", str(path),
-            "--catalog", str(CATALOG),
-            "--timing-mode", qa_mode,
-            "--act", str(args.act),
-            "--profile", str(qa_profile),
-            "--output-dir", str(qa_dir),
-        ]
-        run(
-            qa_command,
-            log_path=OUTPUT / "logs" / f"act_{args.act:02d}_{qa_mode}_cinematic_qa.log",
+        path, metadata, qa_report_path, qa_report = evaluate_act(
+            candidate_path, args.act, preview=args.preview
         )
-        qa_report_path = qa_dir / "CINEMATIC_QA_REPORT.json"
-        qa_report = json.loads(qa_report_path.read_text(encoding="utf-8"))
-        if qa_report.get("gate", {}).get("status") != "PASS":
-            raise RuntimeError(
-                f"Act {args.act} failed the cinematic QA gate; inspect {qa_report_path}."
-            )
         gemini = qa_report.get("providers", {}).get("gemini_video", {})
         print(json.dumps({
             "act": args.act,
@@ -448,9 +524,28 @@ def main() -> None:
     rendered: list[dict] = []
     act_paths: list[Path] = []
     for act_number in range(1, 7):
-        path, metadata = render_act(act_number, force=args.force, preview=False)
+        candidate_path, _ = render_act(
+            act_number, force=args.force, preview=False
+        )
+        path, metadata, qa_report_path, qa_report = evaluate_act(
+            candidate_path, act_number, preview=False
+        )
+        # The next act is not rendered until the current act's required QA
+        # gate passes and its exact reviewed candidate becomes canonical.
         act_paths.append(path)
-        rendered.append({"act": act_number, "path": str(path.relative_to(ROOT)), "media": metadata, "sha256": sha256(path)})
+        rendered.append({
+            "act": act_number,
+            "path": str(path.relative_to(ROOT)),
+            "media": metadata,
+            "sha256": sha256(path),
+            "cinematic_qa": {
+                "status": qa_report["gate"]["status"],
+                "report": str(qa_report_path.relative_to(ROOT)),
+                "gemini_video_status": qa_report.get("providers", {}).get(
+                    "gemini_video", {}
+                ).get("status"),
+            },
+        })
 
     concat_file = OUTPUT / "act_concat_list.txt"
     concat_file.write_text(
