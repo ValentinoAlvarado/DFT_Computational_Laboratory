@@ -1,4 +1,4 @@
-"""Pure geometry helpers for conjugate Fourier phasors and their locus."""
+"""General complex-plane geometry for positive/negative Fourier phasors."""
 
 from __future__ import annotations
 
@@ -8,76 +8,105 @@ import numpy as np
 from numpy.typing import NDArray
 
 
-def conjugate_phasor_vectors(
+Vector3 = NDArray[np.float64]
+
+
+def _finite_complex(value: complex, name: str) -> complex:
+    result = complex(value)
+    if not (math.isfinite(result.real) and math.isfinite(result.imag)):
+        raise ValueError(f"{name} must be finite.")
+    return result
+
+
+def complex_phasor_vectors(
     theta: float,
     *,
-    radius: float = 1.48,
-    asymmetry: float = 0.0,
-) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
-    """Return positive, negative and resultant vectors in the complex plane.
+    positive_coefficient: complex,
+    negative_coefficient: complex,
+) -> tuple[Vector3, Vector3, Vector3]:
+    """Return both counter-rotating phasors and their exact vector sum.
 
-    z(theta) = r*exp(+i theta) + r*(1-a)*exp(-i theta).
-
-    At a=0 the two terms are conjugates and the imaginary parts cancel.
-    For a>0 their unequal magnitudes produce an elliptical locus.
+    z(theta) = a*exp(+i*theta) + b*exp(-i*theta).
+    The coefficients may have arbitrary complex magnitudes and phases.
     """
-    values = (theta, radius, asymmetry)
-    if not all(math.isfinite(float(value)) for value in values):
-        raise ValueError("Phasor parameters must be finite.")
-    if radius <= 0.0:
-        raise ValueError("Phasor radius must be positive.")
-    if not 0.0 <= asymmetry < 1.0:
-        raise ValueError("Asymmetry must lie in [0, 1).")
+    if not math.isfinite(float(theta)):
+        raise ValueError("theta must be finite.")
+    positive_coefficient = _finite_complex(
+        positive_coefficient, "positive_coefficient"
+    )
+    negative_coefficient = _finite_complex(
+        negative_coefficient, "negative_coefficient"
+    )
+    positive_value = positive_coefficient * np.exp(1j * float(theta))
+    negative_value = negative_coefficient * np.exp(-1j * float(theta))
 
-    positive = radius * np.array([math.cos(theta), math.sin(theta), 0.0])
-    negative_radius = radius * (1.0 - asymmetry)
-    negative = negative_radius * np.array([math.cos(theta), -math.sin(theta), 0.0])
-    resultant = positive + negative
+    def as_vector(value: complex) -> Vector3:
+        return np.array([value.real, value.imag, 0.0], dtype=np.float64)
+
+    positive = as_vector(positive_value)
+    negative = as_vector(negative_value)
+    resultant = as_vector(positive_value + negative_value)
     return positive, negative, resultant
 
 
-def conjugate_phasor_locus(
+def complex_phasor_locus(
     theta: NDArray[np.float64],
     *,
-    radius: float = 1.48,
-    asymmetry: float = 0.0,
-) -> NDArray[np.float64]:
-    """Sample the complete resultant locus as an N×3 array."""
+    positive_coefficient: complex,
+    negative_coefficient: complex,
+) -> Vector3:
+    """Sample the complete locus of a*exp(i*theta)+b*exp(-i*theta)."""
     angles = np.asarray(theta, dtype=np.float64)
     if angles.ndim != 1 or angles.size < 2 or not np.isfinite(angles).all():
-        raise ValueError("theta must be a finite one-dimensional array with at least two values.")
-    if not math.isfinite(float(radius)) or radius <= 0.0:
-        raise ValueError("Phasor radius must be finite and positive.")
-    if not math.isfinite(float(asymmetry)) or not 0.0 <= asymmetry < 1.0:
-        raise ValueError("Asymmetry must be finite and lie in [0, 1).")
+        raise ValueError(
+            "theta must be a finite one-dimensional array with at least two values."
+        )
+    positive_coefficient = _finite_complex(
+        positive_coefficient, "positive_coefficient"
+    )
+    negative_coefficient = _finite_complex(
+        negative_coefficient, "negative_coefficient"
+    )
+    values = (
+        positive_coefficient * np.exp(1j * angles)
+        + negative_coefficient * np.exp(-1j * angles)
+    )
+    return np.column_stack(
+        (values.real, values.imag, np.zeros_like(values.real))
+    ).astype(np.float64, copy=False)
 
-    x = radius * (2.0 - asymmetry) * np.cos(angles)
-    y = radius * asymmetry * np.sin(angles)
-    return np.column_stack((x, y, np.zeros_like(x)))
 
-
-def phasor_asymmetry(
+def interpolate_phasor_coefficients(
     progress: float,
     *,
+    positive_coefficient: complex,
+    negative_start: complex,
+    negative_end: complex,
     transition_start: float = 0.58,
     transition_end: float = 0.85,
-    maximum: float = 0.42,
-) -> float:
-    """Apply smoothstep to break conjugate amplitude symmetry after the proof."""
-    if not all(
-        math.isfinite(float(value))
-        for value in (progress, transition_start, transition_end, maximum)
-    ):
-        raise ValueError("Animation parameters must be finite.")
+) -> tuple[complex, complex]:
+    """Interpolate the negative-frequency coefficient with a C1 smoothstep.
+
+    The caller supplies the conjugate-symmetric start and the explicitly
+    selected non-conjugate end.  Ellipse orientation is therefore determined
+    by the complex coefficients, never by a decorative scene rotation.
+    """
+    values = (progress, transition_start, transition_end)
+    if not all(math.isfinite(float(value)) for value in values):
+        raise ValueError("Transition parameters must be finite.")
     if not 0.0 <= transition_start < transition_end <= 1.0:
         raise ValueError("Transition bounds must satisfy 0 <= start < end <= 1.")
-    if not 0.0 <= maximum < 1.0:
-        raise ValueError("Maximum asymmetry must lie in [0, 1).")
 
-    local = float(np.clip(
-        (progress - transition_start) / (transition_end - transition_start),
-        0.0,
-        1.0,
-    ))
+    positive = _finite_complex(positive_coefficient, "positive_coefficient")
+    start = _finite_complex(negative_start, "negative_start")
+    end = _finite_complex(negative_end, "negative_end")
+    local = float(
+        np.clip(
+            (float(progress) - transition_start)
+            / (transition_end - transition_start),
+            0.0,
+            1.0,
+        )
+    )
     smooth = local * local * (3.0 - 2.0 * local)
-    return maximum * smooth
+    return positive, start + (end - start) * smooth
