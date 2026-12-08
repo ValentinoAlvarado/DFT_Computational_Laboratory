@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import time
@@ -139,19 +140,32 @@ def validate_video_review(
     assessment = data.get("overall_assessment")
     if not isinstance(assessment, dict) or assessment.get("decision") not in VALID_DECISIONS:
         raise ValueError("Gemini review is missing a valid overall_assessment.decision.")
+    summary = assessment.get("summary")
+    if not isinstance(summary, str) or not summary.strip():
+        raise ValueError("Gemini overall assessment needs a non-empty summary.")
     confidence = assessment.get("confidence")
-    if not isinstance(confidence, (int, float)) or not 0 <= float(confidence) <= 1:
-        raise ValueError("Gemini overall confidence must be in [0,1].")
+    if (
+        not isinstance(confidence, (int, float))
+        or not math.isfinite(float(confidence))
+        or not 0 <= float(confidence) <= 1
+    ):
+        raise ValueError("Gemini overall confidence must be finite and in [0,1].")
+
     reviews = data.get("shot_reviews")
     if not isinstance(reviews, list):
         raise ValueError("Gemini review must contain shot_reviews.")
     expected_ids = {str(item["shot_id"]) for item in expected_shots}
-    actual_ids = [str(item.get("shot_id")) for item in reviews if isinstance(item, dict)]
+    actual_ids = [
+        str(item.get("shot_id"))
+        for item in reviews
+        if isinstance(item, dict)
+    ]
     if set(actual_ids) != expected_ids or len(actual_ids) != len(expected_ids):
         raise ValueError(
             "Gemini must review every expected shot exactly once; "
             f"expected={sorted(expected_ids)}, actual={sorted(actual_ids)}."
         )
+
     findings = data.get("findings")
     if not isinstance(findings, list):
         raise ValueError("Gemini review must contain a findings list.")
@@ -167,34 +181,70 @@ def validate_video_review(
         for item in reviews
         if isinstance(item, dict)
     }
+    valid_intent = {"MATCH", "PARTIAL", "MISMATCH", "NOT_ASSESSABLE"}
+    valid_math = {"CONSISTENT", "INCONSISTENT", "NOT_ASSESSABLE"}
     for shot_id, (low, high) in allowed_ranges.items():
         shot_review = reviews_by_id[shot_id]
+        for field in ("observed_visual", "observed_motion", "notes"):
+            value = shot_review.get(field)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"Shot {shot_id} needs non-empty {field} evidence.")
+        if shot_review.get("intent_match") not in valid_intent:
+            raise ValueError(f"Shot {shot_id} has an unsupported intent_match value.")
+        if shot_review.get("mathematical_visual_consistency") not in valid_math:
+            raise ValueError(
+                f"Shot {shot_id} has an unsupported mathematical_visual_consistency value."
+            )
         timestamps = shot_review.get("timestamps_seconds")
         if not isinstance(timestamps, list) or not timestamps:
-            raise ValueError(f"Shot {shot_id} must include at least one visual-review timestamp.")
-        if any(
-            not isinstance(timestamp, (int, float))
-            or not low <= float(timestamp) <= high
-            for timestamp in timestamps
-        ):
-            raise ValueError(f"Shot {shot_id} has a review timestamp outside its timeline.")
+            raise ValueError(
+                f"Shot {shot_id} must include at least one visual-review timestamp."
+            )
+        numeric_timestamps = []
+        for timestamp in timestamps:
+            if (
+                not isinstance(timestamp, (int, float))
+                or not math.isfinite(float(timestamp))
+                or not low <= float(timestamp) <= high
+            ):
+                raise ValueError(
+                    f"Shot {shot_id} has a review timestamp outside its timeline."
+                )
+            numeric_timestamps.append(float(timestamp))
+        if numeric_timestamps != sorted(numeric_timestamps):
+            raise ValueError(f"Shot {shot_id} review timestamps must be ordered.")
+
     for finding in findings:
         if not isinstance(finding, dict):
             raise ValueError("Each Gemini finding must be an object.")
         if finding.get("severity") not in VALID_SEVERITIES:
             raise ValueError("Gemini finding has an unsupported severity.")
+        for field in ("code", "category", "observed", "expected", "recommendation"):
+            value = finding.get(field)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"Every Gemini finding needs non-empty {field}.")
         shot_id = finding.get("shot_id")
         start = finding.get("timestamp_start_seconds")
         end = finding.get("timestamp_end_seconds")
-        confidence = finding.get("confidence")
-        if not isinstance(start, (int, float)) or not isinstance(end, (int, float)):
-            raise ValueError("Every Gemini finding needs numeric start/end timestamps.")
+        finding_confidence = finding.get("confidence")
+        if (
+            not isinstance(start, (int, float))
+            or not isinstance(end, (int, float))
+            or not math.isfinite(float(start))
+            or not math.isfinite(float(end))
+        ):
+            raise ValueError("Every Gemini finding needs finite numeric start/end timestamps.")
         if not 0 <= float(start) <= float(end) <= duration_seconds:
             raise ValueError("Gemini finding timestamp is outside the MP4 duration.")
-        if not isinstance(confidence, (int, float)) or not 0 <= float(confidence) <= 1:
-            raise ValueError("Gemini finding confidence must be in [0,1].")
+        if (
+            not isinstance(finding_confidence, (int, float))
+            or not math.isfinite(float(finding_confidence))
+            or not 0 <= float(finding_confidence) <= 1
+        ):
+            raise ValueError("Gemini finding confidence must be finite and in [0,1].")
         if shot_id is not None:
-            shot_id = str(shot_id)
+            if not isinstance(shot_id, str):
+                raise ValueError("Gemini finding shot_id must be a string or null.")
             if shot_id not in allowed_ranges:
                 raise ValueError(f"Gemini finding references unknown shot {shot_id}.")
             low, high = allowed_ranges[shot_id]
@@ -202,7 +252,8 @@ def validate_video_review(
                 raise ValueError(
                     f"Gemini finding time range falls outside shot {shot_id}."
                 )
-    coverage = data.get("coverage", {})
+
+    coverage = data.get("coverage")
     if not isinstance(coverage, dict):
         raise ValueError("Gemini coverage must be an object.")
     if coverage.get("full_video_reviewed") is not True:
@@ -210,14 +261,17 @@ def validate_video_review(
     first = coverage.get("first_timestamp_seconds")
     last = coverage.get("last_timestamp_seconds")
     reviewed_duration = coverage.get("video_duration_reviewed_seconds")
-    if not isinstance(first, (int, float)) or float(first) > 1.0:
-        raise ValueError("Gemini coverage does not start at the beginning of the MP4.")
-    if not isinstance(last, (int, float)) or float(last) < duration_seconds - 1.0:
-        raise ValueError("Gemini coverage does not reach the end of the MP4.")
-    if (
-        not isinstance(reviewed_duration, (int, float))
-        or float(reviewed_duration) < duration_seconds - 1.0
+    coverage_values = (first, last, reviewed_duration)
+    if not all(
+        isinstance(value, (int, float)) and math.isfinite(float(value))
+        for value in coverage_values
     ):
+        raise ValueError("Gemini coverage timestamps and duration must be finite numbers.")
+    if float(first) > 1.0:
+        raise ValueError("Gemini coverage does not start at the beginning of the MP4.")
+    if float(last) < duration_seconds - 1.0:
+        raise ValueError("Gemini coverage does not reach the end of the MP4.")
+    if float(reviewed_duration) < duration_seconds - 1.0:
         raise ValueError("Gemini reviewed duration is shorter than the supplied MP4.")
 
 
@@ -261,6 +315,17 @@ def run_gemini_video(
     video = video.expanduser().resolve()
     if not video.is_file():
         return _result(status="FAILED", required=required, error=f"MP4 not found: {video}")
+    if video.suffix.lower() != ".mp4":
+        return _result(
+            status="FAILED",
+            required=required,
+            error=f"Expected an MP4 input, received: {video.suffix or 'no extension'}",
+        )
+    video_digest = hashlib.sha256()
+    with video.open("rb") as video_stream:
+        for block in iter(lambda: video_stream.read(1024 * 1024), b""):
+            video_digest.update(block)
+    video_sha256 = video_digest.hexdigest()
     source_pdf_env = str(provider.get("source_pdf_env", "DFT_STUDIO_SOURCE_PDF"))
     source_pdf_value = os.environ.get(source_pdf_env)
     source_pdf_required = bool(provider.get("source_pdf_required", False))
@@ -303,11 +368,6 @@ def run_gemini_video(
             ),
         )
     output_dir.mkdir(parents=True, exist_ok=True)
-    if video.suffix.lower() != ".mp4":
-        return _result(
-            status="FAILED", required=required,
-            error=f"Expected an MP4 input, received: {video.suffix or 'no extension'}",
-        )
     if duration_seconds <= 0:
         return _result(
             status="FAILED", required=required,
@@ -372,8 +432,15 @@ def run_gemini_video(
             if remote_pdf_file is not None and str(remote_pdf_file.name) == str(current.name):
                 remote_pdf_file = current
 
+        remote_video_mime = str(remote_file.mime_type or "").lower()
+        if remote_video_mime != "video/mp4":
+            raise RuntimeError(
+                "Gemini Files API did not preserve the source video as video/mp4: "
+                f"{remote_video_mime or 'missing MIME type'}"
+            )
+
         if remote_pdf_file is not None:
-            remote_pdf_mime = str(remote_pdf_file.mime_type or "application/pdf").lower()
+            remote_pdf_mime = str(remote_pdf_file.mime_type or "").lower()
             if remote_pdf_mime != "application/pdf":
                 raise RuntimeError(
                     "Gemini Files API did not preserve the screenplay as application/pdf: "
@@ -389,7 +456,7 @@ def run_gemini_video(
                 video_part = types.Part(
                     file_data=types.FileData(
                         file_uri=remote_file.uri,
-                        mime_type=remote_file.mime_type or "video/mp4",
+                        mime_type=remote_video_mime,
                     ),
                     media_processing=mode,
                 )
@@ -483,8 +550,9 @@ def run_gemini_video(
             "media_processing": used_media_processing,
             "attempted_media_processing": processing_modes,
             "fallback_reason": attempt_errors[0] if attempt_errors else None,
-            "mime_type": "video/mp4",
+            "mime_type": remote_video_mime,
             "video_name": video.name,
+            "video_sha256": video_sha256,
             "uploaded_file_deleted_after_review": remote_deleted,
             "source_pdf_uploaded": remote_pdf_file is not None,
             "source_pdf_sha256": source_pdf_sha256,
