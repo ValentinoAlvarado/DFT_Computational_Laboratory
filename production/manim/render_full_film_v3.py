@@ -27,7 +27,10 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from production.cinematic_qa.video_retention import cleanup_video_artifacts  # noqa: E402
+from production.cinematic_qa.video_retention import (  # noqa: E402
+    cleanup_video_artifacts,
+    register_obsolete_video,
+)
 CATALOG = ROOT / "production" / "manim" / "film_v3_shot_catalog.json"
 SCENE = ROOT / "production" / "manim" / "scenes" / "full_film_v3.py"
 OUTPUT = ROOT / "outputs" / "DFT_STUDIO_V3_FULL_FILM"
@@ -278,10 +281,23 @@ def evaluate_act(
         "--profile", str(qa_profile),
         "--output-dir", str(qa_dir),
     ]
-    run(
-        qa_command,
-        log_path=OUTPUT / "logs" / f"act_{act_number:02d}_{qa_mode}_cinematic_qa.log",
-    )
+    try:
+        run(
+            qa_command,
+            log_path=OUTPUT / "logs" / f"act_{act_number:02d}_{qa_mode}_cinematic_qa.log",
+        )
+    except subprocess.CalledProcessError:
+        if video_path.is_file() and ".candidate_" in video_path.name:
+            register_obsolete_video(
+                OUTPUT,
+                video_path,
+                reason=(
+                    f"Act {act_number} candidate did not pass the {qa_mode} cinematic QA gate; "
+                    "preserved for inspection, deletion not approved."
+                ),
+                approved_for_deletion=False,
+            )
+        raise
     qa_report_path = qa_dir / "CINEMATIC_QA_REPORT.json"
     qa_report = json.loads(qa_report_path.read_text(encoding="utf-8"))
     if qa_report.get("gate", {}).get("status") != "PASS":
@@ -309,12 +325,41 @@ def evaluate_act(
             )
         if render_data.get("candidate") is not True:
             raise RuntimeError("Render sidecar does not identify a QA candidate.")
-        os.replace(video_path, canonical_path)
+        previous_archive = None
+        if canonical_path.is_file():
+            previous_hash = sha256(canonical_path)
+            if previous_hash != candidate_hash:
+                retired_dir = OUTPUT / "retired"
+                retired_dir.mkdir(parents=True, exist_ok=True)
+                previous_archive = retired_dir / (
+                    f"{canonical_path.stem}.superseded_{previous_hash[:12]}.mp4"
+                )
+                if not previous_archive.exists():
+                    shutil.copy2(canonical_path, previous_archive)
+                register_obsolete_video(
+                    OUTPUT,
+                    previous_archive,
+                    reason=(
+                        f"Superseded by QA-passed Act {act_number} render "
+                        f"with SHA-256 {candidate_hash}; retained pending explicit deletion approval."
+                    ),
+                    approved_for_deletion=False,
+                )
+            else:
+                video_path.unlink()
+                candidate_manifest.unlink(missing_ok=True)
+                promoted = False
+        if video_path.exists():
+            os.replace(video_path, canonical_path)
         render_data["candidate"] = False
         render_data["canonical"] = True
         render_data["cinematic_qa_gate"] = "PASS"
         render_data["qa_report"] = str(qa_report_path.relative_to(ROOT))
         render_data["video_sha256"] = sha256(canonical_path)
+        if previous_archive is not None:
+            render_data["superseded_previous_canonical"] = str(
+                previous_archive.relative_to(OUTPUT)
+            )
         canonical_manifest = canonical_path.with_suffix(".render.json")
         canonical_manifest.write_text(
             json.dumps(render_data, indent=2, ensure_ascii=False) + "\n",
