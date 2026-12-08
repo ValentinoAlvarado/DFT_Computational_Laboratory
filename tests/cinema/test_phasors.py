@@ -4,70 +4,125 @@ import numpy as np
 import pytest
 
 from dft_studio.mathematics.phasors import (
-    conjugate_phasor_locus,
-    conjugate_phasor_vectors,
-    phasor_asymmetry,
+    complex_phasor_locus,
+    complex_phasor_vectors,
+    interpolate_phasor_coefficients,
 )
 
 
-def test_equal_conjugate_phasors_cancel_imaginary_component() -> None:
-    angles = np.linspace(0.0, 2.0 * np.pi, 501)
-    resultants = np.asarray([
-        conjugate_phasor_vectors(float(angle), radius=1.48, asymmetry=0.0)[2]
-        for angle in angles
-    ])
-    assert np.max(np.abs(resultants[:, 1])) < 1e-12
-    assert np.allclose(
-        resultants[:, 0],
-        2.0 * 1.48 * np.cos(angles),
-        atol=1e-12,
-    )
+def _angle_difference_mod_pi(first: float, second: float) -> float:
+    return (first - second + np.pi / 2.0) % np.pi - np.pi / 2.0
 
 
-def test_unequal_conjugate_pair_has_elliptical_locus() -> None:
-    radius = 1.48
-    asymmetry = 0.42
+def test_conjugate_pair_with_arbitrary_phase_is_real_for_all_theta() -> None:
+    magnitude = 1.48
+    phase = 0.43
+    coefficient = magnitude * np.exp(1j * phase)
     angles = np.linspace(0.0, 2.0 * np.pi, 1001)
-    points = conjugate_phasor_locus(
+    points = complex_phasor_locus(
         angles,
-        radius=radius,
-        asymmetry=asymmetry,
+        positive_coefficient=coefficient,
+        negative_coefficient=np.conjugate(coefficient),
     )
-    expected_horizontal_axis = radius * (2.0 - asymmetry)
-    expected_vertical_axis = radius * asymmetry
-    assert np.max(np.abs(points[:, 0])) == pytest.approx(expected_horizontal_axis)
-    assert np.max(np.abs(points[:, 1])) == pytest.approx(expected_vertical_axis)
-    assert np.ptp(points[:, 1]) > 0.0
+    expected = 2.0 * magnitude * np.cos(angles + phase)
+    assert np.max(np.abs(points[:, 1])) < 1e-12
+    assert np.allclose(points[:, 0], expected, atol=1e-12)
 
 
-def test_yellow_marker_endpoint_is_vector_sum() -> None:
-    positive, negative, resultant = conjugate_phasor_vectors(
-        np.pi / 3.0,
-        radius=1.48,
-        asymmetry=0.0,
+def test_positive_and_negative_frequency_vectors_rotate_in_opposite_directions() -> None:
+    a = 1.4 * np.exp(0.31j)
+    b = 0.9 * np.exp(0.82j)
+    step = 0.04
+    positive_0, negative_0, _ = complex_phasor_vectors(
+        0.7, positive_coefficient=a, negative_coefficient=b
     )
-    assert np.allclose(resultant, positive + negative)
-    assert resultant[1] == pytest.approx(0.0, abs=1e-12)
+    positive_1, negative_1, _ = complex_phasor_vectors(
+        0.7 + step, positive_coefficient=a, negative_coefficient=b
+    )
+    positive_cross = np.cross(positive_0[:2], positive_1[:2])
+    negative_cross = np.cross(negative_0[:2], negative_1[:2])
+    assert positive_cross > 0.0
+    assert negative_cross < 0.0
 
 
-def test_asymmetry_transition_is_monotone_and_bounded() -> None:
-    values = np.asarray([
-        phasor_asymmetry(progress)
-        for progress in np.linspace(0.0, 1.0, 101)
-    ])
-    assert values[0] == 0.0
-    assert values[-1] == pytest.approx(0.42)
-    assert np.all(np.diff(values) >= -1e-12)
+def test_arbitrary_coefficients_define_the_ellipse_orientation_and_axes() -> None:
+    magnitude_a, magnitude_b = 1.6, 0.8
+    phase_a, phase_b = 0.4, 1.2
+    a = magnitude_a * np.exp(1j * phase_a)
+    b = magnitude_b * np.exp(1j * phase_b)
+    angles = np.linspace(0.0, 2.0 * np.pi, 6000, endpoint=False)
+    points = complex_phasor_locus(
+        angles, positive_coefficient=a, negative_coefficient=b
+    )[:, :2]
+    covariance = points.T @ points / len(points)
+    eigenvalues, eigenvectors = np.linalg.eigh(covariance)
+    major_vector = eigenvectors[:, int(np.argmax(eigenvalues))]
+    observed_orientation = float(np.arctan2(major_vector[1], major_vector[0]))
+    expected_orientation = 0.5 * (phase_a + phase_b)
+    assert abs(
+        _angle_difference_mod_pi(observed_orientation, expected_orientation)
+    ) < 1e-12
+    assert np.sqrt(eigenvalues[-1] * 2.0) == pytest.approx(
+        magnitude_a + magnitude_b, rel=2e-3
+    )
+    assert np.sqrt(eigenvalues[0] * 2.0) == pytest.approx(
+        abs(magnitude_a - magnitude_b), rel=2e-3
+    )
+
+
+def test_resultant_is_exact_sum_and_matches_locus_sample() -> None:
+    theta = 1.17
+    a = 1.2 * np.exp(0.27j)
+    b = 0.83 * np.exp(0.91j)
+    positive, negative, resultant = complex_phasor_vectors(
+        theta, positive_coefficient=a, negative_coefficient=b
+    )
+    locus_point = complex_phasor_locus(
+        np.asarray([theta, theta + 0.01]),
+        positive_coefficient=a,
+        negative_coefficient=b,
+    )[0]
+    assert np.allclose(resultant, positive + negative, atol=1e-12)
+    assert np.allclose(resultant, locus_point, atol=1e-12)
+
+
+def test_smooth_coefficient_transition_is_continuous_and_respects_endpoints() -> None:
+    a = 1.48 * np.exp(0.35j)
+    start = np.conjugate(a)
+    end = 1.02 * np.exp(1.10j)
+    progresses = np.linspace(0.0, 1.0, 501)
+    coefficients = [
+        interpolate_phasor_coefficients(
+            float(progress),
+            positive_coefficient=a,
+            negative_start=start,
+            negative_end=end,
+        )
+        for progress in progresses
+    ]
+    negative = np.asarray([item[1] for item in coefficients])
+    assert coefficients[0] == pytest.approx((a, start))
+    assert coefficients[-1] == pytest.approx((a, end))
+    assert np.max(np.abs(np.diff(negative))) < 0.01
+    assert np.allclose([item[0] for item in coefficients], a)
 
 
 @pytest.mark.parametrize(
-    ("radius", "asymmetry"),
-    [(0.0, 0.0), (-1.0, 0.0), (1.0, -0.1), (1.0, 1.0)],
+    ("a", "b"),
+    [
+        (complex(float("nan"), 0.0), 1.0 + 0.0j),
+        (1.0 + 0.0j, complex(0.0, float("inf"))),
+    ],
 )
-def test_invalid_phasor_geometry_is_rejected(radius: float, asymmetry: float) -> None:
-    with pytest.raises(ValueError):
-        conjugate_phasor_vectors(
-            0.0,
-            radius=radius,
-            asymmetry=asymmetry,
+def test_non_finite_complex_coefficients_are_rejected(a: complex, b: complex) -> None:
+    with pytest.raises(ValueError, match="finite"):
+        complex_phasor_vectors(0.0, positive_coefficient=a, negative_coefficient=b)
+
+
+def test_non_finite_angles_are_rejected() -> None:
+    with pytest.raises(ValueError, match="finite"):
+        complex_phasor_locus(
+            np.asarray([0.0, np.nan]),
+            positive_coefficient=1.0,
+            negative_coefficient=1.0,
         )
