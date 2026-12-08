@@ -30,6 +30,7 @@ from manim import (
     Axes,
     Circle,
     DashedLine,
+    DecimalNumber,
     Dot,
     Ellipse,
     FadeIn,
@@ -53,10 +54,15 @@ from manim import (
     linear,
 )
 
+from dft_studio.mathematics.fourier_contour import (
+    contour_rmse,
+    discrete_fourier_spectrum,
+    fourier_partial_sum,
+)
 from dft_studio.mathematics.phasors import (
-    conjugate_phasor_locus,
-    conjugate_phasor_vectors,
-    phasor_asymmetry,
+    complex_phasor_locus,
+    complex_phasor_vectors,
+    interpolate_phasor_coefficients,
 )
 from production.manim.tex_text import escape_tex_text as _escape_tex_text
 
@@ -447,53 +453,214 @@ class FullFilmAct(MovingCameraScene):
         real_axis = Line(center + LEFT * 4.4, center + RIGHT * 4.4, color=GRID, stroke_width=0.8)
         imag_axis = Line(center + DOWN * 3.2, center + UP * 3.2, color=GRID, stroke_width=0.8)
         if family == "epicycle_reconstruction":
-            coefficients = {
-                -8: -0.055 + 0.070j,
-                -4: 0.160 + 0.190j,
-                -2: 0.370 - 0.220j,
-                0: 0.250 + 0.100j,
-                1: 0.860 + 0.100j,
-                3: -0.220 + 0.310j,
-                6: 0.100 - 0.120j,
-                9: 0.045 + 0.035j,
-            }
-            parameters = np.linspace(0.0, 1.0, 900, endpoint=False)
-            target_values = np.asarray([
-                sum(value * np.exp(2j * np.pi * mode * t) for mode, value in coefficients.items())
-                for t in parameters
-            ])
-            model_scale = 2.75 / max(float(np.max(np.abs(target_values))), 1e-12)
-            target_points = np.column_stack((
-                target_values.real * model_scale,
-                target_values.imag * model_scale,
-                np.zeros(len(target_values)),
-            ))
-            target_trace = _polyline(target_points, color=INK, width=0.85)
+            # The Nautilus SVG is the independent contour reference.  Its
+            # 4096 arc-length samples are transformed to a normalized complex
+            # signal; coefficients are computed from these samples, never
+            # reused to manufacture the reference curve.
+            samples = _nautilus_samples(4096)
+            samples = samples - np.mean(samples)
+            samples = samples / max(float(np.max(np.abs(samples))), 1e-12)
+            modes, coefficients = discrete_fourier_spectrum(samples)
+            phases = np.arange(len(samples), dtype=np.float64) / len(samples)
+            selected = np.abs(modes) <= 32
+            selected_modes = modes[selected]
+            selected_coefficients = coefficients[selected]
+            magnitude_order = np.argsort(-np.abs(selected_coefficients), kind="stable")
+            selected_modes = selected_modes[magnitude_order]
+            selected_coefficients = selected_coefficients[magnitude_order]
+            basis = np.exp(
+                2j * np.pi * np.outer(phases, selected_modes.astype(np.float64))
+            )
+            display_stride = 4
+            display_basis = basis[::display_stride]
+            model_scale = 2.25
+            anchor = LEFT * 2.25 + UP * 0.58
+
+            def to_scene_points(values: np.ndarray) -> np.ndarray:
+                return np.column_stack((
+                    anchor[0] + values.real * model_scale,
+                    anchor[1] + values.imag * model_scale,
+                    np.zeros(len(values)),
+                ))
+
+            target_trace = _polyline(
+                to_scene_points(samples[::display_stride]),
+                color=MUTED,
+                width=1.0,
+            ).set_stroke(opacity=0.38)
+            cutoffs = (1, 3, 9, 32)
+            exact_rmse = [
+                contour_rmse(samples, fourier_partial_sum(samples, cutoff))
+                for cutoff in cutoffs
+            ]
+
+            def smoothstep(value: float) -> float:
+                bounded = float(np.clip(value, 0.0, 1.0))
+                return bounded * bounded * (3.0 - 2.0 * bounded)
+
+            def coefficient_weights(progress: float) -> np.ndarray:
+                weights = np.zeros(len(selected_modes), dtype=np.float64)
+                for index, mode in enumerate(selected_modes):
+                    order = abs(int(mode))
+                    if order <= 1:
+                        weights[index] = 1.0
+                    elif order <= 3:
+                        weights[index] = smoothstep((progress - 0.18) / 0.18)
+                    elif order <= 9:
+                        weights[index] = smoothstep((progress - 0.40) / 0.22)
+                    else:
+                        weights[index] = smoothstep((progress - 0.66) / 0.24)
+                return weights
+
+            def reconstruction(progress: float) -> tuple[np.ndarray, np.ndarray, float]:
+                weights = coefficient_weights(progress)
+                reconstructed = basis @ (selected_coefficients * weights)
+                error = contour_rmse(samples, reconstructed)
+                return weights, reconstructed, error
+
+            def stage_position(progress: float) -> float:
+                if progress < 0.18:
+                    return 0.0
+                if progress < 0.36:
+                    return (progress - 0.18) / 0.18
+                if progress < 0.40:
+                    return 1.0
+                if progress < 0.62:
+                    return 1.0 + (progress - 0.40) / 0.22
+                if progress < 0.66:
+                    return 2.0
+                if progress < 0.90:
+                    return 2.0 + (progress - 0.66) / 0.24
+                return 3.0
+
+            def build_reconstruction_curve() -> VMobject:
+                _, values, _ = reconstruction(tracker.get_value())
+                return _polyline(
+                    to_scene_points(values[::display_stride]),
+                    color=RECON,
+                    width=1.8,
+                )
+
+            reconstructed_curve = always_redraw(build_reconstruction_curve)
 
             def build_fourier_chain() -> VGroup:
-                phase = 3.0 * tracker.get_value()
+                progress = tracker.get_value()
+                weights, _, _ = reconstruction(progress)
+                phase = 3.0 * progress
                 point = 0.0 + 0.0j
                 objects = VGroup()
-                for mode, coefficient in sorted(coefficients.items(), key=lambda item: -abs(item[1])):
-                    vector = coefficient * np.exp(2j * np.pi * mode * phase)
-                    endpoint = point + vector
-                    start_xy = np.array([point.real * model_scale, point.imag * model_scale, 0.0])
-                    end_xy = np.array([endpoint.real * model_scale, endpoint.imag * model_scale, 0.0])
-                    radius = max(0.025, float(abs(vector) * model_scale))
-                    semantic_color = POS if mode >= 0 else NEG
-                    objects.add(
-                        Circle(radius=radius, color=MUTED, stroke_width=0.65).move_to(start_xy),
-                        Line(start_xy, end_xy, color=semantic_color, stroke_width=1.15),
+                for mode, coefficient, weight in zip(
+                    selected_modes, selected_coefficients, weights, strict=True
+                ):
+                    vector = (
+                        coefficient
+                        * np.exp(2j * np.pi * int(mode) * phase)
+                        * float(weight)
                     )
+                    endpoint = point + vector
+                    start_xy = anchor + np.array([
+                        point.real * model_scale,
+                        point.imag * model_scale,
+                        0.0,
+                    ])
+                    end_xy = anchor + np.array([
+                        endpoint.real * model_scale,
+                        endpoint.imag * model_scale,
+                        0.0,
+                    ])
+                    if abs(vector) * model_scale > 0.025:
+                        objects.add(
+                            Circle(
+                                radius=float(abs(vector) * model_scale),
+                                color=MUTED,
+                                stroke_width=0.55,
+                            ).move_to(start_xy)
+                        )
+                        semantic_color = POS if int(mode) >= 0 else NEG
+                        objects.add(
+                            Line(
+                                start_xy,
+                                end_xy,
+                                color=semantic_color,
+                                stroke_width=1.05,
+                            )
+                        )
                     point = endpoint
-                objects.add(Dot(
-                    [point.real * model_scale, point.imag * model_scale, 0.0],
-                    color=COEF, radius=0.07,
-                ))
+                tip = anchor + np.array([
+                    point.real * model_scale,
+                    point.imag * model_scale,
+                    0.0,
+                ])
+                objects.add(Dot(tip, color="#FFD84D", radius=0.075))
                 return objects
 
             chain = always_redraw(build_fourier_chain)
-            return VGroup(real_axis, imag_axis, target_trace, chain)
+            graph_max = max(exact_rmse) * 1.22
+            graph = Axes(
+                x_range=[0, 3, 1],
+                y_range=[0, graph_max, graph_max / 2.0],
+                x_length=4.05,
+                y_length=1.12,
+                axis_config={"color": MUTED, "stroke_width": 0.75},
+                tips=False,
+            ).move_to(RIGHT * 2.65 + DOWN * 1.12)
+            rmse_points = np.asarray([
+                graph.c2p(float(index), float(error))
+                for index, error in enumerate(exact_rmse)
+            ])
+            rmse_curve = _polyline(rmse_points, color=COEF, width=1.8)
+            rmse_nodes = VGroup(*[
+                Dot(point, color=COEF, radius=0.045)
+                for point in rmse_points
+            ])
+            k_labels = VGroup(*[
+                MathTex(fr"K={cutoff}", font_size=13, color=INK).next_to(
+                    graph.c2p(float(index), 0.0), DOWN, buff=0.06
+                )
+                for index, cutoff in enumerate(cutoffs)
+            ])
+            rmse_title = MathTex(
+                r"\operatorname{RMSE}(K)", font_size=18, color=INK
+            ).next_to(graph, UP, buff=0.08).align_to(graph, LEFT)
+
+            def build_rmse_marker() -> Dot:
+                progress = tracker.get_value()
+                _, _, error = reconstruction(progress)
+                position = stage_position(progress)
+                return Dot(
+                    graph.c2p(position, error),
+                    color="#FFD84D",
+                    radius=0.065,
+                )
+
+            rmse_marker = always_redraw(build_rmse_marker)
+
+            def build_rmse_readout() -> VGroup:
+                _, _, error = reconstruction(tracker.get_value())
+                label = MathTex(r"\operatorname{RMSE}=", font_size=15, color=INK)
+                value = DecimalNumber(
+                    error,
+                    num_decimal_places=4,
+                    font_size=16,
+                    color="#FFD84D",
+                )
+                return VGroup(label, value).arrange(RIGHT, buff=0.08).next_to(
+                    rmse_title, RIGHT, buff=0.22
+                )
+
+            rmse_readout = always_redraw(build_rmse_readout)
+            return VGroup(
+                target_trace,
+                reconstructed_curve,
+                chain,
+                graph,
+                rmse_curve,
+                rmse_nodes,
+                k_labels,
+                rmse_title,
+                rmse_marker,
+                rmse_readout,
+            )
         if family == "orbital_synthesis":
             orbital_radii = (0.62, 1.12, 1.66, 2.24, 2.86)
             orbitals = VGroup()
@@ -516,46 +683,67 @@ class FullFilmAct(MovingCameraScene):
             center = Dot(ORIGIN, color=INK, radius=0.075)
             return VGroup(orbitals, tracers, center)
         if family == "complex_phasors":
-            # Conjugate-pair construction:
-            # z(t) = r*e^(i theta) + r_minus*e^(-i theta).
-            # For r_minus == r, Im(z) cancels exactly and the yellow endpoint
-            # travels on Re(z). Later, r_minus is reduced smoothly so the
-            # locus opens into an ellipse instead of remaining a decorative
-            # pair of unrelated rotating arrows.
-            phasor_radius = 1.48
-            phasor_circle = Circle(
-                radius=phasor_radius, color=MUTED, stroke_width=1.0
-            ).move_to(center)
+            # Complex coefficients begin as a conjugate pair and evolve
+            # continuously into a non-conjugate pair.  Their phases determine
+            # the inclined ellipse; no arbitrary scene rotation is applied.
+            positive_coefficient = 1.48 * np.exp(0.35j)
+            negative_start = np.conjugate(positive_coefficient)
+            negative_end = 1.02 * np.exp(1.10j)
+
+            def coefficients() -> tuple[complex, complex]:
+                return interpolate_phasor_coefficients(
+                    tracker.get_value(),
+                    positive_coefficient=positive_coefficient,
+                    negative_start=negative_start,
+                    negative_end=negative_end,
+                )
+
+            def vectors() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+                positive, negative = coefficients()
+                return complex_phasor_vectors(
+                    6.0 * math.pi * tracker.get_value(),
+                    positive_coefficient=positive,
+                    negative_coefficient=negative,
+                )
+
+            theta_samples = np.linspace(0.0, 2.0 * math.pi, 361)
+            locus = always_redraw(
+                lambda: _polyline(
+                    center + complex_phasor_locus(
+                        theta_samples,
+                        positive_coefficient=coefficients()[0],
+                        negative_coefficient=coefficients()[1],
+                    ),
+                    color=COEF,
+                    width=1.35,
+                )
+            )
+            positive_orbit = always_redraw(
+                lambda: Circle(
+                    radius=abs(coefficients()[0]),
+                    color=POS,
+                    stroke_width=0.75,
+                ).move_to(center)
+            )
+            negative_orbit = always_redraw(
+                lambda: Circle(
+                    radius=abs(coefficients()[1]),
+                    color=NEG,
+                    stroke_width=0.75,
+                ).move_to(center)
+            )
             axis = Line(
                 center + LEFT * 4.45,
                 center + RIGHT * 4.45,
                 color=POS,
                 stroke_width=1.15,
             )
-            locus = always_redraw(
-                lambda: _polyline(
-                    center + conjugate_phasor_locus(
-                        np.linspace(0.0, 2.0 * math.pi, 241),
-                        radius=phasor_radius,
-                        asymmetry=phasor_asymmetry(tracker.get_value()),
-                    ),
-                    color=COEF,
-                    width=1.05,
-                )
-            )
 
-            def vectors() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-                return conjugate_phasor_vectors(
-                    6.0 * math.pi * tracker.get_value(),
-                    radius=phasor_radius,
-                    asymmetry=phasor_asymmetry(tracker.get_value()),
-                )
-
-            def make_arrow(vector: np.ndarray, color: str, width: float) -> Arrow:
+            def make_vector(vector: np.ndarray, color: str, width: float) -> VGroup:
                 endpoint = center + vector
                 if float(np.linalg.norm(vector)) < 0.035:
-                    endpoint = center + RIGHT * 0.035
-                return Arrow(
+                    return VGroup(Dot(center, color=color, radius=0.035))
+                return VGroup(Arrow(
                     center,
                     endpoint,
                     buff=0,
@@ -563,18 +751,26 @@ class FullFilmAct(MovingCameraScene):
                     stroke_width=width,
                     max_tip_length_to_length_ratio=0.075,
                     max_stroke_width_to_length_ratio=7,
-                )
+                ))
 
-            positive = always_redraw(lambda: make_arrow(vectors()[0], POS, 2.6))
-            negative = always_redraw(lambda: make_arrow(vectors()[1], NEG, 2.25))
-            resultant = always_redraw(lambda: make_arrow(vectors()[2], COEF, 2.4))
+            positive = always_redraw(lambda: make_vector(vectors()[0], POS, 2.6))
+            negative = always_redraw(lambda: make_vector(vectors()[1], NEG, 2.25))
+            resultant = always_redraw(lambda: make_vector(vectors()[2], COEF, 2.4))
             yellow_endpoint = always_redraw(
                 lambda: Dot(center + vectors()[2], color="#FFD84D", radius=0.095)
             )
             origin = Dot(center, color=INK, radius=0.055)
             return VGroup(
-                axis, imag_axis, phasor_circle, locus, positive, negative,
-                resultant, yellow_endpoint, origin,
+                axis,
+                imag_axis,
+                positive_orbit,
+                negative_orbit,
+                locus,
+                positive,
+                negative,
+                resultant,
+                yellow_endpoint,
+                origin,
             )
         if family in {"epicycle_reconstruction", "nautilus_epicycles"}:
             first = always_redraw(
