@@ -588,7 +588,7 @@ class M66DPSSMultitaper(MovingCameraScene):
             color=THERMAL,
         ).scale(0.50).next_to(transition, UP, buff=0.04)
         concentration_formula = MathTex(
-            r"B[n,n]=2W,\\quad W=\\frac{NW}{N}=0.0625",
+            r"B[n,n]=2W,\quad W=\frac{NW}{N}=0.0625",
             color=SIGNAL,
         ).scale(0.57).move_to([0.0, 2.02, 0])
 
@@ -616,14 +616,14 @@ class M66DPSSMultitaper(MovingCameraScene):
             )
             taper_labels.add(
                 MathTex(
-                    rf"v^{{({index})}}:\\lambda={eigenvalues[index]:.6f}",
+                    rf"v^{{({index})}}:\lambda={eigenvalues[index]:.6f}",
                     color=MODE_COLORS[index],
                 ).scale(0.42).move_to([3.3, -2.35 - index * 0.26, 0])
             )
 
         parameters = MathTex(
-            rf"N={n_samples},\\quad NW={time_bandwidth:g},\\quad "
-            rf"\\#\\{{\\lambda_k>0.9\\}}={int(np.sum(eigenvalues > 0.9))}",
+            rf"N={n_samples},\quad NW={time_bandwidth:g},\quad "
+            rf"\#\{{\lambda_k>0.9\}}={int(np.sum(eigenvalues > 0.9))}",
             color=AXIS,
         ).scale(0.52).move_to([-3.0, -2.48, 0])
         note = Text(
