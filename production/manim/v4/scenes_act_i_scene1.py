@@ -191,6 +191,7 @@ class V4_M1_4_FunctionalNorms(Scene):
         ).move_to(np.array([3.1, -0.45, 0]))
         left_title = Text("Área de |x(t)-S_N(t)|²", font_size=17, color=BLUE).move_to(np.array([-3.1, 1.55, 0]))
         right_title = Text("Zoom de la discontinuidad", font_size=17, color=ORANGE).move_to(np.array([3.1, 1.55, 0]))
+        left_metric = Text("", font_size=15, color=BLUE).move_to(np.array([-3.1, 1.18, 0]))
         left_formula = MathTex(r"\|x-S_N\|_{L^2(0,T_0)}^2\to0").scale(0.62).move_to(np.array([-3.1, -2.55, 0]))
         right_formula = MathTex(r"\|x-S_N\|_{L^\infty}\geq|\Delta|/2").scale(0.58).move_to(np.array([3.1, -2.55, 0]))
         gibbs_formula = MathTex(r"\text{Gibbs local: }0.08949|\Delta|,\quad\text{ancho }O(1/N)")
@@ -206,7 +207,7 @@ class V4_M1_4_FunctionalNorms(Scene):
         old_right = None
         for n, color in ((5, BLUE), (25, ORANGE), (125, GREEN), (500, PURPLE)):
             partial = square_wave_partial_sum(xs, n)
-            step = np.where(np.sin(xs) >= 0, 1.0, -1.0)
+            step = np.where(np.sin(xs) > 0, 1.0, np.where(np.sin(xs) < 0, -1.0, 0.0))
             error_sq = (step - partial) ** 2
             graph = _curve(left, xs, error_sq, color)
             pts = [left.c2p(float(xs[0]), 0)]
@@ -224,10 +225,10 @@ class V4_M1_4_FunctionalNorms(Scene):
             peak_dot = Dot(right.c2p(peak_x, peak_y), color=YELLOW, radius=0.05)
             peak_line = Line(right.c2p(peak_x, 1), right.c2p(peak_x, peak_y), color=YELLOW, stroke_width=4)
             right_group = VGroup(local_graph, plateau, mid_bound, bound_label, peak_dot, peak_line)
-            left_group = VGroup(area, graph)
+            left_group = VGroup(area, graph, error_metric)
             new_label = Text(f"N = {n}", font_size=21, color=color).move_to(n_label.get_center())
             if old_left is None:
-                self.play(FadeIn(area), Create(graph), FadeIn(right_group), Write(n_label), run_time=1.1)
+                self.play(FadeIn(area), Create(graph), FadeIn(right_group), FadeIn(error_metric), Write(n_label), run_time=1.1)
             else:
                 self.play(
                     ReplacementTransform(old_left, left_group),
