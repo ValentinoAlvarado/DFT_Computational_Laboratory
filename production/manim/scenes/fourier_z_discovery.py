@@ -938,7 +938,7 @@ class S06DFTButterflies(DiscoveryScene):
         )
 
         sample_rate_caption = MathTex(
-            r"f_s:64\\,\\mathrm{Hz}\\longrightarrow128\\,\\mathrm{Hz}",
+            r"f_s:64\,\mathrm{Hz}\longrightarrow128\,\mathrm{Hz}",
             r"\qquad",
             r"\Delta f=f_s/N",
             color=GREEN,
@@ -1000,7 +1000,7 @@ class S06DFTButterflies(DiscoveryScene):
         self.add(cursor)
         self.play(
             frequency_cursor.animate.set_value(1.0),
-            run_time=_rt(8.0),
+            run_time=_rt(5.0),
             rate_func=linear,
         )
         self.remove(cursor)
