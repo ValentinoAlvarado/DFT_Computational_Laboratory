@@ -795,8 +795,8 @@ class FullFilmAct(MovingCameraScene):
             field_grid = ComplexPlaneGrid(
                 *real_bounds,
                 *imag_bounds,
-                columns=640,
-                rows=358,
+                columns=600,
+                rows=336,
             )
             field = sample_complex_field(
                 lambda z: 1.0 / ((z - 1j) * (z - (1.0 + 1.0j))),
@@ -809,7 +809,7 @@ class FullFilmAct(MovingCameraScene):
                 contour_bands=0,
             )
             field_image = ImageMobject(
-                np.asarray(np.clip(rgba, 0.0, 1.0) * 255.0, dtype=np.uint8)
+                np.asarray(np.clip(np.flip(rgba, axis=0), 0.0, 1.0) * 255.0, dtype=np.uint8)
             )
             x_length = 7.5
             y_length = x_length * (
