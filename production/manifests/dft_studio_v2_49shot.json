@@ -1628,5 +1628,13 @@
       "Use the example to explain positive/negative Fourier modes, coefficient amplitude/phase, reconstruction bandwidth and residual error; do not let the example displace the film's mathematical narrative."
     ],
     "caution": "The supplied report contains a rich Nautilus case study, but the user clarifies that it is only an illustrative example of epicycles. Any expansion beyond that role requires a direct mathematical reason and source evidence."
+  },
+  "act_framing": {
+    "3": {
+      "original_heading_from_report": "ACTO III: CASO PROTAGONISTA — EL NAUTILUS REAL",
+      "working_title": "Aplicación geométrica: un contorno cerrado como ejemplo de epiciclos",
+      "narrative_role": "supporting mathematical case study; not protagonist",
+      "editorial_rule": "The ten IDs are preserved for source traceability, but their final shot count and runtime are not pre-approved. Retain only distinct mathematical steps needed to explain the contour, complex Fourier coefficients, harmonic pairs, epicycle synthesis and reconstruction error. Condense redundant beats rather than extending the film around the Nautilus."
+    }
   }
 }
