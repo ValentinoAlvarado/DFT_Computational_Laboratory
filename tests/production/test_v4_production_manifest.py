@@ -83,8 +83,6 @@ def test_v4_2_csv_and_json_manifests_are_row_aligned() -> None:
 def test_v4_2_marks_only_the_first_four_shots_as_source_implemented() -> None:
     report = _load_validator().validate_manifest()
     assert report["status"] == "PASS"
-    import json
-
     manifest_path = ROOT / "production/manifests/dft_studio_v4_52shot.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     implemented = [
