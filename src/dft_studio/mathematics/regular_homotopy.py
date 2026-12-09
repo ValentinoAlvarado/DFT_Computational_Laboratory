@@ -283,9 +283,7 @@ def gauss_map_degree(
     unit = vectors / lengths[:, None]
     a, b, c = unit[faces_tensor[:, 0]], unit[faces_tensor[:, 1]], unit[faces_tensor[:, 2]]
     determinant = torch.sum(a * torch.linalg.cross(b, c, dim=1), dim=1)
-    denominator = (
-        1.0 + torch.sum(a * b, dim=1) + torch.sum(b * c, dim=1) + torch.sum(c * a, dim=1)
-    )
+    denominator = 1.0 + torch.sum(a * b, dim=1) + torch.sum(b * c, dim=1) + torch.sum(c * a, dim=1)
     solid_angles = 2.0 * torch.atan2(determinant, denominator)
     degree = float((solid_angles.sum() / (4.0 * torch.pi)).item())
     nearest_integer = int(np.rint(degree))
