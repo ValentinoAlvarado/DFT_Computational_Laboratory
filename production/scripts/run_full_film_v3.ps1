@@ -1,5 +1,7 @@
 [CmdletBinding()]
 param(
+    [ValidateSet("cuda", "cpu")]
+    [string]$ComputeDevice = "cuda",
     [ValidateSet("opengl", "cairo")]
     [string]$Renderer = "opengl",
     [ValidateRange(0, 6)]
@@ -15,6 +17,7 @@ Set-StrictMode -Version Latest
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 Set-Location $RepoRoot
+$env:DFT_STUDIO_DEVICE = $ComputeDevice
 . (Join-Path $RepoRoot "scripts\cinema\Invoke-RenderPythonProbe.ps1")
 
 # Validate the branch before touching the environment or starting a render.
@@ -103,7 +106,7 @@ if ($LASTEXITCODE -ne 0) { throw "Manim CLI is unavailable in $Python." }
 & ffprobe -version
 if ($LASTEXITCODE -ne 0) { throw "FFprobe is unavailable." }
 
-Write-Host "[5/5] Rendering the requested screenplay..." -ForegroundColor Cyan
+Write-Host "[5/5] Rendering the requested screenplay with compute=$ComputeDevice and renderer=$Renderer..." -ForegroundColor Cyan
 $RenderScript = Join-Path $RepoRoot "production\manim\render_full_film_v3.py"
 $RenderArgs = @("--renderer", $Renderer)
 if ($Act -gt 0) { $RenderArgs += @("--act", [string]$Act) } else { $RenderArgs += "--all" }
