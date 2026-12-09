@@ -294,6 +294,64 @@ def _base_at_guide(u, phase: EversionPhaseState):
     return _base_stage(u, torch.zeros_like(u), phase)
 
 
+def _evaluate_patch_tensor(u, v, time: float, parameters: ThurstonEversionParameters):
+    """Evaluate one guide-strip patch without transferring intermediate arrays to host."""
+    torch = get_torch()
+    uu, vv = torch.broadcast_tensors(u, v)
+    phase = phase_state(time, parameters)
+    eps = parameters.derivative_step
+
+    base, form = _base_at_guide(uu, phase)
+    u_plus = torch.clamp(uu + eps, max=1.0)
+    u_minus = torch.clamp(uu - eps, min=0.0)
+    p_plus, f_plus = _base_at_guide(u_plus, phase)
+    p_minus, f_minus = _base_at_guide(u_minus, phase)
+    du = (p_plus - p_minus) / torch.clamp(
+        (u_plus - u_minus)[..., None],
+        min=1e-14,
+    )
+
+    p_v_plus, _ = _base_stage(uu, torch_full_like(vv, eps), phase)
+    p_v_minus, _ = _base_stage(uu, torch_full_like(vv, -eps), phase)
+    dv = (p_v_plus - p_v_minus) / (2.0 * eps)
+
+    tangent_norm = torch.linalg.vector_norm(du, dim=-1, keepdim=True)
+    tangent = du / torch.clamp(tangent_norm, min=1e-12)
+    scale = _fs_interp(uu)
+    size = form * scale
+    size_plus = f_plus * _fs_interp(u_plus)
+    size_minus = f_minus * _fs_interp(u_minus)
+    dsize = (size_plus - size_minus) / torch.clamp(u_plus - u_minus, min=1e-14)
+
+    h_raw = torch.linalg.cross(tangent, dv, dim=-1)
+    h_norm = torch.linalg.vector_norm(h_raw, dim=-1, keepdim=True)
+    h = h_raw / torch.clamp(h_norm, min=1e-12) * size[..., None]
+    w_raw = torch.linalg.cross(h, tangent, dim=-1)
+    w_norm = torch.linalg.vector_norm(w_raw, dim=-1, keepdim=True)
+    w = w_raw / torch.clamp(w_norm, min=1e-12) * (1.1 * size)[..., None]
+    bend = tangent * dsize[..., None]
+
+    phase_v = 2.0 * torch.pi * vv
+    height = 1.0 - torch.cos(2.0 * phase_v)
+    height = torch.where((vv > 0.25) & (vv < 0.75), 4.0 - height, height) * 0.6
+    h_wavy = h + bend * (height.square() / 64.0)[..., None]
+    straight_profile = 2.0 * (1.0 - torch.cos(phase_v))
+    corrugation_profile = 2.0 * form - form.square()
+    profile = (
+        straight_profile * (1.0 - corrugation_profile)
+        + height * corrugation_profile
+    )
+    displaced = (
+        base
+        + w * torch.sin(2.0 * phase_v)[..., None]
+        + h_wavy * profile[..., None]
+    )
+    return _rotate_z_source(
+        displaced,
+        vv / float(parameters.num_strips),
+    ) * float(parameters.radius)
+
+
 def evaluate_patch(
     u: FloatArray,
     v: FloatArray,
@@ -301,7 +359,7 @@ def evaluate_patch(
     *,
     parameters: ThurstonEversionParameters = ThurstonEversionParameters(),
 ) -> FloatArray:
-    """Evaluate a source patch, from one pole to the equator and one strip wide."""
+    """Evaluate a source patch, returning sampled vertices as a NumPy array."""
     uu, vv = np.broadcast_arrays(
         np.asarray(u, dtype=np.float64),
         np.asarray(v, dtype=np.float64),
@@ -312,50 +370,13 @@ def evaluate_patch(
         raise ValueError("patch u must lie in [0, 1].")
     if np.any((vv < 0.0) | (vv > 1.0)):
         raise ValueError("patch v must lie in [0, 1].")
-
-    phase = phase_state(time, parameters)
-    eps = parameters.derivative_step
-    base, form = _base_at_guide(uu, phase)
-    u_plus = np.minimum(1.0, uu + eps)
-    u_minus = np.maximum(0.0, uu - eps)
-    p_plus, f_plus = _base_at_guide(u_plus, phase)
-    p_minus, f_minus = _base_at_guide(u_minus, phase)
-    du = (p_plus - p_minus) / np.maximum((u_plus - u_minus)[..., None], 1e-14)
-
-    p_v_plus, _ = _base_stage(uu, np.full_like(vv, eps), phase)
-    p_v_minus, _ = _base_stage(uu, np.full_like(vv, -eps), phase)
-    dv = (p_v_plus - p_v_minus) / (2.0 * eps)
-
-    tangent = du / np.maximum(np.linalg.norm(du, axis=-1, keepdims=True), 1e-12)
-    scale = _fs_interp(uu)
-    size = form * scale
-    size_plus = f_plus * _fs_interp(u_plus)
-    size_minus = f_minus * _fs_interp(u_minus)
-    dsize = (size_plus - size_minus) / np.maximum(u_plus - u_minus, 1e-14)
-
-    h_raw = np.cross(tangent, dv)
-    h = h_raw / np.maximum(np.linalg.norm(h_raw, axis=-1, keepdims=True), 1e-12) * size[..., None]
-    w_raw = np.cross(h, tangent)
-    w = (
-        w_raw
-        / np.maximum(np.linalg.norm(w_raw, axis=-1, keepdims=True), 1e-12)
-        * (1.1 * size)[..., None]
+    points = _evaluate_patch_tensor(
+        _tensor(uu),
+        _tensor(vv),
+        time,
+        parameters,
     )
-    bend = tangent * dsize[..., None]
-
-    phase_v = 2.0 * np.pi * vv
-    height = 1.0 - np.cos(2.0 * phase_v)
-    height = np.where((vv > 0.25) & (vv < 0.75), 4.0 - height, height) * 0.6
-    h_wavy = h + bend * (height * height / 64.0)[..., None]
-    straight_profile = 2.0 * (1.0 - np.cos(phase_v))
-    corrugation_profile = 2.0 * form - form * form
-    profile = straight_profile * (1.0 - corrugation_profile) + height * corrugation_profile
-    displaced = (
-        base
-        + w * np.sin(2.0 * phase_v)[..., None]
-        + h_wavy * profile[..., None]
-    )
-    return _rotate_z_source(displaced, vv / float(parameters.num_strips)) * float(parameters.radius)
+    return np.asarray(to_numpy(points), dtype=np.float64)
 
 
 def _rotate_z_external(points: FloatArray, cycles: FloatArray) -> FloatArray:
