@@ -1,4 +1,4 @@
-"""Regression tests for the V4.2 Act I reference models and partial shot registry."""
+"""Regression tests for V4.3 models and V4.4 working correction scenes."""
 
 from __future__ import annotations
 
@@ -10,11 +10,13 @@ import pytest
 from production.manim.v4 import render_shot
 from production.manim.v4.models import (
     alias_frequency,
+    block_response_frequency,
     causal_exponential_inner_product,
     causal_exponential_norms,
     complex_harmonic_ellipse_parameters,
     complex_harmonic_pair,
     conjugate_harmonic_pair,
+    cross_spectral_stokes_terms,
     dft_matrix,
     dft_operation_counts,
     dft_transform,
@@ -29,6 +31,7 @@ from production.manim.v4.models import (
     heat_modal_amplitudes,
     heat_solution,
     ideal_uniform_quantization_noise_power,
+    kolmogorov_power_law,
     moving_average_cascade_db,
     moving_average_cascade_magnitude,
     overlap_add_convolution,
@@ -39,6 +42,7 @@ from production.manim.v4.models import (
     rayleigh_resolution,
     resistor_period_energy_and_mean_power,
     sampled_cosine,
+    sampling_frequency_from_period,
     sampling_period,
     sinc_reconstruction,
     sinc_squared_integral,
@@ -49,6 +53,7 @@ from production.manim.v4.models import (
     square_wave_partial_sum,
     state_space_minimality_ranks,
     stft_complex,
+    symmetric_sideband_frequencies,
     uniform_midrise_quantize,
     window_spectrum_db,
 )
@@ -427,3 +432,30 @@ def test_m8_4_maf_cascade_has_exact_notches_at_inverse_window_durations() -> Non
     assert magnitude[2] < 1e-12
     assert levels_db[1] == pytest.approx(-240.0)
     assert levels_db[2] == pytest.approx(-240.0)
+
+
+
+def test_m9_2_lockin_block_response_is_not_its_analog_cutoff() -> None:
+    assert block_response_frequency(500_000.0, 100) == pytest.approx(5_000.0)
+
+
+def test_m9_3_stokes_cross_spectral_terms_include_factor_two() -> None:
+    s2, s3 = cross_spectral_stokes_terms(0.25 + 0.12j)
+    assert s2 == pytest.approx(0.5)
+    assert s3 == pytest.approx(0.24)
+
+
+def test_m9_3_fault_sidebands_match_carrier_plus_minus_modulation() -> None:
+    assert symmetric_sideband_frequencies(50.0, 3.45) == pytest.approx(
+        (46.55, 53.45)
+    )
+
+
+def test_m9_5_sample_period_100_microseconds_means_ten_kilohertz() -> None:
+    assert sampling_frequency_from_period(100e-6) == pytest.approx(10_000.0)
+
+
+def test_m9_6_wind_spectrum_obeys_kolmogorov_minus_five_thirds_slope() -> None:
+    power = kolmogorov_power_law(np.array([1.0, 2.0]))
+    assert power[0] == pytest.approx(1.0)
+    assert power[1] / power[0] == pytest.approx(2.0 ** (-5.0 / 3.0))
