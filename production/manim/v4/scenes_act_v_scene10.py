@@ -7,7 +7,6 @@ from manim import (
     BLUE,
     GREEN,
     ORANGE,
-    PURPLE,
     TEAL,
     WHITE,
     YELLOW,
@@ -20,10 +19,8 @@ from manim import (
     FadeIn,
     Line,
     MathTex,
-    Polygon,
     Rectangle,
     Scene,
-    Square,
     Text,
     VGroup,
     VMobject,
@@ -169,7 +166,11 @@ class V4_M10_3_RoadSpatialToTemporalPSD(Scene):
     """Demonstrate f=vn and the dimensionally correct v^3 acceleration PSD."""
 
     def construct(self) -> None:
-        title = Text("M10.3 | DINÁMICA VEHICULAR: q(x) → PSD DE ACELERACIÓN", font_size=23, weight="BOLD")
+        title = Text(
+            "M10.3 | DINÁMICA VEHICULAR: q(x) → PSD DE ACELERACIÓN",
+            font_size=23,
+            weight="BOLD",
+        )
         title.to_edge(np.array([0, 1, 0]))
         road_axes = Axes(
             x_range=[0, 8, 2],
@@ -211,12 +212,25 @@ class V4_M10_3_RoadSpatialToTemporalPSD(Scene):
             font_size=12,
             color=YELLOW,
         ).move_to(np.array([2.3, -2.05, 0]))
+        psd_at_v1 = road_acceleration_psd([1.0], 1.0, [1.0])[0]
+        psd_at_v2 = road_acceleration_psd([1.0], 2.0, [1.0])[0]
+        speed_law = Text(
+            f"Al duplicar v, PSD × {psd_at_v2 / psd_at_v1:.0f} (n y Gq fijos)",
+            font_size=13,
+            color=GREEN,
+        ).move_to(np.array([2.3, -2.58, 0]))
         warning = MathTex(r"v^3\;\text{(no }v\text{)}").scale(0.6)
         warning.move_to(np.array([0, -3.0, 0]))
 
-        self.play(Write(title), Create(road_axes), Create(road), Create(speed_arrow), FadeIn(speed_label))
+        self.play(
+            Write(title), Create(road_axes), Create(road),
+            Create(speed_arrow), FadeIn(speed_label),
+        )
         self.play(Write(mapping), Write(psd))
-        self.play(*[Write(item) for item in resonances], FadeIn(source_note), Write(warning))
+        self.play(
+            *[Write(item) for item in resonances],
+            FadeIn(source_note), FadeIn(speed_law), Write(warning),
+        )
         self.wait(0.7)
 
 
@@ -320,8 +334,11 @@ class V4_M10_5_BistaticMIMOSARAndTHzDeconvolution(Scene):
             color=YELLOW,
         ).move_to(np.array([2.3, -2.75, 0]))
 
-        self.play(Write(title), FadeIn(tx), FadeIn(rx), FadeIn(target), Create(geometry), FadeIn(geometry_labels))
-        self.play(Write(k_formula), FadeIn(method), Write(band), FadeIn(cite))
+        self.play(
+            Write(title), FadeIn(tx), FadeIn(rx), FadeIn(target),
+            Create(geometry), FadeIn(geometry_labels),
+        )
+        self.play(Write(k_formula), FadeIn(method), FadeIn(k_z_note), Write(band), FadeIn(cite))
         self.wait(0.7)
 
 
@@ -377,7 +394,10 @@ class V4_M10_6_CDI_OAM_EDOFAndNanolithography(Scene):
             color=ORANGE,
         ).move_to(np.array([1.6, -2.7, 0]))
 
-        self.play(Write(title), Create(cdi_axes), Create(sv_curve), FadeIn(beamstop), FadeIn(cdi_label))
+        self.play(
+            Write(title), Create(cdi_axes), Create(sv_curve),
+            FadeIn(beamstop), FadeIn(cdi_label),
+        )
         self.play(FadeIn(lens), Create(beam_in), Create(beam_out), FadeIn(oam), Write(dof))
         self.play(*[Write(item) for item in litho], FadeIn(citation), FadeIn(rasm_note))
         self.wait(0.7)
