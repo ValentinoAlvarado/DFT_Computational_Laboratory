@@ -1,41 +1,71 @@
-# DFT-STUDIO — Recovery branch status
+# DFT-STUDIO — Recovery and synchronization decisions
 
 **Branch:** `production/dft-studio-v3-recovery`  
-**Base:** `production/dft-z-discovery-v1`  
-**Date:** 2026-12-09
+**Date:** 2026-12-09  
+**Repository:** `ValentinoAlvarado/DFT_Computational_Laboratory`
 
-## Production authority and conflict resolution
+## Narrative authority and plan-count reconciliation
 
-The active narrative authority recorded in the continuity handoff is `DFT-STUDIO_Guion_Definitivo_v2.pdf`: six acts, twelve scenes and 45 integrated planes. The 49:00 / ten-scene / 41-plane `scene_manifest.json`, the older 36-plane declaration and the separate 45-heading catalog are distinct historical/version states. They must not be silently merged.
+The supplied NotebookLM production report is based on `DFT-STUDIO_Guion_Definitivo_v2.pdf` and names six acts, twelve scenes and 45 integrated plans in its header. Its complete plan-by-plan body, however, contains **49 distinct plan IDs** distributed as follows:
 
-The 12-scene Fourier/Z discovery manifest (`fourier_z_discovery.json`, 40:43 estimated) is a separate technical cut / workprint specification, not the canonical full-film timeline. Its 6% preview is an inspection render, not the production duration.
+| Act | Plan IDs | Count |
+|---|---|---:|
+| I | 1.1–1.4B, 2.1–2.3, 3.1–3.2 | 9 |
+| II | 4.1–4.3, 5.1–5.2, 6.1–6.5 | 10 |
+| III | 7.1–7.6 including B/C variants | 10 |
+| IV | 8.1–8.4 | 4 |
+| V | 9.1–9.5, 10.1–10.5, 11.1–11.3B | 13 |
+| VI | 12.1–12.3 | 3 |
+| **Total** | | **49** |
 
-## Duration policy
+The report itself identifies the erroneous 45-plan table total. The source manifest for this recovery is now `production/manifests/dft_studio_v2_49shot.json`. The old 45-shot `film_v3_shot_catalog.json` was extracted from a different, older PDF and is not to be used as the active v2 catalog.
 
-Do not pad to 40:43 or 49:00. Production duration is the sum of the final approved Spanish narration, recorded delivery pauses, and shot transitions. The old PDF declared approximately 6,030 words; the extracted catalog carries 5,233 words and still requires editorial reconciliation against the v2 PDF. The V3 45-shot render catalog currently estimates about 2,343 seconds (39:03) using its own extracted per-shot values; it is an estimate, not a locked edit. No final duration is claimed until narration is proofread and timed.
+## Duration reconciliation — unresolved, not padded
 
-## Visual direction
+The 49 individual timing rows sum to **30:18**. The declared act subtotals sum to **29:53**, a difference of **25 seconds**. The report also cites a base estimate of 26:35 and an extended runtime up to approximately 42:15. These estimates are not equivalent and none is a locked master duration.
 
-Use `docs/art_direction/DFT_STUDIO_CINEMATIC_BIBLE_V3.md` as the visual norm: a single mathematical protagonist per shot, progressive construction, equation typography rendered via Manim MathTex, semantic line weights and colors, camera movements motivated by mathematical operations, no persistent dashboard, no generic split-screen, no decorative grids, and no meaningless repeated sweeps.
+Per-act sums from individual rows: I 4:37; II 5:30; III 6:53; IV 2:12; V 9:26; VI 1:40. The report's declared subtotals differ in Acts II, III and V. Final duration must derive from proofread narration, measured delivery, intentional pauses and transitions; do not add empty holds to reach 40 or 49 minutes.
 
-The current V3 renderer `production/manim/scenes/full_film_v3.py` still uses a common 3D complex-field surface plus two orthographic projections for every shot. This may be suitable for selected complex-field shots, but it is not automatically an appropriate representation for all 45 visual families. Review and replace the generic representation with family-specific visual constructions before artistic approval.
+## Production profile from the supplied report
 
-## Audio
+- Manim Community 0.22.1.
+- Picture target: 1920×1080, constant 24 fps.
+- Audio target: PCM, 48 kHz, 24-bit, stereo; integrated loudness −16 LUFS, true peak no higher than −1.5 dBTP.
+- Voiceover sidechain: attenuate mathematical sonification by 6–9 dB under speech; restore in intentional pauses.
+- Render profiles must be chosen by mathematical content. Use ThreeDScene only where the geometry has meaningful depth; use MovingCameraScene for 2D/macroscopic work. Precompute heavy arrays to `.npz` before constructing Manim mobjects.
+- Anti-dashboard: at most two synchronized views; a brief multi-panel synthesis is allowed only for plan 10.5. No persistent monitoring layout.
+- Mathematical typography: at least 28 pt at 1080p; test final screen-space bounds and collisions.
+- Camera motion must reveal a mathematical relation or dimension; no decorative orbit.
+- Nautilus remains a 2D photographic contour. No inferred 3D anatomy.
 
-Keep score/sonification separate from narration. The current audio paths can produce a synthetic score-only workprint, but this is not a final mix. Voiceover remains pending until a human recording is supplied or explicitly authorized. Keep 48 kHz stereo, align picture and audio using shot timecodes, use controlled loudness/dynamics and verify mux drift.
+## Open scientific and data issues
+
+1. Plan 1.4B contains an incomplete parameter range: `N ∈` has no values.
+2. The report identifies competing DFT sign conventions in `Fourier.pdf` §87 and an engineering article; declare a single forward/inverse convention and test it.
+3. Do not claim zero-padding improves physical Rayleigh resolution; distinguish denser DTFT grid sampling from physical separability.
+4. The mapping `z = exp(s T_s)` is periodic in the imaginary coordinate and not globally one-to-one.
+5. Multitaper variance reduction proportional to `1/K` is conditional/approximate, not a universal exact law.
+6. Nautilus coefficients, curvature statistics, polar-ray multiplicities and RMSE are recorded as user-supplied measurements in the report, but exact source masks, full coefficient arrays and checksums must be matched before independent verification.
+7. Reproduction-of-paper claims and page ranges remain pending direct source-by-source verification. The manifest preserves provenance labels; it does not certify the publications.
+
+## What this branch now contains
+
+- `production/manifests/dft_studio_v2_49shot.json`: 49 plan records, all eight production fields, timing rows and explicit discrepancy/audit metadata.
+- `production/manifests/fourier_z_discovery.json`: legacy twelve-scene technical cut; not the canonical full-film timeline.
+- `production/manifests/scene_manifest.json`: legacy 49-minute / ten-scene / 41-plane revision; preserved for provenance.
+- `production/manim/film_v3_shot_catalog.json`: older 45-heading catalog; superseded pending source reconciliation.
+- `docs/art_direction/DFT_STUDIO_CINEMATIC_BIBLE_V3.md`: visual standard, to be applied without the universal same-surface template in the current renderer.
 
 ## Release gates
 
-1. Reconcile v2 PDF narration against all 45 shot IDs, preserving every scientific application and evidence label.
-2. Verify all 45 formula-bank entries against primary sources and conventions. The current formula bank is explicitly a draft.
-3. Implement family-specific art direction; no universal same-surface template.
-4. Run unit tests, lint, compile, mathematical preflight and manifest validation.
-5. Render a representative low-resolution shot pilot per distinct visual family; inspect actual MP4 and frames before the full render.
-6. Render 6 acts at 1920x1080 / 60 fps with resumable, checksum-validated act outputs.
-7. Generate score-only workprint and narration guide; conform recorded voice separately.
-8. Decode the complete master, verify duration/frame count/fps/audio sample rate/synchronization, inspect all contact sheets and transitions, and obtain human artistic/scientific approval.
-9. Only then mark the master final.
+1. Reconcile the 49 IDs and narration against the actual v2 PDF; settle the count and incomplete plan 1.4B.
+2. Verify formulas and article data at cited source pages, keeping demonstrations, synthetic data, article reproduction and user measurements separate.
+3. Build family-specific scenes from the new 49-plan manifest, not from the older generic 45-shot catalog or twelve-scene cut.
+4. Run manifest validator, scientific tests, lint, format, compilation and a pilot render across distinct visual families.
+5. Inspect the MP4, contact sheets, typography, collisions, transitions, audio peaks, loudness and sync.
+6. Render the six acts at the locked duration once the voiceover is timed; assemble and decode the full master.
+7. Mark visual and scientific approval only after actual review. Green CI is not artistic approval.
 
 ## Explicit non-claims
 
-A green quality CI is not a full film render. A successful numerical preflight is not scientific source review. A decodable MP4 is not cinematic approval. No corrected V3 full-length MP4 is currently claimed.
+This branch has a reconciled source manifest; it does **not** yet have a corrected 49-plan Manim render, a final soundtrack, recorded narration or an approved full-length MP4.
