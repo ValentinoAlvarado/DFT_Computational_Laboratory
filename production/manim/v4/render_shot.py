@@ -13,7 +13,6 @@ SCENE_FILES = {
     "scene1": Path(__file__).with_name("scenes_act_i_scene1.py"),
     "scene2": Path(__file__).with_name("scenes_act_i_scene2.py"),
     "scene5": Path(__file__).with_name("scenes_act_iii_scene5.py"),
-    "scene5": Path(__file__).with_name("scenes_act_iii_scene5.py"),
 }
 IMPLEMENTED_SHOTS = {
     "M1.1": ("scene1", "V4_M1_1_HeatEquation"),
@@ -23,8 +22,6 @@ IMPLEMENTED_SHOTS = {
     "M2.1": ("scene2", "V4_M2_1_L1_L2Spaces"),
     "M2.2": ("scene2", "V4_M2_2_OrthogonalProjection"),
     "M2.4": ("scene2", "V4_M2_4_PhasorChain"),
-    "M5.1": ("scene5", "V4_M5_1_DiracSamplingComb"),
-    "M5.2": ("scene5", "V4_M5_2_AliasingAndReconstruction"),
     "M5.1": ("scene5", "V4_M5_1_DiracSamplingComb"),
     "M5.2": ("scene5", "V4_M5_2_AliasingAndReconstruction"),
 }
