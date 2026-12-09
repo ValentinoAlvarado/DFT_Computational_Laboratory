@@ -1401,9 +1401,13 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": "“Sin restricción CFL” no significa paso temporal arbitrario: distinguir estabilidad del esquema de precisión/error temporal y coste por paso."
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING; V4_4_WORKING_CORRECTION_CARDS.",
+      "scientific_review_flags": "Precisar «sin CFL» y agregar PMLs al TDSE; no implica paso temporal arbitrario.",
+      "working_v44_visual_direction": "Tres paneles independientes: NLSE cúbica con Neumann/H¹; TDSE de masa variable con PML y Krylov/WKBJ; retícula infinita ℓᵖ(ℤ) con subordinación.",
+      "working_v44_equations_and_data": "NLSE: i∂t u+∂x²u=±|u|²u, costo O(N log N). «Sin CFL» significa sin restricción parabólica τ~h², no paso arbitrario. TDSE en dominio acotado con PML; retícula fraccionaria ℓᵖ(ℤ).",
+      "working_v44_narration": "Para la NLSE cúbica bajo condiciones de Neumann, Bai, Li y Wu construyeron un integrador de baja regularidad en H¹ con descomposición diádica de Littlewood–Paley y costo O(N log N). La ausencia de una condición CFL significa que el paso temporal no queda sometido a la restricción parabólica τ~h²; no elimina las exigencias de precisión. En un problema distinto, Gao, Mayfield y Luo trataron la ecuación de Schrödinger dependiente del tiempo con masa efectiva variable en un dominio acotado mediante subespacios de Krylov, propagadores WKBJ y capas PML. En retículas infinitas ℓᵖ(ℤ), González-Camus desarrolla ecuaciones fraccionarias mediante subordinación y álgebras de Banach.",
+      "working_v44_correction_reference": "docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M11_1_M12_3.md"
     },
     {
       "shot_id": "M11.2",
@@ -1429,9 +1433,13 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING; V4_4_WORKING_CORRECTION_CARDS.",
+      "scientific_review_flags": "Conservar el umbral; separar estabilidad en ξ de polos temporales del plano z.",
+      "working_v44_visual_direction": "Interfaz Drude con crecimiento lineal esquemático de amplitud; panel independiente de factor G(ξ) y umbral de von Neumann.",
+      "working_v44_equations_and_data": "Caso crítico Ωe=Ωm, |λ|=Ωp=Ωe/√2, autovalor embebido de multiplicidad infinita. Esquema (2,2): h=Cτ; γ=c²τ²/h²; ρ(G(ξ))≤1 iff σ≥1/4−1/(4γ).",
+      "working_v44_narration": "En el caso crítico de una interfaz de Drude, con las frecuencias de plasma eléctrica y magnética coincidentes, aparece un autovalor embebido de multiplicidad infinita y la amplitud plasmónica puede crecer linealmente en el tiempo. Por separado, para un esquema de diferencias finitas de orden dos en espacio y tiempo, el análisis de von Neumann estudia el radio espectral del factor de amplificación G(ξ). El umbral σ≥1/4−1/(4γ) expresa una condición de estabilidad del modo espacial; no es una condición sobre los polos temporales de la transformada Z.",
+      "working_v44_correction_reference": "docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M11_1_M12_3.md"
     },
     {
       "shot_id": "M11.3",
@@ -1457,9 +1465,13 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": "Plano sobrecargado: agrupa ondas subacuáticas, cascarones, vigas, motor SLIM y grafos; exigir una relación matemática común o dividirlo."
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING; V4_4_WORKING_CORRECTION_CARDS.",
+      "scientific_review_flags": "Completar las cinco referencias faltantes; el plano es heterogéneo y debe mantener cápsulas independientes.",
+      "working_v44_visual_direction": "Cuatro cápsulas independientes: mesa subacuática, cascarón Flügge, viga Pasternak y motor lineal SLIM; no presentarlas como un solo operador físico.",
+      "working_v44_equations_and_data": "Yan (2025): ω²=gk tanh(kh), ω²=−gk_n tan(k_nh), polos ±k y ±ik_n. Flügge: a8λ8+…+a0=0 (Tan et al.). Pasternak: vcr,ex=vcr sqrt(1+ηP−ηN) (Shi et al. 2026). SLIM: Fourier espacial (Lv, Zhou & Zeng, 2021). Completar refs. Arepova (2023), Brammen (2024) si se retiene la extensión grafos/variedades.",
+      "working_v44_narration": "La transformada de Fourier y el cálculo de residuos aparecen en problemas de mecánica e hidrodinámica con estructuras matemáticas diferentes. En la mesa subacuática estudiada por Yan y colaboradores, los polos reales de la relación de dispersión generan ondas propagantes que satisfacen la condición de radiación, mientras los polos imaginarios producen modos evanescentes. En otro problema, la ecuación característica de orden ocho del cascarón de Flügge permite estudiar grietas mediante sus raíces. La viga sobre fundación Pasternak y el motor lineal SLIM requieren, respectivamente, su propia condición de velocidad crítica y su formulación espectral espacial. Estas aplicaciones comparten el uso de transformadas y polos, no un único modelo físico.",
+      "working_v44_correction_reference": "docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M11_1_M12_3.md"
     },
     {
       "shot_id": "M11.4",
@@ -1485,9 +1497,13 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING; V4_4_WORKING_CORRECTION_CARDS.",
+      "scientific_review_flags": "Unificar la unidad imaginaria j; matizar las 252 aristas como resultado heurístico, no mínimo global.",
+      "working_v44_visual_direction": "Red dirigida esquemática de ciclo-cobertura, distinta de la malla real; 1 970 aristas originales y 252 aristas dirigidas añadidas.",
+      "working_v44_equations_and_data": "A'=UΛU⁻¹; xhat=U⁻¹x; Hhat[k,k]=−j sgn(Im λk); xtilde=U(I+jHhat)xhat. 252 aristas por procedimiento iterativo heurístico, no mínimo global certificado.",
+      "working_v44_narration": "En un grafo dirigido, la matriz de adyacencia puede ser no normal y presentar bloques de Jordan, lo que dificulta definir una fase espectral mediante diagonalización ordinaria. Chan, Cionca y Van De Ville muestran una construcción de cubierta de ciclos para recuperar una representación diagonalizable. En el ejemplo de Midtown Manhattan se añaden 252 aristas a una red de 1 970; ese número corresponde al resultado del procedimiento iterativo heurístico descrito, no a un mínimo global certificado. El filtro de Hilbert espectral usa el multiplicador −j sgn(Im λk).",
+      "working_v44_correction_reference": "docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M11_1_M12_3.md"
     },
     {
       "shot_id": "M12.1",
@@ -1513,9 +1529,13 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING; V4_4_WORKING_CORRECTION_CARDS.",
+      "scientific_review_flags": "Exigir fronteras máximimamente Ahlfors-regulares; Gabor–Heisenberg sigue como teoría externa.",
+      "working_v44_visual_direction": "Elipse tiempo-frecuencia y dominios compactos E,F no convexos con frontera máximamente Ahlfors-regular.",
+      "working_v44_equations_and_data": "σt σω≥1/2; σt σf≥1/(4π). Marceca et al. (2024), Teoremas 1.1–1.3: d≥2, dominios compactos con fronteras máximamente Ahlfors-regulares; cota depende de |∂E||∂F| y factores polilogarítmicos.",
+      "working_v44_narration": "El principio de incertidumbre de Gabor–Heisenberg establece que el producto de las desviaciones estándar temporal y angular no puede ser menor que un medio; la igualdad corresponde a pulsos gaussianos. Esta desigualdad clásica se incorpora como marco externo al corpus. En una dirección distinta, Marceca, Romero y Speckbacher obtienen cotas no asintóticas de concentración para dominios compactos, incluso no convexos, bajo condiciones geométricas precisas: dimensión al menos dos y fronteras máximimamente Ahlfors regulares. Por tanto, el resultado no se extiende sin hipótesis a cualquier frontera arbitraria.",
+      "working_v44_correction_reference": "docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M11_1_M12_3.md"
     },
     {
       "shot_id": "M12.2",
@@ -1541,9 +1561,13 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": "La lista final no contiene las 61 referencias bibliográficas completas; no sostener “100% fuentes” sin inventario DOI/páginas por afirmación."
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING; V4_4_WORKING_CORRECTION_CARDS.",
+      "scientific_review_flags": "Mantener 57+4=61 y agregar M8.2–M8.3 a las lagunas parciales.",
+      "working_v44_visual_direction": "Tabla con tres columnas: corpus primario, teoría externa/puentes clásicos, datos medidos sobre Nautilus.",
+      "working_v44_equations_and_data": "61 recursos: 57 PDFs + 4 imágenes. Añadir lagunas parciales M8.2–M8.3: ROC/BIBO, simetría FIR para fase lineal y minimalidad de realizaciones.",
+      "working_v44_narration": "El inventario integra cincuenta y siete documentos PDF y cuatro imágenes reales. El cuaderno respalda numerosas propiedades de Fourier, LTI, DFT, FFT y STFT; aun así, algunas hipótesis de estabilidad y realización requieren teoría complementaria: ROC/BIBO en determinados sistemas racionales, simetría impulsional para fase lineal FIR y minimalidad en espacio de estados. Estas lagunas deben mostrarse como tales, sin confundir la ausencia de desarrollo en el corpus con la falsedad de los resultados.",
+      "working_v44_correction_reference": "docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M11_1_M12_3.md"
     },
     {
       "shot_id": "M12.3",
@@ -1569,9 +1593,13 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING; V4_4_WORKING_CORRECTION_CARDS.",
+      "scientific_review_flags": "Etiquetar las hipótesis de dominio, banda limitada, soporte y ROC en cada flecha.",
+      "working_v44_visual_direction": "Mapa de representaciones con flechas etiquetadas por hipótesis: Plancherel, DTFT, muestreo de banda limitada, DFT unitaria y conexión Z/ROC.",
+      "working_v44_equations_and_data": "F unitary L²(R)→L²(R) tras 1/sqrt(2π). DTFT: ℓ²(Z)↔L²(−π,π) como clases. Muestreo L²→ℓ² isomorfismo solo con banda limitada. U_N:C^N→C^N. DTFT/Z en |z|=1 solo si círculo unitario⊂ROC.",
+      "working_v44_narration": "El mapa final no es una cadena de equivalencias sin condiciones. Plancherel extiende la transformada de Fourier como operador unitario, con su normalización, sobre L²(R). La DTFT identifica secuencias de energía finita con clases L² periódicas, mientras la continuidad puntual requiere hipótesis adicionales, como pertenecer a ℓ¹. La equivalencia entre una señal continua y sus muestras necesita limitar la banda; la DFT unitaria opera en C^N. Finalmente, la conexión entre DTFT y Transformada Z se toma sobre el círculo unitario únicamente cuando ese círculo está contenido en la ROC.",
+      "working_v44_correction_reference": "docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M11_1_M12_3.md"
     }
   ]
 }
