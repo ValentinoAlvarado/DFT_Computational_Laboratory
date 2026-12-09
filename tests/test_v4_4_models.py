@@ -9,6 +9,7 @@ from dft_studio.production.v4_4_models import (
     bilateral_pair_ellipse_parameters,
     dpss_concentration_matrix,
     dpss_eigensystem,
+    discrete_fourier_transform,
     fir_frequency_response,
     heat_equation_profile,
     heat_sine_series_coefficients,
@@ -19,6 +20,7 @@ from dft_studio.production.v4_4_models import (
     square_wave_fourier,
     theoretical_sine_sqnr_db,
     uniform_quantize,
+    unitary_dft_matrix,
     windowed_spectrum_db,
 )
 
@@ -252,3 +254,32 @@ def test_zero_padding_densifies_frequency_grid_without_new_signal_samples() -> N
     assert len(dense_frequency) > len(coarse_frequency)
     assert coarse_frequency[-1] == pytest.approx(0.5)
     assert dense_frequency[-1] == pytest.approx(0.5)
+
+
+def test_dft_of_real_cosine_has_conjugate_symmetric_bins() -> None:
+    size = 16
+    n = np.arange(size)
+    sequence = np.cos(2.0 * np.pi * 3.0 * n / size)
+    spectrum = discrete_fourier_transform(sequence)
+    np.testing.assert_allclose(
+        spectrum[1:size],
+        np.conjugate(spectrum[:0:-1]),
+        atol=2e-14,
+    )
+    assert spectrum[3] == pytest.approx(8.0 + 0.0j)
+    assert spectrum[13] == pytest.approx(8.0 + 0.0j)
+
+
+def test_unitary_dft_matrix_preserves_energy_and_is_orthonormal() -> None:
+    matrix = unitary_dft_matrix(8)
+    np.testing.assert_allclose(
+        matrix.conj().T @ matrix,
+        np.eye(8),
+        atol=2e-14,
+    )
+    vector = np.array([1.0, 2.0, 0.0, -1.0, 0.5, -0.5, 3.0, 1.5])
+    np.testing.assert_allclose(
+        np.linalg.norm(matrix @ vector),
+        np.linalg.norm(vector),
+        atol=2e-14,
+    )
