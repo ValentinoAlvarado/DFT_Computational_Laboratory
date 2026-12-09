@@ -38,9 +38,9 @@
     "screen_policy": "mathematical_objects_only",
     "narration_policy": "independent_voiceover_track",
     "timing_policy": "The PDF specifies aggregate runtimes and aggregate demo/transition budgets only. Per-shot timing remains unassigned until the production shot list is approved.",
-    "production_state": "V4.4 specification ingested; 20 prototype scenes implemented; render and visual review pending; 32 shots not implemented.",
-    "implemented_prototype_count": 20,
-    "not_implemented_count": 32,
+    "production_state": "V4.4 specification ingested; 24 prototype scenes implemented; render and visual review pending; 28 shots not implemented.",
+    "implemented_prototype_count": 24,
+    "not_implemented_count": 28,
     "rendered_count": 0
   },
   "acts": [
@@ -188,34 +188,34 @@
         {
           "id": "M3.1",
           "title": "Límite T₀ → ∞, Suma de Riemann y Par Continuo de Fourier",
-          "implementation_status": "not_implemented",
-          "prototype_class": null,
-          "render_status": "not_applicable",
-          "visual_review_status": "not_started"
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_computational_demonstration",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         },
         {
           "id": "M3.2",
           "title": "Convergencia en L²(R), Teorema de Plancherel y Distribuciones S'(R)",
-          "implementation_status": "not_implemented",
-          "prototype_class": null,
-          "render_status": "not_applicable",
-          "visual_review_status": "not_started"
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_computational_demonstration",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         },
         {
           "id": "M3.3",
           "title": "Propiedades Operacionales: Dualidad, Escalamiento, Derivación e Integración",
-          "implementation_status": "not_implemented",
-          "prototype_class": null,
-          "render_status": "not_applicable",
-          "visual_review_status": "not_started"
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_computational_demonstration",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         },
         {
           "id": "M3.4",
           "title": "Convolución y Exponenciales Complejas como Autofunciones de Sistemas LTI",
-          "implementation_status": "not_implemented",
-          "prototype_class": null,
-          "render_status": "not_applicable",
-          "visual_review_status": "not_started"
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_computational_demonstration",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         }
       ]
     },
@@ -691,40 +691,40 @@
       "scene_id": "SC03",
       "act_id": "ACT-2",
       "title": "Límite T₀ → ∞, Suma de Riemann y Par Continuo de Fourier",
-      "implementation_status": "not_implemented",
-      "prototype_class": null,
-      "render_status": "not_applicable",
-      "visual_review_status": "not_started"
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_computational_demonstration",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M3.2",
       "scene_id": "SC03",
       "act_id": "ACT-2",
       "title": "Convergencia en L²(R), Teorema de Plancherel y Distribuciones S'(R)",
-      "implementation_status": "not_implemented",
-      "prototype_class": null,
-      "render_status": "not_applicable",
-      "visual_review_status": "not_started"
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_computational_demonstration",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M3.3",
       "scene_id": "SC03",
       "act_id": "ACT-2",
       "title": "Propiedades Operacionales: Dualidad, Escalamiento, Derivación e Integración",
-      "implementation_status": "not_implemented",
-      "prototype_class": null,
-      "render_status": "not_applicable",
-      "visual_review_status": "not_started"
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_computational_demonstration",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M3.4",
       "scene_id": "SC03",
       "act_id": "ACT-2",
       "title": "Convolución y Exponenciales Complejas como Autofunciones de Sistemas LTI",
-      "implementation_status": "not_implemented",
-      "prototype_class": null,
-      "render_status": "not_applicable",
-      "visual_review_status": "not_started"
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_computational_demonstration",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M4.1",
