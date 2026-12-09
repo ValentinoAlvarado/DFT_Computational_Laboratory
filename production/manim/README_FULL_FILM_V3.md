@@ -14,6 +14,31 @@ Todo el texto visible en el máster —títulos, etiquetas, anotaciones, unidade
 
 Cada plano presenta un sujeto matemático a pantalla completa, con geometría derivada de ecuaciones/operadores/datos y cámara motivada. No hay dashboard permanente, mosaico 2×2 ni plantilla izquierda/derecha.
 
+## Cómputo matemático y composición geométrica
+
+La capa científica precede a Manim: las escenas reciben resultados numéricos
+y geometría calculada, no inventan curvas ni alteran el sistema de coordenadas
+para compensar errores de composición.
+
+- NumPy: arrays complejos, muestreo vectorizado y evaluación de series.
+- SciPy: funciones especiales complejas y muestreo cuasi-Monte Carlo Sobol
+  replicado para integrales sobre dominios del plano complejo.
+- Matplotlib colormaps: únicamente como registro de mapas perceptuales; no se
+  usa pyplot, MathText ni rasterización de texto.
+- `complex_visualization.py`: muestreo de campos complejos, máscaras de
+  singularidad, domain coloring, gradiente de fase y estimación QMC.
+- `production/manim/layout.py`: encaje geométrico automático en regiones
+  seguras del fotograma usando los límites reales de cada objeto.
+- La cámara permanece fija durante cada plano. El movimiento visible procede
+  de los parámetros del modelo matemático; se eliminan desplazamientos,
+  rotaciones y escalas decorativas basadas en frases del guion.
+
+Instalación de las dependencias científicas:
+
+```powershell
+uv sync --active --extra dev --extra cinema --extra scientific
+```
+
 ## Arquitectura
 
 - film_v3_shot_catalog.json: 45 planos y locuciones del guion.
