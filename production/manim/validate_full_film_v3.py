@@ -55,11 +55,23 @@ def main() -> dict:
         all(r"\text{" not in formulas[key] and r"\mbox{" not in formulas[key] for key in ids),
         "Equation overlays must contain mathematical notation, not prose.",
     )
-    require(all(shot.get("narration_es", "").strip() for shot in shots), "A shot has no narration block.")
+    require(
+        all(shot.get("narration_es", "").strip() for shot in shots),
+        "A shot has no narration block.",
+    )
     require(all(shot.get("visual_family") for shot in shots), "A shot has no visual family.")
-    require(data["structure"]["declared_shot_count"] == 36, "The source declaration must preserve its 36-shot claim.")
-    require(data["structure"]["explicit_shot_heading_count"] == 45, "The source contains 45 explicit shot headings.")
-    require(data["structure"]["count_discrepancy"] == 9, "The 36/45 discrepancy must remain visible.")
+    require(
+        data["structure"]["declared_shot_count"] == 36,
+        "The source declaration must preserve its 36-shot claim.",
+    )
+    require(
+        data["structure"]["explicit_shot_heading_count"] == 45,
+        "The source contains 45 explicit shot headings.",
+    )
+    require(
+        data["structure"]["count_discrepancy"] == 9,
+        "The 36/45 discrepancy must remain visible.",
+    )
 
     source = SCENE.read_text(encoding="utf-8")
     tree = ast.parse(source)
@@ -71,7 +83,10 @@ def main() -> dict:
         if isinstance(node, ast.Name):
             called_names.add(node.id)
     forbidden = {"Text", "ImageFont", "ImageDraw", "MathTextParser", "pyplot"}
-    require(not (imported_names & forbidden), f"Forbidden raster/system text imports: {imported_names & forbidden}")
+    require(
+        not (imported_names & forbidden),
+        f"Forbidden raster/system text imports: {imported_names & forbidden}",
+    )
     require(
         not (called_names & {"Text", "Tex", "ImageFont", "MathTextParser"}),
         "Only MathTex is allowed for visible typography.",
@@ -81,18 +96,30 @@ def main() -> dict:
         {"Surface", "ThreeDAxes", "ThreeDScene"} <= imported_names,
         "The universal renderer must use Manim's 3D surface graphing primitives.",
     )
-    require("def _build_visual(" not in source, "Legacy 2D figure dispatcher must remain retired.")
-    require("scalar_contour_lines(" in source, "The rendered surfaces must include scientific isolines.")
+    require(
+        "def _build_visual(" not in source,
+        "Legacy 2D figure dispatcher must remain retired.",
+    )
+    require(
+        "scalar_contour_lines(" in source,
+        "The rendered surfaces must include scientific isolines.",
+    )
     class_names = {node.name for node in ast.walk(tree) if isinstance(node, ast.ClassDef)}
     require({f"Act{name}" for name in ("I", "II", "III", "IV", "V", "VI")} <= class_names,
             "The scene file must expose six independent act classes.")
 
-    require(ASSET_SVG.is_file() and ASSET_PHOTO.is_file(), "Original Nautilus source assets are missing.")
+    require(
+        ASSET_SVG.is_file() and ASSET_PHOTO.is_file(),
+        "Original Nautilus source assets are missing.",
+    )
     encoded = ASSET_PHOTO.read_text(encoding="ascii").strip()
     import base64
     payload = base64.b64decode(encoded, validate=True)
     photo_sha = hashlib.sha256(payload).hexdigest()
-    require(photo_sha == data["source_of_truth"]["nautilus_photo_sha256"], "Nautilus photo checksum mismatch.")
+    require(
+        photo_sha == data["source_of_truth"]["nautilus_photo_sha256"],
+        "Nautilus photo checksum mismatch.",
+    )
 
     duration_seconds = sum(
         float(shot["timing_estimate"]["estimated_narration_seconds_at_165_wpm"])
@@ -112,7 +139,10 @@ def main() -> dict:
         "declared_vs_explicit_shots": "36 declared / 45 explicit; all 45 preserved",
         "estimated_duration_seconds": duration_seconds,
         "renderer_typography": "MathTex only; no prose, Pillow or Matplotlib text path",
-        "renderer_geometry": "time-dependent 3D parametric surfaces, orthogonal 2D graphs and ContourPy isolines",
+        "renderer_geometry": (
+            "time-dependent 3D parametric surfaces, orthogonal 2D graphs "
+            "and ContourPy isolines"
+        ),
         "nautilus_photo_sha256": photo_sha,
         "rendered": False,
         "visual_approval": "PENDING",
