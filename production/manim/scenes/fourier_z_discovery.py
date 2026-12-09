@@ -1223,7 +1223,10 @@ class S10PDEVonNeumann(DiscoveryScene):
             )
         eigenvalue.clear_updaters()
         self.remove_formula(formula)
-        self.play(FadeOut(Group(surface, wave_slice, plane, unit_circle, eigenvalue)), run_time=_rt(2.0))
+        self.play(
+            FadeOut(Group(surface, wave_slice, plane, unit_circle, eigenvalue)),
+            run_time=_rt(2.0),
+        )
 
 
 class S11InverseKSpace(DiscoveryScene):
@@ -1335,7 +1338,10 @@ class S11InverseKSpace(DiscoveryScene):
             )
         singular_cursor.clear_updaters()
         self.remove_formula(formula)
-        self.play(FadeOut(Group(images, singular_axes, singular_curve, beamstop_mask, singular_cursor)), run_time=_rt(2.0))
+        self.play(
+            FadeOut(Group(images, singular_axes, singular_curve, beamstop_mask, singular_cursor)),
+            run_time=_rt(2.0),
+        )
 
 
 class S12OrbitalSynthesis(DiscoveryScene):
