@@ -21,7 +21,8 @@ from numpy.typing import NDArray
 from scipy.special import jv
 
 from dft_studio.mathematics.complex_domain import ComplexPlaneGrid
-from dft_studio.mathematics.complex_visualization import domain_coloring
+from dft_studio.accelerators.gpu import get_device, get_torch, to_numpy
+from dft_studio.mathematics.complex_visualization import _domain_coloring_tensor
 from dft_studio.mathematics.symbolic_complex import (
     complex_residues,
     lambdify_complex_expression,
@@ -82,27 +83,32 @@ class ComplexProjectionFrame:
 
 
 def discrete_fourier_transform(samples: ComplexArray) -> ComplexArray:
-    """Return the normalized N-point DFT in NumPy's canonical frequency order."""
+    """Return the normalized N-point DFT on the configured accelerator."""
     values = np.asarray(samples, dtype=np.complex128)
     if values.ndim != 1 or values.size < 2:
         raise ValueError("DFT input must be a one-dimensional vector of length >= 2.")
     if not (np.isfinite(values.real).all() and np.isfinite(values.imag).all()):
         raise ValueError("DFT input must be finite.")
-    return np.asarray(np.fft.fft(values) / values.size, dtype=np.complex128)
+    torch = get_torch()
+    tensor = torch.as_tensor(values, dtype=torch.complex128, device=get_device())
+    return np.asarray(to_numpy(torch.fft.fft(tensor) / tensor.numel()), dtype=np.complex128)
 
 
 def inverse_discrete_fourier_transform(coefficients: ComplexArray) -> ComplexArray:
-    """Reconstruct the original sequence from normalized DFT coefficients."""
+    """Reconstruct a sequence with the normalized inverse DFT on the accelerator."""
     values = np.asarray(coefficients, dtype=np.complex128)
     if values.ndim != 1 or values.size < 2:
         raise ValueError("IDFT input must be a one-dimensional vector of length >= 2.")
     if not (np.isfinite(values.real).all() and np.isfinite(values.imag).all()):
         raise ValueError("IDFT input must be finite.")
-    return np.asarray(np.fft.ifft(values * values.size), dtype=np.complex128)
+    torch = get_torch()
+    tensor = torch.as_tensor(values, dtype=torch.complex128, device=get_device())
+    reconstructed = torch.fft.ifft(tensor * tensor.numel())
+    return np.asarray(to_numpy(reconstructed), dtype=np.complex128)
 
 
 def z_transform(samples: ComplexArray, q: ComplexArray) -> ComplexArray:
-    """Evaluate X(q)=sum_n x[n] q**(-n) by vectorized Horner evaluation."""
+    """Evaluate the finite Z-transform with one batched complex accelerator operation."""
     values = np.asarray(samples, dtype=np.complex128)
     points = np.asarray(q, dtype=np.complex128)
     if values.ndim != 1 or values.size < 1:
@@ -113,12 +119,16 @@ def z_transform(samples: ComplexArray, q: ComplexArray) -> ComplexArray:
         raise ValueError("Z-transform evaluation points must be finite.")
     if np.any(np.abs(points) <= np.finfo(np.float64).tiny):
         raise ValueError("Z-transform evaluation points cannot be zero.")
-    inverse_q = 1.0 / points
-    result = np.zeros(points.shape, dtype=np.complex128)
-    for coefficient in values[::-1]:
-        result = result * inverse_q + coefficient
-    return result
-
+    torch = get_torch()
+    device = get_device()
+    sequence = torch.as_tensor(values, dtype=torch.complex128, device=device)
+    locations = torch.as_tensor(points, dtype=torch.complex128, device=device)
+    indices = torch.arange(sequence.numel(), dtype=torch.float64, device=device)
+    inverse_powers = torch.exp(
+        -indices.reshape((-1,) + (1,) * locations.ndim) * torch.log(locations).unsqueeze(0)
+    )
+    result = torch.sum(sequence.reshape((-1,) + (1,) * locations.ndim) * inverse_powers, dim=0)
+    return np.asarray(to_numpy(result), dtype=np.complex128)
 
 @lru_cache(maxsize=1)
 def _complex_residue_evaluator():
@@ -281,24 +291,24 @@ def _family_signal(
     return result
 
 
-def givens_rotation4(progress: float) -> NDArray[np.float64]:
-    """Construct a smooth proper orthogonal rotation in SO(4) from six Givens planes."""
+def _givens_rotation4_tensor(progress: float, device):
+    torch = get_torch()
     if not 0.0 <= progress <= 1.0:
         raise ValueError("progress must lie in [0, 1].")
     t = float(progress)
-    matrix = np.eye(4, dtype=np.float64)
+    matrix = torch.eye(4, dtype=torch.float64, device=device)
     planes = (
-        (0, 1, 2.0 * np.pi * t),
-        (0, 2, np.pi * t),
-        (0, 3, 0.75 * np.pi * t),
-        (1, 2, 1.5 * np.pi * t),
-        (1, 3, 0.5 * np.pi * t),
-        (2, 3, 1.25 * np.pi * t),
+        (0, 1, 2.0 * torch.pi * t),
+        (0, 2, torch.pi * t),
+        (0, 3, 0.75 * torch.pi * t),
+        (1, 2, 1.5 * torch.pi * t),
+        (1, 3, 0.5 * torch.pi * t),
+        (2, 3, 1.25 * torch.pi * t),
     )
     for first, second, angle in planes:
-        cosine = np.cos(angle)
-        sine = np.sin(angle)
-        rotation = np.eye(4, dtype=np.float64)
+        cosine = torch.cos(torch.as_tensor(angle, dtype=torch.float64, device=device))
+        sine = torch.sin(torch.as_tensor(angle, dtype=torch.float64, device=device))
+        rotation = torch.eye(4, dtype=torch.float64, device=device)
         rotation[first, first] = cosine
         rotation[second, second] = cosine
         rotation[first, second] = -sine
@@ -307,24 +317,54 @@ def givens_rotation4(progress: float) -> NDArray[np.float64]:
     return matrix
 
 
-def orthogonal_projection_matrices(
-    progress: float,
-) -> dict[str, NDArray[np.float64]]:
-    """Return a moving 4D-to-2D projection and fixed orthogonal coordinate planes."""
-    rotation = givens_rotation4(progress)
-    oblique = np.array(
-        [
-            [1.0, 0.0, 1.0, 0.0],
-            [0.0, 1.0, 0.0, 1.0],
-        ],
-        dtype=np.float64,
-    ) / np.sqrt(2.0)
+def givens_rotation4(progress: float) -> NDArray[np.float64]:
+    """Construct a smooth proper orthogonal SO(4) rotation on the accelerator."""
+    return np.asarray(to_numpy(_givens_rotation4_tensor(progress, get_device())), dtype=np.float64)
+
+def _orthogonal_projection_matrices_tensor(progress: float, device) -> dict[str, object]:
+    torch = get_torch()
+    rotation = _givens_rotation4_tensor(progress, device)
+    oblique = torch.tensor(
+        [[1.0, 0.0, 1.0, 0.0], [0.0, 1.0, 0.0, 1.0]],
+        dtype=torch.float64,
+        device=device,
+    ) / torch.sqrt(torch.tensor(2.0, dtype=torch.float64, device=device))
     oblique = oblique @ rotation
     return {
         "4d": oblique,
-        "xy": np.array([[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0]]),
-        "re_im": np.array([[0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]),
+        "xy": torch.tensor([[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0]], dtype=torch.float64, device=device),
+        "re_im": torch.tensor([[0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]], dtype=torch.float64, device=device),
     }
+
+
+def orthogonal_projection_matrices(
+    progress: float,
+) -> dict[str, NDArray[np.float64]]:
+    """Return orthogonal coordinate planes computed on the accelerator."""
+    matrices = _orthogonal_projection_matrices_tensor(progress, get_device())
+    return {name: np.asarray(to_numpy(matrix), dtype=np.float64) for name, matrix in matrices.items()}
+
+def _julia_escape_texture_tensor(coordinates, progress: float, *, iterations: int = 64):
+    torch = get_torch()
+    points = torch.as_tensor(coordinates, dtype=torch.complex128, device=get_device())
+    t = float(progress)
+    parameter = -0.74543 + 0.18620j + 0.018 * torch.exp(
+        torch.as_tensor(2j * torch.pi * t, dtype=torch.complex128, device=points.device)
+    )
+    orbit = 0.52 * points
+    escaped_at = torch.full(points.shape, int(iterations), dtype=torch.float64, device=points.device)
+    active = torch.ones(points.shape, dtype=torch.bool, device=points.device)
+    for index in range(int(iterations)):
+        next_orbit = orbit.square() + parameter
+        newly_escaped = active & (next_orbit.abs() > 2.0)
+        escaped_at = torch.where(newly_escaped, float(index + 1), escaped_at)
+        orbit = torch.where(active, next_orbit, orbit)
+        active = active & ~newly_escaped
+        if not bool(torch.any(active)):
+            break
+    escaped = escaped_at < int(iterations)
+    smooth = escaped_at - torch.log2(torch.clamp(torch.log(orbit.abs()), min=1e-12))
+    return torch.clamp(torch.where(escaped, smooth, escaped_at) / int(iterations), 0.0, 1.0)
 
 
 def julia_escape_texture(
@@ -333,12 +373,7 @@ def julia_escape_texture(
     *,
     iterations: int = 64,
 ) -> FloatArray:
-    """Evaluate a time-varying quadratic Julia escape-time field.
-
-    The Julia parameter moves smoothly on a small circle. Escape time is used
-    only as a secondary luminance texture; the hue of the final domain coloring
-    remains the argument of the DFT/Z-transform field.
-    """
+    """Evaluate a quadratic Julia escape-time field on the configured accelerator."""
     if not 0.0 <= progress <= 1.0:
         raise ValueError("progress must lie in [0, 1].")
     if isinstance(iterations, bool) or int(iterations) != iterations or iterations < 8:
@@ -346,28 +381,8 @@ def julia_escape_texture(
     points = np.asarray(coordinates, dtype=np.complex128)
     if points.ndim != 2 or not (np.isfinite(points.real).all() and np.isfinite(points.imag).all()):
         raise ValueError("Julia coordinates must be a finite 2D complex array.")
-
-    t = float(progress)
-    parameter = -0.74543 + 0.18620j + 0.018 * np.exp(2j * np.pi * t)
-    orbit = 0.52 * points.copy()
-    escaped_at = np.full(points.shape, int(iterations), dtype=np.float64)
-    active = np.ones(points.shape, dtype=bool)
-
-    for index in range(int(iterations)):
-        orbit[active] = orbit[active] ** 2 + parameter
-        newly_escaped = active & (np.abs(orbit) > 2.0)
-        escaped_at[newly_escaped] = index + 1
-        active &= ~newly_escaped
-        if not active.any():
-            break
-
-    escaped = escaped_at < int(iterations)
-    smooth_count = escaped_at.copy()
-    magnitudes = np.abs(orbit[escaped])
-    smooth_count[escaped] -= np.log2(np.maximum(np.log(magnitudes), 1e-12))
-    texture = np.clip(smooth_count / int(iterations), 0.0, 1.0)
-    return np.asarray(texture, dtype=np.float64)
-
+    texture = _julia_escape_texture_tensor(points, progress, iterations=int(iterations))
+    return np.asarray(to_numpy(texture), dtype=np.float64)
 
 def complex_projection_frame(
     family: str,
@@ -376,62 +391,69 @@ def complex_projection_frame(
     *,
     contour_samples: ComplexArray | None = None,
 ) -> ComplexProjectionFrame:
-    """Calculate a time-warped DFT/Z field, fractal texture and orthogonal embeddings."""
+    """Calculate DFT/Z fields, SO(4) projections, coloring and Julia texture on CUDA."""
     if not np.isfinite(float(progress)) or not 0.0 <= float(progress) <= 1.0:
         raise ValueError("progress must be finite and in [0, 1].")
+    torch = get_torch()
+    device = get_device()
     temporal_law = temporal_law_for_family(family)
     effective_time = temporal_coordinate(float(progress), temporal_law)
     coordinates = grid.coordinates()
-    sequence = _family_signal(
-        family,
-        effective_time,
-        contour_samples=contour_samples,
-    )
-    dft = discrete_fourier_transform(sequence)
-    q = np.exp(coordinates)
-    field = z_transform(sequence, q)
-
+    sequence = _family_signal(family, effective_time, contour_samples=contour_samples)
+    coordinates_t = torch.as_tensor(coordinates, dtype=torch.complex128, device=device)
+    sequence_t = torch.as_tensor(sequence, dtype=torch.complex128, device=device)
+    dft_t = torch.fft.fft(sequence_t) / sequence_t.numel()
+    q = torch.exp(coordinates_t)
     if family == "complex_residues":
-        # A common analytic translation moves both simple poles while keeping
-        # their exact residues (-1,+1) invariant.
+        _complex_residue_evaluator()
         pole_translation = 0.018 * np.exp(2j * np.pi * effective_time)
-        field = _complex_residue_evaluator()(q - pole_translation)
+        shifted = q - complex(pole_translation)
+        field_t = 1.0 / ((shifted - 1j) * (shifted - 1.0 - 1j))
+    else:
+        indices = torch.arange(sequence_t.numel(), dtype=torch.float64, device=device)
+        powers = torch.exp(-indices[:, None, None] * torch.log(q)[None, :, :])
+        field_t = torch.sum(sequence_t[:, None, None] * powers, dim=0)
 
-    valid = np.isfinite(field.real) & np.isfinite(field.imag)
-    magnitude = np.abs(field[valid])
-    robust_scale = float(np.quantile(magnitude, 0.975)) if magnitude.size else 1.0
-    robust_scale = max(robust_scale, 1e-12)
+    valid_t = torch.isfinite(field_t.real) & torch.isfinite(field_t.imag)
+    magnitude = torch.abs(field_t[valid_t])
+    robust_scale = (
+        torch.quantile(magnitude, 0.975)
+        if magnitude.numel()
+        else torch.ones((), dtype=torch.float64, device=device)
+    )
+    robust_scale = torch.clamp(robust_scale, min=1e-12)
     x_scale = max(abs(grid.real_min), abs(grid.real_max), 1e-12)
     y_scale = max(abs(grid.imag_min), abs(grid.imag_max), 1e-12)
-    embedding = np.stack(
+    embedding_t = torch.stack(
         (
-            coordinates.real / x_scale,
-            coordinates.imag / y_scale,
-            np.clip(field.real / robust_scale, -1.5, 1.5),
-            np.clip(field.imag / robust_scale, -1.5, 1.5),
+            coordinates_t.real / x_scale,
+            coordinates_t.imag / y_scale,
+            torch.clamp(field_t.real / robust_scale, -1.5, 1.5),
+            torch.clamp(field_t.imag / robust_scale, -1.5, 1.5),
         ),
-        axis=-1,
-    ).astype(np.float64, copy=False)
-    embedding[~valid] = 0.0
-
-    rotation = givens_rotation4(effective_time)
-    matrices = orthogonal_projection_matrices(effective_time)
-    flat = embedding.reshape(-1, 4)
-    projection3d_matrix = rotation[:3, :]
-    projection3d = (flat @ projection3d_matrix.T).reshape(*coordinates.shape, 3)
-    projections = {
-        name: (flat @ matrix.T).reshape(*coordinates.shape, 2) for name, matrix in matrices.items()
+        dim=-1,
+    )
+    embedding_t = torch.where(valid_t[..., None], embedding_t, 0.0)
+    rotation_t = _givens_rotation4_tensor(effective_time, device)
+    matrices_t = _orthogonal_projection_matrices_tensor(effective_time, device)
+    flat = embedding_t.reshape(-1, 4)
+    projection3d_t = (flat @ rotation_t[:3, :].T).reshape(*coordinates.shape, 3)
+    projections_t = {
+        name: (flat @ matrix.T).reshape(*coordinates.shape, 2)
+        for name, matrix in matrices_t.items()
     }
-    rgba = domain_coloring(
-        field,
+    rgba_t = _domain_coloring_tensor(
+        field_t,
         colormap="twilight_shifted",
         magnitude_quantiles=(0.015, 0.985),
         contour_bands=18,
     )
-    fractal_texture = julia_escape_texture(coordinates, effective_time)
-    fractal_luminance = 0.72 + 0.28 * np.cos(8.0 * np.pi * fractal_texture) ** 2
-    rgba[..., :3] *= fractal_luminance[..., None].astype(np.float32)
-    rgba[~valid, 3] = 0.0
+    fractal_t = _julia_escape_texture_tensor(coordinates_t, effective_time)
+    fractal_luminance = 0.72 + 0.28 * torch.cos(8.0 * torch.pi * fractal_t).square()
+    rgba_t = rgba_t.clone()
+    rgba_t[..., :3] *= fractal_luminance.to(torch.float32)[..., None]
+    rgba_t[..., 3] = torch.where(valid_t, rgba_t[..., 3], 0.0)
+
     return ComplexProjectionFrame(
         family=family,
         progress=float(progress),
@@ -439,17 +461,19 @@ def complex_projection_frame(
         temporal_law=temporal_law,
         coordinates=coordinates,
         signal=sequence,
-        dft_coefficients=dft,
-        field=field,
-        embedding4d=embedding,
-        rotation4d=rotation,
-        projection3d=projection3d,
-        projections=projections,
-        rgba=rgba,
-        fractal_texture=fractal_texture,
-        valid=valid,
+        dft_coefficients=np.asarray(to_numpy(dft_t), dtype=np.complex128),
+        field=np.asarray(to_numpy(field_t), dtype=np.complex128),
+        embedding4d=np.asarray(to_numpy(embedding_t), dtype=np.float64),
+        rotation4d=np.asarray(to_numpy(rotation_t), dtype=np.float64),
+        projection3d=np.asarray(to_numpy(projection3d_t), dtype=np.float64),
+        projections={
+            name: np.asarray(to_numpy(values), dtype=np.float64)
+            for name, values in projections_t.items()
+        },
+        rgba=np.asarray(to_numpy(rgba_t), dtype=np.float32),
+        fractal_texture=np.asarray(to_numpy(fractal_t), dtype=np.float64),
+        valid=np.asarray(to_numpy(valid_t), dtype=np.bool_),
     )
-
 
 def validate_complex_projection(
     frame: ComplexProjectionFrame,
