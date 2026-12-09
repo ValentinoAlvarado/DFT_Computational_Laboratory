@@ -15,7 +15,6 @@ from manim import (
     DEGREES,
     DOWN,
     LEFT,
-    ORIGIN,
     RIGHT,
     UP,
     Arrow,
