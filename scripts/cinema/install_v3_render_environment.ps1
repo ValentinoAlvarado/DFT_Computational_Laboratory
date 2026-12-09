@@ -195,6 +195,7 @@ try {
         'src/dft_studio/cinema/field_geometry.py',
         'src/dft_studio/cinema/transitions.py',
         'src/dft_studio/experiments/spectral_leakage.py',
+        'tests/unit/test_gpu_cinema_models.py',
         'scripts/cinema/verify_cuda_acceleration.py'
     )
     Write-Host 'Checking the V3 scientific modules with Ruff...' -ForegroundColor Cyan
