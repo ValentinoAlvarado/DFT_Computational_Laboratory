@@ -816,10 +816,59 @@ class S07ZPlaneMAF(DiscoveryScene):
         )
         self.play(Create(bode_axes), Create(bode), Write(formula), run_time=_rt(6.0))
         self.pause(8.0)
-        self.pause(194.55)
+
+        frequency = ValueTracker(0.0)
+        unit_point = Dot(plane.n2p(1.0 + 0.0j), color=RED, radius=0.085)
+        bode_point = Dot(
+            bode_axes.c2p(0.0, float(decibels[0])),
+            color=GREEN,
+            radius=0.075,
+        )
+        radius_line = always_redraw(
+            lambda: Line(
+                origin,
+                plane.n2p(np.exp(1j * frequency.get_value())),
+                color=AMBER,
+                stroke_width=2.0,
+            )
+        )
+
+        def update_unit_point(marker: Dot) -> None:
+            marker.move_to(plane.n2p(np.exp(1j * frequency.get_value())))
+
+        def update_bode_point(marker: Dot) -> None:
+            current_frequency = float(frequency.get_value())
+            magnitude = float(np.interp(current_frequency, omega, decibels))
+            marker.move_to(bode_axes.c2p(current_frequency, magnitude))
+
+        unit_point.add_updater(update_unit_point)
+        bode_point.add_updater(update_bode_point)
+        self.add(radius_line, unit_point, bode_point)
+
+        sweep_seconds = 194.55 / 4.0
+        for endpoint in (np.pi, 0.0, np.pi, 0.0):
+            self.play(
+                frequency.animate.set_value(endpoint),
+                run_time=_rt(sweep_seconds),
+                rate_func=linear,
+            )
+        unit_point.clear_updaters()
+        bode_point.clear_updaters()
         self.remove_formula(formula)
         self.play(
-            FadeOut(Group(plane, unit_circle, zero_dots, zero_one, bode_axes, bode)),
+            FadeOut(
+                Group(
+                    plane,
+                    unit_circle,
+                    zero_dots,
+                    zero_one,
+                    bode_axes,
+                    bode,
+                    radius_line,
+                    unit_point,
+                    bode_point,
+                )
+            ),
             run_time=_rt(2.0),
         )
 
@@ -835,6 +884,16 @@ class S08QuaternionStokes(DiscoveryScene):
         points = 1.85 * stokes
         trajectory = _curve(points, color=CYAN, width=3.0)
         tip = Dot(points[0], color=AMBER, radius=0.085)
+        trajectory_parameter = ValueTracker(0.0)
+
+        def update_tip(marker: Dot) -> None:
+            location = trajectory_parameter.get_value() * (len(points) - 1)
+            lower = min(int(location), len(points) - 1)
+            upper = min(lower + 1, len(points) - 1)
+            fraction = location - lower
+            marker.move_to((1.0 - fraction) * points[lower] + fraction * points[upper])
+
+        tip.add_updater(update_tip)
         self.set_camera_orientation(phi=67 * DEGREES, theta=-38 * DEGREES, zoom=1.0)
         formula = self.formula(
             r"\Gamma_{xx}(f)=S_0+\mathbf iS_3+\mathbf jS_1+\mathbf kS_2",
@@ -849,7 +908,14 @@ class S08QuaternionStokes(DiscoveryScene):
             phi=78 * DEGREES, theta=320 * DEGREES, run_time=_rt(18.0), rate_func=linear
         )
         self.pause(8.0)
-        self.pause(143.55)
+        sweep_seconds = 143.55 / 4.0
+        for endpoint in (1.0, 0.0, 1.0, 0.0):
+            self.play(
+                trajectory_parameter.animate.set_value(endpoint),
+                run_time=_rt(sweep_seconds),
+                rate_func=linear,
+            )
+        tip.clear_updaters()
         self.remove_formula(formula)
         self.play(FadeOut(Group(sphere, trajectory, tip)), run_time=_rt(2.0))
 
@@ -952,7 +1018,39 @@ class S09GraphHilbert(DiscoveryScene):
         self.play(Create(spectrum_plane), FadeIn(chain_spectrum), run_time=_rt(3.0))
         self.play(Transform(chain_spectrum, cycle_spectrum), run_time=_rt(5.0))
         self.pause(5.0)
-        self.pause(141.55)
+
+        cycle_path = VMobject()
+        cycle_path.set_points_as_corners(
+            np.vstack((np.asarray(cycle_positions), cycle_positions[0]))
+        )
+        cycle_phase = ValueTracker(0.0)
+        cycle_walker = Dot(cycle_positions[0], color=AMBER, radius=0.09)
+        spectral_walker = Dot(
+            spectrum_plane.n2p(1.0 + 0.0j),
+            color=AMBER,
+            radius=0.075,
+        )
+        cycle_walker.add_updater(
+            lambda marker: marker.move_to(
+                cycle_path.point_from_proportion(cycle_phase.get_value())
+            )
+        )
+        spectral_walker.add_updater(
+            lambda marker: marker.move_to(
+                spectrum_plane.n2p(np.exp(2j * np.pi * cycle_phase.get_value()))
+            )
+        )
+        self.add(cycle_walker, spectral_walker)
+
+        sweep_seconds = 141.55 / 4.0
+        for endpoint in (1.0, 0.0, 1.0, 0.0):
+            self.play(
+                cycle_phase.animate.set_value(endpoint),
+                run_time=_rt(sweep_seconds),
+                rate_func=linear,
+            )
+        cycle_walker.clear_updaters()
+        spectral_walker.clear_updaters()
         self.remove_formula(formula)
         self.play(
             FadeOut(
