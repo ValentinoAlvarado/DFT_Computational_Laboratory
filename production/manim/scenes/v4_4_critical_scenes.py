@@ -1302,7 +1302,7 @@ class M61DftConjugateSymmetry(MovingCameraScene):
                 )
             )
         bins_label = MathTex(
-            r"\\Omega_k=\\frac{2\\pi k}{N}",
+            r"\Omega_k=\frac{2\pi k}{N}",
             color=SIGNAL,
         ).scale(0.58).move_to([-3.0, -2.55, 0])
 
@@ -1333,7 +1333,7 @@ class M61DftConjugateSymmetry(MovingCameraScene):
                 )
             )
         symmetry = MathTex(
-            r"x[n]\\in\\mathbb R\\Rightarrow X[N-k]=\\overline{X[k]}",
+            r"x[n]\in\mathbb R\Rightarrow X[N-k]=\overline{X[k]}",
             color=SIGNAL,
         ).scale(0.62).move_to([0.0, -3.05, 0])
         note = Text(
@@ -1366,12 +1366,12 @@ class M62UnitaryFourierMatrix(MovingCameraScene):
             color=SIGNAL,
         ).to_edge(UP, buff=0.25)
         matrix_equation = MathTex(
-            r"U_4=\\frac12\\begin{bmatrix}"
-            r"1&1&1&1\\\\"
-            r"1&-i&-1&i\\\\"
-            r"1&-1&1&-1\\\\"
+            r"U_4=\frac12\begin{bmatrix}"
+            r"1&1&1&1\\"
+            r"1&-i&-1&i\\"
+            r"1&-1&1&-1\\"
             r"1&i&-1&-i"
-            r"\\end{bmatrix}",
+            r"\end{bmatrix}",
             color=SIGNAL,
         ).scale(0.75).move_to([-2.4, 0.25, 0])
         unitary_condition = MathTex(
@@ -1379,17 +1379,17 @@ class M62UnitaryFourierMatrix(MovingCameraScene):
             color=GEM_COLOR,
         ).scale(0.78).move_to([2.6, 1.0, 0])
         residual_label = MathTex(
-            rf"\\|U_4^HU_4-I_4\\|_F={residual:.1e}",
+            rf"\|U_4^HU_4-I_4\|_F={residual:.1e}",
             color=AXIS,
         ).scale(0.55).move_to([2.6, 0.15, 0])
         vector_equation = MathTex(
             r"x=[1,2,0,-1]^T",
-            r"\\quad U_4x=[1,\\frac{1-3i}{2},0,\\frac{1+3i}{2}]^T",
+            r"\quad U_4x=[1,\frac{1-3i}{2},0,\frac{1+3i}{2}]^T",
             color=SIGNAL,
         ).scale(0.52).move_to([0.0, -1.55, 0])
         parseval = MathTex(
-            rf"\\|x\\|_2^2={input_energy:.0f}"
-            rf"\\qquad \\|U_4x\\|_2^2={output_energy:.0f}",
+            rf"\|x\|_2^2={input_energy:.0f}"
+            rf"\qquad \|U_4x\|_2^2={output_energy:.0f}",
             color=THERMAL,
         ).scale(0.75).move_to([0.0, -2.55, 0])
         note = Text(
@@ -1513,21 +1513,21 @@ class M12RealAndComplexFourier(MovingCameraScene):
             )
         )
         trig_formula = MathTex(
-            r"x(t)=\\frac{a_0}{2}+\\sum_{n=1}^{2}"
-            r"(a_n\\cos nt+b_n\\sin nt)",
+            r"x(t)=\frac{a_0}{2}+\sum_{n=1}^{2}"
+            r"(a_n\cos nt+b_n\sin nt)",
             color=THERMAL,
         ).scale(0.52).move_to([2.7, 1.55, 0])
         complex_formula = MathTex(
-            r"x(t)=\\sum_{k=-2}^{2}c_ke^{ikt}",
+            r"x(t)=\sum_{k=-2}^{2}c_ke^{ikt}",
             color=SIGNAL,
         ).scale(0.62).move_to([2.7, 0.78, 0])
         symmetry = MathTex(
-            r"c_{-k}=\\overline{c_k}",
+            r"c_{-k}=\overline{c_k}",
             color=GEM_COLOR,
         ).scale(0.72).move_to([2.7, -0.05, 0])
         coefficients_text = MathTex(
-            r"c_1=0.4,\\quad c_{-1}=0.4",
-            r"\\quad c_2=-0.1-0.175i",
+            r"c_1=0.4,\quad c_{-1}=0.4",
+            r"\quad c_2=-0.1-0.175i",
             color=AXIS,
         ).scale(0.43).move_to([2.8, -1.0, 0])
         note = Text(
@@ -1589,7 +1589,7 @@ class M13DirichletAndGibbs(MovingCameraScene):
             stroke_width=1.2,
         )
         midpoint_label = MathTex(
-            r"S_N(0)\\to\\frac{x(0^-)+x(0^+)}2=0",
+            r"S_N(0)\to\frac{x(0^-)+x(0^+)}2=0",
             color=THERMAL,
         ).scale(0.58).move_to([0.0, -2.45, 0])
         partials = VGroup()
@@ -1597,7 +1597,7 @@ class M13DirichletAndGibbs(MovingCameraScene):
             values = square_wave_fourier(x, n_max)
             partials.add(_curve(axes, x, values, color, 1.9))
         formula = MathTex(
-            r"S_N(t)=\\frac4\\pi\\sum_{m=0}^{N}\\frac{\\sin((2m+1)t)}{2m+1}",
+            r"S_N(t)=\frac4\pi\sum_{m=0}^{N-1}\frac{\sin((2m+1)t)}{2m+1}",
             color=SIGNAL,
         ).scale(0.59).move_to([0.0, 2.05, 0])
         criterion = Text(
@@ -1606,7 +1606,7 @@ class M13DirichletAndGibbs(MovingCameraScene):
             color=AXIS,
         ).move_to([0.0, 2.70, 0])
         overshoot = MathTex(
-            r"\\text{sobrepico límite}\\approx0.08949|\\Delta|\\;(8.95\\%)",
+            r"\text{sobrepico límite}\approx0.08949|\Delta|\;(8.95\%)",
             color=RED_C,
         ).scale(0.62).move_to([0.0, -3.15, 0])
         legend = VGroup(
@@ -1713,13 +1713,13 @@ class M24ComplexFasorChain(MovingCameraScene):
             )
         )
         formula = MathTex(
-            r"z_K(t)=\\sum_{k=-K}^{K}c_ke^{ik\\omega_0t}",
+            r"z_K(t)=\sum_{k=-K}^{K}c_ke^{ik\omega_0t}",
             color=SIGNAL,
         ).scale(0.58).move_to([2.8, 1.45, 0])
         interpretation = VGroup(
-            MathTex(r"|c_k|\\;\\text{radio}", color=THERMAL).scale(0.52),
-            MathTex(r"\\arg(c_k)\\;\\text{fase inicial}", color=GEM_COLOR).scale(0.52),
-            MathTex(r"k\\omega_0\\;\\text{velocidad angular}", color=MODE_COLORS[2]).scale(0.52),
+            MathTex(r"|c_k|\;\text{radio}", color=THERMAL).scale(0.52),
+            MathTex(r"\arg(c_k)\;\text{fase inicial}", color=GEM_COLOR).scale(0.52),
+            MathTex(r"k\omega_0\;\text{velocidad angular}", color=MODE_COLORS[2]).scale(0.52),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.8, 0.0, 0])
         note = Text(
             "S1 · coeficientes finitos elegidos para visualizar la cadena de fasores",
@@ -1770,7 +1770,7 @@ class M21HilbertL1L2(MovingCameraScene):
         exponential_curve = _curve(axes, time, exponential, THERMAL, 2.5)
         sinc_curve = _curve(axes, time, sinc, GEM_COLOR, 2.0)
         axes_label = MathTex(
-            r"e^{-at}\\in L^1\\cap L^2,\\quad \\mathrm{sinc}\\in L^2\\setminus L^1",
+            r"e^{-at}\in L^1\cap L^2,\quad \mathrm{sinc}\in L^2\setminus L^1",
             color=SIGNAL,
         ).scale(0.48).move_to([-2.6, -1.75, 0])
         accumulation_axes = Axes(
@@ -1785,21 +1785,21 @@ class M21HilbertL1L2(MovingCameraScene):
         l2_curve = _curve(accumulation_axes, windows, np.array(l2_cosine), THERMAL, 2.2)
         l1_sinc_curve = _curve(accumulation_axes, windows, np.array(l1_sinc), GEM_COLOR, 2.0)
         accumulation_label = MathTex(
-            r"\\int_{-T}^{T}|\\cos t|dt\\uparrow\\infty,\\quad"
-            r"\\int_{-T}^{T}|\\cos t|^2dt\\uparrow\\infty",
+            r"\int_{-T}^{T}|\cos t|dt\uparrow\infty,\quad"
+            r"\int_{-T}^{T}|\cos t|^2dt\uparrow\infty",
             color=SIGNAL,
         ).scale(0.43).move_to([2.8, -1.85, 0])
         sinc_energy = MathTex(
-            r"\\int_0^\\infty|\\mathrm{sinc}(t)|^2dt=\\frac12",
+            r"\int_0^\infty|\mathrm{sinc}(t)|^2dt=\frac12",
             color=GEM_COLOR,
         ).scale(0.45).move_to([2.8, -2.35, 0])
         legend = VGroup(
-            MathTex(r"\\mathrm{L}^1:\\ \\int|x|", color=RED_C).scale(0.42),
-            MathTex(r"\\mathrm{L}^2:\\ \\int|x|^2", color=THERMAL).scale(0.42),
-            MathTex(r"\\mathrm{sinc}:\\ \\int|x|", color=GEM_COLOR).scale(0.42),
+            MathTex(r"\mathrm{L}^1:\ \int|x|", color=RED_C).scale(0.42),
+            MathTex(r"\mathrm{L}^2:\ \int|x|^2", color=THERMAL).scale(0.42),
+            MathTex(r"\mathrm{sinc}:\ \int|x|", color=GEM_COLOR).scale(0.42),
         ).arrange(RIGHT, buff=0.25).move_to([0.0, -2.55, 0])
         inner_product = MathTex(
-            r"\\langle x,y\\rangle=\\int_{-\\infty}^{\\infty}x(t)\\overline{y(t)}dt",
+            r"\langle x,y\rangle=\int_{-\infty}^{\infty}x(t)\overline{y(t)}dt",
             color=SIGNAL,
         ).scale(0.52).move_to([0.0, -3.20, 0])
         self.add(title, axes, accumulation_axes, exponential_curve, sinc_curve)
@@ -1854,25 +1854,25 @@ class M22OrthogonalProjection(MovingCameraScene):
         projection_arrow = Arrow(origin, projected, buff=0, color=GEM_COLOR, stroke_width=3.3)
         residual_arrow = Arrow(projected, actual, buff=0, color=THERMAL, stroke_width=3.3)
         vector_arrow = Arrow(origin, actual, buff=0, color=WHITE, stroke_width=2.8)
-        right_angle = MathTex(r"\\perp", color=THERMAL).scale(0.55).move_to([0.4, 1.25, 0])
+        right_angle = MathTex(r"\perp", color=THERMAL).scale(0.55).move_to([0.4, 1.25, 0])
         labels = VGroup(
             MathTex(r"x", color=WHITE).scale(0.65).next_to(vector_arrow.get_end(), UR, buff=0.07),
             MathTex(r"P_Vx", color=GEM_COLOR).scale(0.58).next_to(projection_arrow.get_end(), DOWN, buff=0.08),
             MathTex(r"r=x-P_Vx", color=THERMAL).scale(0.52).next_to(residual_arrow.get_end(), RIGHT, buff=0.08),
         )
         formula = MathTex(
-            r"\\min_{v\\in V}\\|x-v\\|_2"
-            r"\\quad\\Longleftrightarrow\\quad"
-            r"\\langle x-P_Vx,\\phi_m\\rangle=0",
+            r"\min_{v\in V}\|x-v\|_2"
+            r"\quad\Longleftrightarrow\quad"
+            r"\langle x-P_Vx,\phi_m\rangle=0",
             color=SIGNAL,
         ).scale(0.46).move_to([2.75, 1.55, 0])
         coefficients_text = MathTex(
             rf"c={coefficients[0].real:.3f}",
-            rf"\\quad \\|r\\|_2={np.linalg.norm(residual):.3f}",
+            rf"\quad \|r\|_2={np.linalg.norm(residual):.3f}",
             color=GEM_COLOR,
         ).scale(0.55).move_to([2.8, 0.55, 0])
         orthogonality = MathTex(
-            rf"|\\langle r,\\phi\\rangle|={abs(discrete_inner_product(residual, basis[:, 0])):.1e}",
+            rf"|\langle r,\phi\rangle|={abs(discrete_inner_product(residual, basis[:, 0])):.1e}",
             color=THERMAL,
         ).scale(0.52).move_to([2.8, -0.35, 0])
         note = Text(
@@ -1961,12 +1961,12 @@ class M23BesselParseval(MovingCameraScene):
             stroke_width=1.2,
         )
         energy_formula = MathTex(
-            rf"E_{{T_0}}=T_0\\sum_k|c_k|^2={total_energy:.3f}",
+            rf"E_{{T_0}}=T_0\sum_k|c_k|^2={total_energy:.3f}",
             color=SIGNAL,
         ).scale(0.56).move_to([0.0, -2.10, 0])
         bessel_formula = MathTex(
-            r"\\sum_{k=-N}^{N}|c_k|^2"
-            r"\\leq\\frac1{T_0}\\int_0^{T_0}|x(t)|^2dt",
+            r"\sum_{k=-N}^{N}|c_k|^2"
+            r"\leq\frac1{T_0}\int_0^{T_0}|x(t)|^2dt",
             color=GEM_COLOR,
         ).scale(0.52).move_to([0.0, -2.85, 0])
         note = Text(
@@ -2037,7 +2037,7 @@ class M31ContinuousFourierLimit(MovingCameraScene):
         lines = always_redraw(spectral_lines)
         spacing = always_redraw(
             lambda: MathTex(
-                rf"\\Delta\\omega=\\frac{{2\\pi}}{{T_0}}={2.0*np.pi/period.get_value():.3f}",
+                rf"\Delta\omega=\frac{{2\pi}}{{T_0}}={2.0*np.pi/period.get_value():.3f}",
                 color=THERMAL,
             ).scale(0.56).move_to([0.0, 1.95, 0])
         )
@@ -2048,13 +2048,13 @@ class M31ContinuousFourierLimit(MovingCameraScene):
             ).scale(0.55).move_to([4.75, 1.45, 0])
         )
         relation = MathTex(
-            r"c_n=\\frac{X(\\omega_n)}{T_0},\\quad"
-            r"\\omega_n=\\frac{2\\pi n}{T_0}",
+            r"c_n=\frac{X(\omega_n)}{T_0},\quad"
+            r"\omega_n=\frac{2\pi n}{T_0}",
             color=SIGNAL,
         ).scale(0.6).move_to([0.0, -2.45, 0])
         legend = VGroup(
-            MathTex(r"T_0|c_n|=|X(\\omega_n)|", color=THERMAL).scale(0.5),
-            MathTex(r"|X(\\omega)|", color=GEM_COLOR).scale(0.5),
+            MathTex(r"T_0|c_n|=|X(\omega_n)|", color=THERMAL).scale(0.5),
+            MathTex(r"|X(\omega)|", color=GEM_COLOR).scale(0.5),
         ).arrange(RIGHT, buff=0.45).move_to([0.0, -3.05, 0])
         self.add(title, axes, envelope, lines, spacing, period_label, relation, legend)
         self.play(period.animate.set_value(16.0), run_time=6.0, rate_func=linear)
@@ -2098,17 +2098,17 @@ class M32PlancherelAndDistributions(MovingCameraScene):
         time_curve = _curve(time_axes, time, signal, THERMAL, 2.6)
         frequency_curve = _curve(frequency_axes, omega, spectrum, GEM_COLOR, 2.6)
         labels = VGroup(
-            MathTex(r"x(t)=e^{-t^2/(2\\sigma^2)}", color=THERMAL).scale(0.52).move_to([-2.8, 2.0, 0]),
-            MathTex(r"X(\\omega)=\\sigma\\sqrt{2\\pi}e^{-\\sigma^2\\omega^2/2}", color=GEM_COLOR).scale(0.47).move_to([2.8, 2.0, 0]),
+            MathTex(r"x(t)=e^{-t^2/(2\sigma^2)}", color=THERMAL).scale(0.52).move_to([-2.8, 2.0, 0]),
+            MathTex(r"X(\omega)=\sigma\sqrt{2\pi}e^{-\sigma^2\omega^2/2}", color=GEM_COLOR).scale(0.47).move_to([2.8, 2.0, 0]),
         )
         pl = MathTex(
-            rf"\\|x\\|_2^2={time_energy:.3f}"
-            rf"\\quad=\\quad\\frac{{1}}{{2\\pi}}\\|X\\|_2^2"
+            rf"\|x\|_2^2={time_energy:.3f}"
+            rf"\quad=\quad\frac{{1}}{{2\pi}}\|X\|_2^2"
             rf"={normalized_frequency_energy:.3f}",
             color=SIGNAL,
         ).scale(0.62).move_to([0.0, -1.45, 0])
         distribution = MathTex(
-            r"\\mathcal F\\{e^{i\\omega_0t}\\}=2\\pi\\delta(\\omega-\\omega_0)",
+            r"\mathcal F\{e^{i\omega_0t}\}=2\pi\delta(\omega-\omega_0)",
             color=THERMAL,
         ).scale(0.62).move_to([0.0, -2.45, 0])
         note = Text(
@@ -2133,11 +2133,11 @@ class M33FourierOperationalProperties(MovingCameraScene):
         ).to_edge(UP, buff=0.25)
         panels = VGroup()
         formulas = [
-            (r"x(t-t_0)\\leftrightarrow e^{-i\\omega t_0}X(\\omega)", THERMAL),
-            (r"x(at)\\leftrightarrow\\frac1{|a|}X(\\omega/a)", GEM_COLOR),
-            (r"x'(t)\\leftrightarrow i\\omega X(\\omega)", MODE_COLORS[2]),
-            (r"\\int_{-\\infty}^{t}x(\\tau)d\\tau\\leftrightarrow"
-             r"\\mathrm{PV}\\frac{X(\\omega)}{i\\omega}+\\pi X(0)\\delta(\\omega)", WHITE),
+            (r"x(t-t_0)\leftrightarrow e^{-i\omega t_0}X(\omega)", THERMAL),
+            (r"x(at)\leftrightarrow\frac1{|a|}X(\omega/a)", GEM_COLOR),
+            (r"x'(t)\leftrightarrow i\omega X(\omega)", MODE_COLORS[2]),
+            (r"\int_{-\infty}^{t}x(\tau)d\tau\leftrightarrow"
+             r"\mathrm{PV}\frac{X(\omega)}{i\omega}+\pi X(0)\delta(\omega)", WHITE),
         ]
         positions = [(-2.65, 1.1), (2.65, 1.1), (-2.65, -1.55), (2.65, -1.55)]
         for (formula, color), (x_pos, y_pos) in zip(formulas, positions, strict=True):
@@ -2156,8 +2156,8 @@ class M33FourierOperationalProperties(MovingCameraScene):
             )
             panels.add(panel)
         property_summary = MathTex(
-            r"\\mathcal F\\{x(t-t_0)\\}=e^{-i\\omega t_0}X(\\omega),\\quad"
-            r"\\mathcal F\\{x'(t)\\}=i\\omega X(\\omega)",
+            r"\mathcal F\{x(t-t_0)\}=e^{-i\omega t_0}X(\omega),\quad"
+            r"\mathcal F\{x'(t)\}=i\omega X(\omega)",
             color=SIGNAL,
         ).scale(0.53).move_to([0.0, 2.15, 0])
         note = Text(
@@ -2196,21 +2196,21 @@ class M34LtiComplexEigenfunction(MovingCameraScene):
         input_curve = _curve(axes, time, input_signal.real, THERMAL, 2.4)
         output_curve = _curve(axes, time, output_signal.real, GEM_COLOR, 2.4)
         impulse_response = MathTex(
-            r"h(t)=e^{-t}u(t),\\quad H(s)=\\frac1{1+s}",
+            r"h(t)=e^{-t}u(t),\quad H(s)=\frac1{1+s}",
             color=SIGNAL,
         ).scale(0.66).move_to([0.0, 2.05, 0])
         eigen_relation = MathTex(
-            r"x(t)=e^{st}\\quad\\Longrightarrow\\quad"
-            rf"y(t)={abs(eigenvalue):.3f}e^{{-0.2t}}\\cos(2t{np.angle(eigenvalue):+.3f})",
+            r"x(t)=e^{st}\quad\Longrightarrow\quad"
+            rf"y(t)={abs(eigenvalue):.3f}e^{{-0.2t}}\cos(2t{np.angle(eigenvalue):+.3f})",
             color=GEM_COLOR,
         ).scale(0.54).move_to([0.0, -1.55, 0])
         transfer = MathTex(
-            rf"H(s)=\\frac1{{1+s}}={eigenvalue.real:.3f}{eigenvalue.imag:+.3f}i",
+            rf"H(s)=\frac1{{1+s}}={eigenvalue.real:.3f}{eigenvalue.imag:+.3f}i",
             color=THERMAL,
         ).scale(0.57).move_to([0.0, -2.30, 0])
         labels = VGroup(
-            MathTex(r"\\Re\\{x(t)\\}", color=THERMAL).scale(0.48),
-            MathTex(r"\\Re\\{y(t)\\}", color=GEM_COLOR).scale(0.48),
+            MathTex(r"\Re\{x(t)\}", color=THERMAL).scale(0.48),
+            MathTex(r"\Re\{y(t)\}", color=GEM_COLOR).scale(0.48),
         ).arrange(RIGHT, buff=0.45).move_to([0.0, -3.0, 0])
         note = Text(
             "La exponencial compleja mantiene su forma; el sistema modifica ganancia y fase.",
@@ -2287,14 +2287,14 @@ class M71NautilusMaskBoundary(MovingCameraScene):
         photo.set_opacity(0.40)
         silhouette = _nautilus_curve(contour, color=GEM_COLOR, width=1.7)
         labels = VGroup(
-            MathTex(r"W\\times H=1500\\times1024\\ \\mathrm{px}", color=SIGNAL).scale(0.55),
-            MathTex(r"A=492381\\ \\mathrm{px}^2", color=THERMAL).scale(0.55),
-            MathTex(r"M_{orig}=5985\\ \\mathrm{vértices}", color=GEM_COLOR).scale(0.55),
-            MathTex(r"L=7028.40\\ \\mathrm{px}", color=SIGNAL).scale(0.55),
+            MathTex(r"W\times H=1500\times1024\ \mathrm{px}", color=SIGNAL).scale(0.55),
+            MathTex(r"A=492381\ \mathrm{px}^2", color=THERMAL).scale(0.55),
+            MathTex(r"M_{orig}=5985\ \mathrm{vértices}", color=GEM_COLOR).scale(0.55),
+            MathTex(r"L=7028.40\ \mathrm{px}", color=SIGNAL).scale(0.55),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.24).move_to([3.0, 1.35, 0])
         epistemic = VGroup(
             Text("OBJETO MATEMÁTICO:", font_size=14, color=AXIS),
-            MathTex(r"\\Gamma\\subset\\mathbb R^2", color=GEM_COLOR).scale(0.72),
+            MathTex(r"\Gamma\subset\mathbb R^2", color=GEM_COLOR).scale(0.72),
             Text("Una proyección lateral no reconstruye", font_size=13, color=AXIS),
             Text("el volumen ni los septos internos.", font_size=13, color=AXIS),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.12).move_to([3.0, -1.1, 0])
@@ -2341,16 +2341,16 @@ class M72NautilusCentroidsArcLength(MovingCameraScene):
                 ).set_opacity(0.30)
             )
         right_text = VGroup(
-            MathTex(r"c_0=(563.20,622.04)\\ \\mathrm{px}", color=THERMAL).scale(0.48),
-            MathTex(r"\\bar z_A=(801.73,563.15)\\ \\mathrm{px}", color=GEM_COLOR).scale(0.48),
-            MathTex(r"\\Delta=245.70\\ \\mathrm{px}", color=WHITE).scale(0.5),
-            MathTex(r"\\Delta\\theta=10.79^\\circ", color=WHITE).scale(0.5),
-            MathTex(r"\\mathrm{ray\\ casting:}\\ 18.44\\%\\ /\\ 14.00\\%", color=THERMAL).scale(0.43),
-            MathTex(r"N=4096,\\quad\\Delta s=1.716\\ \\mathrm{px}", color=GEM_COLOR).scale(0.48),
+            MathTex(r"c_0=(563.20,622.04)\ \mathrm{px}", color=THERMAL).scale(0.48),
+            MathTex(r"\bar z_A=(801.73,563.15)\ \mathrm{px}", color=GEM_COLOR).scale(0.48),
+            MathTex(r"\Delta=245.70\ \mathrm{px}", color=WHITE).scale(0.5),
+            MathTex(r"\Delta\theta=10.79^\circ", color=WHITE).scale(0.5),
+            MathTex(r"\mathrm{ray\ casting:}\ 18.44\%\ /\ 14.00\%", color=THERMAL).scale(0.43),
+            MathTex(r"N=4096,\quad\Delta s=1.716\ \mathrm{px}", color=GEM_COLOR).scale(0.48),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.20).move_to([3.15, 0.45, 0])
         marker_legend = VGroup(
-            MathTex(r"c_0:\\ \\mathrm{centroide\\ de\\ arco}", color=THERMAL).scale(0.42),
-            MathTex(r"\\bar z_A:\\ \\mathrm{centroide\\ de\\ área}", color=GEM_COLOR).scale(0.42),
+            MathTex(r"c_0:\ \mathrm{centroide\ de\ arco}", color=THERMAL).scale(0.42),
+            MathTex(r"\bar z_A:\ \mathrm{centroide\ de\ área}", color=GEM_COLOR).scale(0.42),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.12).move_to([3.15, -2.0, 0])
         note = Text(
             "Métricas transcritas de la máscara original; el contorno visible es su SVG simplificado.",
@@ -2408,13 +2408,13 @@ class M73NautilusFrenetCurvature(MovingCameraScene):
         p95_raw = float(np.percentile(np.abs(curvature_raw), 95))
         p95_smooth = float(np.percentile(np.abs(curvature_smooth), 95))
         formulas = VGroup(
-            MathTex(r"T(s)=\\frac{z'(s)}{|z'(s)|}", color=GEM_COLOR).scale(0.62),
-            MathTex(r"\\kappa(s)=\\frac{\\Im(\\overline{z'}z'')}{|z'|^3}", color=THERMAL).scale(0.60),
-            MathTex(r"\\rho=\\frac1{|\\kappa|}", color=MODE_COLORS[2]).scale(0.60),
+            MathTex(r"T(s)=\frac{z'(s)}{|z'(s)|}", color=GEM_COLOR).scale(0.62),
+            MathTex(r"\kappa(s)=\frac{\Im(\overline{z'}z'')}{|z'|^3}", color=THERMAL).scale(0.60),
+            MathTex(r"\rho=\frac1{|\kappa|}", color=MODE_COLORS[2]).scale(0.60),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.24).move_to([3.05, 1.15, 0])
         metrics = VGroup(
-            MathTex(rf"P95(|\\kappa|)_{{SVG}}={p95_raw:.4f}\\ \\mathrm{{px}}^{{-1}}", color=AXIS).scale(0.42),
-            MathTex(rf"P95(|\\kappa|)_{{suav}}={p95_smooth:.4f}\\ \\mathrm{{px}}^{{-1}}", color=GEM_COLOR).scale(0.42),
+            MathTex(rf"P95(|\kappa|)_{{SVG}}={p95_raw:.4f}\ \mathrm{{px}}^{{-1}}", color=AXIS).scale(0.42),
+            MathTex(rf"P95(|\kappa|)_{{suav}}={p95_smooth:.4f}\ \mathrm{{px}}^{{-1}}", color=GEM_COLOR).scale(0.42),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.16).move_to([3.05, -1.0, 0])
         note = Text(
             "S1 · curvatura calculada sobre el SVG simplificado; no sustituye la máscara original.",
@@ -2485,14 +2485,14 @@ class M74NautilusBilateralFourierReconstruction(MovingCameraScene):
             ).scale(0.62).move_to([3.0, 1.6, 0])
         )
         source_measurements = VGroup(
-            MathTex(r"|c_{+1}|=379.63\\ \\mathrm{px}", color=THERMAL).scale(0.45),
-            MathTex(r"|c_{-1}|=132.81\\ \\mathrm{px}", color=GEM_COLOR).scale(0.45),
-            MathTex(r"a_1=512.44,\\quad b_1=246.82\\ \\mathrm{px}", color=WHITE).scale(0.43),
+            MathTex(r"|c_{+1}|=379.63\ \mathrm{px}", color=THERMAL).scale(0.45),
+            MathTex(r"|c_{-1}|=132.81\ \mathrm{px}", color=GEM_COLOR).scale(0.45),
+            MathTex(r"a_1=512.44,\quad b_1=246.82\ \mathrm{px}", color=WHITE).scale(0.43),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([3.0, 0.5, 0])
         preview_error = VGroup(
             *[
                 MathTex(
-                    rf"K={order}:\\quad\\mathrm{{RMSE}}_{{SVG}}={error:.2f}",
+                    rf"K={order}:\quad\mathrm{{RMSE}}_{{SVG}}={error:.2f}",
                     color=AXIS,
                 ).scale(0.40)
                 for order, error in zip(orders, errors, strict=True)
@@ -2592,16 +2592,16 @@ class M51DiracCombSpectralReplication(MovingCameraScene):
                     )
                 )
         comb_formula = MathTex(
-            r"s(t)=\\sum_{n\\in\\mathbb Z}\\delta(t-nT_s)",
+            r"s(t)=\sum_{n\in\mathbb Z}\delta(t-nT_s)",
             color=GEM_COLOR,
         ).scale(0.52).move_to([-2.8, 1.95, 0])
         spectrum_formula = MathTex(
-            r"X_s(\\omega)=\\frac1{T_s}"
-            r"\\sum_{k\\in\\mathbb Z}X(\\omega-k\\omega_s)",
+            r"X_s(\omega)=\frac1{T_s}"
+            r"\sum_{k\in\mathbb Z}X(\omega-k\omega_s)",
             color=SIGNAL,
         ).scale(0.5).move_to([3.0, 1.95, 0])
         sampling_label = MathTex(
-            r"T_s=1,\\quad\\omega_s=2\\pi",
+            r"T_s=1,\quad\omega_s=2\pi",
             color=THERMAL,
         ).scale(0.52).move_to([0.0, -2.0, 0])
         note = Text(
@@ -2702,8 +2702,8 @@ class M65OverlapAddStft(MovingCameraScene):
                 stft_cells.add(cell)
         stft_label = Text("STFT / ESPECTROGRAMA", font_size=14, color=SIGNAL).move_to([2.5, -1.7, 0])
         formulas = VGroup(
-            MathTex(r"N_{FFT}\\geq L+M-1", color=THERMAL).scale(0.56),
-            MathTex(r"X[m,k]=\\sum_{n=0}^{L-1}x[n+mR]w[n]e^{-i2\\pi kn/N}", color=SIGNAL).scale(0.43),
+            MathTex(r"N_{FFT}\geq L+M-1", color=THERMAL).scale(0.56),
+            MathTex(r"X[m,k]=\sum_{n=0}^{L-1}x[n+mR]w[n]e^{-i2\pi kn/N}", color=SIGNAL).scale(0.43),
         ).arrange(DOWN, buff=0.18).move_to([2.6, -2.45, 0])
         note = Text(
             f"L={len(window)}, R=4, NFFT=16 · OLA block length={block_length} · NFFT={n_fft} ≥ L+M−1",
@@ -2831,11 +2831,11 @@ class M81SPlaneToZPlane(MovingCameraScene):
             Text("SEMIPLANO ESTABLE", font_size=14, color=GEM_COLOR).move_to([-4.1, 2.75, 0]),
             Text("DISCO UNITARIO", font_size=14, color=THERMAL).move_to([3.0, 2.65, 0]),
             MathTex(r"z=e^{sT_s}", color=GEM_COLOR).scale(0.6).move_to([3.0, -2.75, 0]),
-            MathTex(r"s=\\frac{2}{T_s}\\frac{z-1}{z+1}", color=MODE_COLORS[2]).scale(0.55).move_to([3.0, -3.25, 0]),
+            MathTex(r"s=\frac{2}{T_s}\frac{z-1}{z+1}", color=MODE_COLORS[2]).scale(0.55).move_to([3.0, -3.25, 0]),
         )
         legend = VGroup(
             MathTex(r"e^{sT_s}", color=GEM_COLOR).scale(0.45),
-            MathTex(r"\\mathrm{Bilineal}", color=MODE_COLORS[2]).scale(0.45),
+            MathTex(r"\mathrm{Bilineal}", color=MODE_COLORS[2]).scale(0.45),
         ).arrange(RIGHT, buff=0.35).move_to([0.0, -3.45, 0])
         note = Text(
             "Re(s)<0 → |z|<1; el eje imaginario se mapea al círculo unidad.",
