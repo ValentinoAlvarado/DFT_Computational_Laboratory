@@ -113,3 +113,29 @@ def causal_exponential_inner_product(rate_x: float, rate_y: float) -> float:
 def sinc_squared_integral() -> float:
     """Return integral_R (sin(t)/t)^2 dt = pi for the unnormalized sinc."""
     return float(np.pi)
+
+
+def fourier_phasor_chain_points(
+    coefficients: dict[int, complex],
+    time: float,
+    fundamental_angular_frequency: float = 1.0,
+) -> NDArray[np.complex128]:
+    """Return origin and cumulative endpoints of c_k*exp(i*k*omega0*t) phasors."""
+    if not coefficients:
+        raise ValueError("coefficients must contain at least one Fourier mode.")
+    if not np.isfinite(time) or not np.isfinite(fundamental_angular_frequency):
+        raise ValueError("time and fundamental angular frequency must be finite.")
+    if fundamental_angular_frequency <= 0:
+        raise ValueError("fundamental_angular_frequency must be positive.")
+    if any(isinstance(k, bool) or not isinstance(k, int) for k in coefficients):
+        raise TypeError("Fourier mode indices must be integers.")
+    if any(not np.isfinite(complex(value).real) or not np.isfinite(complex(value).imag)
+           for value in coefficients.values()):
+        raise ValueError("Fourier coefficients must be finite complex values.")
+    points = np.zeros(len(coefficients) + 1, dtype=np.complex128)
+    for index, harmonic in enumerate(sorted(coefficients)):
+        phasor = complex(coefficients[harmonic]) * np.exp(
+            1j * harmonic * fundamental_angular_frequency * time
+        )
+        points[index + 1] = points[index] + phasor
+    return points
