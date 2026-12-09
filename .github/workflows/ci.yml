@@ -21,6 +21,11 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Install native Manim rendering libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libcairo2-dev libpango1.0-dev ffmpeg
+
       - name: Install project, development and visual-engineering dependencies
         run: |
           python -m pip install --upgrade pip
