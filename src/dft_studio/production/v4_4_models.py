@@ -875,9 +875,8 @@ def mimo_sar_vertical_wavenumber(
     if any(not np.all(np.isfinite(item)) for item in arrays):
         raise ValueError("wavenumber components must be finite.")
     k0, kxt, kxr, ky = arrays
-    return (
-        np.sqrt((k0**2 - kxt**2).astype(np.complex128))
-        + np.sqrt((k0**2 - kxr**2 - ky**2).astype(np.complex128))
+    return np.sqrt((k0**2 - kxt**2).astype(np.complex128)) + np.sqrt(
+        (k0**2 - kxr**2 - ky**2).astype(np.complex128)
     )
 
 
