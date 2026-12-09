@@ -12,6 +12,7 @@ MANIFEST_PATH = ROOT / "production" / "manifests" / "dft_studio_v4_52shot.json"
 SCENE_FILES = {
     "scene1": Path(__file__).with_name("scenes_act_i_scene1.py"),
     "scene2": Path(__file__).with_name("scenes_act_i_scene2.py"),
+    "scene5": Path(__file__).with_name("scenes_act_iii_scene5.py"),
 }
 IMPLEMENTED_SHOTS = {
     "M1.1": ("scene1", "V4_M1_1_HeatEquation"),
@@ -21,6 +22,8 @@ IMPLEMENTED_SHOTS = {
     "M2.1": ("scene2", "V4_M2_1_L1_L2Spaces"),
     "M2.2": ("scene2", "V4_M2_2_OrthogonalProjection"),
     "M2.4": ("scene2", "V4_M2_4_PhasorChain"),
+    "M5.1": ("scene5", "V4_M5_1_DiracSamplingComb"),
+    "M5.2": ("scene5", "V4_M5_2_AliasingAndReconstruction"),
 }
 EXPECTED_SOURCE = "DFT-STUDIO_Guion_Definitivo_v4_2.pdf"
 EXPECTED_SHA256 = "1f36dea37896a54569d54fe614458651c8f5b74455fb33a020ee26e19233d7f6"
