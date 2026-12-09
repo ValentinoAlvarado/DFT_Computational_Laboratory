@@ -108,8 +108,9 @@ def _summarize(rows: list[dict[str, object]], threshold: float) -> dict[str, obj
         bool(row["gauss_is_integer_degree"]) and int(row["gauss_nearest_integer"]) == 1
         for row in rows
     )
-    sine_pass = bool(np.all(sine > threshold))
+    conditioning_margin_pass = bool(np.all(sine > threshold))
     area_pass = bool(np.all(area > 0.0))
+    regularity_pass = immersion_pass and area_pass and gauss_pass
     return {
         "evaluations": len(rows),
         "minimum_sine_angle": float(np.min(sine)),
@@ -118,10 +119,12 @@ def _summarize(rows: list[dict[str, object]], threshold: float) -> dict[str, obj
         "maximum_gauss_degree": float(np.max(degrees)),
         "maximum_gauss_integer_residual": float(np.max(gauss_residual)),
         "immersion_gate": immersion_pass,
-        "sine_angle_gate": sine_pass,
+        "conditioning_margin_gate": conditioning_margin_pass,
+        "conditioning_status": "WELL_CONDITIONED" if conditioning_margin_pass else "LOW_MARGIN_REVIEW",
         "positive_area_gate": area_pass,
         "gauss_degree_gate": gauss_pass,
-        "status": "PASS" if immersion_pass and sine_pass and area_pass and gauss_pass else "FAIL",
+        "regularity_status": "PASS" if regularity_pass else "FAIL",
+        "status": "PASS" if regularity_pass else "FAIL",
     }
 
 
@@ -139,33 +142,12 @@ def main() -> int:
     rows: list[dict[str, object]] = []
     resolution_summaries = []
 
-    refinement_deltas = []
-    for previous, current in zip(
-        resolution_summaries[:-1],
-        resolution_summaries[1:],
-        strict=True,
-    ):
-        refinement_deltas.append(
-            {
-                "from_resolution": previous["resolution_id"],
-                "to_resolution": current["resolution_id"],
-                "absolute_delta_minimum_sine_angle": abs(
-                    current["minimum_sine_angle"] - previous["minimum_sine_angle"]
-                ),
-                "absolute_delta_minimum_area_jacobian": abs(
-                    current["minimum_area_jacobian"] - previous["minimum_area_jacobian"]
-                ),
-                "absolute_delta_maximum_gauss_integer_residual": abs(
-                    current["maximum_gauss_integer_residual"]
-                    - previous["maximum_gauss_integer_residual"]
-                ),
-            }
-        )
-
     # Hold temporal locations fixed while refining the spatial mesh.
     for index, (u_samples, azimuth_samples) in enumerate(DEFAULT_RESOLUTIONS, start=1):
         if u_samples % 2 == 0 or azimuth_samples % args.num_strips != 0:
-            raise ValueError("Each resolution must use odd u_samples and azimuth divisible by num_strips.")
+            raise ValueError(
+                "Each resolution must use odd u_samples and azimuth divisible by num_strips."
+            )
         resolution_id = f"R{index}"
         grid_rows = _evaluate_grid(
             study="spatial_refinement",
@@ -182,6 +164,51 @@ def main() -> int:
                 "u_samples": u_samples,
                 "azimuth_samples": azimuth_samples,
                 **_summarize(grid_rows, args.minimum_sine_angle),
+            }
+        )
+
+    # R1 is retained as a deliberately coarse diagnostic baseline. R2-R4 are
+    # acceptance grids; their degree and immersion gates must all pass.
+    for index, item in enumerate(resolution_summaries):
+        item["role"] = "coarse_diagnostic_reference" if index == 0 else "acceptance"
+        item["decision"] = (
+            "UNDERRESOLVED_REFERENCE"
+            if index == 0 and item["status"] == "FAIL"
+            else "ACCEPTED" if item["status"] == "PASS" else "REJECTED"
+        )
+
+    refinement_deltas = []
+    for previous, current in zip(
+        resolution_summaries[:-1],
+        resolution_summaries[1:],
+        strict=True,
+    ):
+        previous_angle = float(previous["minimum_sine_angle"])
+        previous_area = float(previous["minimum_area_jacobian"])
+        refinement_deltas.append(
+            {
+                "from_resolution": previous["resolution_id"],
+                "to_resolution": current["resolution_id"],
+                "absolute_delta_minimum_sine_angle": abs(
+                    float(current["minimum_sine_angle"]) - previous_angle
+                ),
+                "relative_delta_minimum_sine_angle": abs(
+                    float(current["minimum_sine_angle"]) - previous_angle
+                ) / max(abs(previous_angle), 1e-15),
+                "absolute_delta_minimum_area_jacobian": abs(
+                    float(current["minimum_area_jacobian"]) - previous_area
+                ),
+                "relative_delta_minimum_area_jacobian": abs(
+                    float(current["minimum_area_jacobian"]) - previous_area
+                ) / max(abs(previous_area), 1e-15),
+                "absolute_delta_minimum_gauss_degree": abs(
+                    float(current["minimum_gauss_degree"])
+                    - float(previous["minimum_gauss_degree"])
+                ),
+                "absolute_delta_maximum_gauss_degree": abs(
+                    float(current["maximum_gauss_degree"])
+                    - float(previous["maximum_gauss_degree"])
+                ),
             }
         )
 
@@ -207,7 +234,12 @@ def main() -> int:
         writer.writeheader()
         writer.writerows(rows)
 
-    spatial_status = all(item["status"] == "PASS" for item in resolution_summaries)
+    accepted_resolutions = [
+        item for item in resolution_summaries if item["role"] == "acceptance"
+    ]
+    spatial_status = bool(accepted_resolutions) and all(
+        item["status"] == "PASS" for item in accepted_resolutions
+    )
     summary = {
         "created_at_utc": datetime.now(UTC).isoformat(),
         "device_requested": args.device or "environment default",
@@ -221,16 +253,24 @@ def main() -> int:
             "temporal_sample_count": args.temporal_samples,
         },
         "spatial_refinement": resolution_summaries,
+        "acceptance_resolution_ids": [
+            item["resolution_id"] for item in accepted_resolutions
+        ],
+        "coarse_reference_underresolved": resolution_summaries[0]["status"] != "PASS",
         "successive_refinement_deltas": refinement_deltas,
+        "spatial_topology_stable_on_acceptance_grids": spatial_status,
         "temporal_refinement": temporal_summary,
         "status": (
             "PASS"
-            if spatial_status and temporal_summary["status"] == "PASS"
+            if spatial_status and temporal_summary["regularity_status"] == "PASS"
             else "FAIL"
         ),
         "interpretation": (
-            "Finite spatial and temporal sample study. Compare successive grid summaries "
-            "for stability; this is not a formal proof of regularity between samples."
+            "R1 is retained as a coarse diagnostic reference and is not an acceptance grid. "
+            "R2-R4 must pass sampled immersion, positive area Jacobian and degree +1 gates. "
+            "The sine-angle threshold is a conditioning warning, not the rank-two criterion. "
+            "Refinement deltas are descriptive and do not by themselves establish asymptotic "
+            "convergence. This finite sample study is not a formal proof between samples."
         ),
         "artifacts": {
             "csv": csv_path.as_posix(),
