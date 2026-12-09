@@ -70,11 +70,13 @@ def test_v4_2_shot_registry_is_manifest_backed_and_partial(tmp_path, monkeypatch
     ids = list(IMPLEMENTED_SHOTS) + [f"PENDING-{i:02d}" for i in range(48)]
     manifest_path = tmp_path / "manifest.json"
     manifest_path.write_text(
-        json.dumps({
-            "source_pdf": render_shot.EXPECTED_SOURCE,
-            "source_pdf_sha256": render_shot.EXPECTED_SHA256,
-            "plans": [{"shot_id": shot_id} for shot_id in ids],
-        }),
+        json.dumps(
+            {
+                "source_pdf": render_shot.EXPECTED_SOURCE,
+                "source_pdf_sha256": render_shot.EXPECTED_SHA256,
+                "plans": [{"shot_id": shot_id} for shot_id in ids],
+            }
+        ),
         encoding="utf-8",
     )
     monkeypatch.setattr(render_shot, "MANIFEST_PATH", manifest_path)
