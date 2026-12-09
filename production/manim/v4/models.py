@@ -1,4 +1,4 @@
-"""Numerical reference models for DFT-STUDIO V4.2 Act I, Scene 1."""
+"""Numerical reference models for DFT-STUDIO V4.2 Act I, Scenes 1 and 2."""
 from __future__ import annotations
 
 import numpy as np
