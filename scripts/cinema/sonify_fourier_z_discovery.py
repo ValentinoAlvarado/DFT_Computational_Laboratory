@@ -84,7 +84,6 @@ def scene_signal(scene_id: str, t: np.ndarray, duration: float) -> tuple[np.ndar
         pan = 0.0
     elif scene_id == "S07":
         # MAF response is sonified as a swept carrier weighted by |H(e^jw)|.
-        frequency = 80.0 * np.power(2.0, 3.4 * u)
         phase_cycles = 80.0 * safe_duration * (
             np.power(2.0, 3.4 * u) - 1.0
         ) / (3.4 * np.log(2.0))
@@ -118,7 +117,6 @@ def scene_signal(scene_id: str, t: np.ndarray, duration: float) -> tuple[np.ndar
         pan = 0.35 * np.sin(two_pi * 0.05 * tau)
     elif scene_id == "S10":
         # Dispersive wave: a linear frequency sweep corresponds to evolving wavenumber.
-        frequency = 110.0 + 330.0 * u
         phase = two_pi * (110.0 * tau + 165.0 * tau * u)
         signal = 0.22 * np.sin(phase) + 0.06 * np.sin(2.0 * phase)
         pan = 0.25 * np.sin(two_pi * 0.09 * tau)
@@ -138,7 +136,6 @@ def scene_signal(scene_id: str, t: np.ndarray, duration: float) -> tuple[np.ndar
         pan = 0.18 * np.sin(two_pi * 0.06 * tau)
     else:
         # Time-frequency uncertainty: a Gaussian-windowed chirp contracts and expands.
-        frequency = 660.0 - 440.0 * u
         phase = two_pi * (660.0 * tau - 220.0 * tau * u)
         envelope = np.exp(-0.5 * ((u - 0.5) / 0.31) ** 2)
         signal = 0.25 * envelope * np.sin(phase)
