@@ -87,6 +87,7 @@ Write-Host "[3/5] Running mathematical, layout and screenplay regression tests..
     "tests\unit\test_complex_visualization.py" `
     "tests\unit\test_complex_projection.py" `
     "tests\unit\test_symbolic_complex.py" `
+    "tests\unit\test_regular_homotopy.py" `
     "tests\cinema\test_fourier_contour.py" `
     "tests\cinema\test_phasors.py" `
     "tests\production\test_full_film_v3_manifest.py" `
