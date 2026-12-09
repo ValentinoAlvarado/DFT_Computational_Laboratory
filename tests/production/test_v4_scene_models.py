@@ -30,7 +30,9 @@ def test_heat_solution_smooths_and_high_modes_decay_faster() -> None:
     assert np.max(late) < np.max(early)
     ratios = np.exp(-(np.pi**2) * np.arange(1, 8, dtype=float) ** 2 * 0.04)
     assert ratios[-1] < ratios[0]
-    assert np.max(np.abs(heat_modal_amplitudes(0.04, 7))) < np.max(np.abs(heat_modal_amplitudes(0.0, 7)))
+    decayed = np.max(np.abs(heat_modal_amplitudes(0.04, 7)))
+    initial = np.max(np.abs(heat_modal_amplitudes(0.0, 7)))
+    assert decayed < initial
 
 
 def test_conjugate_pair_is_real_for_all_sampled_times() -> None:
