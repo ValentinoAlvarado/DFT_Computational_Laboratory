@@ -62,9 +62,7 @@ def _hsv_to_rgb_tensor(hue, saturation, value):
         ),
         dim=0,
     )
-    gather_index = sector.unsqueeze(0).unsqueeze(-1).expand(
-        1, *sector.shape, 3
-    )
+    gather_index = sector.unsqueeze(0).unsqueeze(-1).expand(1, *sector.shape, 3)
     rgb = torch.gather(choices, 0, gather_index).squeeze(0)
     return torch.round(torch.clamp(rgb, 0.0, 1.0) * 255.0).to(torch.uint8)
 
@@ -92,12 +90,9 @@ class ComplexFieldColorMapper:
             torch.full_like(magnitude, self.scale.zero_threshold),
         )
         safe_phase = torch.where(valid, phase_tensor, torch.zeros_like(phase_tensor))
-        log_magnitude = torch.log10(
-            torch.clamp(safe_magnitude, min=self.scale.zero_threshold)
-        )
+        log_magnitude = torch.log10(torch.clamp(safe_magnitude, min=self.scale.zero_threshold))
         normalized = torch.clamp(
-            (log_magnitude - self.scale.log10_min)
-            / (self.scale.log10_max - self.scale.log10_min),
+            (log_magnitude - self.scale.log10_min) / (self.scale.log10_max - self.scale.log10_min),
             0.0,
             1.0,
         )
