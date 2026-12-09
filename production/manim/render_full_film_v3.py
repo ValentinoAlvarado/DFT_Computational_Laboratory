@@ -38,7 +38,8 @@ OUTPUT = ROOT / "outputs" / "DFT_STUDIO_V3_FULL_FILM"
 ACT_CLASSES = {1: "ActI", 2: "ActII", 3: "ActIII", 4: "ActIV", 5: "ActV", 6: "ActVI"}
 FPS = 60
 PREVIEW_SHOT_SECONDS = 14.0
-RENDER_SCHEMA_VERSION = "dft-studio-v4-complex-4d-so4-dft-z-orthographic-projections-2026-12-09"
+RENDER_SCHEMA_VERSION = "dft-studio-v5-opengl-complex-4d-so4-dft-z-2026-12-09"
+DEFAULT_RENDERER = "opengl"
 WIDTH = 1920
 HEIGHT = 1080
 SAMPLE_RATE = 48_000
@@ -181,7 +182,7 @@ def validate_video(path: Path, expected_duration: float | None = None) -> dict:
     return meta
 
 
-def render_input_fingerprint(preview: bool) -> str:
+def render_input_fingerprint(preview: bool, renderer: str) -> str:
     """Hash all source inputs that can change a shot's pixels or timing."""
     inputs = [
         SCENE,
@@ -202,6 +203,7 @@ def render_input_fingerprint(preview: bool) -> str:
     payload = {
         "schema": RENDER_SCHEMA_VERSION,
         "mode": "preview" if preview else "master",
+        "renderer": renderer,
         "preview_shot_seconds": PREVIEW_SHOT_SECONDS if preview else None,
         "fps": FPS,
         "width": WIDTH,
@@ -218,7 +220,13 @@ def render_input_fingerprint(preview: bool) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
-def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[Path, dict]:
+def render_act(
+    act_number: int,
+    *,
+    force: bool,
+    preview: bool = False,
+    renderer: str = DEFAULT_RENDERER,
+) -> tuple[Path, dict]:
     """Render to a candidate; never replace a canonical act before QA passes."""
     math_report_path, math_report = validate_complex_math_models()
     act_name = ACT_CLASSES[act_number]
@@ -233,7 +241,7 @@ def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[
     suffix = "_PREVIEW" if preview else ""
     destination = act_dir / f"DFT_STUDIO_V3_ACT_{act_number:02d}{suffix}_1080p60.mp4"
     cache_manifest = destination.with_suffix(".render.json")
-    source_fingerprint = render_input_fingerprint(preview)
+    source_fingerprint = render_input_fingerprint(preview, renderer)
     media_suffix = "_preview" if preview else ""
     media_dir = (
         OUTPUT / "manim_media"
@@ -263,7 +271,7 @@ def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[
                 print(f"[INVALID CACHE] {destination.name}: {exc}; rendering a QA candidate.")
 
     command = [
-        sys.executable, "-m", "manim", "-qh", "--fps", str(FPS),
+        sys.executable, "-m", "manim", f"--renderer={renderer}", "-qh", "--fps", str(FPS),
         "--media_dir", str(media_dir), str(SCENE), act_name,
     ]
     render_env = os.environ.copy()
@@ -304,6 +312,7 @@ def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[
                 "schema": RENDER_SCHEMA_VERSION,
                 "act": act_number,
                 "preview": preview,
+                "renderer": renderer,
                 "candidate": True,
                 "source_fingerprint": source_fingerprint,
                 "video_sha256": sha256(candidate_path),
@@ -615,6 +624,10 @@ def write_contact_sheet(video: Path, data: dict) -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Render the complete DFT-STUDIO V3 screenplay.")
     parser.add_argument("--act", type=int, choices=range(1, 7), help="Render one act only and stop.")
+    parser.add_argument(
+        "--renderer", choices=("opengl", "cairo"), default=DEFAULT_RENDERER,
+        help="Manim rendering backend; OpenGL is the GPU-accelerated default.",
+    )
     parser.add_argument("--preview", action="store_true", help="Render a 14-second-per-shot visual preview, separate from the master.")
     parser.add_argument("--all", action="store_true", help="Render/validate all six acts and assemble the picture master.")
     parser.add_argument("--force", action="store_true", help="Rerender existing act files.")
@@ -636,7 +649,7 @@ def main() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     if args.act:
         candidate_path, _ = render_act(
-            args.act, force=args.force, preview=args.preview
+            args.act, force=args.force, preview=args.preview, renderer=args.renderer
         )
         path, metadata, qa_report_path, qa_report = evaluate_act(
             candidate_path, args.act, preview=args.preview
@@ -645,6 +658,7 @@ def main() -> None:
         print(json.dumps({
             "act": args.act,
             "preview": args.preview,
+            "renderer": args.renderer,
             "path": str(path),
             "media": metadata,
             "cinematic_qa": {
@@ -660,7 +674,7 @@ def main() -> None:
     act_paths: list[Path] = []
     for act_number in range(1, 7):
         candidate_path, _ = render_act(
-            act_number, force=args.force, preview=False
+            act_number, force=args.force, preview=False, renderer=args.renderer
         )
         path, metadata, qa_report_path, qa_report = evaluate_act(
             candidate_path, act_number, preview=False
@@ -670,6 +684,7 @@ def main() -> None:
         act_paths.append(path)
         rendered.append({
             "act": act_number,
+            "renderer": args.renderer,
             "path": str(path.relative_to(ROOT)),
             "media": metadata,
             "sha256": sha256(path),
@@ -769,6 +784,7 @@ def main() -> None:
         "catalog_shots": len(CATALOG_DATA["shots"]),
         "acts_rendered": rendered,
         "picture_master": {
+            "renderer": args.renderer,
             "path": str(picture.relative_to(ROOT)),
             "sha256": sha256(picture),
             "media": picture_meta,
