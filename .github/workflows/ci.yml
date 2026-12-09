@@ -24,7 +24,7 @@ jobs:
       - name: Install project, development and visual-engineering dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ".[dev,scientific]"
+          python -m pip install -e ".[dev,scientific,cinema]"
           python -m pip install -r requirements/visual-engineering.txt
 
       - name: Lint
@@ -35,6 +35,12 @@ jobs:
 
       - name: Run tests
         run: pytest
+
+      - name: Validate screenplay and mathematical renderer
+        run: |
+          python production/manim/validate_full_film_v3.py
+          python -c "from production.manim.scenes.full_film_v3 import ActI; from manim import Surface, ThreeDAxes, ThreeDScene; print('Manim 3D scene import: PASS')"
+          python -c "from production.manim.render_full_film_v3 import validate_complex_math_models; path, report = validate_complex_math_models(); assert report['status'] == 'PASS'; print('All-shot SO(4)/DFT/Z preflight:', report['shots_checked'], 'shots,', report['evaluations'], 'evaluations; report:', path)"
 
       - name: Compile project modules
         run: python -m compileall -q src/dft_studio production
