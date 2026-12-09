@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 
 from production.cinematic_qa.providers.gemini_video import (
     _parse_json,
     build_video_review_prompt,
+    require_uploaded_mime,
     validate_video_review,
 )
 
@@ -153,3 +156,26 @@ def test_review_rejects_nan_coverage_and_unsorted_timestamps() -> None:
     data["shot_reviews"][0]["timestamps_seconds"] = [12.0, 2.0]
     with pytest.raises(ValueError, match="ordered"):
         validate_video_review(data, _expected_shots(), duration_seconds=28.0)
+
+
+
+@pytest.mark.parametrize(
+    ("reported_mime", "expected_mime"),
+    [
+        ("video/mp4", "video/mp4"),
+        ("application/pdf", "application/pdf"),
+    ],
+)
+def test_uploaded_mime_is_accepted_only_when_exact(
+    reported_mime: str,
+    expected_mime: str,
+) -> None:
+    uploaded = SimpleNamespace(mime_type=reported_mime)
+    assert require_uploaded_mime(uploaded, expected_mime) == reported_mime
+
+
+@pytest.mark.parametrize("reported_mime", ["", None, "application/octet-stream"])
+def test_uploaded_mime_rejects_missing_or_wrong_type(reported_mime: str | None) -> None:
+    uploaded = SimpleNamespace(mime_type=reported_mime)
+    with pytest.raises(RuntimeError, match="expected video/mp4"):
+        require_uploaded_mime(uploaded, "video/mp4")
