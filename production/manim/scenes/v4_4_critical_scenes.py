@@ -1753,6 +1753,10 @@ class M21HilbertL1L2(MovingCameraScene):
             r"\\int_{-T}^{T}|\\cos t|^2dt\\uparrow\\infty",
             color=SIGNAL,
         ).scale(0.43).move_to([2.8, -1.85, 0])
+        sinc_energy = MathTex(
+            r"\\int_0^\\infty|\\mathrm{sinc}(t)|^2dt=\\frac12",
+            color=GEM_COLOR,
+        ).scale(0.45).move_to([2.8, -2.35, 0])
         legend = VGroup(
             MathTex(r"\\mathrm{L}^1:\\ \\int|x|", color=RED_C).scale(0.42),
             MathTex(r"\\mathrm{L}^2:\\ \\int|x|^2", color=THERMAL).scale(0.42),
@@ -1772,6 +1776,7 @@ class M21HilbertL1L2(MovingCameraScene):
         self.play(
             FadeIn(axes_label),
             FadeIn(accumulation_label),
+            FadeIn(sinc_energy),
             FadeIn(legend),
             FadeIn(inner_product),
             run_time=0.8,
@@ -1831,7 +1836,7 @@ class M22OrthogonalProjection(MovingCameraScene):
             color=GEM_COLOR,
         ).scale(0.55).move_to([2.8, 0.55, 0])
         orthogonality = MathTex(
-            rf"\\langle r,\\phi\\rangle={discrete_inner_product(residual, basis[:, 0]):.1e}",
+            rf"|\\langle r,\\phi\\rangle|={abs(discrete_inner_product(residual, basis[:, 0])):.1e}",
             color=THERMAL,
         ).scale(0.52).move_to([2.8, -0.35, 0])
         note = Text(
