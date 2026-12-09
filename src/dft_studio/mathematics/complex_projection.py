@@ -491,7 +491,7 @@ def _family_signal_tensor(
         precession = 0.12 * math.sin(2.0 * math.pi * np.sqrt(2.0) * t)
         orders = np.arange(-12, 13, dtype=np.float64)
         coefficients = torch.as_tensor(
-            jv(orders, float(eccentricity.item())),
+            jv(orders, float(eccentricity)),
             dtype=torch.float64,
             device=device,
         )
