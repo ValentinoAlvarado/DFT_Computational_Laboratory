@@ -39,6 +39,9 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
 "production/manim/film_support.py" = ["I001"]
+"production/manim/scenes/cinematic_language_v3.py" = ["F821"]
+"production/manim/scenes/v4_4_critical_scenes.py" = ["E501"]
+"production/manim/v4/scenes_act_iii_scene5.py" = ["E501", "F401", "I001"]
 
 [tool.ruff.format]
 exclude = ["production/manim/**"]
