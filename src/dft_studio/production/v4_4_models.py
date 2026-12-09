@@ -194,3 +194,62 @@ def bilateral_pair_ellipse_parameters(
     semiminor = abs(radius_positive - radius_negative)
     orientation = 0.5 * (np.angle(c_positive) + np.angle(c_negative))
     return float(semimajor), float(semiminor), float(orientation)
+
+
+
+def fir_frequency_response(
+    coefficients: NDArray[np.floating],
+    omega: NDArray[np.floating],
+) -> NDArray[np.complex128]:
+    """Evaluate H(e^jΩ) for FIR coefficients in ascending delay order."""
+    taps = np.asarray(coefficients, dtype=np.float64)
+    frequencies = np.asarray(omega, dtype=np.float64)
+    if taps.ndim != 1 or taps.size == 0 or not np.all(np.isfinite(taps)):
+        raise ValueError("coefficients must be a non-empty finite vector.")
+    if frequencies.ndim != 1 or not np.all(np.isfinite(frequencies)):
+        raise ValueError("omega must be a finite one-dimensional vector.")
+    delays = np.arange(taps.size, dtype=np.float64)
+    return np.exp(-1j * np.outer(frequencies, delays)) @ taps
+
+
+def iir_frequency_response(
+    numerator: NDArray[np.floating],
+    denominator: NDArray[np.floating],
+    omega: NDArray[np.floating],
+) -> NDArray[np.complex128]:
+    """Evaluate a rational digital transfer function on the unit circle."""
+    b = np.asarray(numerator, dtype=np.float64)
+    a = np.asarray(denominator, dtype=np.float64)
+    frequencies = np.asarray(omega, dtype=np.float64)
+    if b.ndim != 1 or b.size == 0 or not np.all(np.isfinite(b)):
+        raise ValueError("numerator must be a non-empty finite vector.")
+    if a.ndim != 1 or a.size == 0 or not np.all(np.isfinite(a)):
+        raise ValueError("denominator must be a non-empty finite vector.")
+    if a[0] == 0.0:
+        raise ValueError("denominator leading coefficient must be non-zero.")
+    if frequencies.ndim != 1 or not np.all(np.isfinite(frequencies)):
+        raise ValueError("omega must be a finite one-dimensional vector.")
+
+    z_inverse = np.exp(-1j * frequencies)
+    numerator_values = np.polynomial.polynomial.polyval(z_inverse, b)
+    denominator_values = np.polynomial.polynomial.polyval(z_inverse, a)
+    return numerator_values / denominator_values
+
+
+def moving_average_frequency_response(
+    n_taps: int,
+    omega: NDArray[np.floating],
+) -> NDArray[np.complex128]:
+    """Evaluate the N-tap moving-average FIR response, including its DC limit."""
+    _positive_integer(n_taps, "n_taps")
+    return fir_frequency_response(
+        np.full(n_taps, 1.0 / n_taps, dtype=np.float64),
+        omega,
+    )
+
+
+def moving_average_zeros(n_taps: int) -> NDArray[np.complex128]:
+    """Return the N−1 nontrivial unit-circle zeros of an N-tap moving average."""
+    _positive_integer(n_taps, "n_taps")
+    indices = np.arange(1, n_taps, dtype=np.float64)
+    return np.exp(2j * np.pi * indices / n_taps)
