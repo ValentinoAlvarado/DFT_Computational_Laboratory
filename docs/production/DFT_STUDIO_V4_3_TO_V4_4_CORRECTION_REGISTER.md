@@ -42,8 +42,8 @@ Este registro consolida los dictámenes proporcionados desde NotebookLM para M5.
 
 ## 3. Estado de implementación del repositorio
 
-- **13 planos con fuente Manim:** M1.1–M1.4, M2.1, M2.2, M2.4, M5.1–M5.2 y M6.1–M6.4.
-- **39 planos sin escena registrada.**
-- Todos los 13 planos conservan preview, QA visual y aprobación científica como pendientes hasta la inspección de los MP4.
-- M2.3 y M2.5 están liberados de la consulta matemática que impedía implementarlos; siguen pendientes de escena.
+- **15 planos con fuente Manim:** M1.1–M1.4, M2.1–M2.5, M5.1–M5.2 y M6.1–M6.4.
+- **37 planos sin escena registrada.**
+- Los 15 planos conservan preview, QA visual y aprobación científica como pendientes hasta la inspección de los MP4.
+- M2.3 y M2.5 ya tienen modelos numéricos, escenas Manim y pruebas de regresión; falta renderizarlos e inspeccionar sus previews.
 - Este documento es un registro de correcciones para la próxima V4.4, no una sustitución silenciosa de V4.3.
