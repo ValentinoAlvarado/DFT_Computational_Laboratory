@@ -191,6 +191,7 @@ def render_input_fingerprint(preview: bool) -> str:
         ROOT / "src" / "dft_studio" / "mathematics" / "complex_visualization.py",
         ROOT / "src" / "dft_studio" / "mathematics" / "complex_projection.py",
         ROOT / "src" / "dft_studio" / "mathematics" / "symbolic_complex.py",
+        ROOT / "src" / "dft_studio" / "mathematics" / "temporal_functions.py",
         CATALOG,
         ROOT / "production" / "manim" / "shot_math_v3.json",
         ROOT / "production" / "manim" / "tex_text.py",
