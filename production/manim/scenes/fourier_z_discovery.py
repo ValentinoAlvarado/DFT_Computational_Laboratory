@@ -338,7 +338,8 @@ class S03CauchyLaurentResidues(DiscoveryScene):
         z = torch.complex(xx, yy)
         field = 1.0 / ((z - 1j) * (z - 1.0 - 1j))
         field_np = np.asarray(to_numpy(field), dtype=np.complex128)
-        phase_image = ImageMobject(_phase_rgb(field_np)).set_resampling_algorithm(RESAMPLING_ALGORITHMS["bilinear"])
+        phase_image = ImageMobject(_phase_rgb(field_np))
+        phase_image.set_resampling_algorithm(RESAMPLING_ALGORITHMS["bilinear"])
         phase_image.set_width(6.5).move_to(LEFT * 2.6)
         projection_grid = ComplexPlaneGrid(
             real_min=-1.5,
@@ -586,7 +587,8 @@ class S06DFTButterflies(DiscoveryScene):
 
     def construct(self) -> None:
         matrix, residual = build_unitary_dft_model(8)
-        phase_image = ImageMobject(_phase_rgb(matrix)).set_resampling_algorithm(RESAMPLING_ALGORITHMS["nearest"])
+        phase_image = ImageMobject(_phase_rgb(matrix))
+        phase_image.set_resampling_algorithm(RESAMPLING_ALGORITHMS["nearest"])
         phase_image.set_width(3.25).move_to(LEFT * 4.1 + UP * 0.25)
         plane = (
             ComplexPlane(
@@ -939,7 +941,8 @@ class S11InverseKSpace(DiscoveryScene):
             size=128 if not PREVIEW else 64,
             beamstop_width=15 if not PREVIEW else 9,
         )
-        object_image = ImageMobject(_heat_rgb(model.object_image)).set_resampling_algorithm(RESAMPLING_ALGORITHMS["nearest"])
+        object_image = ImageMobject(_heat_rgb(model.object_image))
+        object_image.set_resampling_algorithm(RESAMPLING_ALGORITHMS["nearest"])
         full_spectrum = ImageMobject(
             _heat_rgb(np.log1p(model.kspace_magnitude))
         ).set_resampling_algorithm(RESAMPLING_ALGORITHMS["nearest"])
