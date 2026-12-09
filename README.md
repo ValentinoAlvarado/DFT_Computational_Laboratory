@@ -18,7 +18,8 @@ The current editorial authority is the user-supplied **`DFT-STUDIO_Guion_Definit
 - `production/manifests/dft_studio_v4_52shot.json`: machine-readable equivalent.
 - `docs/production/DFT_STUDIO_V4_AUDIT_AND_PRODUCTION_GATES.md`: inventory, timing calculations, source gaps and release gates.
 
-The V2 49-plan manifest and the recovery-decision record are retained for provenance; they are no longer the active editorial source. The V4 shot list deliberately leaves timecodes, demonstration allocations, sound design and render classes unresolved where the PDF provides no per-shot specification.
+The V2 49-plan manifest and the recovery-decision record are retained for provenance;
+Validate the V4 shot list and timing metadata with:\n\n```powershell\npython production/manim/validate_v4_production_manifest.py\npytest tests/production/test_v4_production_manifest.py -q\n```\n they are no longer the active editorial source. The V4 shot list deliberately leaves timecodes, demonstration allocations, sound design and render classes unresolved where the PDF provides no per-shot specification.
 
 ## Legacy: Fourier/Z discovery v1
 

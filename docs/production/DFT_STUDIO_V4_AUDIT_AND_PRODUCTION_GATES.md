@@ -69,3 +69,8 @@ No recomiendo aplicar ese recorte antes de grabar una lectura cronometrada y asi
 - Páginas 5–22: fichas de los 52 planos.
 - Páginas 23–24: resumen de duración y listado bibliográfico/activos; no constituye un registro bibliográfico completo de 61 fuentes.
 - Las 24 páginas se renderizaron e inspeccionaron en conjunto; no se detectaron recortes evidentes ni solapamientos de texto. La composición de páginas 23–24 conserva bastante espacio blanco, pero es legible.
+
+
+## Automated source-manifest validation
+
+The V4 JSON manifest is checked by `production/manim/validate_v4_production_manifest.py`. The validator checks unique shot IDs, act/scene counts, the 5,915-word whitespace count, per-shot word counts, the four published runtime calculations, the four-plan Nautilus scope, and the fact that per-shot demos, transitions, timecodes and render approval remain unresolved. CI runs this validator and its tests. A PASS confirms transcription structure and arithmetic only; it is not scientific, visual or production approval.
