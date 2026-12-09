@@ -221,3 +221,124 @@ def spectral_replica_frequencies(
     if not np.isfinite(fs) or fs <= 0:
         raise ValueError("sampling_frequency must be finite and positive.")
     return (replicas.reshape(-1, 1) * fs + frequencies.reshape(1, -1)).astype(float)
+
+
+
+def dft_matrix(size: int, unitary: bool = False) -> NDArray[np.complex128]:
+    """Return the N-point Fourier matrix, optionally divided by sqrt(N)."""
+    count = _positive_integer(size, "size")
+    indices = np.arange(count, dtype=float)
+    matrix = np.exp(-2j * np.pi * np.outer(indices, indices) / count)
+    if unitary:
+        matrix = matrix / np.sqrt(count)
+    return np.asarray(matrix, dtype=np.complex128)
+
+
+def dft_transform(samples: ArrayLike, unitary: bool = False) -> NDArray[np.complex128]:
+    """Evaluate the finite DFT by matrix multiplication."""
+    values = np.asarray(samples, dtype=np.complex128)
+    if values.ndim != 1 or values.size < 1:
+        raise ValueError("samples must be a non-empty one-dimensional array.")
+    if not np.all(np.isfinite(values.real)) or not np.all(np.isfinite(values.imag)):
+        raise ValueError("samples must contain only finite complex values.")
+    return dft_matrix(int(values.size), unitary=unitary) @ values
+
+
+def radix2_fft(samples: ArrayLike) -> NDArray[np.complex128]:
+    """Iterative radix-2 decimation-in-time FFT with bit-reversed input ordering."""
+    values = np.asarray(samples, dtype=np.complex128)
+    if values.ndim != 1 or values.size < 1:
+        raise ValueError("samples must be a non-empty one-dimensional array.")
+    if not np.all(np.isfinite(values.real)) or not np.all(np.isfinite(values.imag)):
+        raise ValueError("samples must contain only finite complex values.")
+    count = int(values.size)
+    if count & (count - 1):
+        raise ValueError("radix2_fft requires a power-of-two sample count.")
+
+    bits = count.bit_length() - 1
+    indices = np.arange(count, dtype=np.int64)
+    reversed_indices = np.zeros(count, dtype=np.int64)
+    for bit in range(bits):
+        reversed_indices = (reversed_indices << 1) | ((indices >> bit) & 1)
+
+    result = values[reversed_indices].copy()
+    block_size = 2
+    while block_size <= count:
+        half = block_size // 2
+        twiddles = np.exp(-2j * np.pi * np.arange(half) / block_size)
+        for start in range(0, count, block_size):
+            even = result[start : start + half].copy()
+            odd = result[start + half : start + block_size].copy() * twiddles
+            result[start : start + half] = even + odd
+            result[start + half : start + block_size] = even - odd
+        block_size *= 2
+    return result
+
+
+def dft_operation_counts(size: int) -> tuple[int, int]:
+    """Return direct N² products and radix-2 nontrivial FFT products."""
+    count = _positive_integer(size, "size")
+    if count & (count - 1):
+        raise ValueError("FFT operation estimate requires a power-of-two size.")
+    direct = count**2
+    fft = (count // 2) * int(np.log2(count)) if count > 1 else 0
+    return direct, fft
+
+
+def dirichlet_kernel(offsets: ArrayLike, sample_count: int) -> NDArray[np.complex128]:
+    """Evaluate the finite geometric sum sum_{n=0}^{N-1} exp(-i*n*offset)."""
+    count = _positive_integer(sample_count, "sample_count")
+    delta = np.asarray(offsets, dtype=float)
+    if not np.all(np.isfinite(delta)):
+        raise ValueError("offsets must contain only finite values.")
+    indices = np.arange(count, dtype=float)
+    values = np.exp(-1j * np.multiply.outer(delta.reshape(-1), indices)).sum(axis=1)
+    return np.asarray(values, dtype=np.complex128).reshape(delta.shape)
+
+
+def window_coefficients(kind: str, sample_count: int) -> FloatArray:
+    """Return common finite windows using symmetric NumPy window conventions."""
+    count = _positive_integer(sample_count, "sample_count")
+    if count < 2:
+        raise ValueError("sample_count must be at least 2.")
+    normalized = kind.strip().lower()
+    if normalized in {"rect", "rectangular"}:
+        return np.ones(count, dtype=float)
+    if normalized == "hann":
+        return np.hanning(count).astype(float)
+    if normalized == "hamming":
+        return np.hamming(count).astype(float)
+    if normalized == "blackman":
+        return np.blackman(count).astype(float)
+    raise ValueError("kind must be rectangular, hann, hamming or blackman.")
+
+
+def window_spectrum_db(
+    kind: str,
+    sample_count: int = 256,
+    fft_size: int = 8192,
+    floor_db: float = -100.0,
+) -> tuple[FloatArray, FloatArray]:
+    """Return normalized frequency bins and window magnitude in decibels."""
+    count = _positive_integer(sample_count, "sample_count")
+    nfft = _positive_integer(fft_size, "fft_size")
+    if nfft < count:
+        raise ValueError("fft_size must be greater than or equal to sample_count.")
+    if not np.isfinite(floor_db) or floor_db >= 0:
+        raise ValueError("floor_db must be finite and negative.")
+    window = window_coefficients(kind, count)
+    spectrum = np.fft.fftshift(np.fft.fft(window, n=nfft))
+    magnitude = np.abs(spectrum)
+    peak = float(magnitude.max())
+    normalized = np.maximum(magnitude / peak, 10.0 ** (floor_db / 20.0))
+    levels_db = 20.0 * np.log10(normalized)
+    frequencies = np.fft.fftshift(np.fft.fftfreq(nfft))
+    return frequencies.astype(float), levels_db.astype(float)
+
+
+def rayleigh_resolution(sampling_frequency: float, sample_count: int) -> float:
+    """Return the rectangular-window Rayleigh bin spacing fs/N in hertz."""
+    count = _positive_integer(sample_count, "sample_count")
+    if not np.isfinite(sampling_frequency) or sampling_frequency <= 0:
+        raise ValueError("sampling_frequency must be finite and positive.")
+    return float(sampling_frequency / count)
