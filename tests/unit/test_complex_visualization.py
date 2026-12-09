@@ -113,6 +113,7 @@ def test_sobol_qmc_rejects_non_finite_integrand_and_invalid_bounds() -> None:
 def test_qmc_rejects_non_integer_controls() -> None:
     def integrand(z: np.ndarray) -> np.ndarray:
         return np.ones_like(z)
+
     with pytest.raises(ValueError, match="power must be an integer"):
         sobol_complex_integral(
             integrand,
