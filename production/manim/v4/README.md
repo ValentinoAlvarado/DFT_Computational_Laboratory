@@ -30,6 +30,12 @@ Implementación parcial de Acto I (Escenas 1 y 2), Acto III (Escenas 5 y 6), Act
 | M9.4 | FBG en generador de 370 MVA; red 60 Hz y sub-bandas en segmentos de un minuto |
 | M9.5 | Chirp PMSM, muestreo 10 kHz, PWM 10 kHz y filtro de 500 Hz |
 | M9.6 | Espectro eólico -5/3 y dos polos de cavidad RF en la suma de residuos |
+| M10.1 | SSVEP: espaciado de estímulos vs. Rayleigh; EEG bovino 100 Hz y wavelet de Schrödinger temporal |
+| M10.2 | Cuantizador de 1 bit con dither y periodograma directo por eventos de cruce por cero |
+| M10.3 | Conversión f=vn y PSD de aceleración con factor v³ |
+| M10.4 | BGRAPPA en espacio-k: 510 TR de 1 s, 490 imágenes analizadas y fase estacionaria |
+| M10.5 | Geometría MIMO-SAR bistática, expansión de Taylor, l1-magic e IFD |
+| M10.6 | Mal condicionamiento CDI, lente plana OAM EDOF y parámetros de nanolitografía |
 ## Ejecutar desde la raíz
 
     python production/manim/v4/render_shot.py --list
@@ -60,6 +66,12 @@ Implementación parcial de Acto I (Escenas 1 y 2), Acto III (Escenas 5 y 6), Act
     python production/manim/v4/render_shot.py --shot M9.3 --quality l
     python production/manim/v4/render_shot.py --shot M9.2 --quality l
     python production/manim/v4/render_shot.py --shot M9.1 --quality l
+    python production/manim/v4/render_shot.py --shot M10.1 --quality l
+    python production/manim/v4/render_shot.py --shot M10.2 --quality l
+    python production/manim/v4/render_shot.py --shot M10.3 --quality l
+    python production/manim/v4/render_shot.py --shot M10.4 --quality l
+    python production/manim/v4/render_shot.py --shot M10.5 --quality l
+    python production/manim/v4/render_shot.py --shot M10.6 --quality l
 
 La calidad `l` genera previews de baja resolución. No equivale al render final. Los MP4 se guardan bajo `media/videos/`.
 
@@ -76,4 +88,4 @@ La calidad `l` genera previews de baja resolución. No equivale al render final.
 
 ## Estado y límites
 
-Veintiséis de 52 planos tienen fuente Manim implementada; los otros 26 permanecen pendientes. M9.1–M9.6 corresponden a la capa de corrección de trabajo V4.4, mientras que los campos de transcripción original conservan V4.3. Los estados de preview, QA visual y aprobación científica son independientes: el código fuente no equivale a aprobación. M2.3 y M2.5 cuentan con escenas Manim y pruebas numéricas; QA visual y aprobación científica siguen pendientes. Timecodes, demostraciones, sonido y locución grabada siguen pendientes.
+Treinta y dos de 52 planos tienen fuente Manim implementada; los otros 20 permanecen pendientes. M9.1–M10.6 corresponden a fichas de corrección de trabajo V4.4, mientras los campos de transcripción original conservan V4.3. Los estados de preview, QA visual y aprobación científica son independientes: el código fuente no equivale a aprobación. M2.3 y M2.5 cuentan con escenas Manim y pruebas numéricas; QA visual y aprobación científica siguen pendientes. Timecodes, demostraciones, sonido y locución grabada siguen pendientes.
