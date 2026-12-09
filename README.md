@@ -4,7 +4,7 @@ Scientific Computing · Engineering · Scientific Cinema
 
 ## Active production source — Definitive Script V4.2
 
-The current editorial authority is the user-supplied **`DFT-STUDIO_Guion_Definitivo_v4.pdf`** (24 pages; SHA-256 `706d46548845751f73c1420550f5122536f3e6c4d74052ed297fe42870741902`).
+The current editorial authority is the user-supplied **`DFT-STUDIO_Guion_Definitivo_v4_2.pdf`** (22 pages; SHA-256 `1f36dea37896a54569d54fe614458651c8f5b74455fb33a020ee26e19233d7f6`).
 
 - **Structure:** six acts, twelve scenes, **52 unique shot IDs**.
 - **Narration:** **6,012 words**, reproduced by counting whitespace-separated tokens in the 52 `Locución:` blocks.
