@@ -87,6 +87,16 @@ jobs:
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M66DPSSMultitaper
 
+      - name: Render M2.5 — bilateral harmonic ellipse
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M25BilateralEllipses
+
+      - name: Render M8.2 — ROC and BIBO boundary
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M82RocBiboCrossing
+
       - name: Generate frame contact sheets
         shell: bash
         run: |
