@@ -16,13 +16,16 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 import numpy as np
+import sympy as sp
 from numpy.typing import NDArray
 from scipy.special import jv
 
 from dft_studio.mathematics.complex_domain import ComplexPlaneGrid
-from dft_studio.mathematics.symbolic_complex import complex_residues, lambdify_complex_expression
-import sympy as sp
 from dft_studio.mathematics.complex_visualization import domain_coloring
+from dft_studio.mathematics.symbolic_complex import (
+    complex_residues,
+    lambdify_complex_expression,
+)
 
 ComplexArray = NDArray[np.complex128]
 FloatArray = NDArray[np.float64]
