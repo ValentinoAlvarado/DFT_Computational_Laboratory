@@ -202,3 +202,34 @@ A full scene is not accepted until all of the following are true:
 9. The render is inspected as video; mathematical tests alone are not artistic approval.
 
 The source-derived model is implemented and its default finite-grid sweep is covered by tests. A final high-resolution render, visual review, and a stronger adaptive / interval-based immersion certificate remain pending. Do not describe the sampled test as a formal proof of rank two over the continuous domain.
+
+
+## 7. Local render entry point
+
+The Outside In scene is independent of the Fourier film master. Use the
+dedicated Windows PowerShell launcher:
+
+Preview (short timeline, medium quality):
+
+```powershell
+.\production\scripts\run_outside_in_eversion.ps1 -Preview
+```
+
+Full reference-quality render:
+
+```powershell
+.\production\scripts\run_outside_in_eversion.ps1
+```
+
+The launcher defaults to CUDA compute, Manim OpenGL rasterization and the
+Weierstrass time law. Use `-ComputeDevice cpu` only for an explicit CPU
+reference run. Use `-Renderer cairo` only as a diagnostic fallback. The
+source-derived eversion mesh itself currently uses NumPy on the CPU as the
+reference geometry implementation; PyTorch CUDA accelerates the DFT / complex
+field kernels elsewhere in DFT-STUDIO, and OpenGL rasterizes this scene. CUDA
+has not yet been ported into the Thurston surface evaluator because the
+current guide-strip mesh is comparatively small; optimize it only after
+measuring that computation as a real frame-time bottleneck.
+
+All outputs are written under `outputs/OUTSIDE_IN_EVERSION`. The preview must
+be visually reviewed before the full render is treated as accepted.
