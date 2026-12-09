@@ -45,4 +45,3 @@ def test_torch_lambdify_compiles_elementary_complex_functions() -> None:
     values = np.array([0.5 + 0.2j, -1.0 + 0.4j], dtype=np.complex128)
     expected = np.abs(values) + np.exp(values)
     np.testing.assert_allclose(compiled(values), expected, rtol=1e-13, atol=1e-13)
-
