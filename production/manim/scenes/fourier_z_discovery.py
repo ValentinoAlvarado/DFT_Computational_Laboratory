@@ -807,7 +807,7 @@ class S06DFTButterflies(DiscoveryScene):
         )
         self.add(pulses)
         pulse_indices = list(range(8))
-        sweep_seconds = (195.1 - 4.0) / 12.0
+        sweep_seconds = (195.1 - 2.0) / 12.0
         for direction in (1, -1, 1, -1):
             stages = range(3) if direction > 0 else range(2, -1, -1)
             for stage in stages:
@@ -1284,7 +1284,6 @@ class S11InverseKSpace(DiscoveryScene):
         self.pause(8.0)
 
         mask_progress = ValueTracker(0.0)
-        beamstop_side = 3.1 * model.observed_mask.shape[0] * 0.0
         center_row = model.observed_mask.shape[0] // 2
         missing_width = int(np.count_nonzero(~model.observed_mask[center_row]))
         beamstop_side = 3.1 * missing_width / model.observed_mask.shape[0]
