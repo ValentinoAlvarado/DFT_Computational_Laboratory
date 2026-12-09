@@ -12,7 +12,11 @@ Implementación parcial de Acto I (Escenas 1 y 2) y Acto III (Escena 5), basada 
 | M2.2 | Proyección ortogonal sobre `V_N`, residual perpendicular y minimización de distancia |
 | M2.4 | Cadena de siete fasores complejos y trayectoria periódica de la suma parcial |
 | M5.1 | Muestreo ideal con peine temporal y réplicas espectrales periódicas |
-| M5.2 | Alias 7 kHz → 3 kHz a 10 kHz; corte de Nyquist y reconstrucción sinc |
+| M5.2 | Alias 7 kHz → 3 kHz a 10 kHz; reconstrucción sinc ideal no causal |
+| M6.1 | DFT de secuencia finita, raíces de la unidad y simetría conjugada |
+| M6.2 | Matriz Fourier no normalizada, unitariedad de U_N y Parseval discreto |
+| M6.3 | Mariposas DIT/DIF y complejidad O(N log₂ N) |
+| M6.4 | Fuga espectral, ventanas, Rayleigh y zero-padding |
 | M6.1 | DFT de secuencia finita, raíces de la unidad y simetría conjugada |
 | M6.2 | Matriz Fourier no normalizada, unitariedad de U_N y Parseval discreto |
 | M6.3 | Mariposas DIT/DIF y conteo de operaciones de Cooley–Tukey |
@@ -47,7 +51,7 @@ La calidad `l` genera previews de baja resolución. No equivale al render final.
 - M2.2 presenta el teorema de proyección en un subespacio finito V_N. El residual es ortogonal a V_N y la desigualdad de Pitágoras demuestra la aproximación óptima.
 - M2.4 ordena los modos de `k=-3` a `k=3`; cada brazo representa `c_k exp(ikω₀t)`, con radio constante `|c_k|`, fase inicial `arg(c_k)` y velocidad angular `kω₀`.
 - M5.1 usa un ejemplo de dos tonos por debajo de Nyquist para mostrar el peine de muestreo y las réplicas separadas por `f_s`.
-- M5.2 muestra que `cos(2π·7000t)` y `cos(2π·3000t)` tienen las mismas muestras a `f_s=10 kHz`. La sinc recupera la representación de banda base compatible con las muestras, no el tono analógico de 7 kHz que ya se plegó.
+- M5.2 muestra que `cos(2π·7000t)` y `cos(2π·3000t)` tienen las mismas muestras a `f_s=10 kHz`. La sinc ideal recupera la representación de banda base compatible con las muestras, no el tono analógico de 7 kHz ya plegado. El interpolador ideal tiene soporte infinito y es no causal.
 
 ## Estado y límites
 
