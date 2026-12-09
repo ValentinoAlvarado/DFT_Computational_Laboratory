@@ -684,13 +684,9 @@ def validate_eversion_sweep(
                 end_error = error
 
     if start_error > endpoint_tolerance:
-        failed.append(
-            f"initial sphere endpoint error {start_error:.8g} exceeds tolerance."
-        )
+        failed.append(f"initial sphere endpoint error {start_error:.8g} exceeds tolerance.")
     if end_error > endpoint_tolerance:
-        failed.append(
-            f"final antipodal endpoint error {end_error:.8g} exceeds tolerance."
-        )
+        failed.append(f"final antipodal endpoint error {end_error:.8g} exceeds tolerance.")
     return EversionSweepReport(
         status="FAIL" if failed else "PASS",
         times=tuple(float(t) for t in times),
