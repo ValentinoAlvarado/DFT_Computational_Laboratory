@@ -170,8 +170,14 @@ def test_scene_reserves_a_safe_latex_band_and_keeps_artwork_out_of_overlays() ->
     assert "evidence_label" not in shot_renderer
     assert "title_text" not in shot_renderer
     assert "MathTex(" in shot_renderer
-    assert "Tex(" not in shot_renderer
-    assert "Text(" not in shot_renderer
+    call_names = {
+        node.func.id
+        for node in ast.walk(ast.parse(shot_renderer))
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    }
+    assert "MathTex" in call_names
+    assert "Tex" not in call_names
+    assert "Text" not in call_names
     assert "self.move_camera(" in shot_renderer
 
 def test_shot_motion_is_continuous_and_preview_is_compact() -> None:
@@ -217,10 +223,14 @@ def test_act_one_visual_families_are_dynamic() -> None:
 def test_bessel_and_parseval_are_distinguished_mathematically_without_editorial_text() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
     shot_renderer = source[source.index("def _render_shot"):source.index("def _complex_projection_visual")]
-    assert "MathTex(" in shot_renderer
-    assert "Tex(" not in shot_renderer
-    assert "Text(" not in shot_renderer
-    assert "MathTex" in source
+    call_names = {
+        node.func.id
+        for node in ast.walk(ast.parse(shot_renderer))
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    }
+    assert "MathTex" in call_names
+    assert "Tex" not in call_names
+    assert "Text" not in call_names
 
 def test_artwork_and_equation_bands_are_runtime_checked() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
@@ -273,8 +283,13 @@ def test_every_shot_uses_the_shared_4d_projection_renderer_and_math_only_overlay
     source = SCENE_PATH.read_text(encoding="utf-8")
     shot_renderer = source[source.index("def _render_shot"):source.index("def _complex_projection_visual")]
     assert "self._complex_projection_visual(shot, tracker)" in shot_renderer
-    assert "MathTex(" in shot_renderer
-    assert "Text(" not in shot_renderer
+    call_names = {
+        node.func.id
+        for node in ast.walk(ast.parse(shot_renderer))
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    }
+    assert "MathTex" in call_names
+    assert "Text" not in call_names
     assert "shot_mark" not in shot_renderer
     assert "page_label" not in shot_renderer
     assert "evidence_label" not in shot_renderer
