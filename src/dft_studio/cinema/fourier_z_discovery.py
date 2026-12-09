@@ -345,7 +345,9 @@ def discovery_numerical_audit() -> dict[str, object]:
     torch = get_torch()
     device = get_device()
     checks = {
-        "nautilus_equal_arclength_fourier": np.all(np.diff(list(naut.rmse.values())) <= 1e-12),
+        "nautilus_equal_arclength_fourier": bool(
+    np.all(np.diff(list(naut.rmse.values())) <= 1e-12)
+),
         "unitary_dft": dft_residual < 1e-10 and matrix.shape == (8, 8),
         "dpss_spectrum": dpss.eigenvalues.size == 256 and 0.0 <= dpss.effective_dimension <= 256.0,
         "maf_dc_gain": bool(np.isclose(response[0], 1.0, atol=1e-10)),
