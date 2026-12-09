@@ -271,7 +271,7 @@ class S01NautilusContour(DiscoveryScene):
         self.add_fixed_in_frame_mobjects(residual)
         self.play(FadeIn(residual), run_time=_rt(1.0))
         self.pause(4.0)
-        self.pause(189)
+        self.pause(182.55)
         self.remove_formula(formula)
         self.play(FadeOut(VGroup(source, reconstructed, residual)), run_time=_rt(2.0))
 
