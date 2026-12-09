@@ -23,6 +23,7 @@ MODULES = (
     "manimpango",
     "moderngl",
     "moderngl_window",
+    "torch",
     "manim",
 )
 
@@ -50,6 +51,17 @@ def main() -> int:
         except importlib.metadata.PackageNotFoundError:
             distribution_version = str(getattr(module, "__version__", "unknown"))
         print(f"[PASS] import {module_name}: {distribution_version}")
+
+    if not failed:
+        try:
+            from dft_studio.accelerators.gpu import cuda_report
+
+            report = cuda_report()
+            print(f"[PASS] numerical compute device: {report}")
+        except BaseException as exc:
+            failed = True
+            print(f"[FAIL] configured numerical compute device: {type(exc).__name__}: {exc}")
+            traceback.print_exc(file=sys.stdout)
 
     if not failed:
         try:
