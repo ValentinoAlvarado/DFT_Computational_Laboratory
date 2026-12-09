@@ -339,15 +339,8 @@ def _evaluate_patch_tensor(u, v, time: float, parameters: ThurstonEversionParame
     h_wavy = h + bend * (height.square() / 64.0)[..., None]
     straight_profile = 2.0 * (1.0 - torch.cos(phase_v))
     corrugation_profile = 2.0 * form - form.square()
-    profile = (
-        straight_profile * (1.0 - corrugation_profile)
-        + height * corrugation_profile
-    )
-    displaced = (
-        base
-        + w * torch.sin(2.0 * phase_v)[..., None]
-        + h_wavy * profile[..., None]
-    )
+    profile = straight_profile * (1.0 - corrugation_profile) + height * corrugation_profile
+    displaced = base + w * torch.sin(2.0 * phase_v)[..., None] + h_wavy * profile[..., None]
     return _rotate_z_source(
         displaced,
         vv / float(parameters.num_strips),
@@ -506,11 +499,14 @@ def evaluate_eversion_mesh(
         dtype=torch.float64,
         device=device,
     )
-    s_grid = torch.arange(
-        int(azimuth_samples),
-        dtype=torch.float64,
-        device=device,
-    ) / azimuth_samples
+    s_grid = (
+        torch.arange(
+            int(azimuth_samples),
+            dtype=torch.float64,
+            device=device,
+        )
+        / azimuth_samples
+    )
     U, S = torch.meshgrid(u_grid[1:-1], s_grid, indexing="ij")
 
     middle = _evaluate_surface_tensor(U, S, time, parameters).reshape(-1, 3)
