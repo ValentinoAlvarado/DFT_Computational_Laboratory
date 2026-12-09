@@ -62,261 +62,313 @@ jobs:
           uv run python -m compileall -q src/dft_studio production/manim
 
       - name: Render M1.1 — heat equation and Fourier framework
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M11HeatEquation
 
       - name: Render M1.2 — real and complex Fourier series
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M12RealAndComplexFourier
 
       - name: Render M1.3 — Dirichlet criterion and Gibbs phenomenon
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M13DirichletAndGibbs
 
       - name: Render M1.4 — Gibbs in L2 and L-infinity
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M14GibbsL2LInf
 
       - name: Render M3.1 — continuous Fourier limit
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M31ContinuousFourierLimit
 
       - name: Render M3.2 — Plancherel and tempered distributions
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M32PlancherelAndDistributions
 
       - name: Render M3.3 — Fourier operational properties
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M33FourierOperationalProperties
 
       - name: Render M3.4 — LTI complex eigenfunction
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M34LtiComplexEigenfunction
 
       - name: Render M4.3 — qualitative SEM/GEM storyboard
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M43SEMGEMStoryboard
 
       - name: Render M5.2 — sampling and aliasing
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M52SamplingAliasing
 
       - name: Render M6.1 — DFT conjugate symmetry
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M61DftConjugateSymmetry
 
       - name: Render M6.2 — unitary Fourier matrix and Parseval
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M62UnitaryFourierMatrix
 
       - name: Render M6.3 — Cooley-Tukey FFT butterfly
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M63CooleyTukeyButterfly
 
       - name: Render M6.6 — DPSS concentration and multitaper
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M66DPSSMultitaper
 
       - name: Render M2.1 — Hilbert L1 and L2 spaces
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M21HilbertL1L2
 
       - name: Render M2.2 — orthogonal projection
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M22OrthogonalProjection
 
       - name: Render M2.3 — Bessel and Parseval
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M23BesselParseval
 
       - name: Render M2.4 — complex phasor chain
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M24ComplexFasorChain
 
       - name: Render M2.5 — bilateral harmonic ellipse
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M25BilateralEllipses
 
       - name: Render M5.1 — Dirac comb and spectral replicas
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M51DiracCombSpectralReplication
 
       - name: Render M6.5 — overlap-add and STFT
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M65OverlapAddStft
 
       - name: Render M8.1 — s-plane to z-plane mapping
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M81SPlaneToZPlane
 
       - name: Render M7.1 — Nautilus mask and 2D boundary
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M71NautilusMaskBoundary
 
       - name: Render M7.2 — centroids and arc-length parameterization
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M72NautilusCentroidsArcLength
 
       - name: Render M7.3 — Frenet frame and curvature
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M73NautilusFrenetCurvature
 
       - name: Render M7.4 — bilateral FFT contour reconstruction
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M74NautilusBilateralFourierReconstruction
 
       - name: Render M8.2 — ROC and BIBO boundary
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M82RocBiboCrossing
 
       - name: Render M8.3 — FIR/IIR Bode and state-space model
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M83BodeFirIirStateSpace
 
       - name: Render M8.4 — three-stage moving-average cascade
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M84MovingAverageCascade
 
       - name: Render M5.3 — uniform quantization and SQNR
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M53QuantizationSqnrDtft
 
       - name: Render M6.4 — spectral leakage and windows
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M64SpectralLeakageWindows
 
       - name: Render M4.1 — Laurent series and Cauchy-Goursat
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M41LaurentHolomorphy
 
       - name: Render M4.2 — Jordan lemma and principal value
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M42JordanLemmaContours
 
       - name: Render M9.1 — naval microgrid adaptive spectrum
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M91NavalMicrogridAdaptiveSpectrum
 
       - name: Render M9.2 — MSE sinc leakage correction
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M92MseSincLeakageCorrection
 
       - name: Render M9.3 — quaternion Stokes bearing diagnosis
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M93QuaternionStokesBearingDiagnosis
 
       - name: Render M9.4 — FBG generator sub-band monitoring
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M94FbgGeneratorSubbandMonitoring
 
       - name: Render M9.5 — PMSM chirp identification
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M95PmsmChirpIdentification
 
       - name: Render M9.6 — wind spectrum and RF wake fields
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M96WindSpectrumAndRfWakeFields
 
       - name: Render M10.1 — BCI, EEG and Gaussian wavelets
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M101BciEegSchrodingerWavelets
 
       - name: Render M10.2 — one-bit dither periodogram
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M102OneBitDitherCrossings
 
       - name: Render M10.3 — road IFFT and MR suspension
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M103RoadIfftAndMrSuspension
 
       - name: Render M10.4 — Bayesian complex k-space
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M104ComplexKSpaceBayesianReconstruction
 
       - name: Render M10.5 — MIMO-SAR terahertz imaging
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M105MimoSarTerahertzImaging
 
       - name: Render M10.6 — CDI, RASM and OAM
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M106CoherentDiffractionRasmOam
 
       - name: Render M11.1 — NLSE, TDSE and fractional diffusion
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M111NlseTdseFractionalDiffusion
 
       - name: Render M11.2 — Drude and von Neumann stability
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M112DrudeAndVonNeumann
 
       - name: Render M11.3 — residues and water-wave dispersion
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M113ResiduesWaterWavesAndStructures
 
       - name: Render M11.4 — directed graph Fourier phase
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M114DirectedGraphFourierPhase
 
       - name: Render M12.1 — Gabor-Heisenberg uncertainty
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M121GaborHeisenberg2DConcentration
 
       - name: Render M12.2 — scientific transparency inventory
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M122ScientificTransparencyInventory
 
       - name: Render M12.3 — unified representation orbit
+        continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M123UnifiedRepresentationOrbit
@@ -332,10 +384,21 @@ jobs:
               -frames:v 1 "outputs/v4_4_media/contact_sheets/${name}.png"
           done < <(find outputs/v4_4_media/videos -type f -name "*.mp4" | sort)
 
+      - name: Validate render coverage
+        if: always()
+        shell: bash
+        run: |
+          expected=52
+          actual=$(find outputs/v4_4_media/videos -type f -name "*.mp4" ! -path "*/partial_movie_files/*" 2>/dev/null | wc -l)
+          echo "Rendered videos: \${actual}/\${expected}"
+          find outputs/v4_4_media/videos -type f -name "*.mp4" ! -path "*/partial_movie_files/*" 2>/dev/null | sort
+          test "\${actual}" -eq "\${expected}"
+
       - name: Upload V4.4 preview renders and contact sheets
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: DFT-STUDIO-V4.4-CRITICAL-SCENES-LOW-QUALITY
           path: outputs/v4_4_media
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
