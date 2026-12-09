@@ -9,6 +9,7 @@ from dft_studio.production.v4_4_models import (
     bilateral_pair_ellipse_parameters,
     bessel_partial_energy,
     bilinear_s_to_z,
+    cavity_wake_poles,
     causal_exponential_lti_eigenvalue,
     circular_gaussian_smooth,
     closed_contour_metrics,
@@ -29,19 +30,26 @@ from dft_studio.production.v4_4_models import (
     load_svg_polyline,
     moving_average_frequency_response,
     moving_average_zeros,
+    one_bit_dither_quantize,
     orthogonal_projection,
     overlap_add_convolution,
     parseval_periodic_energy,
     periodized_gaussian_fourier_coefficients,
     radix2_nontrivial_complex_multiplications,
+    rectangular_window_sinc_response,
     real_trigonometric_to_complex,
     resample_closed_contour_arclength,
     sampled_spectrum_replicas,
     short_time_fourier_transform,
     signed_contour_curvature,
+    stokes_spectral_parameters,
     square_wave_fourier,
     theoretical_sine_sqnr_db,
     uniform_quantize,
+    vehicle_acceleration_psd,
+    von_neumann_sigma_threshold,
+    wind_transfer_function,
+    mimo_sar_vertical_wavenumber,
     unitary_dft_matrix,
     windowed_spectrum_db,
 )
@@ -538,3 +546,67 @@ def test_stft_returns_expected_frames_and_first_frame_spectrum() -> None:
         np.fft.rfft(signal[:8] * window, n=16),
         atol=1e-14,
     )
+
+
+def test_stokes_spectral_parameters_use_cross_spectrum_convention() -> None:
+    s0, s1, s2, s3 = stokes_spectral_parameters(
+        np.array([4.0, 3.0]),
+        np.array([2.0, 5.0]),
+        np.array([1.0 + 1.5j, -0.5 + 2.0j]),
+    )
+    np.testing.assert_allclose(s0, [6.0, 8.0])
+    np.testing.assert_allclose(s1, [2.0, -2.0])
+    np.testing.assert_allclose(s2, [2.0, -1.0])
+    np.testing.assert_allclose(s3, [3.0, 4.0])
+
+
+def test_wind_transfer_function_matches_fractional_order_formula() -> None:
+    omega = np.array([0.0, 1.0, 5.0])
+    response = wind_transfer_function(omega, 2.0, 0.1)
+    expected = 2.0 / (1.0 + 1j * omega * 0.1) ** (5.0 / 6.0)
+    np.testing.assert_allclose(response, expected, atol=1e-14)
+
+
+def test_vehicle_acceleration_psd_uses_cubic_speed_scaling() -> None:
+    n = np.array([0.1, 0.2, 0.3])
+    road = np.array([1.0, 0.5, 0.2])
+    slow = vehicle_acceleration_psd(n, 10.0, road)
+    fast = vehicle_acceleration_psd(n, 20.0, road)
+    np.testing.assert_allclose(fast / slow, 8.0)
+
+
+def test_one_bit_dither_quantizer_outputs_only_signed_levels() -> None:
+    signal = np.array([-1.0, -0.1, 0.0, 0.1, 1.0])
+    dither = np.array([0.0, 0.2, -0.1, -0.2, 0.0])
+    actual = one_bit_dither_quantize(signal, dither)
+    np.testing.assert_array_equal(actual, np.array([-1, 1, -1, -1, 1], dtype=np.int8))
+
+
+def test_von_neumann_threshold_matches_source_formula() -> None:
+    assert von_neumann_sigma_threshold(2.0) == pytest.approx(0.125)
+    assert von_neumann_sigma_threshold(4.0) == pytest.approx(0.1875)
+
+
+def test_rf_cavity_poles_have_source_normalized_locations() -> None:
+    poles = cavity_wake_poles(500.0)
+    assert poles.shape == (2,)
+    assert poles[0].real == pytest.approx(-poles[1].real)
+    assert poles[0].imag == pytest.approx(poles[1].imag)
+    assert poles[0].imag == pytest.approx(1.0 / 1000.0)
+
+
+def test_sinc_window_response_has_unity_dc_and_expected_null() -> None:
+    offsets = np.array([0.0, 50.0, 100.0])
+    response = rectangular_window_sinc_response(offsets, 0.02)
+    np.testing.assert_allclose(response, [1.0, 0.0, 0.0], atol=1e-14)
+
+
+def test_mimo_sar_vertical_wavenumber_matches_two_root_terms() -> None:
+    actual = mimo_sar_vertical_wavenumber(
+        np.array([10.0]),
+        np.array([6.0]),
+        np.array([6.0]),
+        np.array([2.0]),
+    )
+    expected = np.sqrt(100.0 - 36.0) + np.sqrt(100.0 - 36.0 - 4.0)
+    assert actual[0] == pytest.approx(expected)
