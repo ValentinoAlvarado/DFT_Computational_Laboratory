@@ -8,7 +8,12 @@ needed to reproduce Wilks et al.'s numerical Fig. 5.
 
 from __future__ import annotations
 
+import base64
+from io import BytesIO
+from pathlib import Path
+
 import numpy as np
+from PIL import Image
 from manim import (
     BLUE_C,
     DOWN,
@@ -27,6 +32,7 @@ from manim import (
     Dot,
     FadeIn,
     FadeOut,
+    ImageMobject,
     Line,
     MathTex,
     MovingCameraScene,
@@ -2189,6 +2195,296 @@ class M34LtiComplexEigenfunction(MovingCameraScene):
         ).to_edge(DOWN, buff=0.1)
         self.add(title, axes, input_curve, output_curve, impulse_response, eigen_relation, transfer, labels, note)
         self.wait(0.7)
+
+
+
+def _nautilus_assets() -> tuple[np.ndarray, np.ndarray]:
+    root = Path(__file__).resolve().parents[3]
+    asset_dir = root / "assets" / "digital-twin" / "nautilus"
+    encoded = (asset_dir / "nautilus_source_primary.webp.b64").read_text(
+        encoding="ascii"
+    ).strip()
+    image = Image.open(BytesIO(base64.b64decode(encoded))).convert("RGB")
+    image_array = np.asarray(image)
+    contour = load_svg_polyline(asset_dir / "nautilus_outer_silhouette_v3.svg")
+    return image_array, contour
+
+
+def _nautilus_map_points(
+    points: np.ndarray,
+    *,
+    center: tuple[float, float] = (-3.1, 0.0),
+    width: float = 5.9,
+) -> np.ndarray:
+    scale = width / 1500.0
+    return np.column_stack(
+        [
+            center[0] - width / 2.0 + points[:, 0] * scale,
+            1024.0 * scale / 2.0 - points[:, 1] * scale + center[1],
+            np.zeros(len(points)),
+        ]
+    )
+
+
+def _nautilus_curve(
+    points: np.ndarray,
+    *,
+    color: str = SIGNAL,
+    width: float = 2.0,
+    center: tuple[float, float] = (-3.1, 0.0),
+    scale_width: float = 5.9,
+) -> VMobject:
+    scene_points = _nautilus_map_points(
+        points,
+        center=center,
+        width=scale_width,
+    )
+    if len(scene_points) and not np.allclose(scene_points[0], scene_points[-1]):
+        scene_points = np.vstack([scene_points, scene_points[0]])
+    curve = VMobject()
+    curve.set_points_as_corners(scene_points)
+    curve.set_stroke(color=color, width=width, opacity=0.95)
+    return curve
+
+
+
+class M71NautilusMaskBoundary(MovingCameraScene):
+    """M7.1 — source photograph and simplified closed 2D silhouette, with epistemic boundary."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        source_image, contour = _nautilus_assets()
+        title = Text(
+            "M7.1  |  NAUTILUS: FRONTERA 2D Y LÍMITE EPISTÉMICO",
+            font_size=22,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.23)
+        photo = ImageMobject(source_image).set_width(5.9).move_to([-3.1, 0.0, 0])
+        photo.set_opacity(0.40)
+        silhouette = _nautilus_curve(contour, color=GEM_COLOR, width=1.7)
+        labels = VGroup(
+            MathTex(r"W\\times H=1500\\times1024\\ \\mathrm{px}", color=SIGNAL).scale(0.55),
+            MathTex(r"A=492381\\ \\mathrm{px}^2", color=THERMAL).scale(0.55),
+            MathTex(r"M_{orig}=5985\\ \\mathrm{vértices}", color=GEM_COLOR).scale(0.55),
+            MathTex(r"L=7028.40\\ \\mathrm{px}", color=SIGNAL).scale(0.55),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.24).move_to([3.0, 1.35, 0])
+        epistemic = VGroup(
+            Text("OBJETO MATEMÁTICO:", font_size=14, color=AXIS),
+            MathTex(r"\\Gamma\\subset\\mathbb R^2", color=GEM_COLOR).scale(0.72),
+            Text("Una proyección lateral no reconstruye", font_size=13, color=AXIS),
+            Text("el volumen ni los septos internos.", font_size=13, color=AXIS),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.12).move_to([3.0, -1.1, 0])
+        asset_note = Text(
+            "El overlay es un SVG simplificado de la silueta; las métricas corresponden a la máscara original V4.4.",
+            font_size=12,
+            color=THERMAL,
+        ).to_edge(DOWN, buff=0.12)
+        self.add(title, photo, silhouette, labels, epistemic, asset_note)
+        self.wait(0.8)
+
+
+class M72NautilusCentroidsArcLength(MovingCameraScene):
+    """M7.2 — distinguish arc-length and area centroids; use uniform contour sampling."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        _, contour = _nautilus_assets()
+        sampled = resample_closed_contour_arclength(contour, 4096)
+        title = Text(
+            "M7.2  |  CENTROIDES, INERCIA Y LONGITUD DE ARCO",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        silhouette = _nautilus_curve(contour, color=AXIS, width=1.5)
+        arc_centroid = np.array([563.20, 622.04])
+        area_centroid = np.array([801.73, 563.15])
+        arc_point = _nautilus_map_points(arc_centroid[None, :])[0]
+        area_point = _nautilus_map_points(area_centroid[None, :])[0]
+        arc_marker = Dot(arc_point, radius=0.075, color=THERMAL)
+        area_marker = Dot(area_point, radius=0.075, color=GEM_COLOR)
+        displacement = Arrow(arc_point, area_point, buff=0.08, color=WHITE, stroke_width=1.8)
+        ray_fan = VGroup()
+        indices = np.linspace(0, len(contour) - 1, 24, dtype=int)
+        for index in indices:
+            endpoint = _nautilus_map_points(contour[index:index + 1])[0]
+            ray_fan.add(
+                DashedLine(
+                    arc_point,
+                    endpoint,
+                    color=THERMAL,
+                    dash_length=0.055,
+                    stroke_width=0.6,
+                ).set_opacity(0.30)
+            )
+        right_text = VGroup(
+            MathTex(r"c_0=(563.20,622.04)\\ \\mathrm{px}", color=THERMAL).scale(0.48),
+            MathTex(r"\\bar z_A=(801.73,563.15)\\ \\mathrm{px}", color=GEM_COLOR).scale(0.48),
+            MathTex(r"\\Delta=245.70\\ \\mathrm{px}", color=WHITE).scale(0.5),
+            MathTex(r"\\Delta\\theta=10.79^\\circ", color=WHITE).scale(0.5),
+            MathTex(r"\\mathrm{ray\\ casting:}\\ 18.44\\%\\ /\\ 14.00\\%", color=THERMAL).scale(0.43),
+            MathTex(r"N=4096,\\quad\\Delta s=1.716\\ \\mathrm{px}", color=GEM_COLOR).scale(0.48),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.20).move_to([3.15, 0.45, 0])
+        marker_legend = VGroup(
+            MathTex(r"c_0:\\ \\mathrm{centroide\\ de\\ arco}", color=THERMAL).scale(0.42),
+            MathTex(r"\\bar z_A:\\ \\mathrm{centroide\\ de\\ área}", color=GEM_COLOR).scale(0.42),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.12).move_to([3.15, -2.0, 0])
+        note = Text(
+            "Métricas transcritas de la máscara original; el contorno visible es su SVG simplificado.",
+            font_size=12,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.12)
+        self.add(title, silhouette, ray_fan, displacement, arc_marker, area_marker)
+        self.play(FadeIn(right_text), FadeIn(marker_legend), FadeIn(note), run_time=0.8)
+        self.wait(0.6)
+
+
+class M73NautilusFrenetCurvature(MovingCameraScene):
+    """M7.3 — local Frenet frame and curvature regularization on the simplified contour."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        _, contour = _nautilus_assets()
+        sampled = resample_closed_contour_arclength(contour, 2048)
+        smooth = circular_gaussian_smooth(sampled, sigma_samples=2.0)
+        curvature_raw = signed_contour_curvature(sampled)
+        curvature_smooth = signed_contour_curvature(smooth)
+        index = int(np.argmax(np.abs(curvature_smooth)))
+        point = smooth[index]
+        previous = smooth[(index - 1) % len(smooth)]
+        following = smooth[(index + 1) % len(smooth)]
+        tangent = following - previous
+        tangent /= np.linalg.norm(tangent)
+        normal = np.array([-tangent[1], tangent[0]])
+        kappa = float(curvature_smooth[index])
+        if abs(kappa) < 1e-6:
+            index = int(np.argmax(np.abs(curvature_smooth)))
+            point = smooth[index]
+            kappa = float(curvature_smooth[index])
+        center_point = point + normal / kappa
+        mapped = _nautilus_map_points(smooth)
+        scale = 5.9 / 1500.0
+        local_point = _nautilus_map_points(point[None, :])[0]
+        tangent_end = local_point + np.array([tangent[0], -tangent[1], 0.0]) * 0.65
+        normal_end = local_point + np.array([normal[0], -normal[1], 0.0]) * 0.65
+        circle_center = _nautilus_map_points(center_point[None, :])[0]
+        radius = float(np.linalg.norm(center_point - point) * scale)
+        title = Text(
+            "M7.3  |  FRENET, CURVATURA Y CÍRCULO OSCULADOR",
+            font_size=22,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.22)
+        base_curve = _nautilus_curve(smooth, color=AXIS, width=1.3)
+        local_dot = Dot(local_point, radius=0.075, color=WHITE)
+        tangent_arrow = Arrow(local_point, tangent_end, buff=0, color=GEM_COLOR, stroke_width=2.5)
+        normal_arrow = Arrow(local_point, normal_end, buff=0, color=THERMAL, stroke_width=2.5)
+        osculating = Circle(
+            radius=max(0.05, min(radius, 1.65)),
+            color=MODE_COLORS[2],
+            stroke_width=1.3,
+        ).move_to(circle_center)
+        p95_raw = float(np.percentile(np.abs(curvature_raw), 95))
+        p95_smooth = float(np.percentile(np.abs(curvature_smooth), 95))
+        formulas = VGroup(
+            MathTex(r"T(s)=\\frac{z'(s)}{|z'(s)|}", color=GEM_COLOR).scale(0.62),
+            MathTex(r"\\kappa(s)=\\frac{\\Im(\\overline{z'}z'')}{|z'|^3}", color=THERMAL).scale(0.60),
+            MathTex(r"\\rho=\\frac1{|\\kappa|}", color=MODE_COLORS[2]).scale(0.60),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.24).move_to([3.05, 1.15, 0])
+        metrics = VGroup(
+            MathTex(rf"P95(|\\kappa|)_{{SVG}}={p95_raw:.4f}\\ \\mathrm{{px}}^{{-1}}", color=AXIS).scale(0.42),
+            MathTex(rf"P95(|\\kappa|)_{{suav}}={p95_smooth:.4f}\\ \\mathrm{{px}}^{{-1}}", color=GEM_COLOR).scale(0.42),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.16).move_to([3.05, -1.0, 0])
+        note = Text(
+            "S1 · curvatura calculada sobre el SVG simplificado; no sustituye la máscara original.",
+            font_size=12,
+            color=THERMAL,
+        ).to_edge(DOWN, buff=0.12)
+        self.add(title, base_curve, osculating, local_dot, tangent_arrow, normal_arrow)
+        self.play(FadeIn(formulas), FadeIn(metrics), FadeIn(note), run_time=0.8)
+        self.wait(0.6)
+
+
+class M74NautilusBilateralFourierReconstruction(MovingCameraScene):
+    """M7.4 — bilateral FFT reconstruction of the simplified Nautilus SVG contour."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        _, contour = _nautilus_assets()
+        sampled = resample_closed_contour_arclength(contour, 4096)
+        coefficients = complex_contour_fourier_coefficients(sampled)
+        parameter = np.arange(len(sampled), dtype=np.float64) / len(sampled)
+        target = sampled[:, 0] + 1j * sampled[:, 1]
+        title = Text(
+            "M7.4  |  FFT BILATERAL Y RECONSTRUCCIÓN EN ℂ",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        target_curve = _nautilus_curve(sampled, color=AXIS, width=1.0)
+        orders = (1, 8, 32, 128, 256)
+        curves = VGroup()
+        errors = []
+        for order in orders:
+            selected = {
+                harmonic: value
+                for harmonic, value in coefficients.items()
+                if abs(harmonic) <= order
+            }
+            reconstruction = complex_fourier_partial_sum(
+                selected,
+                parameter,
+                2.0 * np.pi,
+            )
+            rmse = float(np.sqrt(np.mean(np.abs(reconstruction - target) ** 2)))
+            errors.append(rmse)
+        current_order = ValueTracker(1.0)
+
+        def reconstructed_curve() -> VMobject:
+            order = int(current_order.get_value())
+            selected = {
+                harmonic: value
+                for harmonic, value in coefficients.items()
+                if abs(harmonic) <= order
+            }
+            values = complex_fourier_partial_sum(
+                selected,
+                parameter,
+                2.0 * np.pi,
+            )
+            return _nautilus_curve(
+                np.column_stack([values.real, values.imag]),
+                color=GEM_COLOR,
+                width=2.2,
+            )
+
+        recon = always_redraw(reconstructed_curve)
+        progress = always_redraw(
+            lambda: MathTex(
+                rf"K={int(current_order.get_value())}",
+                color=GEM_COLOR,
+            ).scale(0.62).move_to([3.0, 1.6, 0])
+        )
+        source_measurements = VGroup(
+            MathTex(r"|c_{+1}|=379.63\\ \\mathrm{px}", color=THERMAL).scale(0.45),
+            MathTex(r"|c_{-1}|=132.81\\ \\mathrm{px}", color=GEM_COLOR).scale(0.45),
+            MathTex(r"a_1=512.44,\\quad b_1=246.82\\ \\mathrm{px}", color=WHITE).scale(0.43),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([3.0, 0.5, 0])
+        preview_error = VGroup(
+            *[
+                MathTex(
+                    rf"K={order}:\\quad\\mathrm{{RMSE}}_{{SVG}}={error:.2f}",
+                    color=AXIS,
+                ).scale(0.40)
+                for order, error in zip(orders, errors, strict=True)
+            ]
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.12).move_to([3.0, -1.4, 0])
+        note = Text(
+            "RMSE calculado en el SVG simplificado; cifras c±1 y semiejes: máscara original V4.4.",
+            font_size=11,
+            color=THERMAL,
+        ).to_edge(DOWN, buff=0.12)
+        self.add(title, target_curve, recon, progress, source_measurements, preview_error, note)
+        for order in orders[1:]:
+            self.play(current_order.animate.set_value(float(order)), run_time=1.5, rate_func=linear)
+        self.wait(0.6)
 
 
 class M43SEMGEMStoryboard(MovingCameraScene):
