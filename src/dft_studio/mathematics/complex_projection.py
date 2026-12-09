@@ -20,8 +20,8 @@ import sympy as sp
 from numpy.typing import NDArray
 from scipy.special import jv
 
-from dft_studio.mathematics.complex_domain import ComplexPlaneGrid
 from dft_studio.accelerators.gpu import get_device, get_torch, to_numpy
+from dft_studio.mathematics.complex_domain import ComplexPlaneGrid
 from dft_studio.mathematics.complex_visualization import _domain_coloring_tensor
 from dft_studio.mathematics.symbolic_complex import (
     complex_residues,
@@ -332,8 +332,16 @@ def _orthogonal_projection_matrices_tensor(progress: float, device) -> dict[str,
     oblique = oblique @ rotation
     return {
         "4d": oblique,
-        "xy": torch.tensor([[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0]], dtype=torch.float64, device=device),
-        "re_im": torch.tensor([[0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]], dtype=torch.float64, device=device),
+        "xy": torch.tensor(
+            [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0]],
+            dtype=torch.float64,
+            device=device,
+        ),
+        "re_im": torch.tensor(
+            [[0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]],
+            dtype=torch.float64,
+            device=device,
+        ),
     }
 
 
@@ -342,7 +350,10 @@ def orthogonal_projection_matrices(
 ) -> dict[str, NDArray[np.float64]]:
     """Return orthogonal coordinate planes computed on the accelerator."""
     matrices = _orthogonal_projection_matrices_tensor(progress, get_device())
-    return {name: np.asarray(to_numpy(matrix), dtype=np.float64) for name, matrix in matrices.items()}
+    return {
+        name: np.asarray(to_numpy(matrix), dtype=np.float64)
+        for name, matrix in matrices.items()
+    }
 
 def _julia_escape_texture_tensor(coordinates, progress: float, *, iterations: int = 64):
     torch = get_torch()
@@ -352,7 +363,12 @@ def _julia_escape_texture_tensor(coordinates, progress: float, *, iterations: in
         torch.as_tensor(2j * torch.pi * t, dtype=torch.complex128, device=points.device)
     )
     orbit = 0.52 * points
-    escaped_at = torch.full(points.shape, int(iterations), dtype=torch.float64, device=points.device)
+    escaped_at = torch.full(
+        points.shape,
+        int(iterations),
+        dtype=torch.float64,
+        device=points.device,
+    )
     active = torch.ones(points.shape, dtype=torch.bool, device=points.device)
     for index in range(int(iterations)):
         next_orbit = orbit.square() + parameter
