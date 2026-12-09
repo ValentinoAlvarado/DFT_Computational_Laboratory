@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
 import numpy as np
 from numpy.typing import NDArray
 
@@ -511,3 +515,153 @@ def causal_exponential_lti_eigenvalue(
     if np.any(values.real <= -decay_rate):
         raise ValueError("s must lie in the open ROC Re(s) > -decay_rate.")
     return 1.0 / (decay_rate + values)
+
+
+
+def load_svg_polyline(path: str | Path) -> FloatArray:
+    """Load an SVG path made only of M/L/Z commands into an Nx2 point array."""
+    source = Path(path)
+    root = ET.parse(source).getroot()
+    path_element = next(
+        (node for node in root.iter() if node.tag.rsplit("}", 1)[-1] == "path"),
+        None,
+    )
+    if path_element is None or "d" not in path_element.attrib:
+        raise ValueError("SVG must contain a path element with a d attribute.")
+    data = path_element.attrib["d"]
+    tokens = re.findall(
+        r"[MLZmlz]|[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?",
+        data,
+    )
+    points: list[tuple[float, float]] = []
+    command: str | None = None
+    index = 0
+    closed = False
+    while index < len(tokens):
+        token = tokens[index]
+        if token.upper() in {"M", "L", "Z"}:
+            command = token.upper()
+            closed = closed or command == "Z"
+            index += 1
+            if command == "Z":
+                continue
+        if command not in {"M", "L"} or index + 1 >= len(tokens):
+            raise ValueError("SVG path must use only M, L and Z commands.")
+        x_value = float(tokens[index])
+        y_value = float(tokens[index + 1])
+        points.append((x_value, y_value))
+        index += 2
+        if command == "M":
+            command = "L"
+    array = np.asarray(points, dtype=np.float64)
+    if array.ndim != 2 or array.shape[0] < 3 or not np.all(np.isfinite(array)):
+        raise ValueError("SVG contour must contain at least three finite points.")
+    if closed and np.allclose(array[0], array[-1]):
+        array = array[:-1]
+    return array
+
+
+def closed_contour_metrics(points: NDArray[np.floating]) -> dict[str, float]:
+    """Return perimeter, signed area, arc-length centroid and area centroid."""
+    vertices = np.asarray(points, dtype=np.float64)
+    if (
+        vertices.ndim != 2
+        or vertices.shape[1] != 2
+        or vertices.shape[0] < 3
+        or not np.all(np.isfinite(vertices))
+    ):
+        raise ValueError("points must be a finite Nx2 polygon with N >= 3.")
+    following = np.roll(vertices, -1, axis=0)
+    segments = following - vertices
+    lengths = np.linalg.norm(segments, axis=1)
+    perimeter = float(np.sum(lengths))
+    if perimeter <= 0.0:
+        raise ValueError("contour perimeter must be positive.")
+    arc_centroid = np.sum(
+        ((vertices + following) / 2.0) * lengths[:, None],
+        axis=0,
+    ) / perimeter
+
+    cross = (
+        vertices[:, 0] * following[:, 1]
+        - following[:, 0] * vertices[:, 1]
+    )
+    signed_area = 0.5 * float(np.sum(cross))
+    if abs(signed_area) <= np.finfo(float).eps:
+        raise ValueError("polygon area is numerically zero.")
+    area_centroid = np.array(
+        [
+            np.sum((vertices[:, 0] + following[:, 0]) * cross) / (6.0 * signed_area),
+            np.sum((vertices[:, 1] + following[:, 1]) * cross) / (6.0 * signed_area),
+        ],
+        dtype=np.float64,
+    )
+    return {
+        "perimeter": perimeter,
+        "signed_area": signed_area,
+        "arc_centroid_x": float(arc_centroid[0]),
+        "arc_centroid_y": float(arc_centroid[1]),
+        "area_centroid_x": float(area_centroid[0]),
+        "area_centroid_y": float(area_centroid[1]),
+    }
+
+
+def resample_closed_contour_arclength(
+    points: NDArray[np.floating],
+    n_samples: int,
+) -> FloatArray:
+    """Uniformly resample a closed polygon by arc length."""
+    _positive_integer(n_samples, "n_samples")
+    vertices = np.asarray(points, dtype=np.float64)
+    if vertices.ndim != 2 or vertices.shape[1] != 2 or vertices.shape[0] < 3:
+        raise ValueError("points must be an Nx2 polygon with N >= 3.")
+    closed = np.vstack([vertices, vertices[0]])
+    segment_lengths = np.linalg.norm(np.diff(closed, axis=0), axis=1)
+    cumulative = np.concatenate([[0.0], np.cumsum(segment_lengths)])
+    perimeter = float(cumulative[-1])
+    if not np.isfinite(perimeter) or perimeter <= 0.0:
+        raise ValueError("contour perimeter must be positive and finite.")
+    targets = np.linspace(0.0, perimeter, n_samples, endpoint=False)
+    x = np.interp(targets, cumulative, closed[:, 0])
+    y = np.interp(targets, cumulative, closed[:, 1])
+    return np.column_stack([x, y]).astype(np.float64)
+
+
+def signed_contour_curvature(
+    points: NDArray[np.floating],
+) -> FloatArray:
+    """Estimate signed Frenet curvature on equally spaced closed contour samples."""
+    vertices = np.asarray(points, dtype=np.float64)
+    if vertices.ndim != 2 or vertices.shape[1] != 2 or vertices.shape[0] < 5:
+        raise ValueError("points must be an Nx2 array with N >= 5.")
+    if not np.all(np.isfinite(vertices)):
+        raise ValueError("points must contain only finite values.")
+    complex_values = vertices[:, 0] + 1j * vertices[:, 1]
+    following = np.roll(complex_values, -1)
+    previous = np.roll(complex_values, 1)
+    spacing = float(np.sum(np.abs(following - complex_values)) / len(vertices))
+    if spacing <= 0.0:
+        raise ValueError("contour spacing must be positive.")
+    first = (following - previous) / (2.0 * spacing)
+    second = (following - 2.0 * complex_values + previous) / (spacing**2)
+    denominator = np.abs(first) ** 3
+    curvature = np.zeros(len(vertices), dtype=np.float64)
+    valid = denominator > 1e-12
+    curvature[valid] = np.imag(np.conjugate(first[valid]) * second[valid]) / denominator[valid]
+    return curvature
+
+
+def complex_contour_fourier_coefficients(
+    points: NDArray[np.floating],
+) -> dict[int, complex]:
+    """Compute signed Fourier coefficients of equally spaced complex contour samples."""
+    vertices = np.asarray(points, dtype=np.float64)
+    if vertices.ndim != 2 or vertices.shape[1] != 2 or vertices.shape[0] < 2:
+        raise ValueError("points must be an Nx2 array with N >= 2.")
+    complex_values = vertices[:, 0] + 1j * vertices[:, 1]
+    coefficients = np.fft.fft(complex_values) / len(complex_values)
+    frequencies = np.rint(np.fft.fftfreq(len(complex_values), d=1.0 / len(complex_values))).astype(int)
+    return {
+        int(harmonic): complex(coefficient)
+        for harmonic, coefficient in zip(frequencies, coefficients, strict=True)
+    }
