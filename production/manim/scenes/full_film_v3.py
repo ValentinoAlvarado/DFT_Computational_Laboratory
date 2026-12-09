@@ -501,7 +501,6 @@ class FullFilmAct(ThreeDScene):
                 RIGHT * 4.72 + DOWN * 1.55,
             ),
         )
-        self.add_fixed_in_frame_mobjects(projection_group)
         return surface_group, projection_group
 
     def _build_visual(self, shot: dict, tracker: ValueTracker) -> VGroup:
