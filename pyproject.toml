@@ -27,8 +27,8 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
-pythonpath = ["src"]
+addopts = "-ra --import-mode=importlib"
+pythonpath = ["src", "."]
 
 [tool.ruff]
 line-length = 100
