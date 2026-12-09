@@ -146,7 +146,7 @@ def analyze_periodic_curve(
 
     torch = get_torch()
     device = get_device()
-    t = torch.as_tensor(parameters, dtype=torch.float64, device=device)
+    # The FFT acts directly on sampled complex values; parameters define their order.
     signal = torch.as_tensor(samples, dtype=torch.complex128, device=device)
     spectrum = torch.fft.fft(signal) / sample_count
     requested = np.arange(-max_harmonic, max_harmonic + 1, dtype=np.int64)
