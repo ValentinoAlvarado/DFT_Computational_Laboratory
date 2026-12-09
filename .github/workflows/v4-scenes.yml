@@ -1,0 +1,63 @@
+name: V4.2 first-shot implementation
+
+on:
+  push:
+    branches: ["production/dft-studio-v3-*"]
+    paths:
+      - "production/manim/v4/**"
+      - "production/manifests/dft_studio_v4_52shot.json"
+      - "tests/production/test_v4_scene_models.py"
+      - ".github/workflows/v4-scenes.yml"
+  pull_request:
+    branches: ["production/dft-z-*", "main"]
+    paths:
+      - "production/manim/v4/**"
+      - "production/manifests/dft_studio_v4_52shot.json"
+      - "tests/production/test_v4_scene_models.py"
+      - ".github/workflows/v4-scenes.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  v4-first-shots:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install native Manim libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libcairo2-dev libpango1.0-dev ffmpeg
+      - name: Install project and V4 development dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,cinema]"
+      - name: Lint and format
+        run: |
+          ruff check production/manim/v4 tests/production/test_v4_scene_models.py
+          ruff format --check production/manim/v4 tests/production/test_v4_scene_models.py
+      - name: Test numerical models and registry
+        run: python -m pytest tests/production/test_v4_scene_models.py -v
+      - name: Compile and validate source coverage
+        run: |
+          python -m compileall -q production/manim/v4
+          python production/manim/v4/render_shot.py --validate-only
+      - name: Render low-quality Act I scene previews
+        run: |
+          for shot in M1.1 M1.2 M1.3 M1.4; do
+            python production/manim/v4/render_shot.py --shot "$shot" --quality l
+          done
+      - name: Upload preview renders
+        uses: actions/upload-artifact@v4
+        with:
+          name: dft-studio-v4_2-act-i-scene-1-previews
+          path: media/videos/**/*.mp4
+          if-no-files-found: error
+          retention-days: 14
