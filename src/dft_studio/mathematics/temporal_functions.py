@@ -15,7 +15,6 @@ from numpy.typing import NDArray
 from scipy.integrate import cumulative_trapezoid
 from scipy.special import expit
 
-
 LAW_NAMES = (
     "harmonic",
     "chirp",
