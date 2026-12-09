@@ -56,7 +56,6 @@ def dft_matrix(size: int, *, unitary: bool = False) -> NDArray[np.complex128]:
     return np.asarray(to_numpy(matrix), dtype=np.complex128)
 
 
-
 def frequency_bins(
     size: int, sample_rate_hz: float, *, centered: bool = False
 ) -> NDArray[np.float64]:
