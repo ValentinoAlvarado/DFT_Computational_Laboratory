@@ -737,9 +737,9 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING.",
+      "scientific_review_flags": "OLA/OLS requieren NFFT≥L+M−1 para convolución lineal por bloques. La STFT conserva coeficientes complejos S[m,k]; el periodograma o mapa de potencia |S[m,k]|² omite la fase."
     },
     {
       "shot_id": "M6.6",
