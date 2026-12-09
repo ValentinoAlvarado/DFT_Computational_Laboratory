@@ -1469,7 +1469,7 @@ class M12RealAndComplexFourier(MovingCameraScene):
                         s(),
                         e(),
                         buff=0,
-                        color=MODE_COLORS[idx],
+                        color=MODE_COLORS[idx % len(MODE_COLORS)],
                         stroke_width=3.0,
                         max_tip_length_to_length_ratio=0.16,
                     )
