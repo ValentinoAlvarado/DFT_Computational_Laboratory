@@ -9,7 +9,7 @@ It is **not** the same editorial timeline as the older 49:00 / 41-plane manifest
 45-shot V3 picture-master pipeline described later in this repository. Do not combine
 their scene lists or runtime claims.
 
-The current executable scene timeline is **40:37.7** (2,437.7 seconds), 12 scenes,
+The current executable scene timeline is **40:36.25** (2,436.25 seconds), 12 scenes,
 1920×1080 at 60 fps for production. The ten-second screenplay-versus-scene residual
 remains recorded in `production/manifests/fourier_z_discovery.json`; it is not inserted
 as unassigned footage. The picture master is silent by design. Human narration and
