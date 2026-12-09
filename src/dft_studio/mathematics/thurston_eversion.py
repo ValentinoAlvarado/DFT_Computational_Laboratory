@@ -105,7 +105,12 @@ class EversionSweepReport:
     minimum_sine_angle: float
     minimum_area_jacobian: float
     gauss_degrees: tuple[float, ...]
-    endpoint_error_start: def _tensor(values):
+    endpoint_error_start: float
+    endpoint_error_end: float
+    failed_checks: tuple[str, ...]
+
+
+def _tensor(values):
     torch = get_torch()
     return torch.as_tensor(values, dtype=torch.float64, device=get_device())
 
@@ -181,11 +186,11 @@ def _rotate_z_source(points, cycles):
     """Clockwise Z rotation used by the source guide-strip construction."""
     torch = get_torch()
     angle = 2.0 * torch.pi * cycles
-    c, s = torch.cos(angle), torch.sin(angle)
+    c, sine = torch.cos(angle), torch.sin(angle)
     return torch.stack(
         (
-            points[..., 0] * c + points[..., 1] * s,
-            -points[..., 0] * s + points[..., 1] * c,
+            points[..., 0] * c + points[..., 1] * sine,
+            -points[..., 0] * sine + points[..., 1] * c,
             points[..., 2],
         ),
         dim=-1,
@@ -195,19 +200,14 @@ def _rotate_z_source(points, cycles):
 def _rotate_y_source(points, cycles):
     torch = get_torch()
     angle = 2.0 * torch.pi * cycles
-    c, s = torch.cos(angle), torch.sin(angle)
+    c, sine = torch.cos(angle), torch.sin(angle)
     return torch.stack(
         (
-            points[..., 0] * c - points[..., 2] * s,
+            points[..., 0] * c - points[..., 2] * sine,
             points[..., 1],
-            points[..., 0] * s + points[..., 2] * c,
+            points[..., 0] * sine + points[..., 2] * c,
         ),
         dim=-1,
-    )
-
-ts[..., 0] * s + points[..., 2] * c,
-        ),
-        axis=-1,
     )
 
 
