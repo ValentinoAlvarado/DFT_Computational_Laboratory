@@ -17,6 +17,7 @@ from dft_studio.production.v4_4_models import (
     gaussian_fourier_transform,
     gaussian_time_signal,
     causal_exponential_lti_eigenvalue,
+    circular_gaussian_smooth,
     closed_contour_metrics,
     complex_contour_fourier_coefficients,
     heat_equation_profile,
@@ -483,3 +484,14 @@ def test_complex_contour_fft_reconstructs_sampled_polyline() -> None:
     )
     expected = points[:, 0] + 1j * points[:, 1]
     np.testing.assert_allclose(reconstructed, expected, atol=2e-13)
+
+
+def test_periodic_gaussian_smoothing_reduces_high_frequency_contour_noise() -> None:
+    theta = np.linspace(0.0, 2.0 * np.pi, 512, endpoint=False)
+    clean = np.column_stack([np.cos(theta), np.sin(theta)])
+    noisy = clean.copy()
+    noisy[:, 0] += 0.08 * np.sin(37.0 * theta)
+    smoothed = circular_gaussian_smooth(noisy, sigma_samples=2.0)
+    clean_error = float(np.sqrt(np.mean(np.sum((noisy - clean) ** 2, axis=1))))
+    smooth_error = float(np.sqrt(np.mean(np.sum((smoothed - clean) ** 2, axis=1))))
+    assert smooth_error < clean_error
