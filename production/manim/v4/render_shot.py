@@ -20,6 +20,7 @@ IMPLEMENTED_SHOTS = {
     "M1.4": ("scene1", "V4_M1_4_FunctionalNorms"),
     "M2.1": ("scene2", "V4_M2_1_L1_L2Spaces"),
     "M2.2": ("scene2", "V4_M2_2_OrthogonalProjection"),
+    "M2.4": ("scene2", "V4_M2_4_PhasorChain"),
 }
 EXPECTED_SOURCE = "DFT-STUDIO_Guion_Definitivo_v4_2.pdf"
 EXPECTED_SHA256 = "1f36dea37896a54569d54fe614458651c8f5b74455fb33a020ee26e19233d7f6"
