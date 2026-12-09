@@ -209,7 +209,6 @@ class V4_M9_3_ConcordiaStokesBearingDiagnosis(Scene):
         ).arrange(np.array([0, -1, 0]), aligned_edge=np.array([-1, 0, 0]), buff=0.23)
         stokes.move_to(np.array([2.35, 0.75, 0]))
         sideband_low, sideband_high = symmetric_sideband_frequencies(50.0, 3.45)
-        s2, s3 = cross_spectral_stokes_terms(0.25 + 0.12j)
         sidebands = MathTex(
             rf"f_0\pm f_b=50\pm3.45\Rightarrow"
             rf"{sideband_low:.2f},\;{sideband_high:.2f}\;\mathrm{{Hz}}"
@@ -218,14 +217,12 @@ class V4_M9_3_ConcordiaStokesBearingDiagnosis(Scene):
             r"f_s=4\;\mathrm{kHz},\quad T=60\;\mathrm{s},"
             r"\quad\mathrm{accuracy}=94.2\%"
         ).scale(0.52).move_to(np.array([2.1, -2.12, 0]))
-        stokes_check = MathTex(rf"S_2={s2:.2f},\quad S_3={s3:.2f}").scale(0.48)
-        stokes_check.move_to(np.array([2.1, -2.50, 0]))
         note = Text("AUC retirada: no localizada en la fuente primaria", font_size=13, color=ORANGE)
         note.move_to(np.array([2.1, -2.75, 0]))
 
         self.play(Write(title), Create(axes), Create(orbit), FadeIn(point), Write(orbit_label))
         self.play(*[Write(item) for item in stokes], run_time=1.4)
-        self.play(Write(sidebands), Write(acquisition), Write(stokes_check), FadeIn(note))
+        self.play(Write(sidebands), Write(acquisition), FadeIn(note))
         self.wait(0.7)
 
 
