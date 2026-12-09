@@ -110,7 +110,7 @@ class V4_M2_3_BesselParsevalPower(Scene):
         parseval_formula = MathTex(
             r"E_{T_0}=T_0\sum_{n\in\mathbb Z}|c_n|^2"
             r"\qquad P_x=\sum_{n\in\mathbb Z}|c_n|^2"
-        ).scale(0.52).move_to(np.array([0, -2.42, 0]))
+        ).scale(0.52).move_to(np.array([0, -2.25, 0]))
 
         resistor_box = Rectangle(
             width=1.0, height=0.55, color=ORANGE, fill_opacity=0.08
@@ -133,11 +133,11 @@ class V4_M2_3_BesselParsevalPower(Scene):
         electrical_energy = MathTex(
             rf"E_R(T_0)=\frac{{1}}{{R}}\int_0^{{T_0}}|v(t)|^2dt"
             rf"=\frac{{T_0}}{{R}}\sum|c_n|^2={resistor_energy:.2f}\,\mathrm{{J}}"
-        ).scale(0.52).move_to(np.array([1.4, -2.55, 0]))
+        ).scale(0.48).move_to(np.array([1.4, -2.88, 0]))
         electrical_power = MathTex(
             rf"P_R=\frac{{E_R(T_0)}}{{T_0}}"
             rf"=\frac{{1}}{{R}}\sum|c_n|^2={mean_power:.2f}\,\mathrm{{W}}"
-        ).scale(0.56).move_to(np.array([1.4, -3.25, 0]))
+        ).scale(0.52).move_to(np.array([1.4, -3.40, 0]))
         note = Text(
             "Energía por período [J] ≠ potencia media [W]",
             color=YELLOW,
@@ -152,7 +152,6 @@ class V4_M2_3_BesselParsevalPower(Scene):
         )
         self.play(Write(bessel_progress), Write(partial_formula), Write(parseval_formula), run_time=1.2)
         self.play(
-            FadeIn(bessel_progress), Write(partial_formula), Write(parseval_formula),
             Create(source_line), Create(resistor_box), Create(load_line),
             FadeIn(resistor_label), Write(electrical_energy),
             Write(electrical_power), FadeIn(note),
