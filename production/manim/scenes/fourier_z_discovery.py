@@ -1086,6 +1086,7 @@ class S10PDEVonNeumann(DiscoveryScene):
         surface.set_stroke("#0E1726", opacity=0.32, width=0.08)
         self.set_camera_orientation(phi=66 * DEGREES, theta=-45 * DEGREES, zoom=0.92)
         self.play(Create(surface), run_time=_rt(7.0))
+        self.add(wave_slice)
 
         plane = (
             ComplexPlane(
@@ -1107,6 +1108,24 @@ class S10PDEVonNeumann(DiscoveryScene):
             mobject.move_to(plane.n2p(radial * np.exp(0.42j)))
 
         eigenvalue.add_updater(update_eigenvalue)
+        wave_time = ValueTracker(0.0)
+        wave_slice = always_redraw(
+            lambda: _curve(
+                np.column_stack(
+                    (
+                        x_values,
+                        np.full_like(x_values, wave_time.get_value()),
+                        1.1
+                        * np.sin(
+                            2.0 * np.pi * x_values - 2.8 * wave_time.get_value()
+                        )
+                        * np.exp(-0.16 * wave_time.get_value()),
+                    )
+                ),
+                color=AMBER,
+                width=2.2,
+            )
+        )
         gamma = 25.0
         threshold = 0.25 - 0.25 / gamma
         formula = self.formula(
@@ -1121,10 +1140,22 @@ class S10PDEVonNeumann(DiscoveryScene):
         self.play(Write(formula), run_time=_rt(3.0))
         self.play(state.animate.set_value(1.0), run_time=_rt(10.0), rate_func=linear)
         self.pause(5.0)
-        self.pause(199.55)
+        sweep_seconds = 199.55 / 4.0
+        for eigenvalue_target, time_target in (
+            (0.0, 2.0),
+            (1.0, 0.0),
+            (0.0, 2.0),
+            (1.0, 0.0),
+        ):
+            self.play(
+                state.animate.set_value(eigenvalue_target),
+                wave_time.animate.set_value(time_target),
+                run_time=_rt(sweep_seconds),
+                rate_func=linear,
+            )
         eigenvalue.clear_updaters()
         self.remove_formula(formula)
-        self.play(FadeOut(Group(surface, plane, unit_circle, eigenvalue)), run_time=_rt(2.0))
+        self.play(FadeOut(Group(surface, wave_slice, plane, unit_circle, eigenvalue)), run_time=_rt(2.0))
 
 
 class S11InverseKSpace(DiscoveryScene):
@@ -1183,9 +1214,63 @@ class S11InverseKSpace(DiscoveryScene):
         )
         self.play(Create(singular_axes), Create(singular_curve), Write(formula), run_time=_rt(6.0))
         self.pause(8.0)
-        self.pause(239.55)
+
+        mask_progress = ValueTracker(0.0)
+        beamstop_side = 3.1 * model.observed_mask.shape[0] * 0.0
+        beamstop_side = (
+            3.1
+            * (model.observed_mask.shape[0] - int(np.count_nonzero(model.observed_mask[0])))
+            / model.observed_mask.shape[0]
+        )
+        beamstop_mask = always_redraw(
+            lambda: Rectangle(
+                width=max(0.025, beamstop_side * mask_progress.get_value()),
+                height=max(0.025, beamstop_side * mask_progress.get_value()),
+                fill_color=BG,
+                fill_opacity=0.98,
+                stroke_color=RED,
+                stroke_width=1.6,
+            ).move_to(full_spectrum.get_center())
+        )
+
+        singular_index = ValueTracker(0.0)
+        singular_cursor = Dot(
+            singular_axes.c2p(0.0, float(singular[0])),
+            color=GREEN,
+            radius=0.075,
+        )
+
+        def update_singular_cursor(marker: Dot) -> None:
+            location = float(
+                np.clip(singular_index.get_value(), 0.0, singular.size - 1)
+            )
+            lower = min(int(location), singular.size - 1)
+            upper = min(lower + 1, singular.size - 1)
+            fraction = location - lower
+            value = (1.0 - fraction) * singular[lower] + fraction * singular[upper]
+            marker.move_to(singular_axes.c2p(location, float(value)))
+
+        singular_cursor.add_updater(update_singular_cursor)
+        self.add(beamstop_mask, singular_cursor)
+
+        mask_sweep = 239.55 * 0.4 / 4.0
+        for endpoint in (1.0, 0.0, 1.0, 0.0):
+            self.play(
+                mask_progress.animate.set_value(endpoint),
+                run_time=_rt(mask_sweep),
+                rate_func=smooth,
+            )
+
+        singular_sweep = 239.55 * 0.6 / 4.0
+        for endpoint in (float(singular.size - 1), 0.0, float(singular.size - 1), 0.0):
+            self.play(
+                singular_index.animate.set_value(endpoint),
+                run_time=_rt(singular_sweep),
+                rate_func=linear,
+            )
+        singular_cursor.clear_updaters()
         self.remove_formula(formula)
-        self.play(FadeOut(Group(images, singular_axes, singular_curve)), run_time=_rt(2.0))
+        self.play(FadeOut(Group(images, singular_axes, singular_curve, beamstop_mask, singular_cursor)), run_time=_rt(2.0))
 
 
 class S12OrbitalSynthesis(DiscoveryScene):
@@ -1247,6 +1332,48 @@ class S12OrbitalSynthesis(DiscoveryScene):
         )
         self.play(Create(contour), FadeIn(roots), Write(final_formula), run_time=_rt(7.0))
         self.pause(5.0)
-        self.pause(96.1)
+
+        orbital_phase = ValueTracker(0.0)
+        contour_marker = Dot(
+            contour.point_from_proportion(0.0),
+            color=GREEN,
+            radius=0.085,
+        )
+        contour_marker.add_updater(
+            lambda marker: marker.move_to(
+                contour.point_from_proportion(orbital_phase.get_value())
+            )
+        )
+        for index, root in enumerate(roots):
+            root.add_updater(
+                lambda marker, root_index=index: marker.move_to(
+                    np.asarray(
+                        [
+                            1.15
+                            * np.cos(
+                                2.0 * np.pi * root_index / 16
+                                + 2.0 * np.pi * orbital_phase.get_value()
+                            ),
+                            1.15
+                            * np.sin(
+                                2.0 * np.pi * root_index / 16
+                                + 2.0 * np.pi * orbital_phase.get_value()
+                            ),
+                            0.0,
+                        ]
+                    )
+                )
+            )
+        self.add(contour_marker)
+        sweep_seconds = 96.1 / 4.0
+        for endpoint in (1.0, 0.0, 1.0, 0.0):
+            self.play(
+                orbital_phase.animate.set_value(endpoint),
+                run_time=_rt(sweep_seconds),
+                rate_func=linear,
+            )
+        contour_marker.clear_updaters()
+        for root in roots:
+            root.clear_updaters()
         self.remove_formula(final_formula)
-        self.play(FadeOut(Group(contour, roots)), run_time=_rt(1.5))
+        self.play(FadeOut(Group(contour, roots, contour_marker)), run_time=_rt(1.5))
