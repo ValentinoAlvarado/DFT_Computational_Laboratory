@@ -142,7 +142,4 @@ def test_canonical_manim_class_mapping_is_complete_and_unique() -> None:
 def test_duplicate_manim_class_mapping_is_rejected() -> None:
     data = load_manifest()
     data["shots"][1]["manim_class"] = data["shots"][0]["manim_class"]
-    assert any(
-        "Manim class names must be unique" in error
-        for error in validate_manifest(data)
-    )
+    assert any("Manim class names must be unique" in error for error in validate_manifest(data))
