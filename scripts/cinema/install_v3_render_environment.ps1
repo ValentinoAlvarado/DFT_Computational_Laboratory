@@ -153,7 +153,9 @@ try {
         'tests/unit/test_complex_projection.py',
         'tests/unit/test_symbolic_complex.py',
         'scripts/cinema/probe_render_environment.py',
-        'production/manim/validate_full_film_v3.py'
+        'production/manim/validate_full_film_v3.py',
+        'src/dft_studio/mathematics/regular_homotopy.py',
+        'tests/unit/test_regular_homotopy.py'
     )
     Write-Host 'Checking the V3 scientific modules with Ruff...' -ForegroundColor Cyan
     & $Python -m ruff check @RuffTargets
