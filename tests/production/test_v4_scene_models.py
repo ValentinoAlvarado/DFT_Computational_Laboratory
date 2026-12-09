@@ -124,8 +124,8 @@ def test_v4_2_shot_registry_is_manifest_backed_and_partial(tmp_path, monkeypatch
     report = validate_coverage()
     assert report["status"] == "PASS"
     assert report["manifest_plans"] == 52
-    assert report["implemented_count"] == 20
-    assert report["not_implemented_count"] == 32
+    assert report["implemented_count"] == 26
+    assert report["not_implemented_count"] == 26
     assert report["full_film_rendered"] is False
     assert report["scientific_approval"] == "PENDING"
 
@@ -432,6 +432,33 @@ def test_m8_4_maf_cascade_has_exact_notches_at_inverse_window_durations() -> Non
     assert magnitude[2] < 1e-12
     assert levels_db[1] == pytest.approx(-240.0)
     assert levels_db[2] == pytest.approx(-240.0)
+
+
+
+def test_m9_2_lockin_block_response_is_not_its_analog_cutoff() -> None:
+    assert block_response_frequency(500_000.0, 100) == pytest.approx(5_000.0)
+
+
+def test_m9_3_stokes_cross_spectral_terms_include_factor_two() -> None:
+    s2, s3 = cross_spectral_stokes_terms(0.25 + 0.12j)
+    assert s2 == pytest.approx(0.5)
+    assert s3 == pytest.approx(0.24)
+
+
+def test_m9_3_fault_sidebands_match_carrier_plus_minus_modulation() -> None:
+    assert symmetric_sideband_frequencies(50.0, 3.45) == pytest.approx(
+        (46.55, 53.45)
+    )
+
+
+def test_m9_5_sample_period_100_microseconds_means_ten_kilohertz() -> None:
+    assert sampling_frequency_from_period(100e-6) == pytest.approx(10_000.0)
+
+
+def test_m9_6_wind_spectrum_obeys_kolmogorov_minus_five_thirds_slope() -> None:
+    power = kolmogorov_power_law(np.array([1.0, 2.0]))
+    assert power[0] == pytest.approx(1.0)
+    assert power[1] / power[0] == pytest.approx(2.0 ** (-5.0 / 3.0))
 
 
 
