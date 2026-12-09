@@ -175,6 +175,96 @@ def assemble(args: argparse.Namespace) -> dict[str, Any]:
             )
         ordered.append((scene, metadata))
 
+    camera_report: dict[str, Any] | None = None
+    if args.camera_insert is not None:
+        camera_scene_name = "S06DFTButterflies"
+        camera_scene = next(
+            (scene for scene in scenes if scene["class"] == camera_scene_name),
+            None,
+        )
+        if camera_scene is None:
+            raise ValueError(f"Camera insert target scene is not in the manifest: {camera_scene_name}.")
+        camera_path = args.camera_insert.resolve()
+        if not camera_path.is_file():
+            raise FileNotFoundError(camera_path)
+        camera_metadata = probe_video(camera_path)
+        if camera_metadata["codec"] != "h264":
+            raise ValueError("Auxiliary camera clip must use H.264.")
+        if (camera_metadata["width"], camera_metadata["height"]) != (
+            args.expected_width,
+            args.expected_height,
+        ):
+            raise ValueError("Auxiliary camera clip dimensions do not match the master profile.")
+        if abs(camera_metadata["fps"] - args.expected_fps) > 0.01:
+            raise ValueError("Auxiliary camera clip frame rate does not match the master profile.")
+        camera_start = args.camera_insert_start * scene_scale
+        camera_duration = args.camera_insert_duration * scene_scale
+        camera_tolerance = 0.2 if args.preview else 0.5
+        if abs(camera_metadata["duration_seconds"] - camera_duration) > camera_tolerance:
+            raise ValueError(
+                f"Auxiliary camera duration mismatch: expected {camera_duration:.3f}s, "
+                f"got {camera_metadata['duration_seconds']:.3f}s."
+            )
+        target_metadata = next(
+            metadata for scene, metadata in ordered if scene["class"] == camera_scene_name
+        )
+        if camera_start < 0 or camera_start + camera_duration > target_metadata["duration_seconds"]:
+            raise ValueError("Auxiliary camera insert falls outside the target scene.")
+        target_path = Path(target_metadata["path"])
+        temporary_camera_master = args.output_dir / ".S06DFTButterflies_camera_insert.mp4"
+        fade_duration = min(0.35 * scene_scale, camera_duration / 3.0)
+        fade_out_start = max(0.0, camera_duration - fade_duration)
+        camera_end = camera_start + camera_duration
+        filter_graph = (
+            f"[1:v]scale=iw*0.30:ih*0.30:flags=lanczos,format=rgba,"
+            f"drawbox=x=0:y=0:w=iw:h=ih:color=0x58D7E5@0.95:t=3,"
+            f"fade=t=in:st=0:d={fade_duration:.6f}:alpha=1,"
+            f"fade=t=out:st={fade_out_start:.6f}:d={fade_duration:.6f}:alpha=1,"
+            f"setpts=PTS-STARTPTS+{camera_start:.6f}/TB[inset];"
+            f"[0:v][inset]overlay=x=W-w-48:y=H-h-48:"
+            f"enable='between(t,{camera_start:.6f},{camera_end:.6f})':"
+            "eof_action=pass[outv]"
+        )
+        run_checked(
+            [
+                "ffmpeg",
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-y",
+                "-i",
+                str(target_path),
+                "-i",
+                str(camera_path),
+                "-filter_complex",
+                filter_graph,
+                "-map",
+                "[outv]",
+                "-an",
+                "-c:v",
+                "libx264",
+                "-preset",
+                "veryfast",
+                "-crf",
+                "18",
+                "-pix_fmt",
+                "yuv420p",
+                "-r",
+                str(args.expected_fps),
+                str(temporary_camera_master),
+            ]
+        )
+        shutil.move(str(temporary_camera_master), str(target_path))
+        target_metadata.update(probe_video(target_path))
+        camera_report = {
+            "camera_clip": str(camera_path),
+            "target_scene": camera_scene_name,
+            "insert_start_seconds": camera_start,
+            "insert_duration_seconds": camera_duration,
+            "main_camera_motion": "synchronized linear-to-log-frequency push-in",
+            "composition": "lower-right picture-in-picture; fades only inside the designated cut",
+        }
+
     args.output_dir.mkdir(parents=True, exist_ok=True)
     prefix = "PREVIEW_720p24" if args.preview else "PICTURE_MASTER_1080p60"
     master_path = args.output_dir / f"DFT_STUDIO_FOURIER_Z_DISCOVERY_{prefix}.mp4"
@@ -323,6 +413,7 @@ def assemble(args: argparse.Namespace) -> dict[str, Any]:
         },
         "contact_sheet": str(contact_sheet.resolve()),
         "audio_policy": "stereo AAC mathematical sonification synchronized to all twelve scene blocks; voiceover remains separate",
+        "auxiliary_camera": camera_report,
         "scenes": [
             {
                 "scene_id": scene["id"],
@@ -359,6 +450,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--expected-height", type=int, required=True)
     parser.add_argument("--expected-fps", type=float, required=True)
     parser.add_argument("--preview", action="store_true")
+    parser.add_argument("--camera-insert", type=Path, default=None)
+    parser.add_argument("--camera-insert-start", type=float, default=159.45)
+    parser.add_argument("--camera-insert-duration", type=float, default=17.0)
     parser.add_argument(
         "--video",
         dest="videos",
