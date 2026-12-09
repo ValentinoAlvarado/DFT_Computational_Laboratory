@@ -53,6 +53,7 @@ class OutsideInEversion(ThreeDScene):
         self._preview = os.environ.get("DFT_STUDIO_OUTSIDE_IN_PREVIEW") == "1"
         self._time_law = os.environ.get("DFT_STUDIO_OUTSIDE_IN_TIME_LAW", "weierstrass")
         self._parameters = ThurstonEversionParameters(clock_law=self._time_law)
+        self._animate_intro()
         self._animate_circle_turning()
         self._animate_monorail()
         self._animate_guide_corrugation()
@@ -75,6 +76,13 @@ class OutsideInEversion(ThreeDScene):
     def _remove_equation(self, equation: MathTex) -> None:
         self.play(FadeOut(equation), run_time=0.35)
         self.remove_fixed_in_frame_mobjects(equation)
+
+    def _animate_intro(self) -> None:
+        self.set_camera_orientation(phi=68 * DEGREES, theta=-42 * DEGREES, zoom=0.9)
+        equation = self._equation(r"S^2=\\{p\\in\\mathbb R^3:\\|p\\|=1\\}")
+        self.play(Write(equation), run_time=self._duration(2.0, 0.4))
+        self.wait(self._duration(7.0, 0.8))
+        self._remove_equation(equation)
 
     def _animate_circle_turning(self) -> None:
         self.set_camera_orientation(phi=0.5 * DEGREES, theta=-90 * DEGREES)
@@ -123,11 +131,11 @@ class OutsideInEversion(ThreeDScene):
             r"\qquad"
             r"\operatorname{rot}(\gamma_-)=-1"
         )
-        self.play(Create(positive), Create(negative), run_time=self._duration(2.0, 0.5))
+        self.play(Create(positive), Create(negative), run_time=self._duration(1.0, 0.35))
         self.add(positive_dot, negative_dot, positive_arrow, negative_arrow)
         self.play(
             tracker.animate.set_value(1.0),
-            run_time=self._duration(55.0, 2.0),
+            run_time=self._duration(53.5, 1.2),
             rate_func=linear,
         )
         diagram.clear_updaters()
@@ -178,8 +186,8 @@ class OutsideInEversion(ThreeDScene):
         marker.add_updater(lambda m: m.move_to(state()[0]))
         tangent_arrow.add_updater(lambda m: m.put_start_and_end_on(*state()))
         equation = self._equation(
-            r"N=\operatorname{rot}(\gamma)"
-            r"=\frac{1}{2\pi}\Delta\arg\gamma'(s)"
+            rf"N=\\operatorname{{rot}}(\\gamma)={rotation}"
+            r"=\\frac{1}{2\\pi}\\Delta\\arg\\gamma'(s)"
         )
         self.play(Create(path), run_time=self._duration(3.0, 0.55))
         self.add(marker, tangent_arrow)
@@ -353,11 +361,11 @@ class OutsideInEversion(ThreeDScene):
         self.play(FadeIn(geometry), Write(equation), run_time=self._duration(2.0, 0.4))
 
         phase_moves = (
-            (0.10, 70.0, -48.0, self._duration(18.0, 1.4)),
-            (0.23, 17.0, -35.0, self._duration(22.0, 1.4)),
-            (0.60, 43.0, 125.0, self._duration(36.0, 2.2)),
-            (0.93, 76.0, 208.0, self._duration(18.0, 1.4)),
-            (1.00, 18.0, 280.0, self._duration(20.0, 1.6)),
+            (0.10, 70.0, -48.0, self._duration(16.0, 1.0)),
+            (0.23, 17.0, -35.0, self._duration(20.0, 1.0)),
+            (0.60, 43.0, 125.0, self._duration(34.0, 1.5)),
+            (0.93, 76.0, 208.0, self._duration(17.0, 1.0)),
+            (1.00, 18.0, 280.0, self._duration(19.0, 1.1)),
         )
         for target, phi, theta, duration in phase_moves:
             self.move_camera(
@@ -381,11 +389,25 @@ class OutsideInEversion(ThreeDScene):
 
     def _animate_conclusion(self) -> None:
         self.set_camera_orientation(phi=72 * DEGREES, theta=-42 * DEGREES, zoom=0.9)
+        geometry = self._surface_group(1.0)
         equation = self._equation(
             r"F_0(p)=p,"
-            r"\qquad F_1(p)=-p,"
-            r"\qquad \deg(\nu_t)=1"
+            r"\\qquad F_1(p)=-p,"
+            r"\\qquad \\deg(\\nu_t)=1"
         )
-        self.play(Write(equation), run_time=self._duration(2.5, 0.6))
-        self.wait(self._duration(8.0, 1.0))
+        self.add(geometry)
+        self.play(
+            FadeIn(geometry),
+            Write(equation),
+            run_time=self._duration(2.0, 0.4),
+        )
+        self.move_camera(
+            phi=76 * DEGREES,
+            theta=318 * DEGREES,
+            zoom=0.94,
+            run_time=self._duration(58.0, 1.2),
+            rate_func=linear,
+        )
+        self.wait(self._duration(12.0, 0.8))
         self._remove_equation(equation)
+        self.play(FadeOut(geometry), run_time=self._duration(1.0, 0.3))
