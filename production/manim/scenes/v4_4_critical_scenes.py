@@ -163,17 +163,17 @@ class M25BilateralEllipses(MovingCameraScene):
             stroke_width=1.0,
         )
         coefficients = MathTex(
-            r"c_{+1}=3e^{i50^\\circ},\\quad c_{-1}=1.2e^{-i30^\\circ}",
+            r"c_{+1}=3e^{i50^\circ},\quad c_{-1}=1.2e^{-i30^\circ}",
             color=SIGNAL,
         ).scale(0.55).move_to([2.9, 1.6, 0])
         geometry = MathTex(
-            rf"a={semimajor:.1f},\\quad b={semiminor:.1f},"
-            rf"\\quad \\theta={np.rad2deg(orientation):.0f}^\\circ",
+            rf"a={semimajor:.1f},\quad b={semiminor:.1f},"
+            rf"\quad \theta={np.rad2deg(orientation):.0f}^\circ",
             color=GEM_COLOR,
         ).scale(0.65).move_to([3.0, 0.8, 0])
         explanation = VGroup(
             MathTex(r"a=|c_+|+|c_-|", color=THERMAL).scale(0.55),
-            MathTex(r"b=\\big||c_+|-|c_-|\\big|", color=MODE_COLORS[1]).scale(0.55),
+            MathTex(r"b=\big||c_+|-|c_-|\big|", color=MODE_COLORS[1]).scale(0.55),
             Text("Si |c+| = |c-|, la elipse degenera en un segmento.", font_size=14, color=AXIS),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.15).move_to([3.0, -1.2, 0])
         self.add(title, axes, ellipse, major_axis, coefficients, geometry, explanation)
@@ -758,6 +758,99 @@ class M66DPSSMultitaper(MovingCameraScene):
             run_time=1.5,
         )
         self.wait(0.7)
+
+
+class M82RocBiboCrossing(MovingCameraScene):
+    """M8.2 — the causal ROC contains the unit circle only while |p| < 1."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        pole_radius = ValueTracker(0.70)
+        pole_angle = np.deg2rad(35.0)
+        title = Text(
+            "M8.2  |  ROC Y ESTABILIDAD BIBO",
+            font_size=24,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        axes = Axes(
+            x_range=[-1.4, 1.4, 0.5],
+            y_range=[-1.4, 1.4, 0.5],
+            x_length=5.9,
+            y_length=5.9,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-1.75, -0.05, 0])
+        origin = axes.c2p(0.0, 0.0)
+        unit_radius = float(np.linalg.norm(axes.c2p(1.0, 0.0) - origin))
+        unit_circle = Circle(
+            radius=unit_radius,
+            color=GEM_COLOR,
+            stroke_width=2.2,
+        ).move_to(origin)
+        roc_boundary = always_redraw(
+            lambda: DashedVMobject(
+                Circle(
+                    radius=unit_radius * pole_radius.get_value(),
+                    color=THERMAL,
+                    stroke_width=1.8,
+                ).move_to(origin),
+                num_dashes=70,
+            )
+        )
+        pole = always_redraw(
+            lambda: Dot(
+                axes.c2p(
+                    pole_radius.get_value() * np.cos(pole_angle),
+                    pole_radius.get_value() * np.sin(pole_angle),
+                ),
+                radius=0.075,
+                color=RED_C,
+            )
+        )
+        radius_label = always_redraw(
+            lambda: MathTex(
+                rf"r_p={pole_radius.get_value():.2f}",
+                color=RED_C,
+            ).scale(0.55).move_to([2.7, 1.65, 0])
+        )
+        stability = always_redraw(
+            lambda: Text(
+                "BIBO ESTABLE" if pole_radius.get_value() < 1.0 else "BIBO INESTABLE",
+                font_size=22,
+                color=GEM_COLOR if pole_radius.get_value() < 1.0 else RED_C,
+            ).move_to([2.9, 0.85, 0])
+        )
+        roc_formula = MathTex(
+            r"\\mathrm{Causal:}\\quad \\mathrm{ROC}:|z|>r_p",
+            color=SIGNAL,
+        ).scale(0.62).move_to([2.8, -0.20, 0])
+        stable_formula = MathTex(
+            r"\\mathrm{BIBO}\\iff |z|=1\\subset\\mathrm{ROC}",
+            color=SIGNAL,
+        ).scale(0.60).move_to([2.8, -0.85, 0])
+        explanatory_note = Text(
+            "El polo en |z| = 1 ya excluye el círculo unitario de la ROC.",
+            font_size=13,
+            color=AXIS,
+        ).move_to([2.8, -1.55, 0])
+        circle_label = MathTex(r"|z|=1", color=GEM_COLOR).scale(0.5).move_to([-1.75, 3.10, 0])
+        self.add(
+            title,
+            axes,
+            unit_circle,
+            circle_label,
+            roc_boundary,
+            pole,
+            radius_label,
+            stability,
+            roc_formula,
+            stable_formula,
+            explanatory_note,
+        )
+        self.play(pole_radius.animate.set_value(1.0), run_time=2.0, rate_func=linear)
+        self.wait(0.45)
+        self.play(pole_radius.animate.set_value(1.15), run_time=1.7, rate_func=linear)
+        self.wait(0.5)
 
 
 class M43SEMGEMStoryboard(MovingCameraScene):
