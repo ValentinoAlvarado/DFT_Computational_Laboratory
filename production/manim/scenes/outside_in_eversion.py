@@ -96,10 +96,7 @@ class OutsideInEversion(ThreeDScene):
     ) -> VGroup:
         """Arrange a multi-line conclusion without shrinking it to fit one line."""
         lines = VGroup(
-            *(
-                MathTex(expression, font_size=font_size, color=WHITE)
-                for expression in expressions
-            )
+            *(MathTex(expression, font_size=font_size, color=WHITE) for expression in expressions)
         )
         for line in lines:
             if line.width > 12.2:
@@ -147,12 +144,8 @@ class OutsideInEversion(ThreeDScene):
 
         positive_dot.add_updater(lambda m: m.move_to(positive_state()[0]))
         negative_dot.add_updater(lambda m: m.move_to(negative_state()[0]))
-        positive_arrow.add_updater(
-            lambda m: m.put_start_and_end_on(*positive_state())
-        )
-        negative_arrow.add_updater(
-            lambda m: m.put_start_and_end_on(*negative_state())
-        )
+        positive_arrow.add_updater(lambda m: m.put_start_and_end_on(*positive_state()))
+        negative_arrow.add_updater(lambda m: m.put_start_and_end_on(*negative_state()))
 
         diagram = VGroup(
             positive,
@@ -203,13 +196,16 @@ class OutsideInEversion(ThreeDScene):
                 "quasiperiodic",
             )
             theta = 2.0 * np.pi * clock
-            position = np.asarray(
-                [
-                    np.cos(theta) + coefficient * np.cos(3.0 * theta),
-                    np.sin(theta) - coefficient * np.sin(3.0 * theta),
-                    0.0,
-                ]
-            ) * 1.75
+            position = (
+                np.asarray(
+                    [
+                        np.cos(theta) + coefficient * np.cos(3.0 * theta),
+                        np.sin(theta) - coefficient * np.sin(3.0 * theta),
+                        0.0,
+                    ]
+                )
+                * 1.75
+            )
             derivative = np.asarray(
                 [
                     -np.sin(theta) - 3.0 * coefficient * np.sin(3.0 * theta),
@@ -387,9 +383,7 @@ class OutsideInEversion(ThreeDScene):
         tracker = ValueTracker(0.0)
         geometry = self._surface_group(0.0)
         keyframe_count = (
-            25
-            if self._preview
-            else int(os.environ.get("DFT_STUDIO_OUTSIDE_IN_KEYFRAMES", "121"))
+            25 if self._preview else int(os.environ.get("DFT_STUDIO_OUTSIDE_IN_KEYFRAMES", "121"))
         )
         if keyframe_count < 3:
             raise ValueError("DFT_STUDIO_OUTSIDE_IN_KEYFRAMES must be >= 3.")
@@ -408,12 +402,8 @@ class OutsideInEversion(ThreeDScene):
                 if segment == state["segment"] + 1:
                     state["start"] = state["end"]
                 else:
-                    state["start"] = self._surface_group(
-                        segment / (keyframe_count - 1)
-                    )
-                state["end"] = self._surface_group(
-                    (segment + 1) / (keyframe_count - 1)
-                )
+                    state["start"] = self._surface_group(segment / (keyframe_count - 1))
+                state["end"] = self._surface_group((segment + 1) / (keyframe_count - 1))
                 state["segment"] = segment
             alpha = scaled_time - segment
             mobject.interpolate(state["start"], state["end"], float(alpha))
@@ -432,6 +422,7 @@ class OutsideInEversion(ThreeDScene):
                 phase,
                 self._time_law,
             )
+
         phase_moves = (
             (wall_time(0.10), 70.0, -48.0, self._duration(16.0, 1.0)),
             (wall_time(0.23), 17.0, -35.0, self._duration(20.0, 1.0)),
