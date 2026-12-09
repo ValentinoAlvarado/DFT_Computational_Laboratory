@@ -26,6 +26,10 @@ from dft_studio.mathematics.symbolic_complex import (
     complex_residues,
     lambdify_complex_expression,
 )
+from dft_studio.mathematics.temporal_functions import (
+    temporal_law_for_family,
+    temporal_coordinate,
+)
 
 ComplexArray = NDArray[np.complex128]
 FloatArray = NDArray[np.float64]
@@ -41,6 +45,8 @@ class ComplexProjectionFrame:
 
     family: str
     progress: float
+    effective_time: float
+    temporal_law: str
     coordinates: ComplexArray
     signal: ComplexArray
     dft_coefficients: ComplexArray
@@ -50,6 +56,7 @@ class ComplexProjectionFrame:
     projection3d: NDArray[np.float64]
     projections: dict[str, NDArray[np.float64]]
     rgba: RGBAArray
+    fractal_texture: FloatArray
     valid: BoolArray
 
     def __post_init__(self) -> None:
@@ -62,6 +69,10 @@ class ComplexProjectionFrame:
             raise ValueError("The complex graph must be embedded in four real dimensions.")
         if self.rgba.shape != (*shape, 4):
             raise ValueError("Domain-color output must be an RGBA grid.")
+        if self.fractal_texture.shape != shape:
+            raise ValueError("Fractal texture must match the complex domain grid.")
+        if not np.isfinite(self.fractal_texture).all():
+            raise ValueError("Fractal texture must be finite.")
         if self.rotation4d.shape != (4, 4):
             raise ValueError("The time-dependent rotation must be a 4x4 matrix.")
         if self.projection3d.shape != (*shape, 3):
@@ -307,6 +318,50 @@ def orthogonal_projection_matrices(
     }
 
 
+def julia_escape_texture(
+    coordinates: ComplexArray,
+    progress: float,
+    *,
+    iterations: int = 64,
+) -> FloatArray:
+    """Evaluate a time-varying quadratic Julia escape-time field.
+
+    The Julia parameter moves smoothly on a small circle. Escape time is used
+    only as a secondary luminance texture; the hue of the final domain coloring
+    remains the argument of the DFT/Z-transform field.
+    """
+    if not 0.0 <= progress <= 1.0:
+        raise ValueError("progress must lie in [0, 1].")
+    if isinstance(iterations, bool) or int(iterations) != iterations or iterations < 8:
+        raise ValueError("iterations must be an integer of at least 8.")
+    points = np.asarray(coordinates, dtype=np.complex128)
+    if points.ndim != 2 or not (
+        np.isfinite(points.real).all() and np.isfinite(points.imag).all()
+    ):
+        raise ValueError("Julia coordinates must be a finite 2D complex array.")
+
+    t = float(progress)
+    parameter = -0.74543 + 0.18620j + 0.018 * np.exp(2j * np.pi * t)
+    orbit = 0.52 * points.copy()
+    escaped_at = np.full(points.shape, int(iterations), dtype=np.float64)
+    active = np.ones(points.shape, dtype=bool)
+
+    for index in range(int(iterations)):
+        orbit[active] = orbit[active] ** 2 + parameter
+        newly_escaped = active & (np.abs(orbit) > 2.0)
+        escaped_at[newly_escaped] = index + 1
+        active &= ~newly_escaped
+        if not active.any():
+            break
+
+    escaped = escaped_at < int(iterations)
+    smooth_count = escaped_at.copy()
+    magnitudes = np.abs(orbit[escaped])
+    smooth_count[escaped] -= np.log2(np.maximum(np.log(magnitudes), 1e-12))
+    texture = np.clip(smooth_count / int(iterations), 0.0, 1.0)
+    return np.asarray(texture, dtype=np.float64)
+
+
 def complex_projection_frame(
     family: str,
     grid: ComplexPlaneGrid,
@@ -314,17 +369,26 @@ def complex_projection_frame(
     *,
     contour_samples: ComplexArray | None = None,
 ) -> ComplexProjectionFrame:
-    """Calculate the 4D complex graph, its DFT/Z transforms and orthogonal views."""
+    """Calculate a time-warped DFT/Z field, fractal texture and orthogonal embeddings."""
+    if not np.isfinite(float(progress)) or not 0.0 <= float(progress) <= 1.0:
+        raise ValueError("progress must be finite and in [0, 1].")
+    temporal_law = temporal_law_for_family(family)
+    effective_time = temporal_coordinate(float(progress), temporal_law)
     coordinates = grid.coordinates()
-    sequence = _family_signal(family, float(progress), contour_samples=contour_samples)
+    sequence = _family_signal(
+        family,
+        effective_time,
+        contour_samples=contour_samples,
+    )
     dft = discrete_fourier_transform(sequence)
     q = np.exp(coordinates)
     field = z_transform(sequence, q)
 
     if family == "complex_residues":
-        # SymPy supplies the exact pole residues and a cached NumPy evaluator.
-        # Singular samples are retained in the field mask, not hidden by clipping.
-        field = _complex_residue_evaluator()(q)
+        # A common analytic translation moves both simple poles while keeping
+        # their exact residues (-1,+1) invariant.
+        pole_translation = 0.018 * np.exp(2j * np.pi * effective_time)
+        field = _complex_residue_evaluator()(q - pole_translation)
 
     valid = np.isfinite(field.real) & np.isfinite(field.imag)
     magnitude = np.abs(field[valid])
@@ -343,8 +407,8 @@ def complex_projection_frame(
     ).astype(np.float64, copy=False)
     embedding[~valid] = 0.0
 
-    rotation = givens_rotation4(float(progress))
-    matrices = orthogonal_projection_matrices(float(progress))
+    rotation = givens_rotation4(effective_time)
+    matrices = orthogonal_projection_matrices(effective_time)
     flat = embedding.reshape(-1, 4)
     projection3d_matrix = rotation[:3, :]
     projection3d = (flat @ projection3d_matrix.T).reshape(*coordinates.shape, 3)
@@ -357,9 +421,15 @@ def complex_projection_frame(
         magnitude_quantiles=(0.015, 0.985),
         contour_bands=18,
     )
+    fractal_texture = julia_escape_texture(coordinates, effective_time)
+    fractal_luminance = 0.72 + 0.28 * np.cos(8.0 * np.pi * fractal_texture) ** 2
+    rgba[..., :3] *= fractal_luminance[..., None].astype(np.float32)
+    rgba[~valid, 3] = 0.0
     return ComplexProjectionFrame(
         family=family,
         progress=float(progress),
+        effective_time=effective_time,
+        temporal_law=temporal_law,
         coordinates=coordinates,
         signal=sequence,
         dft_coefficients=dft,
@@ -369,6 +439,7 @@ def complex_projection_frame(
         projection3d=projection3d,
         projections=projections,
         rgba=rgba,
+        fractal_texture=fractal_texture,
         valid=valid,
     )
 
@@ -382,12 +453,12 @@ def validate_complex_projection(
     identity = np.eye(4, dtype=np.float64)
     rotation_error = float(np.linalg.norm(frame.rotation4d @ frame.rotation4d.T - identity))
     determinant = float(np.linalg.det(frame.rotation4d))
-    projection_matrices = orthogonal_projection_matrices(frame.progress)
+    projection_matrices = orthogonal_projection_matrices(frame.effective_time)
     projection_errors = {
         name: float(np.linalg.norm(matrix @ matrix.T - np.eye(2)))
         for name, matrix in projection_matrices.items()
     }
-    projection3d_matrix = givens_rotation4(frame.progress)[:3, :]
+    projection3d_matrix = givens_rotation4(frame.effective_time)[:3, :]
     projection3d_error = float(
         np.linalg.norm(projection3d_matrix @ projection3d_matrix.T - np.eye(3))
     )
@@ -415,6 +486,8 @@ def validate_complex_projection(
         "status": "PASS" if all(checks.values()) else "FAIL",
         "family": frame.family,
         "progress": frame.progress,
+        "effective_time": frame.effective_time,
+        "temporal_law": frame.temporal_law,
         "dimension": 4,
         "samples": sample_count,
         "finite_samples": finite_count,
@@ -424,6 +497,7 @@ def validate_complex_projection(
         "rotation_determinant": determinant,
         "projection_orthogonality_errors": projection_errors,
         "projection3d_orthogonality_error": projection3d_error,
+        "fractal_texture_finite": bool(np.isfinite(frame.fractal_texture).all()),
         "dft_inverse_max_error": dft_error,
     }
 
