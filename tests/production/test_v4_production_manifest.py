@@ -79,7 +79,7 @@ def test_v4_3_csv_and_json_manifests_are_row_aligned() -> None:
         )
 
 
-def test_v4_3_marks_only_the_thirteen_registered_shots_as_source_implemented() -> None:
+def test_v4_3_marks_only_the_fifteen_registered_shots_as_source_implemented() -> None:
     report = _load_validator().validate_manifest()
     assert report["status"] == "PASS"
     manifest_path = ROOT / "production/manifests/dft_studio_v4_52shot.json"
@@ -90,6 +90,6 @@ def test_v4_3_marks_only_the_thirteen_registered_shots_as_source_implemented() -
         if "MANIM_SOURCE_IMPLEMENTED" in plan["production_status"]
     ]
     assert implemented == [
-        "M1.1", "M1.2", "M1.3", "M1.4", "M2.1", "M2.2", "M2.4",
-        "M2.3", "M2.5", "M5.1", "M5.2", "M6.1", "M6.2", "M6.3", "M6.4",
+        "M1.1", "M1.2", "M1.3", "M1.4", "M2.1", "M2.2", "M2.3", "M2.4",
+        "M2.5", "M5.1", "M5.2", "M6.1", "M6.2", "M6.3", "M6.4",
     ]
