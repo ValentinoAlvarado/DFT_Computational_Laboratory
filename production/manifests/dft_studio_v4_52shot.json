@@ -280,9 +280,9 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_2_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_2_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING.",
+      "scientific_review_flags": "La cadena visualiza la suma parcial compleja z_K(t)=Σ c_k exp(i k ω₀t). Verificar la asignación de coeficientes de ejemplo y la lectura de cada brazo como módulo, fase inicial y velocidad angular; el ejemplo no pretende representar todos los contornos cerrados."
     },
     {
       "shot_id": "M2.5",
