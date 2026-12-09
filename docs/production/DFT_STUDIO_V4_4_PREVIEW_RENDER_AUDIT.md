@@ -11,7 +11,7 @@
 
 ## Follow-up fix prepared
 
-The audit branch replaces the fragile shell loop with Python `pathlib` traversal and `subprocess.run`, checks every MP4 before processing, and requires every generated contact sheet to be non-empty. The coverage validator checks both rendered MP4s and contact sheets. This repair is committed in this branch but still requires a new Actions execution; it is not yet validated.
+The audit branch replaces the fragile shell loop with Python `pathlib` traversal and `subprocess.run`, checks every MP4 before processing, and requires every generated contact sheet to be non-empty. The coverage validator checks both rendered MP4s and contact sheets. This repair is committed in this branch but still requires a new Actions execution; it is not yet validated. The V4.4 target branch now includes this workflow in its pull-request branch filter so PR #7 can trigger the check.
 
 ## Review boundary
 
