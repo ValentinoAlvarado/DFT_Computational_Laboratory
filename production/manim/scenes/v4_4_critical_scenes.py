@@ -3781,7 +3781,7 @@ class M114DirectedGraphFourierPhase(MovingCameraScene):
             end = np.array([nodes[(idx + 4) % count, 0] - 1.3, nodes[(idx + 4) % count, 1], 0])
             added_edges.add(Arrow(start, end, buff=0.13, color=GEM_COLOR, stroke_width=1.4))
         equation = MathTex(
-            r"A'=U\Lambda U^{-1},\quad \hat x=U^{-1}x",
+            r"A'=UJU^{-1},\quad \hat x=U^{-1}x",
             color=SIGNAL,
         ).scale(0.58).move_to([2.7, 1.45, 0])
         hilbert = MathTex(
@@ -3813,10 +3813,13 @@ class M121GaborHeisenberg2DConcentration(MovingCameraScene):
     def construct(self) -> None:
         self.camera.background_color = BG
         time = np.linspace(-4.0, 4.0, 800)
-        sigma_t, sigma_w = 1.0, 0.5
-        gaussian_t = np.exp(-time**2 / (2.0 * sigma_t**2))
+        time_scale = 1.0
+        frequency_scale = 1.0
+        sigma_t = time_scale / np.sqrt(2.0)
+        sigma_w = frequency_scale / np.sqrt(2.0)
+        gaussian_t = np.exp(-time**2 / (2.0 * time_scale**2))
         omega = np.linspace(-4.0, 4.0, 800)
-        gaussian_w = np.exp(-omega**2 / (2.0 * sigma_w**2))
+        gaussian_w = np.exp(-omega**2 / (2.0 * frequency_scale**2))
         title = Text(
             "M12.1  |  INCERTIDUMBRE Y CONCENTRACIÓN 2D",
             font_size=24,
