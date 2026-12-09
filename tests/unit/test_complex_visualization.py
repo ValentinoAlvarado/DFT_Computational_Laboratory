@@ -108,3 +108,33 @@ def test_sobol_qmc_rejects_non_finite_integrand_and_invalid_bounds() -> None:
             real_bounds=(1, 0),
             imag_bounds=(0, 1),
         )
+
+
+
+def test_qmc_rejects_non_integer_controls() -> None:
+    integrand = lambda z: np.ones_like(z)
+    with pytest.raises(ValueError, match="power must be an integer"):
+        sobol_complex_integral(
+            integrand,
+            real_bounds=(0, 1),
+            imag_bounds=(0, 1),
+            power=4.5,
+            replicates=2,
+        )
+    with pytest.raises(ValueError, match="replicates must be an integer"):
+        sobol_complex_integral(
+            integrand,
+            real_bounds=(0, 1),
+            imag_bounds=(0, 1),
+            power=4,
+            replicates=2.5,
+        )
+    with pytest.raises(ValueError, match="seed must be a non-negative integer"):
+        sobol_complex_integral(
+            integrand,
+            real_bounds=(0, 1),
+            imag_bounds=(0, 1),
+            power=4,
+            replicates=2,
+            seed=2.5,
+        )
