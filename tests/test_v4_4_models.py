@@ -13,6 +13,10 @@ from dft_studio.production.v4_4_models import (
     dpss_eigensystem,
     discrete_fourier_transform,
     fir_frequency_response,
+    gaussian_derivative_fourier_transform,
+    gaussian_fourier_transform,
+    gaussian_time_signal,
+    causal_exponential_lti_eigenvalue,
     heat_equation_profile,
     heat_sine_series_coefficients,
     iir_frequency_response,
@@ -20,6 +24,7 @@ from dft_studio.production.v4_4_models import (
     moving_average_zeros,
     orthogonal_projection,
     parseval_periodic_energy,
+    periodized_gaussian_fourier_coefficients,
     radix2_nontrivial_complex_multiplications,
     real_trigonometric_to_complex,
     complex_fourier_partial_sum,
@@ -366,3 +371,58 @@ def test_parseval_periodic_energy_uses_period_scaling() -> None:
     assert parseval_periodic_energy(coefficients, 2.0 * np.pi) == pytest.approx(
         2.0 * np.pi * partial
     )
+
+
+def test_gaussian_fourier_pair_obeys_analytic_transform() -> None:
+    omega = np.array([0.0, 0.5, 1.0, 2.0])
+    sigma = 0.8
+    expected = sigma * np.sqrt(2.0 * np.pi) * np.exp(-0.5 * (sigma * omega) ** 2)
+    np.testing.assert_allclose(
+        gaussian_fourier_transform(omega, sigma),
+        expected,
+        atol=1e-14,
+    )
+
+
+def test_periodized_gaussian_coefficients_equal_sampled_transform_over_period() -> None:
+    harmonics = np.arange(-8, 9, dtype=int)
+    period = 6.0
+    sigma = 0.7
+    coefficients = periodized_gaussian_fourier_coefficients(
+        harmonics,
+        period,
+        sigma,
+    )
+    expected = gaussian_fourier_transform(
+        2.0 * np.pi * harmonics / period,
+        sigma,
+    ) / period
+    np.testing.assert_allclose(coefficients, expected, atol=1e-14)
+
+
+def test_gaussian_derivative_transform_is_i_omega_times_transform() -> None:
+    omega = np.linspace(-3.0, 3.0, 101)
+    actual = gaussian_derivative_fourier_transform(omega, sigma=1.2)
+    expected = 1j * omega * gaussian_fourier_transform(omega, sigma=1.2)
+    np.testing.assert_allclose(actual, expected, atol=1e-14)
+
+
+def test_gaussian_plancherel_energy_identity_numerically() -> None:
+    sigma = 0.9
+    time = np.linspace(-8.0, 8.0, 200_001)
+    omega = np.linspace(-8.0, 8.0, 200_001)
+    signal = gaussian_time_signal(time, sigma)
+    spectrum = gaussian_fourier_transform(omega, sigma)
+    time_energy = float(np.sum(np.abs(signal) ** 2) * (time[1] - time[0]))
+    frequency_energy = float(
+        np.sum(np.abs(spectrum) ** 2) * (omega[1] - omega[0]) / (2.0 * np.pi)
+    )
+    assert time_energy == pytest.approx(frequency_energy, rel=2e-8)
+
+
+def test_causal_exponential_lti_eigenvalue_matches_closed_form_and_roc() -> None:
+    s_values = np.array([0.0 + 0.0j, -0.5 + 2.0j, -0.2 - 1.0j])
+    response = causal_exponential_lti_eigenvalue(s_values, decay_rate=1.0)
+    np.testing.assert_allclose(response, 1.0 / (1.0 + s_values), atol=1e-14)
+    with pytest.raises(ValueError, match="open ROC"):
+        causal_exponential_lti_eigenvalue(np.array([-1.0 + 0.0j]))
