@@ -259,17 +259,38 @@ class OutsideInEversion(ThreeDScene):
         self.play(FadeOut(VGroup(guides, curve)), run_time=0.35)
 
     def _surface_group(self, time: float) -> VGroup:
+        """Build one render keyframe with a single batched CUDA surface evaluation."""
         u_resolution = 25 if self._preview else 37
         s_resolution = 48 if self._preview else 96
         u_axis = np.linspace(0.0, 2.0, u_resolution, dtype=np.float64)
         s_axis = np.linspace(0.0, 1.0, s_resolution + 1, dtype=np.float64)
         U, S = np.meshgrid(u_axis, s_axis, indexing="ij")
-        vertices = evaluate_surface(
-            U,
-            S,
+
+        guide_s = np.linspace(0.0, 1.0, 193)
+        guide_u = np.linspace(0.0, 2.0, 17)
+        guide_specs = []
+        query_u = [U.reshape(-1)]
+        query_s = [S.reshape(-1)]
+
+        for u_value in (0.20, 0.40, 0.65, 0.85, 1.0, 1.15, 1.35, 1.60, 1.80):
+            query_u.append(np.full_like(guide_s, u_value))
+            query_s.append(guide_s)
+            guide_specs.append(("latitude", guide_s.size, u_value))
+
+        for sector in range(self._parameters.num_strips):
+            query_u.append(guide_u)
+            query_s.append(np.full_like(guide_u, sector / self._parameters.num_strips))
+            guide_specs.append(("meridian", guide_u.size, sector))
+
+        # One device evaluation and one device-to-host transfer per visual keyframe.
+        packed = evaluate_surface(
+            np.concatenate(query_u),
+            np.concatenate(query_s),
             time,
             parameters=self._parameters,
         )
+        surface_count = U.size
+        vertices = packed[:surface_count].reshape((*U.shape, 3))
         interpolator = RegularGridInterpolator(
             (u_axis, s_axis),
             vertices,
@@ -279,9 +300,7 @@ class OutsideInEversion(ThreeDScene):
         )
 
         def point(u: float, v: float) -> np.ndarray:
-            return 2.65 * interpolator(
-                np.asarray([[u, v]], dtype=np.float64)
-            )[0]
+            return 2.65 * interpolator(np.asarray([[u, v]], dtype=np.float64))[0]
 
         surface_resolution = (13, 48) if self._preview else (21, 80)
         surface = Surface(
@@ -294,7 +313,8 @@ class OutsideInEversion(ThreeDScene):
             stroke_color="#090B15",
             stroke_width=0.12,
         )
-        rows, columns = surface_resolution[0] - 1, surface_resolution[1] - 1
+        rows = surface_resolution[0] - 1
+        columns = surface_resolution[1] - 1
         fade = np.clip((time - 0.72) / 0.28, 0.0, 1.0)
         fade = fade * fade * (3.0 - 2.0 * fade)
         if len(surface.submobjects) == rows * columns:
@@ -304,56 +324,65 @@ class OutsideInEversion(ThreeDScene):
                 s_mid = (column + 0.5) / columns
                 strip = int(s_mid * self._parameters.num_strips)
                 hemisphere = int(u_mid > 1.0)
-                initial_color = (
-                    GOLD if (strip + hemisphere) % 2 == 0 else PURPLE
-                )
+                initial_color = GOLD if (strip + hemisphere) % 2 == 0 else PURPLE
                 color = interpolate_color(initial_color, PURPLE, float(fade))
                 face.set_fill(color, opacity=0.95)
                 face.set_stroke("#080A12", opacity=0.28, width=0.10)
 
         guides = VGroup()
-        guide_u = np.linspace(0.0, 2.0, 17)
-        guide_s = np.linspace(0.0, 1.0, 193)
-        for u_value in (0.20, 0.40, 0.65, 0.85, 1.0, 1.15, 1.35, 1.60, 1.80):
-            path = evaluate_surface(
-                np.full_like(guide_s, u_value),
-                guide_s,
-                time,
-                parameters=self._parameters,
-            ) * 2.65
+        cursor = surface_count
+        for kind, count, coordinate in guide_specs:
+            path = packed[cursor : cursor + count] * 2.65
+            cursor += count
             line = VMobject()
             line.set_points_as_corners(path)
-            line.set_stroke(
-                color=GOLD if u_value < 1.0 else PURPLE,
-                width=1.05,
-                opacity=0.92,
-            )
+            if kind == "latitude":
+                line.set_stroke(
+                    color=GOLD if coordinate < 1.0 else PURPLE,
+                    width=1.05,
+                    opacity=0.92,
+                )
+            else:
+                line.set_stroke("#D9D6EA", width=0.72, opacity=0.62)
             guides.add(line)
-        for sector in range(self._parameters.num_strips):
-            path = evaluate_surface(
-                guide_u,
-                np.full_like(guide_u, sector / self._parameters.num_strips),
-                time,
-                parameters=self._parameters,
-            ) * 2.65
-            line = VMobject()
-            line.set_points_as_corners(path)
-            line.set_stroke("#D9D6EA", width=0.72, opacity=0.62)
-            guides.add(line)
+
         return VGroup(surface, guides)
 
     def _animate_sphere_eversion(self) -> None:
         self.set_camera_orientation(phi=74 * DEGREES, theta=-48 * DEGREES, zoom=0.88)
         tracker = ValueTracker(0.0)
         geometry = self._surface_group(0.0)
-        state = {"tick": -1}
+        keyframe_count = (
+            25
+            if self._preview
+            else int(os.environ.get("DFT_STUDIO_OUTSIDE_IN_KEYFRAMES", "121"))
+        )
+        if keyframe_count < 3:
+            raise ValueError("DFT_STUDIO_OUTSIDE_IN_KEYFRAMES must be >= 3.")
+
+        state = {
+            "segment": 0,
+            "start": geometry.copy(),
+            "end": self._surface_group(1.0 / (keyframe_count - 1)),
+        }
 
         def update_geometry(mobject: VGroup) -> None:
-            current = tracker.get_value()
-            tick = int(round(current * 1800.0))
-            if tick != state["tick"]:
-                mobject.become(self._surface_group(current))
-                state["tick"] = tick
+            current = float(np.clip(tracker.get_value(), 0.0, 1.0))
+            scaled_time = current * (keyframe_count - 1)
+            segment = min(int(scaled_time), keyframe_count - 2)
+            if segment != state["segment"]:
+                if segment == state["segment"] + 1:
+                    state["start"] = state["end"]
+                else:
+                    state["start"] = self._surface_group(
+                        segment / (keyframe_count - 1)
+                    )
+                state["end"] = self._surface_group(
+                    (segment + 1) / (keyframe_count - 1)
+                )
+                state["segment"] = segment
+            alpha = scaled_time - segment
+            mobject.interpolate(state["start"], state["end"], float(alpha))
 
         geometry.add_updater(update_geometry)
         self.add(geometry)
