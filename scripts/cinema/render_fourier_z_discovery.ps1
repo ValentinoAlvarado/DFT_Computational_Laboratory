@@ -138,6 +138,27 @@ foreach ($video in $videos) {
     }
 }
 
+if ($Scene -eq "All") {
+    $assemblyScript = Join-Path $repoRoot "scripts\cinema\assemble_fourier_z_discovery.py"
+    $assemblyArgs = @(
+        "--manifest", (Join-Path $repoRoot "production\manifests\fourier_z_discovery.json"),
+        "--output-dir", $mediaDirectory,
+        "--expected-width", "$width",
+        "--expected-height", "$height",
+        "--expected-fps", "$fps",
+        "--videos"
+    )
+    if ($Preview) { $assemblyArgs += "--preview" }
+    $assemblyArgs += @($videos | ForEach-Object { $_.FullName })
+    & $python $assemblyScript @assemblyArgs
+    if ($LASTEXITCODE -ne 0) {
+        throw "Full-film assembly or master QA failed. Inspect the assembler diagnostics."
+    }
+}
+
 Write-Host ""
 Write-Host "All selected scene renders completed and passed metadata/frame-extraction QA."
-Write-Host "Review every MP4 and contact sheet manually; the QA does not assess mathematical correctness or composition."
+if ($Scene -eq "All") {
+    Write-Host "The ordered picture master, global contact sheet and full-decode QA report were generated."
+}
+Write-Host "Human review of every scene MP4 and the global contact sheet remains mandatory."
