@@ -7,6 +7,7 @@ import hashlib
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 from fractions import Fraction
 from pathlib import Path
@@ -41,10 +42,8 @@ def probe_video(path: Path) -> dict[str, Any]:
             "ffprobe",
             "-v",
             "error",
-            "-select_streams",
-            "v:0",
             "-show_entries",
-            "stream=codec_name,width,height,avg_frame_rate,nb_frames,pix_fmt",
+            "stream=codec_type,codec_name,width,height,avg_frame_rate,nb_frames,pix_fmt",
             "-show_entries",
             "format=duration,size",
             "-of",
@@ -54,13 +53,17 @@ def probe_video(path: Path) -> dict[str, Any]:
     )
     metadata = json.loads(result.stdout)
     streams = metadata.get("streams", [])
-    if not streams:
+    video_streams = [stream for stream in streams if stream.get("codec_type") == "video"]
+    audio_streams = [stream for stream in streams if stream.get("codec_type") == "audio"]
+    if not video_streams:
         raise ValueError(f"No video stream found in {path}.")
-    stream = streams[0]
+    stream = video_streams[0]
     container = metadata.get("format", {})
     return {
         "path": str(path.resolve()),
         "codec": stream.get("codec_name"),
+        "audio_codec": audio_streams[0].get("codec_name") if audio_streams else None,
+        "audio_stream_count": len(audio_streams),
         "width": int(stream["width"]),
         "height": int(stream["height"]),
         "fps": float(Fraction(stream["avg_frame_rate"])),
@@ -205,7 +208,7 @@ def assemble(args: argparse.Namespace) -> dict[str, Any]:
     finally:
         concat_path.unlink(missing_ok=True)
 
-    master = probe_video(master_path)
+    picture = probe_video(master_path)
     scene_total = sum(float(scene["duration_seconds"]) for scene in scenes)
     duration_scale = (
         float(manifest["render_profiles"]["preview"]["duration_scale"])
@@ -214,15 +217,76 @@ def assemble(args: argparse.Namespace) -> dict[str, Any]:
     )
     expected_total = scene_total * duration_scale
     tolerance = max(15.0, expected_total * 0.02) if args.preview else 2.0
+    if abs(picture["duration_seconds"] - expected_total) > tolerance:
+        raise ValueError(
+            f"Picture-master duration mismatch: expected approximately {expected_total:.3f}s, "
+            f"got {picture['duration_seconds']:.3f}s (tolerance {tolerance:.3f}s)."
+        )
+    if picture["width"] != args.expected_width or picture["height"] != args.expected_height:
+        raise ValueError("Assembled picture master has unexpected frame dimensions.")
+    if abs(picture["fps"] - args.expected_fps) > 0.01:
+        raise ValueError("Assembled picture master has an unexpected frame rate.")
+
+    sonification_script = Path(__file__).with_name("sonify_fourier_z_discovery.py")
+    with tempfile.TemporaryDirectory(
+        prefix="fourier-z-audio-",
+        dir=args.output_dir,
+    ) as temporary:
+        temporary_root = Path(temporary)
+        audio_path = temporary_root / "fourier_z_discovery_sonification.wav"
+        muxed_path = temporary_root / master_path.name
+        audio_command = [
+            sys.executable,
+            str(sonification_script),
+            "--manifest",
+            str(args.manifest),
+            "--output",
+            str(audio_path),
+        ]
+        if args.preview:
+            audio_command.append("--preview")
+        run_checked(audio_command)
+        run_checked(
+            [
+                "ffmpeg",
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-y",
+                "-i",
+                str(master_path),
+                "-i",
+                str(audio_path),
+                "-map",
+                "0:v:0",
+                "-map",
+                "1:a:0",
+                "-c:v",
+                "copy",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "192k",
+                "-af",
+                "alimiter=limit=0.88:level=false",
+                "-shortest",
+                "-movflags",
+                "+faststart",
+                str(muxed_path),
+            ]
+        )
+        shutil.move(str(muxed_path), str(master_path))
+
+    master = probe_video(master_path)
+    if master["audio_stream_count"] != 1:
+        raise ValueError("The final picture master must contain one synchronized audio stream.")
+    if master["audio_codec"] != "aac":
+        raise ValueError(f"Expected AAC sonification, got {master['audio_codec']}.")
     if abs(master["duration_seconds"] - expected_total) > tolerance:
         raise ValueError(
-            f"Master duration mismatch: expected approximately {expected_total:.3f}s, "
-            f"got {master['duration_seconds']:.3f}s (tolerance {tolerance:.3f}s)."
+            f"Audio/video master duration mismatch: expected approximately {expected_total:.3f}s, "
+            f"got {master['duration_seconds']:.3f}s."
         )
-    if master["width"] != args.expected_width or master["height"] != args.expected_height:
-        raise ValueError("Assembled master has unexpected frame dimensions.")
-    if abs(master["fps"] - args.expected_fps) > 0.01:
-        raise ValueError("Assembled master has an unexpected frame rate.")
 
     decode = run_checked(
         [
@@ -258,7 +322,7 @@ def assemble(args: argparse.Namespace) -> dict[str, Any]:
             "sha256": sha256(master_path),
         },
         "contact_sheet": str(contact_sheet.resolve()),
-        "audio_policy": "silent picture master; narration and final mix remain separate",
+        "audio_policy": "stereo AAC mathematical sonification synchronized to all twelve scene blocks; voiceover remains separate",
         "scenes": [
             {
                 "scene_id": scene["id"],
