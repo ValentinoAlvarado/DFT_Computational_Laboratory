@@ -2,39 +2,23 @@
 
 Scientific Computing · Engineering · Scientific Cinema
 
-## Active production recovery — v2 source manifest
+## Active production source — Definitive Script V4
 
-The active recovery branch is `production/dft-studio-v3-recovery`. It is based on the
-user-supplied NotebookLM production report for `DFT-STUDIO_Guion_Definitivo_v2.pdf`.
+The current editorial authority is the user-supplied **`DFT-STUDIO_Guion_Definitivo_v4.pdf`** (24 pages; SHA-256 `706d46548845751f73c1420550f5122536f3e6c4d74052ed297fe42870741902`).
 
-**Working source:** `production/manifests/dft_studio_v2_49shot.json`  
-**Structure found in the report body:** six acts, twelve scenes, **49 unique plan IDs**.  
-**Source discrepancy:** the report header/table says 45; the plan-by-plan body lists 49.
-The manifest preserves both values and records the discrepancy instead of silently
-deleting four plans.
+- **Structure:** six acts, twelve scenes, **52 unique shot IDs**.
+- **Narration:** **5,915 words**, reproduced by counting whitespace-separated tokens in the 52 `Locución:` blocks.
+- **Nautilus:** four plans (M7.1–M7.4; 7.7% of the shot count), used only as a 2D example for Fourier epicycles, never as the film protagonist.
+- **Timing claim:** 51:30 at 130 wpm, 48:15 at 140 wpm, and 45:26 at 150 wpm, each including the script's declared six minutes for demonstrations and transitions. Those six minutes are not yet allocated by shot, and timecodes are not locked.
+- **Production status:** source transcription and preliminary audit only. No V4 52-shot Manim render, final sound mix, recorded narration or approved full-length master is claimed.
 
-**Timing discrepancy:** the 49 individual rows total 30:18; declared act subtotals
-total 29:53 (25 seconds less). The report also contains a 26:35 base estimate and
-an extended estimate up to 42:15. None is a locked runtime. The final master duration
-must come from the reconciled narration, measured voice delivery, intentional pauses
-and transitions. Do not pad the timeline.
+### V4 production artifacts
 
-**Production profile from the supplied report:** Manim Community 0.22.1; 1920×1080;
-24 fps; PCM 48 kHz / 24-bit stereo; −16 LUFS integrated and true peak ≤ −1.5 dBTP.
-The report recommends family-specific 2D/3D scenes, `.npz` precomputation, at most
-two synchronized views (except the short synthesis mosaic in 10.5), and mathematical
-typography ≥28 pt at 1080p. The Nautilus is only an illustrative closed 2D contour for explaining Fourier epicycles, not the film protagonist; no inferred 3D anatomy or unsupported mask measurements.
+- `production/manifests/dft_studio_v4_52shot.csv`: 52-row technical shot list with complete narration, visual instructions, equation/data fields, traceability, provisional speech timings and scientific-review flags.
+- `production/manifests/dft_studio_v4_52shot.json`: machine-readable equivalent.
+- `docs/production/DFT_STUDIO_V4_AUDIT_AND_PRODUCTION_GATES.md`: inventory, timing calculations, source gaps and release gates.
 
-Validate the source transcription:
-
-```powershell
-python production/manim/validate_v2_production_manifest.py
-pytest tests/production/test_v2_production_manifest.py -q
-```
-
-**Current status:** source manifest and structural validator are committed. The 49-plan
-Manim scene system, pilot renders, final audio mix, recorded narration and full-length
-master are not yet complete. The legacy full-film workflow is disabled during migration.
+The V2 49-plan manifest and the recovery-decision record are retained for provenance; they are no longer the active editorial source. The V4 shot list deliberately leaves timecodes, demonstration allocations, sound design and render classes unresolved where the PDF provides no per-shot specification.
 
 ## Legacy: Fourier/Z discovery v1
 
@@ -125,4 +109,5 @@ Manim is optional:
 ## Intellectual property
 
 This repository follows a mixed IP strategy. No blanket open-source license is granted. See `IP_POLICY.md`.
+
 

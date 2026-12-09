@@ -47,7 +47,9 @@ def validate_manifest() -> dict:
     if len(nautilus_plans) != 10 or any(
         plan.get("narrative_role") != "illustrative_case_study" for plan in nautilus_plans
     ):
-        raise ValueError("All ten Act III plans must be framed as an illustrative epicycle case study.")
+        raise ValueError(
+            "All ten Act III plans must be framed as an illustrative epicycle case study."
+        )
     for plan in plans:
         if plan["scene_number"] not in range(1, 13):
             raise ValueError(f"Invalid scene number in {plan['id']}.")
@@ -71,7 +73,9 @@ def validate_manifest() -> dict:
     discrepancy = computed_sum - act_sum
     if discrepancy != 25 or data["timing_audit"]["discrepancy_seconds"] != discrepancy:
         raise ValueError("The known 25-second duration discrepancy must remain explicit.")
-    expected_status = "source_transcribed_manifest_pending_mathematical_source_verification_and_render_integration"
+    expected_status = (
+        "source_transcribed_manifest_pending_mathematical_source_verification_and_render_integration"
+    )
     if data["status"] != expected_status:
         raise ValueError("Do not promote the source-transcribed manifest to approved status.")
     return {

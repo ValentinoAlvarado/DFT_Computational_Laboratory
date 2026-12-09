@@ -1,3 +1,5 @@
+> **HISTORICAL RECORD — superseded as editorial authority by V4 (2026-12-09).** This file documents the prior V2 recovery. The active source is now `DFT-STUDIO_Guion_Definitivo_v4.pdf`, transcribed in `production/manifests/dft_studio_v4_52shot.csv` and `production/manifests/dft_studio_v4_52shot.json`. Keep this V2 record for traceability; do not use its 49-shot inventory as the current shot list.
+
 # DFT-STUDIO — Recovery and synchronization decisions
 
 **Branch:** `production/dft-studio-v3-recovery`  
