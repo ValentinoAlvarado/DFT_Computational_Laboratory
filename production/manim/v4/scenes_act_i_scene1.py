@@ -274,7 +274,7 @@ class V4_M1_4_FunctionalNorms(Scene):
         gibbs_formula = MathTex(r"\text{Gibbs local: }0.08949|\Delta|,\quad\text{ancho }O(1/N)")
         gibbs_formula.scale(0.58).move_to(np.array([0, -3.22, 0]))
         n_label = Text("N = 5", font_size=21, color=BLUE).move_to(np.array([-3.1, 2.0, 0]))
-        xs = np.linspace(-np.pi, np.pi, 1400)
+        xs = np.linspace(-np.pi, np.pi, 6000)
         xz = np.linspace(-0.42, 0.42, 1600)
         self.play(
             Write(title), Create(left), Create(right), FadeIn(left_title), FadeIn(right_title),
