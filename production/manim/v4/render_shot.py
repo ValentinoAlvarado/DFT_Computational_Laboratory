@@ -15,6 +15,7 @@ SCENE_FILES = {
     "scene2_parseval": Path(__file__).with_name("scenes_act_i_scene2_parseval.py"),
     "scene5": Path(__file__).with_name("scenes_act_iii_scene5.py"),
     "scene6": Path(__file__).with_name("scenes_act_iii_scene6.py"),
+    "scene8": Path(__file__).with_name("scenes_act_iv_scene8.py"),
 }
 IMPLEMENTED_SHOTS = {
     "M1.1": ("scene1", "V4_M1_1_HeatEquation"),
@@ -35,6 +36,8 @@ IMPLEMENTED_SHOTS = {
     "M6.4": ("scene6", "V4_M6_4_LeakageWindowsRayleigh"),
     "M6.5": ("scene6", "V4_M6_5_OLAOLSAndSTFT"),
     "M6.6": ("scene6", "V4_M6_6_DpssMultitaper"),
+    "M8.3": ("scene8", "V4_M8_3_BodeFIRAndStateSpace"),
+    "M8.4": ("scene8", "V4_M8_4_MAFCascadeWithoutPLL"),
 }
 EXPECTED_SOURCE = "DFT-STUDIO_Guion_Definitivo_v4_3.pdf"
 EXPECTED_SHA256 = "5c5309756ed7163ab9dddb68f54a6fbfe872df9b660226ad00c9e992dc7e3f93"
