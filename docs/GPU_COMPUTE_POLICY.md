@@ -105,3 +105,15 @@ use the shared device selector and preserve their CPU-reference mathematical
 tests. CPU-only callback/native-library stages must remain documented. The
 final workstation gate is a passing CUDA verification report and a complete
 OpenGL preview render on the target NVIDIA device.
+
+## Additional CUDA-enabled cinema modules
+
+- `cinema.complex_color`: complex phase/magnitude normalization and HSV-to-RGB conversion.
+- `cinema.field_geometry`: camera-space projection, depth/visibility and diverging field palettes.
+- `cinema.camera`: keyframe interpolation and smoothstep pose evaluation.
+- `cinema.transitions`: exponential Laplace-to-Z mapping.
+- `experiments.spectral_leakage`: synthetic signal, windows, zero-padded FFT and frequency grids.
+
+CPU-only visual boundaries include Pillow rasterization/compositing, adaptive curve
+sampling driven by arbitrary Python callbacks, TeX/SVG/JSON serialization, and
+render-farm/file orchestration.
