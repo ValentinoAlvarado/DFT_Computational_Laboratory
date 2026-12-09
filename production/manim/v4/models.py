@@ -453,3 +453,44 @@ def complex_harmonic_ellipse_parameters(
         float(orientation),
         direction,
     )
+
+
+
+def quantization_step(full_scale_range: float, bits: int) -> float:
+    """Return the uniform quantizer step Δ=V_FSR/2^B."""
+    if not np.isfinite(full_scale_range) or full_scale_range <= 0:
+        raise ValueError("full_scale_range must be finite and positive.")
+    if isinstance(bits, bool) or not isinstance(bits, int) or bits < 1:
+        raise ValueError("bits must be a positive integer.")
+    return float(full_scale_range / (2**bits))
+
+
+def uniform_midrise_quantize(
+    samples: ArrayLike,
+    full_scale_range: float,
+    bits: int,
+) -> tuple[FloatArray, FloatArray]:
+    """Return mid-rise quantized samples and errors for the FSR interval."""
+    step = quantization_step(full_scale_range, bits)
+    values = np.asarray(samples, dtype=float)
+    if not np.all(np.isfinite(values)):
+        raise ValueError("samples must contain only finite values.")
+    level_count = 2**bits
+    indices = np.floor((values + full_scale_range / 2.0) / step)
+    indices = np.clip(indices, 0, level_count - 1)
+    quantized = -full_scale_range / 2.0 + (indices + 0.5) * step
+    quantized = np.asarray(quantized, dtype=float)
+    return quantized, np.asarray(values - quantized, dtype=float)
+
+
+def ideal_uniform_quantization_noise_power(full_scale_range: float, bits: int) -> float:
+    """Return the idealized uniform error-noise variance Δ²/12."""
+    step = quantization_step(full_scale_range, bits)
+    return float(step**2 / 12.0)
+
+
+def full_scale_sinusoid_sqnr_db(bits: int) -> float:
+    """Return the ideal full-scale sinusoid SQNR approximation in decibels."""
+    if isinstance(bits, bool) or not isinstance(bits, int) or bits < 1:
+        raise ValueError("bits must be a positive integer.")
+    return float(6.02 * bits + 1.76)
