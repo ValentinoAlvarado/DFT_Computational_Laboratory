@@ -187,3 +187,14 @@ def test_orbital_synthesis_uses_time_varying_bessel_harmonics() -> None:
     assert not np.allclose(first.signal, second.signal)
     assert validate_complex_projection(first)["status"] == "PASS"
     assert validate_complex_projection(second)["status"] == "PASS"
+
+
+
+def test_inverse_temporal_coordinate_recovers_each_monotone_time_law() -> None:
+    from dft_studio.mathematics.temporal_functions import inverse_temporal_coordinate
+
+    for law in LAW_NAMES:
+        for target in (0.0, 0.1, 0.23, 0.6, 0.93, 1.0):
+            wall_time = inverse_temporal_coordinate(target, law)
+            recovered = temporal_coordinate(wall_time, law)
+            assert recovered == pytest.approx(target, abs=2e-4)
