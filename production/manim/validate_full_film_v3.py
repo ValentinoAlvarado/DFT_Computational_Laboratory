@@ -52,7 +52,7 @@ def main() -> dict:
     require(set(formulas) == set(ids), "Formula IDs do not match screenplay shot IDs.")
     require(all(formulas[key].strip() for key in ids), "A shot has an empty TeX expression.")
     require(
-        all(r"\\text{" not in formulas[key] and r"\\mbox{" not in formulas[key] for key in ids),
+        all(r"\text{" not in formulas[key] and r"\mbox{" not in formulas[key] for key in ids),
         "Equation overlays must contain mathematical notation, not prose.",
     )
     require(all(shot.get("narration_es", "").strip() for shot in shots), "A shot has no narration block.")
