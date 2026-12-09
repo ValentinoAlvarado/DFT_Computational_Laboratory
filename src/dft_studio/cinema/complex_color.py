@@ -1,4 +1,4 @@
-"""Physically separated hue (phase) and value/height (complex magnitude)."""
+"""GPU-backed hue/brightness mapping for complex scientific fields."""
 
 from __future__ import annotations
 
@@ -6,6 +6,8 @@ from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
+
+from dft_studio.accelerators.gpu import get_device, get_torch, to_numpy
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,47 +43,88 @@ class ComplexFieldVisual:
     valid_mask: NDArray[np.bool_]
 
 
+def _hsv_to_rgb_tensor(hue, saturation, value):
+    torch = get_torch()
+    h6 = torch.remainder(hue, 1.0) * 6.0
+    sector = torch.floor(h6).to(torch.int64).remainder(6)
+    fraction = h6 - torch.floor(h6)
+    p = value * (1.0 - saturation)
+    q = value * (1.0 - fraction * saturation)
+    t = value * (1.0 - (1.0 - fraction) * saturation)
+    choices = torch.stack(
+        (
+            torch.stack((value, t, p), dim=-1),
+            torch.stack((q, value, p), dim=-1),
+            torch.stack((p, value, t), dim=-1),
+            torch.stack((p, q, value), dim=-1),
+            torch.stack((t, p, value), dim=-1),
+            torch.stack((value, p, q), dim=-1),
+        ),
+        dim=0,
+    )
+    gather_index = sector.unsqueeze(0).unsqueeze(-1).expand(
+        1, *sector.shape, 3
+    )
+    rgb = torch.gather(choices, 0, gather_index).squeeze(0)
+    return torch.round(torch.clamp(rgb, 0.0, 1.0) * 255.0).to(torch.uint8)
+
+
 class ComplexFieldColorMapper:
-    """Map arg(F) to cyclic hue and |F| to calibrated brightness/relief."""
+    """Map arg(F) to cyclic hue and |F| to calibrated brightness/relief on CUDA."""
 
     def __init__(self, scale: ComplexFieldScale) -> None:
         self.scale = scale
 
     def map(self, field: NDArray[np.complexfloating]) -> ComplexFieldVisual:
-        values = np.asarray(field, dtype=np.complex128)
-        magnitude = np.abs(values)
-        valid = np.isfinite(values.real) & np.isfinite(values.imag)
-        phase = np.angle(values)
-
-        safe_magnitude = np.where(valid, magnitude, self.scale.zero_threshold)
-        safe_phase = np.where(valid, phase, 0.0)
-        log_magnitude = np.log10(np.maximum(safe_magnitude, self.scale.zero_threshold))
-        normalized = np.clip(
+        torch = get_torch()
+        device = get_device()
+        values = torch.as_tensor(
+            np.asarray(field, dtype=np.complex128),
+            dtype=torch.complex128,
+            device=device,
+        )
+        magnitude = torch.abs(values)
+        valid = torch.isfinite(values.real) & torch.isfinite(values.imag)
+        phase_tensor = torch.angle(values)
+        safe_magnitude = torch.where(
+            valid,
+            magnitude,
+            torch.full_like(magnitude, self.scale.zero_threshold),
+        )
+        safe_phase = torch.where(valid, phase_tensor, torch.zeros_like(phase_tensor))
+        log_magnitude = torch.log10(
+            torch.clamp(safe_magnitude, min=self.scale.zero_threshold)
+        )
+        normalized = torch.clamp(
             (log_magnitude - self.scale.log10_min)
             / (self.scale.log10_max - self.scale.log10_min),
             0.0,
             1.0,
         )
-        height = normalized.copy()
+        height = normalized.clone()
         value = self.scale.value_floor + normalized * (
             self.scale.value_ceiling - self.scale.value_floor
         )
 
         # Hue wraps smoothly at -pi/pi. At a zero, phase is undefined; desaturate.
-        hue = np.mod((safe_phase + np.pi) / (2.0 * np.pi), 1.0)
-        saturation = np.full(values.shape, self.scale.saturation, dtype=np.float64)
-        saturation[safe_magnitude <= self.scale.zero_threshold] = 0.0
-        rgb = self._hsv_to_rgb(hue, saturation, value)
-        rgb[~valid] = 0
-        normalized[~valid] = 0.0
-        height[~valid] = 0.0
-        phase[~valid] = np.nan
+        hue = torch.remainder((safe_phase + torch.pi) / (2.0 * torch.pi), 1.0)
+        saturation = torch.full_like(values.real, self.scale.saturation)
+        saturation = torch.where(
+            safe_magnitude <= self.scale.zero_threshold,
+            torch.zeros_like(saturation),
+            saturation,
+        )
+        rgb = _hsv_to_rgb_tensor(hue, saturation, value)
+        normalized = torch.where(valid, normalized, torch.zeros_like(normalized))
+        height = torch.where(valid, height, torch.zeros_like(height))
+        phase = torch.where(valid, phase_tensor, torch.full_like(phase_tensor, float("nan")))
+        rgb = torch.where(valid[..., None], rgb, torch.zeros_like(rgb))
         return ComplexFieldVisual(
-            phase_radians=phase,
-            normalized_magnitude=normalized,
-            height=height,
-            rgb=rgb,
-            valid_mask=valid,
+            phase_radians=np.asarray(to_numpy(phase), dtype=np.float64),
+            normalized_magnitude=np.asarray(to_numpy(normalized), dtype=np.float64),
+            height=np.asarray(to_numpy(height), dtype=np.float64),
+            rgb=np.asarray(to_numpy(rgb), dtype=np.uint8),
+            valid_mask=np.asarray(to_numpy(valid), dtype=np.bool_),
         )
 
     @staticmethod
@@ -90,24 +133,11 @@ class ComplexFieldColorMapper:
         saturation: NDArray[np.float64],
         value: NDArray[np.float64],
     ) -> NDArray[np.uint8]:
-        """Vectorized HSV conversion without an additional plotting dependency."""
-        h6 = np.mod(hue, 1.0) * 6.0
-        sector = np.floor(h6).astype(np.int8)
-        fraction = h6 - np.floor(h6)
-        p = value * (1.0 - saturation)
-        q = value * (1.0 - fraction * saturation)
-        t = value * (1.0 - (1.0 - fraction) * saturation)
-
-        choices = (
-            np.stack((value, t, p), axis=-1),
-            np.stack((q, value, p), axis=-1),
-            np.stack((p, value, t), axis=-1),
-            np.stack((p, q, value), axis=-1),
-            np.stack((t, p, value), axis=-1),
-            np.stack((value, p, q), axis=-1),
-        )
-        rgb = np.zeros((*hue.shape, 3), dtype=np.float64)
-        for index, candidate in enumerate(choices):
-            mask = (sector % 6) == index
-            rgb[mask] = candidate[mask]
-        return np.rint(np.clip(rgb, 0.0, 1.0) * 255.0).astype(np.uint8)
+        """Vectorized HSV conversion; arithmetic executes on the configured device."""
+        torch = get_torch()
+        device = get_device()
+        h = torch.as_tensor(hue, dtype=torch.float64, device=device)
+        s = torch.as_tensor(saturation, dtype=torch.float64, device=device)
+        v = torch.as_tensor(value, dtype=torch.float64, device=device)
+        rgb = _hsv_to_rgb_tensor(h, s, v)
+        return np.asarray(to_numpy(rgb), dtype=np.uint8)
