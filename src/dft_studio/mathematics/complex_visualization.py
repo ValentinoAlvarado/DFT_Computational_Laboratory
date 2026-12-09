@@ -287,12 +287,11 @@ def scalar_contour_lines(
         if mask.shape != field.shape:
             raise ValueError("Contour validity mask must match the scalar field.")
     mask |= ~np.isfinite(field)
-    masked_field = np.where(mask, 0.0, field)
+    masked_field = np.ma.array(field, mask=mask, copy=False)
     generator = contour_generator(
         x=x_values,
         y=y_values,
         z=masked_field,
-        mask=mask,
         name="serial",
         corner_mask=False,
     )
