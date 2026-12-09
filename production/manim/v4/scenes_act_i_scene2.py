@@ -337,6 +337,9 @@ class V4_M2_4_PhasorChain(Scene):
         )
 
         self.play(Write(title), Create(plane), Create(trajectory), run_time=1.5)
-        self.play(FadeIn(vectors), FadeIn(endpoint), Write(formula), FadeIn(interpretation), FadeIn(time_label), run_time=1.4)
+        self.play(
+            FadeIn(vectors), FadeIn(endpoint), Write(formula),
+            FadeIn(interpretation), FadeIn(time_label), run_time=1.4,
+        )
         self.play(tracker.animate.set_value(2 * np.pi), run_time=12.0, rate_func=linear)
         self.wait(0.8)
