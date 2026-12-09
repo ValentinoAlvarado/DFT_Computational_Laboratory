@@ -262,9 +262,7 @@ def test_hann_window_reduces_off_bin_spectral_sidelobes() -> None:
     rect_frequency, rect_db = windowed_spectrum_db(signal, rectangular, 4096)
     hann_frequency, hann_db = windowed_spectrum_db(signal, hann, 4096)
     assert rect_frequency.shape == hann_frequency.shape
-    leakage_mask = (np.abs(rect_frequency - frequency) > 3.0 / n_samples) & (
-        rect_frequency < 0.45
-    )
+    leakage_mask = (np.abs(rect_frequency - frequency) > 3.0 / n_samples) & (rect_frequency < 0.45)
     assert np.max(hann_db[leakage_mask]) < np.max(rect_db[leakage_mask]) - 15.0
 
 
@@ -314,9 +312,7 @@ def test_real_trigonometric_coefficients_have_hermitian_symmetry() -> None:
         a0=0.4,
     )
     for harmonic in (1, 2):
-        assert coefficients[-harmonic] == pytest.approx(
-            np.conjugate(coefficients[harmonic])
-        )
+        assert coefficients[-harmonic] == pytest.approx(np.conjugate(coefficients[harmonic]))
     assert coefficients[0] == pytest.approx(0.2 + 0j)
 
 
@@ -330,8 +326,7 @@ def test_complex_fourier_sum_matches_real_trigonometric_form() -> None:
     )
     time = np.linspace(0.0, 2.0 * np.pi, 401)
     real_form = 0.2 + sum(
-        a_coefficients[k] * np.cos(k * time)
-        + b_coefficients[k] * np.sin(k * time)
+        a_coefficients[k] * np.cos(k * time) + b_coefficients[k] * np.sin(k * time)
         for k in a_coefficients
     )
     complex_form = complex_fourier_partial_sum(coefficients, time)
@@ -404,10 +399,13 @@ def test_periodized_gaussian_coefficients_equal_sampled_transform_over_period() 
         period,
         sigma,
     )
-    expected = gaussian_fourier_transform(
-        2.0 * np.pi * harmonics / period,
-        sigma,
-    ) / period
+    expected = (
+        gaussian_fourier_transform(
+            2.0 * np.pi * harmonics / period,
+            sigma,
+        )
+        / period
+    )
     np.testing.assert_allclose(coefficients, expected, atol=1e-14)
 
 
@@ -425,9 +423,7 @@ def test_gaussian_plancherel_energy_identity_numerically() -> None:
     signal = gaussian_time_signal(time, sigma)
     spectrum = gaussian_fourier_transform(omega, sigma)
     time_energy = float(np.sum(np.abs(signal) ** 2) * (time[1] - time[0]))
-    frequency_energy = float(
-        np.sum(np.abs(spectrum) ** 2) * (omega[1] - omega[0]) / (2.0 * np.pi)
-    )
+    frequency_energy = float(np.sum(np.abs(spectrum) ** 2) * (omega[1] - omega[0]) / (2.0 * np.pi))
     assert time_energy == pytest.approx(frequency_energy, rel=2e-8)
 
 
@@ -444,11 +440,7 @@ def test_repository_nautilus_svg_loads_as_closed_2d_polyline() -> None:
 
     repo_root = Path(__file__).resolve().parents[1]
     svg_path = (
-        repo_root
-        / "assets"
-        / "digital-twin"
-        / "nautilus"
-        / "nautilus_outer_silhouette_v3.svg"
+        repo_root / "assets" / "digital-twin" / "nautilus" / "nautilus_outer_silhouette_v3.svg"
     )
     points = load_svg_polyline(svg_path)
     metrics = closed_contour_metrics(points)
@@ -478,9 +470,7 @@ def test_signed_curvature_of_circle_is_nearly_constant() -> None:
 
 def test_complex_contour_fft_reconstructs_sampled_polyline() -> None:
     theta = np.linspace(0.0, 2.0 * np.pi, 32, endpoint=False)
-    points = np.column_stack(
-        [2.0 * np.cos(theta) + 0.2 * np.cos(3 * theta), np.sin(theta)]
-    )
+    points = np.column_stack([2.0 * np.cos(theta) + 0.2 * np.cos(3 * theta), np.sin(theta)])
     coefficients = complex_contour_fourier_coefficients(points)
     reconstructed = complex_fourier_partial_sum(
         coefficients,
