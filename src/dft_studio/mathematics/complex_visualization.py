@@ -10,8 +10,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
+import matplotlib
 import numpy as np
-from matplotlib import colormaps
 from numpy.typing import NDArray
 from scipy.stats import qmc
 
@@ -156,7 +156,7 @@ def domain_coloring(
     brightness = 0.24 + 0.76 * np.sqrt(brightness)
 
     try:
-        palette = colormaps[colormap]
+        palette = matplotlib.colormaps[colormap]
     except KeyError as exc:
         raise ValueError(f"Unknown Matplotlib colormap: {colormap!r}.") from exc
     rgba = np.asarray(palette(np.mod(phase, 1.0)), dtype=np.float32)
