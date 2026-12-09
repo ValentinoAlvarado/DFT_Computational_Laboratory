@@ -309,3 +309,24 @@ def windowed_spectrum_db(
     magnitude_db = 20.0 * np.log10(np.maximum(magnitude / peak, 1e-12))
     frequency = np.fft.rfftfreq(n_fft)
     return frequency.astype(np.float64), magnitude_db.astype(np.float64)
+
+
+
+def discrete_fourier_transform(
+    sequence: NDArray[np.complexfloating],
+) -> NDArray[np.complex128]:
+    """Compute the length-N DFT using the negative-exponent convention."""
+    values = np.asarray(sequence, dtype=np.complex128)
+    if values.ndim != 1 or values.size == 0:
+        raise ValueError("sequence must be a non-empty one-dimensional vector.")
+    if not np.all(np.isfinite(values)):
+        raise ValueError("sequence must contain only finite values.")
+    return np.fft.fft(values)
+
+
+def unitary_dft_matrix(size: int) -> NDArray[np.complex128]:
+    """Return U_N[k,n] = exp(-i 2πkn/N) / sqrt(N)."""
+    _positive_integer(size, "size")
+    indices = np.arange(size, dtype=np.float64)
+    kernel = np.exp(-2j * np.pi * np.outer(indices, indices) / size)
+    return (kernel / np.sqrt(size)).astype(np.complex128)
