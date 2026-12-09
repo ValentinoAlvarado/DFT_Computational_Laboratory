@@ -68,6 +68,7 @@ MUTED = "#8C9BAF"
 CYAN = "#58D7E5"
 AMBER = "#F1B866"
 VIOLET = "#A99CEB"
+BLUE = "#668FEA"
 RED = "#EF6A70"
 GREEN = "#7FD4A6"
 PREVIEW = os.environ.get("DFT_STUDIO_DISCOVERY_PREVIEW", "0") == "1"
@@ -370,7 +371,7 @@ class S03CauchyLaurentResidues(DiscoveryScene):
         self.pause(5.0)
         self.remove_formula(formula)
         self.play(
-            FadeOut(VGroup(phase_image, magnitude_surface, plane, poles, loops, contour)),
+            FadeOut(VGroup(phase_image, projection_surface, plane, poles, loops, contour)),
             run_time=_rt(2.0),
         )
 
