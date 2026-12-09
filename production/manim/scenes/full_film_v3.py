@@ -280,6 +280,10 @@ class FullFilmAct(MovingCameraScene):
         contour_samples = None
         if family in {
             "epicycle_reconstruction",
+            "nautilus_source_boundary",
+            "nautilus_contour",
+            "nautilus_arclength_sampling",
+            "nautilus_dft",
             "nautilus_epicycles",
             "nautilus_full_cycle",
         }:
