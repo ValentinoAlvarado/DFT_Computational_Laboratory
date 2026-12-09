@@ -92,3 +92,28 @@ The current autonomous production prompt is [MASTER_PROMPT_DFT_STUDIO_FULL_FILM.
 - [Workstation benchmark](examples/cinema/benchmark_multiview_render.py)
 
 A shot is not restricted to a left text rail and one right-hand graph. It can compose a hero field with insets, several synchronized plots, heatmaps, spectra, phase portraits, images and floating mathematical callouts. Layout and camera can be independent per viewport.
+
+
+## Standalone scientific cinema insert — Outside In
+
+The Thurston sphere-eversion study is maintained as a standalone cinema insert candidate. It is **not yet part of** the canonical 41-plane / 49-minute feature manifest; editorial placement must be decided separately.
+
+- Scene: `production/manim/scenes/outside_in_eversion.py` (`OutsideInEversion`)
+- Production record: `production/manifests/outside_in_eversion.json`
+- Numerical sweep: `scripts/cinema/export_eversion_sweep.py`
+- Spatial/temporal refinement: `scripts/cinema/export_eversion_convergence.py`
+- Preview render: `scripts/cinema/render_outside_in_preview.ps1`
+- Render integrity QA: `scripts/cinema/qa_outside_in_eversion_render.py`
+
+The Manim scene batches all surface and guide queries into one CUDA-backed geometry evaluation per keyframe and interpolates between prebuilt keyframe objects. It no longer reconstructs the surface for every animation frame. This reduces repeated device transfers and mesh construction; actual render speed and interpolation quality still require a local preview measurement.
+
+From PowerShell, after installing the optional cinema dependency in the project environment:
+
+```powershell
+python -m pip install -e ".[cinema]"
+.\scripts\cinema\render_outside_in_preview.ps1
+```
+
+The preview workflow runs the sampled geometry gates, then renders 1280×720 at 24 fps. After rendering, run the QA exporter against the produced MP4. It writes a compact CSV, metadata manifest and contact sheet. The CSV and contact sheet support review; neither substitutes for watching the complete MP4.
+
+A successful numerical preflight is not a formal proof of regularity between sample points, and successful rendering is not visual approval. Do not authorize a 1920×1080 / 60 fps master until the corrected refinement report and the full preview have been reviewed.
