@@ -1,4 +1,4 @@
-"""Reusable perspective projection and scalar-field color geometry."""
+"""CUDA perspective projection and diverging scalar-field color geometry."""
 
 from __future__ import annotations
 
@@ -7,15 +7,23 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
+from dft_studio.accelerators.gpu import get_device, get_torch, to_numpy
+
 FloatArray = NDArray[np.float64]
 RGBAArray = NDArray[np.uint8]
 
 
 def _unit(vector: FloatArray) -> FloatArray:
-    magnitude = float(np.linalg.norm(vector))
-    if magnitude <= 1e-12:
+    torch = get_torch()
+    values = torch.as_tensor(
+        np.asarray(vector, dtype=np.float64),
+        dtype=torch.float64,
+        device=get_device(),
+    )
+    magnitude = torch.linalg.vector_norm(values)
+    if float(magnitude.item()) <= 1e-12:
         raise ValueError("Camera basis cannot contain a zero-length vector.")
-    return vector / magnitude
+    return np.asarray(to_numpy(values / magnitude), dtype=np.float64)
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,7 +54,7 @@ class PerspectiveProjection:
         points: FloatArray,
         camera_state: dict[str, object],
     ) -> ProjectedCoordinates:
-        """Project an arbitrary (..., 3) world-space grid to pixel coordinates."""
+        """Project a world-space grid to pixels using CUDA linear algebra."""
         world = np.asarray(points, dtype=np.float64)
         if world.ndim < 2 or world.shape[-1] != 3:
             raise ValueError("points must have shape (..., 3).")
@@ -54,21 +62,32 @@ class PerspectiveProjection:
         target = np.asarray(camera_state["target"], dtype=np.float64)
         if position.shape != (3,) or target.shape != (3,):
             raise ValueError("Camera position and target must be three-dimensional.")
-        forward = _unit(target - position)
-        world_up = np.array([0.0, 0.0, 1.0], dtype=np.float64)
-        right = _unit(np.cross(forward, world_up))
-        camera_up = _unit(np.cross(right, forward))
-        relative = world.reshape(-1, 3) - position[None, :]
+        torch = get_torch()
+        device = get_device()
+        position_t = torch.as_tensor(position, dtype=torch.float64, device=device)
+        target_t = torch.as_tensor(target, dtype=torch.float64, device=device)
+        world_t = torch.as_tensor(world, dtype=torch.float64, device=device)
+        forward = target_t - position_t
+        forward = forward / torch.clamp(torch.linalg.vector_norm(forward), min=1e-12)
+        world_up = torch.tensor([0.0, 0.0, 1.0], dtype=torch.float64, device=device)
+        right = torch.linalg.cross(forward, world_up, dim=0)
+        right_norm = torch.linalg.vector_norm(right)
+        if float(right_norm.item()) <= 1e-12:
+            raise ValueError("Camera forward vector cannot be parallel to world up.")
+        right = right / right_norm
+        camera_up = torch.linalg.cross(right, forward, dim=0)
+        camera_up = camera_up / torch.clamp(torch.linalg.vector_norm(camera_up), min=1e-12)
+        relative = world_t.reshape(-1, 3) - position_t[None, :]
         depth = relative @ forward
         visible = depth > self.near_plane
-        safe_depth = np.maximum(depth, self.near_plane)
+        safe_depth = torch.clamp(depth, min=self.near_plane)
         px = self.center_px[0] + self.focal_length_px * (relative @ right) / safe_depth
         py = self.center_px[1] - self.focal_length_px * (relative @ camera_up) / safe_depth
-        pixel_grid = np.stack((px, py), axis=-1).reshape(world.shape[:-1] + (2,))
+        pixel_grid = torch.stack((px, py), dim=-1).reshape(*world.shape[:-1], 2)
         return ProjectedCoordinates(
-            pixels=pixel_grid,
-            depth=depth.reshape(world.shape[:-1]),
-            visible=visible.reshape(world.shape[:-1]),
+            pixels=np.asarray(to_numpy(pixel_grid), dtype=np.float64),
+            depth=np.asarray(to_numpy(depth.reshape(world.shape[:-1])), dtype=np.float64),
+            visible=np.asarray(to_numpy(visible.reshape(world.shape[:-1])), dtype=np.bool_),
         )
 
 
@@ -91,29 +110,37 @@ class DivergingFieldScale:
 
 
 class DivergingFieldPalette:
-    """Encode a signed field with blue/neutral/amber, not complex phase."""
+    """Encode a signed field with blue/neutral/amber using CUDA tensor kernels."""
 
     def __init__(self, scale: DivergingFieldScale | None = None) -> None:
         self.scale = scale or DivergingFieldScale()
 
     def map(self, values: FloatArray, opacity: float = 1.0) -> RGBAArray:
-        scalar = np.asarray(values, dtype=np.float64)
-        if not np.all(np.isfinite(scalar)):
-            raise ValueError("Scalar field contains non-finite values.")
         if not 0.0 <= opacity <= 1.0:
             raise ValueError("opacity must be in [0, 1].")
-        normalized = np.where(
+        raw = np.asarray(values, dtype=np.float64)
+        if not np.all(np.isfinite(raw)):
+            raise ValueError("Scalar field contains non-finite values.")
+        torch = get_torch()
+        device = get_device()
+        scalar = torch.as_tensor(raw, dtype=torch.float64, device=device)
+        normalized = torch.where(
             scalar < 0,
-            np.clip(scalar / abs(self.scale.minimum), -1.0, 0.0),
-            np.clip(scalar / self.scale.maximum, 0.0, 1.0),
+            torch.clamp(scalar / abs(self.scale.minimum), -1.0, 0.0),
+            torch.clamp(scalar / self.scale.maximum, 0.0, 1.0),
         )
-        target = np.where(
-            (normalized < 0)[..., None],
-            np.asarray(self.scale.negative, dtype=np.float64),
-            np.asarray(self.scale.positive, dtype=np.float64),
-        )
-        neutral = np.asarray(self.scale.neutral, dtype=np.float64)
-        blend = np.abs(normalized) ** self.scale.exponent
+        negative = torch.tensor(self.scale.negative, dtype=torch.float64, device=device)
+        positive = torch.tensor(self.scale.positive, dtype=torch.float64, device=device)
+        neutral = torch.tensor(self.scale.neutral, dtype=torch.float64, device=device)
+        target = torch.where((normalized < 0)[..., None], negative, positive)
+        blend = torch.abs(normalized).pow(self.scale.exponent)
         rgb = neutral + blend[..., None] * (target - neutral)
-        alpha = np.full((*scalar.shape, 1), round(255 * opacity), dtype=np.float64)
-        return np.concatenate((np.rint(np.clip(rgb, 0, 255)), alpha), axis=-1).astype(np.uint8)
+        rgb = torch.round(torch.clamp(rgb, 0.0, 255.0)).to(torch.uint8)
+        alpha = torch.full(
+            (*scalar.shape, 1),
+            round(255 * opacity),
+            dtype=torch.uint8,
+            device=device,
+        )
+        rgba = torch.cat((rgb, alpha), dim=-1)
+        return np.asarray(to_numpy(rgba), dtype=np.uint8)
