@@ -14,11 +14,8 @@ from manim import (
     Arrow,
     Axes,
     Create,
-    DashedLine,
-    Dot,
     Ellipse,
     FadeIn,
-    Line,
     MathTex,
     Rectangle,
     Scene,
@@ -27,6 +24,8 @@ from manim import (
     VMobject,
     Write,
 )
+
+from production.manim.v4.models import gaussian_uncertainty_lower_bound
 
 
 def _curve(axes: Axes, xs: np.ndarray, ys: np.ndarray, color=BLUE) -> VMobject:
