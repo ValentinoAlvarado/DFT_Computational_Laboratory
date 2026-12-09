@@ -169,7 +169,28 @@ try {
         'src/dft_studio/mathematics/regular_homotopy.py',
         'tests/unit/test_regular_homotopy.py',
         'src/dft_studio/mathematics/thurston_eversion.py',
-        'tests/unit/test_thurston_eversion.py'
+        'tests/unit/test_thurston_eversion.py',
+        'src/dft_studio/accelerators/__init__.py',
+        'src/dft_studio/accelerators/gpu.py',
+        'src/dft_studio/signals/fourier/dft.py',
+        'src/dft_studio/signals/fourier/spectral.py',
+        'src/dft_studio/signals/z_transform/finite.py',
+        'src/dft_studio/signals/z_transform/lti.py',
+        'src/dft_studio/mathematics/bessel.py',
+        'src/dft_studio/mathematics/complex_domain.py',
+        'src/dft_studio/mathematics/dirichlet.py',
+        'src/dft_studio/mathematics/fourier.py',
+        'src/dft_studio/mathematics/fourier_contour.py',
+        'src/dft_studio/mathematics/gibbs.py',
+        'src/dft_studio/mathematics/gibbs_norms.py',
+        'src/dft_studio/mathematics/parseval.py',
+        'src/dft_studio/mathematics/phasors.py',
+        'src/dft_studio/mathematics/z_transform.py',
+        'src/dft_studio/visualization/fourier_curves.py',
+        'src/dft_studio/visualization/fourier_drawing.py',
+        'src/dft_studio/visualization/fourier_movie.py',
+        'tests/unit/test_gpu_backend.py',
+        'scripts/cinema/verify_cuda_acceleration.py'
     )
     Write-Host 'Checking the V3 scientific modules with Ruff...' -ForegroundColor Cyan
     & $Python -m ruff check @RuffTargets
