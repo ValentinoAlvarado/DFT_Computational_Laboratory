@@ -21,9 +21,12 @@ from production.manim.v4.models import (
     dirichlet_kernel,
     fourier_parseval_period_energy,
     fourier_phasor_chain_points,
+    full_scale_sinusoid_sqnr_db,
     heat_modal_amplitudes,
     heat_solution,
+    ideal_uniform_quantization_noise_power,
     periodic_fourier_signal,
+    quantization_step,
     radix2_fft,
     rayleigh_resolution,
     resistor_period_energy_and_mean_power,
@@ -36,6 +39,7 @@ from production.manim.v4.models import (
     square_wave_l2_error_mean,
     square_wave_linf_error_lower_bound,
     square_wave_partial_sum,
+    uniform_midrise_quantize,
     window_spectrum_db,
 )
 from production.manim.v4.render_shot import IMPLEMENTED_SHOTS, validate_coverage
@@ -298,3 +302,21 @@ def test_m2_5_hermitian_pair_collapses_to_the_real_axis() -> None:
     assert angle == pytest.approx(0.0)
     assert direction == "degenerate"
     assert np.max(np.abs(values.imag)) < 1e-12
+
+
+
+def test_m5_3_uniform_quantization_step_error_and_sqnr_model() -> None:
+    full_scale = 2.0
+    bits = 4
+    step = quantization_step(full_scale, bits)
+    assert step == pytest.approx(0.125)
+    assert ideal_uniform_quantization_noise_power(full_scale, bits) == pytest.approx(
+        step**2 / 12.0
+    )
+    assert full_scale_sinusoid_sqnr_db(bits) == pytest.approx(25.84)
+
+    samples = np.linspace(-1.0, 1.0, 1001)
+    quantized, error = uniform_midrise_quantize(samples, full_scale, bits)
+    assert np.max(np.abs(error)) <= step / 2.0 + 1e-12
+    assert np.min(quantized) >= -full_scale / 2.0
+    assert np.max(quantized) < full_scale / 2.0
