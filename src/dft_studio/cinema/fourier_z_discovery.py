@@ -19,7 +19,6 @@ from dft_studio.accelerators.gpu import get_device, get_torch, to_numpy
 from dft_studio.signals.fourier.dft import dft, dft_matrix, idft
 from dft_studio.signals.z_transform.lti import (
     frequency_response,
-    moving_average_coefficients,
     moving_average_zeros,
 )
 
@@ -351,7 +350,9 @@ def discovery_numerical_audit() -> dict[str, object]:
         "dpss_spectrum": dpss.eigenvalues.size == 256 and 0.0 <= dpss.effective_dimension <= 256.0,
         "maf_dc_gain": bool(np.isclose(response[0], 1.0, atol=1e-10)),
         "maf_zeros_on_unit_circle": bool(np.allclose(np.abs(zeros), 1.0, atol=1e-10)),
-        "graph_cycle_spectrum": bool(np.allclose(np.sort(np.abs(graph.cycle_eigenvalues)), 1.0, atol=1e-10)),
+        "graph_cycle_spectrum": bool(
+            np.allclose(np.sort(np.abs(graph.cycle_eigenvalues)), 1.0, atol=1e-10)
+        ),
         "kspace_finite": bool(np.isfinite(kspace.kspace_magnitude).all()),
         "stokes_physical_bound": bool(np.all(degree <= 1.0 + 1e-10)),
     }
