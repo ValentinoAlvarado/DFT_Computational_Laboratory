@@ -25,6 +25,7 @@ def valid_manifest() -> dict:
                     "prototype_class": "S1_computational_demonstration",
                     "render_status": "not_rendered",
                     "visual_review_status": "pending",
+                    "manim_class": "M11HeatEquation",
                 }
             ],
         }
@@ -39,11 +40,13 @@ def valid_manifest() -> dict:
             "prototype_class": "S1_computational_demonstration",
             "render_status": "not_rendered",
             "visual_review_status": "pending",
+            "manim_class": "M11HeatEquation",
         }
     ]
     return {
         "work": {
             "act_count": 1,
+            "manim_class_count": 1,
             "implemented_prototype_count": 1,
             "not_implemented_count": 0,
             "rendered_count": 0,
@@ -126,3 +129,20 @@ def test_nested_and_flat_render_states_must_match() -> None:
     data = load_manifest()
     data["scenes"][0]["shots"][0]["render_status"] = "rendered"
     assert any("render_status mismatch" in error for error in validate_manifest(data))
+
+
+def test_canonical_manim_class_mapping_is_complete_and_unique() -> None:
+    manifest = load_manifest()
+    classes = [shot["manim_class"] for shot in manifest["shots"]]
+    assert len(classes) == 52
+    assert len(set(classes)) == 52
+    assert manifest["work"]["manim_class_count"] == 52
+
+
+def test_duplicate_manim_class_mapping_is_rejected() -> None:
+    data = load_manifest()
+    data["shots"][1]["manim_class"] = data["shots"][0]["manim_class"]
+    assert any(
+        "Manim class names must be unique" in error
+        for error in validate_manifest(data)
+    )
