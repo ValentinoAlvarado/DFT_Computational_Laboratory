@@ -3967,7 +3967,6 @@ class M123UnifiedRepresentationOrbit(MovingCameraScene):
             buff=0.1,
             color=THERMAL,
             stroke_width=1.7,
-            path_arc=-2.4,
         )
         core = MathTex(
             r"L^2(\\mathbb R)\\xleftrightarrow{\\mathcal F}"
@@ -3982,6 +3981,218 @@ class M123UnifiedRepresentationOrbit(MovingCameraScene):
             color=THERMAL,
         ).scale(0.50).move_to([0.0, -3.25, 0])
         self.add(title, edges, nodes, return_arrow, core, heat)
+        self.wait(0.8)
+
+
+class M111NlseTdseFractionalDiffusion(MovingCameraScene):
+    """M11.1 — spectral evolution of NLSE, variable-mass TDSE and lattice diffusion."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        x = np.linspace(-8.0, 8.0, 800)
+        soliton = 1.3 / np.cosh(0.8 * x)
+        title = Text(
+            "M11.1  |  EDPs DISPERSIVAS Y CUÁNTICAS",
+            font_size=24,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.23)
+        axes = Axes(
+            x_range=[-8, 8, 4],
+            y_range=[0, 1.5, 0.5],
+            x_length=5.2,
+            y_length=2.4,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-3.0, 1.1, 0])
+        soliton_curve = _curve(axes, x, soliton, GEM_COLOR, 2.5)
+        nlse = MathTex(
+            r"i\\partial_tu+\\partial_x^2u=\\pm|u|^2u",
+            color=GEM_COLOR,
+        ).scale(0.58).move_to([-3.0, 2.25, 0])
+        tdse = MathTex(
+            r"i\\partial_t\\psi=-\\partial_x\\left(\\frac{1}{2m(x)}\\partial_x\\psi\\right)+V\\psi",
+            color=THERMAL,
+        ).scale(0.48).move_to([2.4, 1.85, 0])
+        layers = VGroup()
+        for idx in range(8):
+            layers.add(
+                Polygon(
+                    [0.2 + idx * 0.28, -0.5, 0],
+                    [0.48 + idx * 0.28, -0.5, 0],
+                    [0.48 + idx * 0.28, 0.65, 0],
+                    [0.2 + idx * 0.28, 0.65, 0],
+                    stroke_width=0,
+                    fill_color=MODE_COLORS[2],
+                    fill_opacity=0.08 + 0.07 * idx,
+                )
+            )
+        pml_label = Text("PML · capas absorbentes", font_size=14, color=MODE_COLORS[2]).move_to([1.1, 0.95, 0])
+        algorithm = VGroup(
+            MathTex(r"O(N\\log N)", color=SIGNAL).scale(0.62),
+            Text("Littlewood–Paley · integrador H¹", font_size=13, color=AXIS),
+            Text("Krylov / WKBJ · masa variable · PML", font_size=13, color=AXIS),
+            Text("difusión fraccionaria en ℓᵖ(ℤ)", font_size=13, color=AXIS),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.14).move_to([2.3, -1.2, 0])
+        note = Text(
+            "Perfil solitónico S1; operadores y métodos: ecuaciones y categorías del guion.",
+            font_size=12,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.11)
+        self.add(title, axes, soliton_curve, nlse, tdse, layers, pml_label, algorithm, note)
+        self.wait(0.8)
+
+
+class M112DrudeAndVonNeumann(MovingCameraScene):
+    """M11.2 — Drude interface resonance and the exact von Neumann stability threshold."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        gamma = np.linspace(0.5, 8.0, 500)
+        threshold = np.array([von_neumann_sigma_threshold(float(value)) for value in gamma])
+        title = Text(
+            "M11.2  |  METAMATERIALES DE DRUDE Y VON NEUMANN",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        axes = Axes(
+            x_range=[0.5, 8.0, 1.5],
+            y_range=[-0.3, 0.25, 0.1],
+            x_length=5.0,
+            y_length=2.9,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-2.8, 0.2, 0])
+        threshold_curve = _curve(axes, gamma, threshold, GEM_COLOR, 2.4)
+        interface = Line([-0.1, -1.0, 0], [-0.1, 1.2, 0], color=THERMAL, stroke_width=2.0)
+        eps_left = MathTex(r"\\varepsilon_-/\\varepsilon_0=1", color=AXIS).scale(0.47).move_to([-1.1, 0.9, 0])
+        eps_right = MathTex(r"\\varepsilon_+/\\varepsilon_0=-1", color=THERMAL).scale(0.47).move_to([1.4, 0.9, 0])
+        resonance = MathTex(
+            r"\\mu_+/\\mu_0=-1,\\quad A(t)\\propto t",
+            color=THERMAL,
+        ).scale(0.60).move_to([0.7, 0.0, 0])
+        stability = MathTex(
+            r"\\rho(G(\\xi))\\le1\\iff"
+            r"\\sigma\\ge\\frac14-\\frac1{4\\gamma}",
+            color=GEM_COLOR,
+        ).scale(0.58).move_to([-2.8, -1.75, 0])
+        embedded = Text(
+            "±Ωp · autovalor embebido de multiplicidad infinita",
+            font_size=12,
+            color=WHITE,
+        ).move_to([2.5, -1.65, 0])
+        note = Text(
+            "La curva usa el umbral fuente; el cruce εr = μr = −1 señala la resonancia de interfaz.",
+            font_size=11,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.10)
+        self.add(title, axes, threshold_curve, interface, eps_left, eps_right, resonance, stability, embedded, note)
+        self.wait(0.8)
+
+
+class M113ResiduesWaterWavesAndStructures(MovingCameraScene):
+    """M11.3 — real propagating poles, imaginary evanescent modes and structural residue models."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        k = np.linspace(0.0, 6.0, 600)
+        depth = 1.0
+        gravity = 9.81
+        dispersion = np.sqrt(gravity * k * np.tanh(k * depth))
+        title = Text(
+            "M11.3  |  RESIDUOS EN HIDRODINÁMICA Y MECÁNICA",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        axes = Axes(
+            x_range=[0, 6, 1.5],
+            y_range=[0, 8, 2],
+            x_length=5.0,
+            y_length=2.8,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-2.8, 0.3, 0])
+        dispersion_curve = _curve(axes, k, dispersion, GEM_COLOR, 2.4)
+        dispersion_formula = MathTex(
+            r"\\omega^2=gk\\tanh(kh)",
+            color=GEM_COLOR,
+        ).scale(0.58).move_to([-2.8, 2.0, 0])
+        evanescent = MathTex(
+            r"\\omega^2=-gk_n\\tan(k_nh),\\quad e^{-k_n|x|}",
+            color=THERMAL,
+        ).scale(0.54).move_to([2.6, 1.75, 0])
+        models = VGroup(
+            Text("Flügge: cascarón cilíndrico · orden 8", font_size=13, color=SIGNAL),
+            MathTex(r"v_{cr,ex}=v_{cr}\\sqrt{1+\\eta_P-\\eta_N}", color=GEM_COLOR).scale(0.52),
+            Text("Pasternak: velocidad crítica de viga", font_size=13, color=AXIS),
+            Text("SLIM: flujo magnético cuasi-3D", font_size=13, color=THERMAL),
+            Text("Grafo estrella / variedades armónicas", font_size=13, color=AXIS),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.14).move_to([2.6, -0.5, 0])
+        real_poles = VGroup(
+            Dot(axes.c2p(2.2, 0.0), radius=0.06, color=GEM_COLOR),
+            Dot(axes.c2p(-2.2, 0.0), radius=0.06, color=GEM_COLOR),
+        )
+        note = Text(
+            "Curva de dispersión con h=1 m: esquema; el resto conserva fórmulas y referencias del guion.",
+            font_size=11,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.10)
+        self.add(title, axes, dispersion_curve, dispersion_formula, evanescent, models, real_poles, note)
+        self.wait(0.8)
+
+
+class M114DirectedGraphFourierPhase(MovingCameraScene):
+    """M11.4 — acyclic directed components create Jordan blocks; added edges restore cycles."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        title = Text(
+            "M11.4  |  GFT / GHT EN GRAFOS DIRIGIDOS",
+            font_size=24,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        count = 12
+        angles = np.linspace(0.0, 2.0 * np.pi, count, endpoint=False)
+        nodes = np.column_stack([2.1 * np.cos(angles), 1.55 * np.sin(angles)])
+        node_dots = VGroup(
+            *[
+                Dot([float(point[0] - 1.3), float(point[1]), 0], radius=0.09, color=THERMAL)
+                for point in nodes
+            ]
+        )
+        directed_edges = VGroup()
+        added_edges = VGroup()
+        for idx in range(count - 1):
+            start = np.array([nodes[idx, 0] - 1.3, nodes[idx, 1], 0])
+            end = np.array([nodes[idx + 1, 0] - 1.3, nodes[idx + 1, 1], 0])
+            directed_edges.add(Arrow(start, end, buff=0.13, color=GRID, stroke_width=1.2))
+        for idx in range(count):
+            start = np.array([nodes[idx, 0] - 1.3, nodes[idx, 1], 0])
+            end = np.array([nodes[(idx + 4) % count, 0] - 1.3, nodes[(idx + 4) % count, 1], 0])
+            added_edges.add(Arrow(start, end, buff=0.13, color=GEM_COLOR, stroke_width=1.4))
+        equation = MathTex(
+            r"A'=U\\Lambda U^{-1},\\quad \\hat x=U^{-1}x",
+            color=SIGNAL,
+        ).scale(0.58).move_to([2.7, 1.45, 0])
+        hilbert = MathTex(
+            r"\\hat H[k,k]=-j\\,\\operatorname{sgn}(\\Im\\lambda_k)",
+            color=THERMAL,
+        ).scale(0.48).move_to([2.7, 0.65, 0])
+        analytic = MathTex(
+            r"\\tilde x=U(I+j\\hat H)\\hat x",
+            color=GEM_COLOR,
+        ).scale(0.58).move_to([2.7, -0.05, 0])
+        counts = VGroup(
+            MathTex(r"1970\\ \\mathrm{aristas}", color=AXIS).scale(0.52),
+            MathTex(r"+252\\ \\mathrm{aristas\\ añadidas}", color=GEM_COLOR).scale(0.52),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.7, -1.0, 0])
+        note = Text(
+            "Grafo de roseta esquemático; los conteos corresponden a la red Midtown Manhattan del corpus.",
+            font_size=11,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.10)
+        self.add(title, directed_edges, node_dots)
+        self.play(*[Create(edge) for edge in added_edges], run_time=1.5)
+        self.play(FadeIn(equation), FadeIn(hilbert), FadeIn(analytic), FadeIn(counts), FadeIn(note), run_time=0.8)
         self.wait(0.8)
 
 
