@@ -26,13 +26,13 @@ def test_v4_manifest_has_52_unique_plans_and_expected_act_counts() -> None:
 
 def test_v4_narration_count_and_runtime_arithmetic_are_reproducible() -> None:
     report = _load_validator().validate_manifest()
-    assert report["narration_words"] == 5915
-    assert report["voice_only_seconds"] == {130: 2730, 140: 2535, 145: 2448, 150: 2366}
+    assert report["narration_words"] == 6012
+    assert report["voice_only_seconds"] == {130: 2775, 140: 2577, 145: 2488, 150: 2405}
     assert report["total_seconds_including_declared_six_minutes"] == {
-        130: 3090,
-        140: 2895,
-        145: 2808,
-        150: 2726,
+        130: 3135,
+        140: 2937,
+        145: 2848,
+        150: 2765,
     }
 
 
@@ -47,3 +47,13 @@ def test_per_shot_timecodes_and_demo_allocations_are_not_invented() -> None:
     assert report["timecodes_locked"] is False
     assert report["rendered"] is False
     assert report["scientific_approval"] == "PENDING"
+
+
+def test_manifest_uses_v4_2_source_and_corrected_act_i_equations() -> None:
+    import json
+
+    manifest = json.loads((ROOT / "production/manifests/dft_studio_v4_52shot.json").read_text(encoding="utf-8"))
+    assert manifest["source_pdf"] == "DFT-STUDIO_Guion_Definitivo_v4_2.pdf"
+    assert manifest["source_pdf_pages"] == 22
+    assert "T₀ Σ |c_n|²" in next(p for p in manifest["plans"] if p["shot_id"] == "M1.1")["equations_and_reported_data"]
+    assert "|Δ|/2" in next(p for p in manifest["plans"] if p["shot_id"] == "M1.4")["equations_and_reported_data"]
