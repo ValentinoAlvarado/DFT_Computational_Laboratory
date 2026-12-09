@@ -132,9 +132,11 @@ def _equal_arclength_samples(vertices: FloatArray, sample_count: int) -> tuple[C
     if sample_count < 32:
         raise ValueError("sample_count must be at least 32.")
     closed = np.vstack((vertices, vertices[0]))
+    segment_starts = closed[:-1]
     segment_vectors = np.diff(closed, axis=0)
     segment_lengths = np.linalg.norm(segment_vectors, axis=1)
     keep = segment_lengths > np.finfo(np.float64).eps
+    segment_starts = segment_starts[keep]
     segment_vectors = segment_vectors[keep]
     segment_lengths = segment_lengths[keep]
     if segment_lengths.size < 3:
@@ -144,7 +146,7 @@ def _equal_arclength_samples(vertices: FloatArray, sample_count: int) -> tuple[C
     targets = np.linspace(0.0, total, sample_count, endpoint=False)
     segment_index = np.searchsorted(cumulative[1:], targets, side="right")
     local = (targets - cumulative[segment_index]) / segment_lengths[segment_index]
-    sampled = closed[segment_index] + local[:, None] * segment_vectors[segment_index]
+    sampled = segment_starts[segment_index] + local[:, None] * segment_vectors[segment_index]
     centered = sampled - sampled.mean(axis=0, keepdims=True)
     scale = float(np.max(np.linalg.norm(centered, axis=1)))
     if scale <= np.finfo(np.float64).eps:
