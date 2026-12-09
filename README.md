@@ -2,72 +2,59 @@
 
 Scientific Computing · Engineering · Scientific Cinema
 
-## Branch-scoped Fourier/Z discovery film
+## Active production source — Definitive Script V4.3
 
-The branch `production/dft-z-discovery-v1` contains a separate twelve-scene discovery cut.
-It is **not** the same editorial timeline as the older 49:00 / 41-plane manifest or the
-45-shot V3 picture-master pipeline described later in this repository. Do not combine
-their scene lists or runtime claims.
+The current editorial authority is the user-supplied **`DFT-STUDIO_Guion_Definitivo_v4_3.pdf`** (23 pages; SHA-256 `5c5309756ed7163ab9dddb68f54a6fbfe872df9b660226ad00c9e992dc7e3f93`).
 
-The scene timeline target is **approximately 40:43** (2,443 seconds), 12 scenes,
-1920×1080 at 60 fps for production. The ten-second screenplay-versus-scene residual
-remains recorded in `production/manifests/fourier_z_discovery.json`; it is not inserted
-as unassigned footage.
+- **Structure:** six acts, twelve scenes, **52 unique shot IDs**.
+- **Narration:** **6,222 words**, reproduced by counting whitespace-separated tokens in the 52 `Locución:` blocks.
+- **Nautilus:** four plans (M7.1–M7.4; 7.7% of the shot count), used only as a 2D example for Fourier epicycles, never as the film protagonist.
+- **Timing claim:** 53:52 at 130 wpm, 50:27 at 140 wpm, and 47:29 at 150 wpm, each including the script's declared six minutes for demonstrations and transitions. Those six minutes are not yet allocated by shot, and timecodes are not locked.
+- **Production status:** source transcription and preliminary audit only. No complete V4.3 52-shot Manim render, final sound mix, recorded narration or approved full-length master is claimed.
 
-The assembled picture master now contains a synchronized stereo AAC mathematical
-sonification. It maps the Fourier, complex-pole, resonance, MAF, graph-spectrum,
-dispersive-wave, k-space and uncertainty structures into the audible range. This is
-a designed sonification, not a claim that optical or ultrasonic physical frequencies
-are directly audible. Voiceover remains a separate editorial track.
+### Scientific review state in V4.3
 
-### Render and watch the preview
+V4.3 incorporates the corrected period-energy/mean-power identity (M2.3), complex ellipse cases (M2.5), continuous Fourier/Plancherel/LTI hypotheses (M3.1–M3.4) and Cauchy–Goursat/Jordan/GEM–SEM qualifications (M4.1–M4.3). The new correction register tracks remaining issues from M5.3 through M12.3; the source PDF is not yet V4.4.
 
-From the existing Windows `.venv`:
+### V4.3 production artifacts
 
-```powershell
-git switch production/dft-z-discovery-v1
-git pull --ff-only
-.\scripts\cinema\render_fourier_z_discovery.ps1 -Preview -Scene All
-ii ".\outputs\cinema\fourier-z-discovery-preview\DFT_STUDIO_FOURIER_Z_DISCOVERY_PREVIEW_720p24.mp4"
-```
+- `production/manifests/dft_studio_v4_52shot.csv` (V4.3 transcription): 52-row technical shot list with complete narration, visual instructions, equation/data fields, traceability, provisional speech timings and scientific-review flags.
+- `production/manifests/dft_studio_v4_52shot.json` (V4.3 transcription): machine-readable equivalent.
+- `docs/production/DFT_STUDIO_V4_AUDIT_AND_PRODUCTION_GATES.md`: inventory, timing calculations, source gaps and release gates.
 
-**The preview movie is here:**
+The V2 49-plan manifest and recovery-decision record are retained for provenance. V4.3 supersedes V4/V4.2 as the active editorial source. The V4.3 shot list leaves timecodes, demonstration allocations and sound design unresolved where the PDF provides no per-shot specification.
 
-`outputs/cinema/fourier-z-discovery-preview/DFT_STUDIO_FOURIER_Z_DISCOVERY_PREVIEW_720p24.mp4`
-
-The auxiliary phase camera is rendered independently and inserted only during the
-DFT linear-to-log frequency-scale cut. Its motion is synchronized with the main
-camera's push-in; it is not displayed throughout the scene.
-
-`-Preview` is a fast visual-inspection pass: each scene runs at 6% of its nominal
-scene duration (1280×720/24 fps). The current 12-scene preview is therefore a compact
-visual review, not a full-duration screening. This compression does not apply to the
-production render.
-
-After reviewing the global contact sheet and all twelve clips, render the 1080p60
-picture master:
+Validate the source transcription and production metadata with:
 
 ```powershell
-.\scripts\cinema\render_fourier_z-discovery.ps1 -Scene All
+python production/manim/validate_v4_production_manifest.py
+pytest tests/production/test_v4_production_manifest.py -q
 ```
 
-**Production movie:**
+### First Manim implementation
 
-`outputs/cinema/fourier-z-discovery/DFT_STUDIO_FOURIER_Z_DISCOVERY_PICTURE_MASTER_1080p60.mp4`
+The V4.3 source transcription now has **39 Manim shot sources**: M1.1–M1.4, M2.1–M2.5, M5.1–M5.3, M6.1–M6.6, M8.3–M8.4, M9.1–M9.6, M10.1–M10.6, M11.1–M11.4 and M12.1–M12.3. The other 13 plans remain pending. M9.1–M12.3 use a separate V4.4 working-correction layer; original V4.3 narration is preserved in the source manifest.
 
-The `-Scene All` path assembles the scene MP4s in manifest order, composites the
-synchronized auxiliary camera insert, creates the stereo sonification, checks H.264,
-dimensions, frame rate and scene duration, performs a full FFmpeg decode, and writes
-a global contact sheet plus a SHA-256 QA report. A metadata/decoding PASS is not
-scientific or artistic approval. Review every scene for equation correctness,
-epistemic labels, geometry, projection validity, camera continuity, frequency-axis
-scales, clipping and audio balance before approval.
+Source code, preview render, visual QA and scientific approval are separate states. Preview an implemented shot from the repository root:
 
-Outputs:
-- Preview directory: `outputs/cinema/fourier-z-discovery-preview/`
-- Production directory: `outputs/cinema/fourier-z-discovery/`
-- Global contact sheet: `fourier_z_discovery_contact_sheet.jpg`
-- Validation record: `fourier_z_discovery_master_qa.json`
+```powershell
+python production/manim/v4/render_shot.py --list
+python production/manim/v4/render_shot.py --validate-only
+python production/manim/v4/render_shot.py --shot M11.1 --quality l
+python production/manim/v4/render_shot.py --shot M12.3 --quality l
+```
+
+Working correction cards:
+- `docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M9_1_M9_6.md`
+- `docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M10_1_M10_6.md`
+- `docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M11_1_M12_3.md`
+
+The repository retains V4.3 as the source PDF transcription. These working cards do not constitute a compiled V4.4 PDF or approval of the full film.
+## Legacy: Fourier/Z discovery v1
+
+The following twelve-scene discovery cut is retained for reproducibility only. It is
+not the active v2 film timeline. Do not use its 40:43 target or old render commands as
+the canonical full-film build.
 
 ## Scientific and cinematic requirements
 
@@ -82,10 +69,10 @@ Outputs:
 - The scene sonification is synchronized to mathematical motifs. It is an audible
   mapping, not a direct measurement of the inaudible physical spectrum.
 
-## Canonical production
+## Legacy 49-minute / 41-plane revision (not active v2)
 
 **Work:** *EL ESPECTRO Y EL PLANO COMPLEJO*  
-**Target:** 49:00 · six acts · ten scenes · 41 planes  
+**Historical target:** 49:00 · six acts · ten scenes · 41 planes  
 **Master format:** 1920×1080 · 60 FPS · H.264 / yuv420p  
 **Screen language:** mathematical objects, equations, symbols, units, brief labels and figure references only. Narration is a separate audio track.
 
@@ -152,4 +139,5 @@ Manim is optional:
 ## Intellectual property
 
 This repository follows a mixed IP strategy. No blanket open-source license is granted. See `IP_POLICY.md`.
+
 

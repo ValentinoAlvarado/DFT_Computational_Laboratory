@@ -2,7 +2,7 @@ name: quality
 
 on:
   push:
-    branches: ["main", "production/v4-act-i-*", "production/dft-z-*"]
+    branches: ["main", "production/v4-act-i-*", "production/dft-z-*", "production/dft-studio-v3-*"]
   pull_request:
     branches: ["main"]
 
@@ -49,6 +49,9 @@ jobs:
             tests/unit/test_symbolic_complex.py \
             scripts/cinema/probe_render_environment.py \
             production/manim/validate_full_film_v3.py \
+            production/manim/validate_v2_production_manifest.py \
+            production/manim/validate_v4_production_manifest.py \
+            tests/production/test_v4_production_manifest.py \
             src/dft_studio/mathematics/regular_homotopy.py \
             tests/unit/test_regular_homotopy.py \
             src/dft_studio/mathematics/thurston_eversion.py \
@@ -102,6 +105,9 @@ jobs:
             tests/unit/test_symbolic_complex.py \
             scripts/cinema/probe_render_environment.py \
             production/manim/validate_full_film_v3.py \
+            production/manim/validate_v2_production_manifest.py \
+            production/manim/validate_v4_production_manifest.py \
+            tests/production/test_v4_production_manifest.py \
             src/dft_studio/mathematics/regular_homotopy.py \
             tests/unit/test_regular_homotopy.py \
             src/dft_studio/mathematics/thurston_eversion.py \
@@ -155,6 +161,8 @@ jobs:
       - name: Validate screenplay and mathematical renderer
         run: |
           python production/manim/validate_full_film_v3.py
+          python production/manim/validate_v2_production_manifest.py
+          python production/manim/validate_v4_production_manifest.py
           python -c "from production.manim.scenes.full_film_v3 import ActI; from manim import Surface, ThreeDAxes, ThreeDScene; print('Manim 3D scene import: PASS')"
           python -c "from production.manim.render_full_film_v3 import validate_complex_math_models; path, report = validate_complex_math_models(); assert report['status'] == 'PASS'; print('All-shot SO(4)/DFT/Z preflight:', report['shots_checked'], 'shots,', report['evaluations'], 'evaluations; report:', path)"
           python -c "from production.manim.scenes.outside_in_eversion import OutsideInEversion; from manim import Surface, ThreeDScene; assert issubclass(OutsideInEversion, ThreeDScene); print('Outside In scene import: PASS')"

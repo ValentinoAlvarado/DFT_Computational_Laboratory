@@ -2,8 +2,8 @@
   "title": "El espectro y el plano complejo",
   "production_id": "DFT-Z-DISCOVERY-01",
   "specification": "NotebookLM technical screenplay supplied by the user; twelve-scene discovery architecture",
-  "branch": "production/dft-z-discovery-v1",
-  "status": "twelve_scene_picture_build_with_audio_and_auxiliary_camera_awaiting_full_preview_render_and_human_scientific_visual_review",
+  "branch": "production/dft-studio-v3-recovery",
+  "status": "legacy_discovery_cut_preserved_for_reproducibility_not_canonical_full_film",
   "language": "symbolic_visual_mathematics",
   "typography_policy": "equations and operators only; no prose cards or explanatory paragraphs",
   "color_encoding": {

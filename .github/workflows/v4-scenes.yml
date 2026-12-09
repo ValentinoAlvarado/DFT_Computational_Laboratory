@@ -1,0 +1,67 @@
+name: V4.3 source and V4.4 working corrections — 39 Manim shots
+
+on:
+  push:
+    branches: ["production/dft-studio-v3-*"]
+    paths:
+      - "production/manim/v4/**"
+      - "production/manifests/dft_studio_v4_52shot.json"
+      - "production/manim/validate_v4_production_manifest.py"
+      - "production/manifests/dft_studio_v4_52shot.csv"
+      - "tests/production/test_v4_scene_models.py"
+      - "tests/production/test_v4_production_manifest.py"
+      - ".github/workflows/v4-scenes.yml"
+  pull_request:
+    branches: ["production/dft-z-*", "main"]
+    paths:
+      - "production/manim/v4/**"
+      - "production/manifests/dft_studio_v4_52shot.json"
+      - "tests/production/test_v4_scene_models.py"
+      - ".github/workflows/v4-scenes.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  v4-first-shots:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install native Manim libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libcairo2-dev libpango1.0-dev ffmpeg texlive-latex-extra texlive-fonts-recommended dvisvgm
+      - name: Install project and V4 development dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,cinema]"
+      - name: Lint and format
+        run: |
+          ruff check production/manim/v4 production/manim/validate_v4_production_manifest.py tests/production/test_v4_scene_models.py tests/production/test_v4_production_manifest.py
+          ruff format --check production/manim/v4 production/manim/validate_v4_production_manifest.py tests/production/test_v4_scene_models.py tests/production/test_v4_production_manifest.py
+      - name: Test numerical models and production manifest
+        run: python -m pytest tests/production/test_v4_scene_models.py tests/production/test_v4_production_manifest.py -v
+      - name: Compile and validate source coverage
+        run: |
+          python -m compileall -q production/manim/v4
+          python production/manim/validate_v4_production_manifest.py
+          python production/manim/v4/render_shot.py --validate-only
+      - name: Render low-quality previews for implemented V4.3 shots
+        run: |
+          for shot in M1.1 M1.2 M1.3 M1.4 M2.1 M2.2 M2.3 M2.4 M2.5 M5.1 M5.2 M5.3 M6.1 M6.2 M6.3 M6.4 M6.5 M6.6 M8.3 M8.4 M9.1 M9.2 M9.3 M9.4 M9.5 M9.6 M10.1 M10.2 M10.3 M10.4 M10.5 M10.6 M11.1 M11.2 M11.3 M11.4 M12.1 M12.2 M12.3; do
+            python production/manim/v4/render_shot.py --shot "$shot" --quality l
+          done
+      - name: Upload preview renders
+        uses: actions/upload-artifact@v4
+        with:
+          name: dft-studio-v4_3-v4_4-work-in-progress-39-shot-previews
+          path: media/videos/**/*.mp4
+          if-no-files-found: error
+          retention-days: 14

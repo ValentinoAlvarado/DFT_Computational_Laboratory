@@ -1,10 +1,10 @@
-name: DFT-STUDIO — Full Film V3 (45 screenplay shots)
+name: DFT-STUDIO — Legacy Full Film V3 Renderer (disabled during v2 migration)
 
 on:
   workflow_dispatch:
     inputs:
       render_full_film:
-        description: "Render all six acts of the complete 45-shot V3 screenplay"
+        description: "Legacy 45-shot renderer. Disabled: active v2 source manifest has 49 plans and requires a new family-specific renderer."
         required: true
         type: boolean
         default: false
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   render-full-film:
-    if: inputs.render_full_film
+    if: false # Superseded: this workflow renders the old generic 45-shot catalog, not the active 49-plan v2 manifest.
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:

@@ -57,8 +57,8 @@ def probe(path: Path) -> dict[str, object]:
 def render(quality: str, fps: int) -> Path:
     if quality not in QUALITY:
         raise ValueError(f"Unsupported quality mode: {quality}")
-    if fps != 60:
-        raise ValueError("V3 direction standard must be tested at native 60 FPS")
+    if fps not in (24, 60):
+        raise ValueError("The cinematic pilot supports 24 fps delivery and 60 fps technical review.")
     for binary in ("ffmpeg", "ffprobe"):
         if shutil.which(binary) is None:
             raise RuntimeError(f"Missing required binary: {binary}")
@@ -166,7 +166,7 @@ def render(quality: str, fps: int) -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--quality", choices=tuple(QUALITY), default="h")
-    parser.add_argument("--fps", type=int, choices=(60,), default=60)
+    parser.add_argument("--fps", type=int, choices=(24, 60), default=24)
     args = parser.parse_args()
     render(args.quality, args.fps)
 

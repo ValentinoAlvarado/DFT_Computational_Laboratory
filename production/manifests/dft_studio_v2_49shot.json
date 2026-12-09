@@ -1,0 +1,1640 @@
+{
+  "schema_version": "1.0.0",
+  "production_id": "DFT-STUDIO-V2-49SHOT-RECOVERY",
+  "title": "El espectro y el plano complejo",
+  "source_context": {
+    "supplied_report": "Texto pegado(20261209-081711).txt",
+    "narrative_basis_as_reported": "DFT-STUDIO_Guion_Definitivo_v2.pdf",
+    "technical_references_as_reported": [
+      "Fourier.pdf",
+      "Syllabus ee410-analisis-de-sistemas.pdf",
+      "artículos científicos del cuaderno",
+      "4 imágenes reales del Nautilus"
+    ],
+    "extraction_policy": "The 49 plan blocks below preserve the first complete plan-by-plan section of the supplied NotebookLM report. This manifest records that report; it does not independently verify its cited papers, measurements, source PDF or raw Nautilus assets."
+  },
+  "structure": {
+    "act_count": 6,
+    "scene_count": 12,
+    "plan_count_declared_in_report_header": 45,
+    "plan_count_enumerated_in_report_body": 49,
+    "plan_count_discrepancy": 4,
+    "plan_count_by_act": [
+      {
+        "act": 1,
+        "plan_count": 0
+      },
+      {
+        "act": 2,
+        "plan_count": 0
+      },
+      {
+        "act": 3,
+        "plan_count": 0
+      },
+      {
+        "act": 4,
+        "plan_count": 0
+      },
+      {
+        "act": 5,
+        "plan_count": 0
+      },
+      {
+        "act": 6,
+        "plan_count": 0
+      }
+    ],
+    "scene_mapping": "Scene numbers follow the integer before the decimal point in each plan ID; scenes 1–12 map sequentially to Acts I–VI."
+  },
+  "epistemic_taxonomy": {
+    "DEMOSTRACIÓN": "deducción analítica",
+    "SIMULACIÓN SINTÉTICA": "experimento numérico reproducible",
+    "REPRODUCCIÓN DE ARTÍCULO": "resultado o figura de fuente publicada",
+    "DATO DEL USUARIO": "medición aportada por el usuario, incluida medición sobre máscara",
+    "DATO EXPERIMENTAL": "medición física reportada",
+    "LAGUNA DOCUMENTAL": "marco clásico o tema del Syllabus no derivado en los PDFs disponibles"
+  },
+  "timing_audit": {
+    "per_shot_table": {
+      "shot_count": 49,
+      "sum_seconds": 1818,
+      "sum_hhmmss": "30:18",
+      "values": [
+        {
+          "shot_id": "1.1",
+          "duration_seconds": 30,
+          "duration_text": "0:30"
+        },
+        {
+          "shot_id": "1.2",
+          "duration_seconds": 32,
+          "duration_text": "0:32"
+        },
+        {
+          "shot_id": "1.3",
+          "duration_seconds": 32,
+          "duration_text": "0:32"
+        },
+        {
+          "shot_id": "1.4B",
+          "duration_seconds": 35,
+          "duration_text": "0:35"
+        },
+        {
+          "shot_id": "2.1",
+          "duration_seconds": 28,
+          "duration_text": "0:28"
+        },
+        {
+          "shot_id": "2.2",
+          "duration_seconds": 28,
+          "duration_text": "0:28"
+        },
+        {
+          "shot_id": "2.3",
+          "duration_seconds": 32,
+          "duration_text": "0:32"
+        },
+        {
+          "shot_id": "3.1",
+          "duration_seconds": 28,
+          "duration_text": "0:28"
+        },
+        {
+          "shot_id": "3.2",
+          "duration_seconds": 32,
+          "duration_text": "0:32"
+        },
+        {
+          "shot_id": "4.1",
+          "duration_seconds": 28,
+          "duration_text": "0:28"
+        },
+        {
+          "shot_id": "4.2",
+          "duration_seconds": 30,
+          "duration_text": "0:30"
+        },
+        {
+          "shot_id": "4.3",
+          "duration_seconds": 42,
+          "duration_text": "0:42"
+        },
+        {
+          "shot_id": "5.1",
+          "duration_seconds": 26,
+          "duration_text": "0:26"
+        },
+        {
+          "shot_id": "5.2",
+          "duration_seconds": 34,
+          "duration_text": "0:34"
+        },
+        {
+          "shot_id": "6.1",
+          "duration_seconds": 30,
+          "duration_text": "0:30"
+        },
+        {
+          "shot_id": "6.2",
+          "duration_seconds": 28,
+          "duration_text": "0:28"
+        },
+        {
+          "shot_id": "6.3",
+          "duration_seconds": 32,
+          "duration_text": "0:32"
+        },
+        {
+          "shot_id": "6.4",
+          "duration_seconds": 38,
+          "duration_text": "0:38"
+        },
+        {
+          "shot_id": "6.5",
+          "duration_seconds": 42,
+          "duration_text": "0:42"
+        },
+        {
+          "shot_id": "7.1",
+          "duration_seconds": 32,
+          "duration_text": "0:32"
+        },
+        {
+          "shot_id": "7.1B",
+          "duration_seconds": 45,
+          "duration_text": "0:45"
+        },
+        {
+          "shot_id": "7.2",
+          "duration_seconds": 28,
+          "duration_text": "0:28"
+        },
+        {
+          "shot_id": "7.3",
+          "duration_seconds": 28,
+          "duration_text": "0:28"
+        },
+        {
+          "shot_id": "7.3B",
+          "duration_seconds": 50,
+          "duration_text": "0:50"
+        },
+        {
+          "shot_id": "7.3C",
+          "duration_seconds": 55,
+          "duration_text": "0:55"
+        },
+        {
+          "shot_id": "7.4",
+          "duration_seconds": 35,
+          "duration_text": "0:35"
+        },
+        {
+          "shot_id": "7.4B",
+          "duration_seconds": 45,
+          "duration_text": "0:45"
+        },
+        {
+          "shot_id": "7.5B",
+          "duration_seconds": 65,
+          "duration_text": "1:05"
+        },
+        {
+          "shot_id": "7.6",
+          "duration_seconds": 30,
+          "duration_text": "0:30"
+        },
+        {
+          "shot_id": "8.1",
+          "duration_seconds": 30,
+          "duration_text": "0:30"
+        },
+        {
+          "shot_id": "8.2",
+          "duration_seconds": 32,
+          "duration_text": "0:32"
+        },
+        {
+          "shot_id": "8.3",
+          "duration_seconds": 32,
+          "duration_text": "0:32"
+        },
+        {
+          "shot_id": "8.4",
+          "duration_seconds": 38,
+          "duration_text": "0:38"
+        },
+        {
+          "shot_id": "9.1",
+          "duration_seconds": 45,
+          "duration_text": "0:45"
+        },
+        {
+          "shot_id": "9.2",
+          "duration_seconds": 45,
+          "duration_text": "0:45"
+        },
+        {
+          "shot_id": "9.3B",
+          "duration_seconds": 45,
+          "duration_text": "0:45"
+        },
+        {
+          "shot_id": "9.4",
+          "duration_seconds": 40,
+          "duration_text": "0:40"
+        },
+        {
+          "shot_id": "9.5",
+          "duration_seconds": 42,
+          "duration_text": "0:42"
+        },
+        {
+          "shot_id": "10.1",
+          "duration_seconds": 42,
+          "duration_text": "0:42"
+        },
+        {
+          "shot_id": "10.2",
+          "duration_seconds": 35,
+          "duration_text": "0:35"
+        },
+        {
+          "shot_id": "10.3",
+          "duration_seconds": 40,
+          "duration_text": "0:40"
+        },
+        {
+          "shot_id": "10.4B",
+          "duration_seconds": 55,
+          "duration_text": "0:55"
+        },
+        {
+          "shot_id": "10.5",
+          "duration_seconds": 48,
+          "duration_text": "0:48"
+        },
+        {
+          "shot_id": "11.1",
+          "duration_seconds": 42,
+          "duration_text": "0:42"
+        },
+        {
+          "shot_id": "11.2",
+          "duration_seconds": 42,
+          "duration_text": "0:42"
+        },
+        {
+          "shot_id": "11.3B",
+          "duration_seconds": 45,
+          "duration_text": "0:45"
+        },
+        {
+          "shot_id": "12.1",
+          "duration_seconds": 32,
+          "duration_text": "0:32"
+        },
+        {
+          "shot_id": "12.2",
+          "duration_seconds": 28,
+          "duration_text": "0:28"
+        },
+        {
+          "shot_id": "12.3",
+          "duration_seconds": 40,
+          "duration_text": "0:40"
+        }
+      ]
+    },
+    "per_act_declared_totals": [
+      {
+        "act": 1,
+        "declared": "4:37",
+        "seconds": 277
+      },
+      {
+        "act": 2,
+        "declared": "5:22",
+        "seconds": 322
+      },
+      {
+        "act": 3,
+        "declared": "6:33",
+        "seconds": 393
+      },
+      {
+        "act": 4,
+        "declared": "2:12",
+        "seconds": 132
+      },
+      {
+        "act": 5,
+        "declared": "9:29",
+        "seconds": 569
+      },
+      {
+        "act": 6,
+        "declared": "1:40",
+        "seconds": 100
+      }
+    ],
+    "per_act_sums_from_individual_rows": [
+      {
+        "act": 1,
+        "shot_count": 9,
+        "per_shot_sum_seconds": 277,
+        "per_shot_sum_text": "4:37"
+      },
+      {
+        "act": 2,
+        "shot_count": 10,
+        "per_shot_sum_seconds": 330,
+        "per_shot_sum_text": "5:30"
+      },
+      {
+        "act": 3,
+        "shot_count": 10,
+        "per_shot_sum_seconds": 413,
+        "per_shot_sum_text": "6:53"
+      },
+      {
+        "act": 4,
+        "shot_count": 4,
+        "per_shot_sum_seconds": 132,
+        "per_shot_sum_text": "2:12"
+      },
+      {
+        "act": 5,
+        "shot_count": 13,
+        "per_shot_sum_seconds": 566,
+        "per_shot_sum_text": "9:26"
+      },
+      {
+        "act": 6,
+        "shot_count": 3,
+        "per_shot_sum_seconds": 100,
+        "per_shot_sum_text": "1:40"
+      }
+    ],
+    "per_act_total_seconds": 1793,
+    "per_act_total_hhmmss": "29:53",
+    "discrepancy_seconds": 25,
+    "other_duration_claims_in_report": {
+      "narrated_words_approx": 3645,
+      "base_with_pauses": "26:35",
+      "extended_runtime": "30–42 min",
+      "extended_runtime_upper": "42:15"
+    },
+    "policy": "All reported estimates are preserved. No single runtime is canonical until the 49 IDs, narration text, pauses and transitions are reconciled and an actual voice track is timed."
+  },
+  "render_and_audio_targets": {
+    "manim_community_version": "0.22.1",
+    "fps": 24,
+    "resolution": "1920x1080",
+    "intermediate_video": "PNG sequence or ProRes 4444 with alpha as appropriate",
+    "final_video": "H.264/HEVC High Profile, yuv420p, CRF 16",
+    "audio": {
+      "format": "PCM",
+      "sample_rate_hz": 48000,
+      "bit_depth": 24,
+      "channels": 2,
+      "integrated_loudness_lufs": -16,
+      "true_peak_max_dbtp": -1.5,
+      "voice_ducking_db": [
+        -6,
+        -9
+      ],
+      "ducking_policy": "Sidechain mathematical sonification under narration; restore in planned contemplative pauses."
+    },
+    "scene_class_guidance": {
+      "three_d_scene": [
+        "2.2",
+        "4.3",
+        "6.1",
+        "6.3",
+        "8.1",
+        "8.2",
+        "9.3B",
+        "10.4B",
+        "11.1",
+        "12.3"
+      ],
+      "moving_camera_scene": [
+        "1.3",
+        "1.4B",
+        "7.1B",
+        "7.2",
+        "7.3",
+        "7.3B",
+        "7.3C",
+        "7.4",
+        "7.4B",
+        "7.5B"
+      ]
+    },
+    "computation_policy": "Precompute heavy NumPy/SciPy/OpenCV arrays (Nautilus samples, Fourier coefficients, regularized curvature, DPSS eigenvalues, NLSE/TDSE meshes, Manhattan graph) into .npz before creating Manim mobjects."
+  },
+  "continuity_and_acceptance": {
+    "anti_dashboard": "No persistent dashboards; at most two simultaneous synchronized views except the expressly identified brief synthesis mosaic in 10.5.",
+    "typography": "Equation text at least 28 pt at 1080p, collision-free, linked to the mathematical object, and withdrawn or attenuated before complex camera movement.",
+    "camera": "No decorative camera motion; every orbit, dolly, pan or macro must expose a mathematical dimension or comparison.",
+    "color": "Cyan/amber for positive/negative harmonic indices; cyclic HSV for phase; blue-neutral-carmine for signed curvature; luminance for residual error.",
+    "nautilus": "Strictly 2D source photograph/mask boundary. No fabricated 3D shell volume or internal anatomy.",
+    "scientific_approval": "Reproduction and experimental values remain pending verification against referenced source pages and original arrays."
+  },
+  "audit_findings": [
+    {
+      "id": "COUNT-01",
+      "severity": "critical",
+      "finding": "The report header and table claim 45 plans, but the plan-by-plan body enumerates 49 distinct IDs.",
+      "resolution": "Use 49 IDs as the working source manifest, preserve 45 as the report's erroneous declared count, and reconcile the PDF/table before locking the final catalog."
+    },
+    {
+      "id": "TIME-01",
+      "severity": "high",
+      "finding": "The 49 per-shot durations sum to 30:18; declared per-act subtotals sum to 29:53; the report also cites 26:35 base and up to 42:15 extended.",
+      "resolution": "Keep all figures visible; do not pad the film or select an arbitrary figure. Re-time the final narration and transitions."
+    },
+    {
+      "id": "DATA-01",
+      "severity": "high",
+      "finding": "Plan 1.4B leaves the comparison range incomplete: 'N ∈' has no values.",
+      "resolution": "Keep the parameter range unresolved; supply the intended N grid or derive it from the cited source before implementation."
+    },
+    {
+      "id": "SOURCE-01",
+      "severity": "high",
+      "finding": "The source report cites papers, page ranges, measurements and Nautilus masks but does not attach the raw measurement arrays or all article PDFs in this message.",
+      "resolution": "Treat these as report-derived claims pending source-level verification; do not label the figures independently reproduced."
+    },
+    {
+      "id": "DFT-01",
+      "severity": "high",
+      "finding": "The report itself notes conflicting DFT sign conventions between Fourier.pdf §87 and the engineering-paper convention.",
+      "resolution": "Declare one forward/inverse convention in the common mathematical style guide and test every DFT/FFT panel against it."
+    },
+    {
+      "id": "ZERO-PAD-01",
+      "severity": "high",
+      "finding": "Some source papers use 'frequency resolution' informally for zero-padding.",
+      "resolution": "Preserve the report's distinction between denser DTFT grid spacing and physical Rayleigh resolution."
+    },
+    {
+      "id": "ROC-01",
+      "severity": "medium",
+      "finding": "The map z=e^(sTs) is periodic in imaginary s and is not a globally one-to-one coordinate transformation.",
+      "resolution": "Show local mapping geometry and preserve the periodic/non-injective caveat."
+    },
+    {
+      "id": "MULTITAPER-01",
+      "severity": "medium",
+      "finding": "Variance reduction proportional to 1/K is presented too categorically in the plan text.",
+      "resolution": "State it as an approximate/conditional variance-reduction expectation, not a universal exact law."
+    },
+    {
+      "id": "NAUTILUS-01",
+      "severity": "high",
+      "finding": "The Fourier coefficients, curvature statistics, multivalued polar-ray counts and RMSE values are reported as user data but raw arrays/mask checksums are not embedded in this text.",
+      "resolution": "Keep them tagged as user-provided measurements until regenerated from the exact source mask and coefficient export."
+    },
+    {
+      "id": "FORMAT-01",
+      "severity": "medium",
+      "finding": "The supplied report repeats the plan catalog in a shorter second section and its duration-table final row is truncated/merged with the start of that repeated section.",
+      "resolution": "Use the first complete plan-by-plan section as the structured source and treat the repeated condensed section as a cross-check, not an additional plan set."
+    }
+  ],
+  "status": "source_transcribed_manifest_pending_mathematical_source_verification_and_render_integration",
+  "plans": [
+    {
+      "id": "1.1",
+      "act_number": 1,
+      "scene_number": 1,
+      "title": "El Problema del Calor y la Intuición Espectral",
+      "timing_estimate_seconds": 30,
+      "epistemic_tags": [
+        "[SIMULACIÓN SINTÉTICA]",
+        "[LAGUNA DOCUMENTAL]"
+      ],
+      "fields": {
+        "concept": "Introducir la descomposición modal como mecanismo de desacoplamiento de EDPs lineales mediante autofunciones espaciales.",
+        "equations_hypotheses_units": "$\\frac{\\partial u}{\\partial t} = \\alpha \\frac{\\partial^2 u}{\\partial x^2}$ en $x \\in [0, L]$, $t>0$; $u(0,t)=u(L,t)=0$; $u(x,0)=T_0\\,\\text{rect}$; solución $u(x,t)=\\sum_{n=1}^{\\infty} B_n \\sin\\!\\left(\\frac{n\\pi x}{L}\\right) e^{-(n\\pi/L)^2\\alpha t}$. Unidades: $u$ en $\\text{K}$ o ${}^\\circ\\text{C}$, $\\alpha$ en $\\text{m}^2/\\text{s}$, $L$ en $\\text{m}$.",
+        "derivation_phenomenon": "La transformada espacial convierte $\\partial_{xx}$ en multiplicación por $-(n\\pi/L)^2$; los modos altos decaen cuadráticamente más rápido, suavizando instantáneamente las discontinuidades iniciales.",
+        "data_parameters": "`[SIMULACIÓN SINTÉTICA]` Barra unitaria $L=1$, $\\alpha=0.01$, $T_0=1$, truncamiento a $N=50$ modos impares.",
+        "limitations_gaps": "`[LAGUNA DOCUMENTAL]` La motivación histórica de Fourier (1807/1822) y la ecuación del calor no figuran desarrolladas en `Fourier.pdf` ni en los artículos; funcionan como prólogo clásico del guion `v2`.",
+        "visual_direction": "Barra 1D con campo térmico continuo (escala térmica perceptual) proyectando hacia arriba los 3 primeros modos sinusoidales que decaen a distinta velocidad; *dolly-in* lento al centro + *tilt* ascendente; transición por desdoblamiento de $\\sin$ en exponenciales.",
+        "sonification": "Acorde inicial rico (armónicos impares $n=1,3,5,7$ sobre fundamental $f_0=110\\text{ Hz}$) filtrado por un paso-bajos cuadrático $e^{-n^2 \\tau}$ hasta quedar un tono sinusoidal puro; panorama centrado.",
+        "narration": "Explicar en 4 frases que descomponer el perfil térmico en senos desacopla la ecuación diferencial en modos independientes cuyo decaimiento es proporcional al cuadrado de la frecuencia."
+      },
+      "source_report_line_start": 12,
+      "source_excerpt": "#### PLANO 1.1 — El Problema del Calor y la Intuición Espectral\n1. **Concepto y objetivo:** Introducir la descomposición modal como mecanismo de desacoplamiento de EDPs lineales mediante autofunciones espaciales.\n2. **Ecuaciones, hipótesis y unidades:** $\\frac{\\partial u}{\\partial t} = \\alpha \\frac{\\partial^2 u}{\\partial x^2}$ en $x \\in [0, L]$, $t>0$; $u(0,t)=u(L,t)=0$; $u(x,0)=T_0\\,\\text{rect}$; solución $u(x,t)=\\sum_{n=1}^{\\infty} B_n \\sin\\!\\left(\\frac{n\\pi x}{L}\\right) e^{-(n\\pi/L)^2\\alpha t}$. Unidades: $u$ en $\\text{K}$ o ${}^\\circ\\text{C}$, $\\alpha$ en $\\text{m}^2/\\text{s}$, $L$ en $\\text{m}$.\n3. **Derivación/fenómeno:** La transformada espacial convierte $\\partial_{xx}$ en multiplicación por $-(n\\pi/L)^2$; los modos altos decaen cuadráticamente más rápido, suavizando instantáneamente las discontinuidades iniciales.\n4. **Datos y parámetros:** `[SIMULACIÓN SINTÉTICA]` Barra unitaria $L=1$, $\\alpha=0.01$, $T_0=1$, truncamiento a $N=50$ modos impares.\n5. **Limitaciones y lagunas:** `[LAGUNA DOCUMENTAL]` La motivación histórica de Fourier (1807/1822) y la ecuación del calor no figuran desarrolladas en `Fourier.pdf` ni en los artículos; funcionan como prólogo clásico del guion `v2`.\n6. **Visualización:** Barra 1D con campo térmico continuo (escala térmica perceptual) proyectando hacia arriba los 3 primeros modos sinusoidales que decaen a distinta velocidad; *dolly-in* lento al centro + *tilt* ascendente; transición por desdoblamiento de $\\sin$ en exponenciales.\n7. **Sonificación:** Acorde inicial rico (armónicos impares $n=1,3,5,7$ sobre fundamental $f_0=110\\text{ Hz}$) filtrado por un paso-bajos cuadrático $e^{-n^2 \\tau}$ hasta quedar un tono sinusoidal puro; panorama centrado.\n8. **Narración:** Explicar en 4 frases que descomponer el perfil térmico en senos desacopla la ecuación diferencial en modos independientes cuyo decaimiento es proporcional al cuadrado de la frecuencia."
+    },
+    {
+      "id": "1.2",
+      "act_number": 1,
+      "scene_number": 1,
+      "title": "Serie Trigonométrica vs. Serie Compleja",
+      "timing_estimate_seconds": 32,
+      "epistemic_tags": [
+        "[DEMOSTRACIÓN]",
+        "[SIMULACIÓN SINTÉTICA]"
+      ],
+      "fields": {
+        "concept": "Unificar la representación trigonométrica real con los fasores contrarrotatorios en $\\mathbb{C}$.",
+        "equations_hypotheses_units": "$f(t) = \\frac{a_0}{2} + \\sum_{n=1}^{\\infty}[a_n\\cos(n\\omega_0 t)+b_n\\sin(n\\omega_0 t)] = \\sum_{n=-\\infty}^{\\infty} c_n e^{in\\omega_0 t}$, con $c_n = \\frac{1}{T_0}\\int_{-T_0/2}^{T_0/2} f(t)e^{-in\\omega_0 t}\\,dt$, $\\omega_0 = 2\\pi/T_0$ ($\\text{rad/s}$). Hipótesis: $f(t)\\in\\mathbb{R} \\implies c_{-n} = \\overline{c_n}$.",
+        "derivation_phenomenon": "Por la fórmula de Euler, cada armónico real se desdobla en dos rotaciones opuestas ($+n$ antihoraria, $-n$ horaria) cuyas componentes imaginarias se aniquilan exactamente.",
+        "data_parameters": "`[DEMOSTRACIÓN]` y `[SIMULACIÓN SINTÉTICA]` Señal real de prueba $T_0=2\\pi$, $n=1,2,3$.",
+        "limitations_gaps": "La simetría hermítica $c_{-n}=\\overline{c_n}$ solo vale para $f(t)\\in\\mathbb{R}$; se anticipa su ruptura en curvas 2D complejas.",
+        "visual_direction": "*Split-screen* sincronizado: izquierda, suma trigonométrica 1D; derecha, plano $\\mathbb{C}$ con pares de vectores cian ($+n$) y ámbar ($-n$) proyectando su sombra sobre $\\operatorname{Re}(z)$; plano cenital; transición por aumento de $N$ sobre una onda cuadrada.",
+        "sonification": "Dos osciladores senoidales en fase opuesta ($\\pm n f_0$, paneados ligeramente L/R) que al sumarse en mono cancelan la componente en cuadratura.",
+        "narration": "Mostrar cómo Euler convierte senos y cosenos en pares de rotaciones opuestas cuya simetría conjugada desaparece al pasar a trayectorias bidimensionales."
+      },
+      "source_report_line_start": 22,
+      "source_excerpt": "#### PLANO 1.2 — Serie Trigonométrica vs. Serie Compleja\n1. **Concepto y objetivo:** Unificar la representación trigonométrica real con los fasores contrarrotatorios en $\\mathbb{C}$.\n2. **Ecuaciones, hipótesis y unidades:** $f(t) = \\frac{a_0}{2} + \\sum_{n=1}^{\\infty}[a_n\\cos(n\\omega_0 t)+b_n\\sin(n\\omega_0 t)] = \\sum_{n=-\\infty}^{\\infty} c_n e^{in\\omega_0 t}$, con $c_n = \\frac{1}{T_0}\\int_{-T_0/2}^{T_0/2} f(t)e^{-in\\omega_0 t}\\,dt$, $\\omega_0 = 2\\pi/T_0$ ($\\text{rad/s}$). Hipótesis: $f(t)\\in\\mathbb{R} \\implies c_{-n} = \\overline{c_n}$.\n3. **Derivación/fenómeno:** Por la fórmula de Euler, cada armónico real se desdobla en dos rotaciones opuestas ($+n$ antihoraria, $-n$ horaria) cuyas componentes imaginarias se aniquilan exactamente.\n4. **Datos y parámetros:** `[DEMOSTRACIÓN]` y `[SIMULACIÓN SINTÉTICA]` Señal real de prueba $T_0=2\\pi$, $n=1,2,3$.\n5. **Limitaciones y lagunas:** La simetría hermítica $c_{-n}=\\overline{c_n}$ solo vale para $f(t)\\in\\mathbb{R}$; se anticipa su ruptura en curvas 2D complejas.\n6. **Visualización:** *Split-screen* sincronizado: izquierda, suma trigonométrica 1D; derecha, plano $\\mathbb{C}$ con pares de vectores cian ($+n$) y ámbar ($-n$) proyectando su sombra sobre $\\operatorname{Re}(z)$; plano cenital; transición por aumento de $N$ sobre una onda cuadrada.\n7. **Sonificación:** Dos osciladores senoidales en fase opuesta ($\\pm n f_0$, paneados ligeramente L/R) que al sumarse en mono cancelan la componente en cuadratura.\n8. **Narración:** Mostrar cómo Euler convierte senos y cosenos en pares de rotaciones opuestas cuya simetría conjugada desaparece al pasar a trayectorias bidimensionales."
+    },
+    {
+      "id": "1.3",
+      "act_number": 1,
+      "scene_number": 1,
+      "title": "Criterio Suficiente de Dirichlet y Fenómeno de Gibbs",
+      "timing_estimate_seconds": 32,
+      "epistemic_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "fields": {
+        "concept": "Distinguir la convergencia puntual en saltos del sobrepico persistente de Gibbs.",
+        "equations_hypotheses_units": "$\\lim_{N\\to\\infty} S_N(t_0) = \\frac{f(t_0^+)+f(t_0^-)}{2}$ bajo condiciones suficientes de Dirichlet (variación acotada, número finito de extremos y discontinuidades de salto); sobrepico asintótico $\\frac{1}{\\pi}\\int_0^\\pi \\frac{\\sin u}{u}\\,du - \\frac{1}{2} \\approx 0.08949$ ($8.95\\%$).",
+        "derivation_phenomenon": "La convolución con el núcleo de Dirichlet concentra los lóbulos laterales hacia $t_0=0$ sin reducir su amplitud máxima relativa.",
+        "data_parameters": "`[DEMOSTRACIÓN]` Onda cuadrada periódica $\\pm 1$, sumas parciales $N=1, 5, 25, 100$.",
+        "limitations_gaps": "Las condiciones de Dirichlet son suficientes pero no necesarias para la convergencia; el sobrepico del $8.95\\%$ es del salto total ($\\approx 17.9\\%$ respecto a la semiamplitud unitaria).",
+        "visual_direction": "Acercamiento progresivo ($10\\times$) sobre $t_0=0$ mostrando $S_N(t)$ pasando por $0$ y comprimiendo horizontalmente el lóbulo del $8.95\\%$; *zoom-in* macro.",
+        "sonification": "Clic impulsivo en $t_0=0$ acompañado de un armónico agudo de amplitud constante cuya frecuencia sube con $N$ pero cuya intensidad pico no decae.",
+        "narration": "Precisar que Dirichlet garantiza convergencia al punto medio del salto, pero no convergencia uniforme: el sobrepico de Gibbs se estrecha sin desaparecer."
+      },
+      "source_report_line_start": 32,
+      "source_excerpt": "#### PLANO 1.3 — Criterio Suficiente de Dirichlet y Fenómeno de Gibbs\n1. **Concepto y objetivo:** Distinguir la convergencia puntual en saltos del sobrepico persistente de Gibbs.\n2. **Ecuaciones, hipótesis y unidades:** $\\lim_{N\\to\\infty} S_N(t_0) = \\frac{f(t_0^+)+f(t_0^-)}{2}$ bajo condiciones suficientes de Dirichlet (variación acotada, número finito de extremos y discontinuidades de salto); sobrepico asintótico $\\frac{1}{\\pi}\\int_0^\\pi \\frac{\\sin u}{u}\\,du - \\frac{1}{2} \\approx 0.08949$ ($8.95\\%$).\n3. **Derivación/fenómeno:** La convolución con el núcleo de Dirichlet concentra los lóbulos laterales hacia $t_0=0$ sin reducir su amplitud máxima relativa.\n4. **Datos y parámetros:** `[DEMOSTRACIÓN]` Onda cuadrada periódica $\\pm 1$, sumas parciales $N=1, 5, 25, 100$.\n5. **Limitaciones y lagunas:** Las condiciones de Dirichlet son suficientes pero no necesarias para la convergencia; el sobrepico del $8.95\\%$ es del salto total ($\\approx 17.9\\%$ respecto a la semiamplitud unitaria).\n6. **Visualización:** Acercamiento progresivo ($10\\times$) sobre $t_0=0$ mostrando $S_N(t)$ pasando por $0$ y comprimiendo horizontalmente el lóbulo del $8.95\\%$; *zoom-in* macro.\n7. **Sonificación:** Clic impulsivo en $t_0=0$ acompañado de un armónico agudo de amplitud constante cuya frecuencia sube con $N$ pero cuya intensidad pico no decae.\n8. **Narración:** Precisar que Dirichlet garantiza convergencia al punto medio del salto, pero no convergencia uniforme: el sobrepico de Gibbs se estrecha sin desaparecer."
+    },
+    {
+      "id": "1.4B",
+      "act_number": 1,
+      "scene_number": 1,
+      "title": "Anatomía Analítica de Gibbs Separada de la Geometría Diferencial",
+      "timing_estimate_seconds": 35,
+      "epistemic_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "fields": {
+        "concept": "Separar tajantemente la convergencia funcional en normas $L^2$ vs. $L^\\infty$ de la geometría diferencial clásica ($C^2$).",
+        "equations_hypotheses_units": "$\\|f - S_N\\|_{L^2} \\to 0$ mientras $\\|f - S_N\\|_{L^\\infty} \\not\\to 0$; pendiente en el salto $S_N'(0) \\propto N \\to \\infty$.",
+        "derivation_phenomenon": "El fallo de convergencia uniforme es un fenómeno funcional de espacios de normas; no equivale al colapso de un círculo osculador, que exige curvas regulares $C^2$.",
+        "data_parameters": "`[DEMOSTRACIÓN]` Comparativa numérica de $\\|f-S_N\\|_2$ frente a $\\max |f-S_N|$ para $N \\in$.",
+        "limitations_gaps": "Sin lagunas; corrige la confusión conceptual detectada en la auditoría de `v1`.",
+        "visual_direction": "Macro de $12\\times$ dividido: izquierda, pendiente creciente $S_N'(0)$ y energía residual colapsando; derecha, frontera visual nítida separando una curva $C^2$ con su círculo osculador; transición por expansión de la barra de error $L^2$ a ejes de Hilbert.",
+        "sonification": "Breve silencio analítico de $0.8\\text{ s}$ en el corte conceptual, seguido de un tono limpio que cae en volumen conforme $\\|f-S_N\\|_2 \\to 0$.",
+        "narration": "Fijar la frontera epistémica: Gibbs pertenece a $L^2$ vs. $L^\\infty$ en señales con saltos; la curvatura diferencial pertenece a curvas $C^2$."
+      },
+      "source_report_line_start": 42,
+      "source_excerpt": "#### PLANO 1.4B — Anatomía Analítica de Gibbs Separada de la Geometría Diferencial\n1. **Concepto y objetivo:** Separar tajantemente la convergencia funcional en normas $L^2$ vs. $L^\\infty$ de la geometría diferencial clásica ($C^2$).\n2. **Ecuaciones, hipótesis y unidades:** $\\|f - S_N\\|_{L^2} \\to 0$ mientras $\\|f - S_N\\|_{L^\\infty} \\not\\to 0$; pendiente en el salto $S_N'(0) \\propto N \\to \\infty$.\n3. **Derivación/fenómeno:** El fallo de convergencia uniforme es un fenómeno funcional de espacios de normas; no equivale al colapso de un círculo osculador, que exige curvas regulares $C^2$.\n4. **Datos y parámetros:** `[DEMOSTRACIÓN]` Comparativa numérica de $\\|f-S_N\\|_2$ frente a $\\max |f-S_N|$ para $N \\in$.\n5. **Limitaciones y lagunas:** Sin lagunas; corrige la confusión conceptual detectada en la auditoría de `v1`.\n6. **Visualización:** Macro de $12\\times$ dividido: izquierda, pendiente creciente $S_N'(0)$ y energía residual colapsando; derecha, frontera visual nítida separando una curva $C^2$ con su círculo osculador; transición por expansión de la barra de error $L^2$ a ejes de Hilbert.\n7. **Sonificación:** Breve silencio analítico de $0.8\\text{ s}$ en el corte conceptual, seguido de un tono limpio que cae en volumen conforme $\\|f-S_N\\|_2 \\to 0$.\n8. **Narración:** Fijar la frontera epistémica: Gibbs pertenece a $L^2$ vs. $L^\\infty$ en señales con saltos; la curvatura diferencial pertenece a curvas $C^2$."
+    },
+    {
+      "id": "2.1",
+      "act_number": 1,
+      "scene_number": 2,
+      "title": "$L^1(\\mathbb{R})$ vs. $L^2(\\mathbb{R})$ y Producto Interno",
+      "timing_estimate_seconds": 28,
+      "epistemic_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "fields": {
+        "concept": "Dotar al análisis de Fourier de estructura geométrica euclidiana mediante el espacio de Hilbert $L^2$.",
+        "equations_hypotheses_units": "$\\langle f, g\\rangle = \\int_a^b f(t)\\overline{g(t)}\\,dt$, $\\|f\\|_2 = \\sqrt{\\langle f, f\\rangle}$; ortogonalidad $\\langle \\phi_n, \\phi_m\\rangle = T_0 \\delta_{nm}$ para $\\phi_n(t)=e^{in\\omega_0 t}$. Contraste $\\text{sinc}(t) \\in L^2(\\mathbb{R}) \\setminus L^1(\\mathbb{R})$.",
+        "derivation_phenomenon": "Las exponenciales complejas actúan como vectores mutuamente perpendiculares en $L^2$, permitiendo proyectar funciones como en $\\mathbb{R}^3$.",
+        "data_parameters": "`[DEMOSTRACIÓN]` Verificación explícita de $\\int_{-T_0/2}^{T_0/2} e^{i(n-m)\\omega_0 t}\\,dt = T_0\\delta_{nm}$.",
+        "limitations_gaps": "En $L^1(\\mathbb{R})$ existe la transformada puntual clásica, pero no hay producto interno ni geometría ortogonal.",
+        "visual_direction": "Barras comparativas de área bajo $|f|$ vs. $|f|^2$ para $\\text{sinc}(t)$ seguidas de un *pan* hacia ejes ortogonales complejos; transición hacia subespacio 3D $V_N$.",
+        "sonification": "Dos tonos ortogonales (quinta justa o relación entera exacta en $T_0$) cuya integral de batimiento se anula exactamente en el período.",
+        "narration": "Distinguir integrabilidad absoluta ($L^1$) de energía finita ($L^2$) y presentar el producto interno como la regla de perpendicularidad entre armónicos."
+      },
+      "source_report_line_start": 52,
+      "source_excerpt": "#### PLANO 2.1 — $L^1(\\mathbb{R})$ vs. $L^2(\\mathbb{R})$ y Producto Interno\n1. **Concepto y objetivo:** Dotar al análisis de Fourier de estructura geométrica euclidiana mediante el espacio de Hilbert $L^2$.\n2. **Ecuaciones, hipótesis y unidades:** $\\langle f, g\\rangle = \\int_a^b f(t)\\overline{g(t)}\\,dt$, $\\|f\\|_2 = \\sqrt{\\langle f, f\\rangle}$; ortogonalidad $\\langle \\phi_n, \\phi_m\\rangle = T_0 \\delta_{nm}$ para $\\phi_n(t)=e^{in\\omega_0 t}$. Contraste $\\text{sinc}(t) \\in L^2(\\mathbb{R}) \\setminus L^1(\\mathbb{R})$.\n3. **Derivación/fenómeno:** Las exponenciales complejas actúan como vectores mutuamente perpendiculares en $L^2$, permitiendo proyectar funciones como en $\\mathbb{R}^3$.\n4. **Datos y parámetros:** `[DEMOSTRACIÓN]` Verificación explícita de $\\int_{-T_0/2}^{T_0/2} e^{i(n-m)\\omega_0 t}\\,dt = T_0\\delta_{nm}$.\n5. **Limitaciones y lagunas:** En $L^1(\\mathbb{R})$ existe la transformada puntual clásica, pero no hay producto interno ni geometría ortogonal.\n6. **Visualización:** Barras comparativas de área bajo $|f|$ vs. $|f|^2$ para $\\text{sinc}(t)$ seguidas de un *pan* hacia ejes ortogonales complejos; transición hacia subespacio 3D $V_N$.\n7. **Sonificación:** Dos tonos ortogonales (quinta justa o relación entera exacta en $T_0$) cuya integral de batimiento se anula exactamente en el período.\n8. **Narración:** Distinguir integrabilidad absoluta ($L^1$) de energía finita ($L^2$) y presentar el producto interno como la regla de perpendicularidad entre armónicos."
+    },
+    {
+      "id": "2.2",
+      "act_number": 1,
+      "scene_number": 2,
+      "title": "Proyección Ortogonal Óptima en el Subespacio $V_N$",
+      "timing_estimate_seconds": 28,
+      "epistemic_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "fields": {
+        "concept": "Demostrar que los coeficientes de Fourier minimizan el error cuadrático medio por ortogonalidad.",
+        "equations_hypotheses_units": "$\\min_{\\alpha_n} \\|f - \\sum_{|n|\\le N} \\alpha_n \\phi_n\\|_2^2 \\iff \\langle f - f_N, \\phi_k\\rangle = 0 \\;\\forall |k|\\le N \\iff \\alpha_n = c_n = \\frac{\\langle f, \\phi_n\\rangle}{T_0}$.",
+        "derivation_phenomenon": "El error mínimo se alcanza únicamente cuando el vector residual $f - f_N$ cae perpendicularmente ($90^\\circ$) sobre el subespacio $V_N$.",
+        "data_parameters": "`[DEMOSTRACIÓN]` Subespacio $V_1 = \\text{span}\\{\\phi_{-1}, \\phi_0, \\phi_1\\}$ proyectado en $\\mathbb{R}^3$.",
+        "limitations_gaps": "La optimalidad es en norma $L^2$, no necesariamente en norma uniforme $L^\\infty$.",
+        "visual_direction": "Vector $f$ fuera del plano $V_N$, sombra de proyección $f_N$ y vector residuo cayendo a $90^\\circ$ marcado con escuadra geométrica; órbita de $30^\\circ$; transición hacia barras energéticas.",
+        "sonification": "Barrido sutil del coeficiente $\\alpha_n$ produciendo un zumbido de error que se silencia con un clic limpio en el ángulo recto exacto.",
+        "narration": "Mostrar que la fórmula integral de $c_n$ no es arbitraria: es la condición geométrica exacta de mínima distancia en $L^2$."
+      },
+      "source_report_line_start": 62,
+      "source_excerpt": "#### PLANO 2.2 — Proyección Ortogonal Óptima en el Subespacio $V_N$\n1. **Concepto y objetivo:** Demostrar que los coeficientes de Fourier minimizan el error cuadrático medio por ortogonalidad.\n2. **Ecuaciones, hipótesis y unidades:** $\\min_{\\alpha_n} \\|f - \\sum_{|n|\\le N} \\alpha_n \\phi_n\\|_2^2 \\iff \\langle f - f_N, \\phi_k\\rangle = 0 \\;\\forall |k|\\le N \\iff \\alpha_n = c_n = \\frac{\\langle f, \\phi_n\\rangle}{T_0}$.\n3. **Derivación/fenómeno:** El error mínimo se alcanza únicamente cuando el vector residual $f - f_N$ cae perpendicularmente ($90^\\circ$) sobre el subespacio $V_N$.\n4. **Datos y parámetros:** `[DEMOSTRACIÓN]` Subespacio $V_1 = \\text{span}\\{\\phi_{-1}, \\phi_0, \\phi_1\\}$ proyectado en $\\mathbb{R}^3$.\n5. **Limitaciones y lagunas:** La optimalidad es en norma $L^2$, no necesariamente en norma uniforme $L^\\infty$.\n6. **Visualización:** Vector $f$ fuera del plano $V_N$, sombra de proyección $f_N$ y vector residuo cayendo a $90^\\circ$ marcado con escuadra geométrica; órbita de $30^\\circ$; transición hacia barras energéticas.\n7. **Sonificación:** Barrido sutil del coeficiente $\\alpha_n$ produciendo un zumbido de error que se silencia con un clic limpio en el ángulo recto exacto.\n8. **Narración:** Mostrar que la fórmula integral de $c_n$ no es arbitraria: es la condición geométrica exacta de mínima distancia en $L^2$."
+    },
+    {
+      "id": "2.3",
+      "act_number": 1,
+      "scene_number": 2,
+      "title": "Desigualdad de Bessel, Completitud e Identidad de Parseval",
+      "timing_estimate_seconds": 32,
+      "epistemic_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "fields": {
+        "concept": "Establecer la conservación exacta de la energía entre tiempo y frecuencia.",
+        "equations_hypotheses_units": "$\\sum_{n=-\\infty}^{\\infty} |c_n|^2 \\le \\|f\\|_2^2$ (Bessel); $\\frac{1}{T_0}\\int_{-T_0/2}^{T_0/2} |f(t)|^2\\,dt = \\sum_{n=-\\infty}^{\\infty} |c_n|^2$ (Parseval / Riesz–Fischer).",
+        "derivation_phenomenon": "Pitágoras infinito-dimensional: al ser $\\{\\phi_n/\\sqrt{T_0}\\}$ una base ortonormal completa de $L^2$, la desigualdad se vuelve igualdad unitaria.",
+        "data_parameters": "`[DEMOSTRACIÓN]` Suma acumulada de $|c_n|^2$ convergiendo a la energía total de una señal periódica de prueba.",
+        "limitations_gaps": "La completitud exige $f \\in L^2$; la igualdad vale en energía media, no punto a punto en discontinuidades.",
+        "visual_direction": "Barra dual tiempo–frecuencia donde la torre frecuencial asciende hasta igualar exactamente la energía temporal; plano frontal fijo con pausa contemplativa de `2.0 s`.",
+        "sonification": "Acorde aditivo donde cada armónico suma intensidad hasta igualar la sonoridad RMS de la forma de onda original, seguido de `2.0 s` de reposo.",
+        "narration": "Conectar Pitágoras con Bessel y Parseval: cambiar del tiempo a la frecuencia es una rotación rígida que conserva la energía."
+      },
+      "source_report_line_start": 72,
+      "source_excerpt": "#### PLANO 2.3 — Desigualdad de Bessel, Completitud e Identidad de Parseval\n1. **Concepto y objetivo:** Establecer la conservación exacta de la energía entre tiempo y frecuencia.\n2. **Ecuaciones, hipótesis y unidades:** $\\sum_{n=-\\infty}^{\\infty} |c_n|^2 \\le \\|f\\|_2^2$ (Bessel); $\\frac{1}{T_0}\\int_{-T_0/2}^{T_0/2} |f(t)|^2\\,dt = \\sum_{n=-\\infty}^{\\infty} |c_n|^2$ (Parseval / Riesz–Fischer).\n3. **Derivación/fenómeno:** Pitágoras infinito-dimensional: al ser $\\{\\phi_n/\\sqrt{T_0}\\}$ una base ortonormal completa de $L^2$, la desigualdad se vuelve igualdad unitaria.\n4. **Datos y parámetros:** `[DEMOSTRACIÓN]` Suma acumulada de $|c_n|^2$ convergiendo a la energía total de una señal periódica de prueba.\n5. **Limitaciones y lagunas:** La completitud exige $f \\in L^2$; la igualdad vale en energía media, no punto a punto en discontinuidades.\n6. **Visualización:** Barra dual tiempo–frecuencia donde la torre frecuencial asciende hasta igualar exactamente la energía temporal; plano frontal fijo con pausa contemplativa de `2.0 s`.\n7. **Sonificación:** Acorde aditivo donde cada armónico suma intensidad hasta igualar la sonoridad RMS de la forma de onda original, seguido de `2.0 s` de reposo.\n8. **Narración:** Conectar Pitágoras con Bessel y Parseval: cambiar del tiempo a la frecuencia es una rotación rígida que conserva la energía."
+    },
+    {
+      "id": "3.1",
+      "act_number": 1,
+      "scene_number": 3,
+      "title": "Anatomía del Fasor $c_k e^{ik\\omega_0 t}$ y Cadena Articulada",
+      "timing_estimate_seconds": 28,
+      "epistemic_tags": [
+        "[SIMULACIÓN SINTÉTICA]"
+      ],
+      "fields": {
+        "concept": "Traducir la suma parcial compleja en una máquina cinemática de epiciclos en $\\mathbb{C}$.",
+        "equations_hypotheses_units": "$z_K(t) = c_0 + \\sum_{k=1}^K \\left(c_k e^{ik\\omega_0 t} + c_{-k} e^{-ik\\omega_0 t}\\right)$, $c_k = |c_k|e^{i\\arg(c_k)}$.",
+        "derivation_phenomenon": "Cada término fija el radio $|c_k|$, la fase inicial $\\arg(c_k)$ y la velocidad angular $k\\omega_0$ de un brazo rotatorio articulado cabeza–cola.",
+        "data_parameters": "`[SIMULACIÓN SINTÉTICA]` Cadena de 5 epiciclos ordenados por $|c_k|$ decreciente, opacidad de circunferencias $0.65/\\sqrt{|k|+1}$.",
+        "limitations_gaps": "El ordenamiento por amplitud mejora la legibilidad visual sin alterar la suma algebraica finita.",
+        "visual_direction": "Plano $\\mathbb{C}$ sobre retícula `#0B1018`; circunferencias traslúcidas y vectores cian ($+k$) / ámbar ($-k$); *tracking* cercano de la articulación de los 3 primeros brazos.",
+        "sonification": "Pulsos armónicos suaves en las frecuencias $k f_0$ al activarse cada circunferencia, espacializados según el ángulo instantáneo.",
+        "narration": "Explicar cómo cada coeficiente fija el radio y fase inicial de un brazo rotatorio encadenado al extremo del anterior."
+      },
+      "source_report_line_start": 82,
+      "source_excerpt": "#### PLANO 3.1 — Anatomía del Fasor $c_k e^{ik\\omega_0 t}$ y Cadena Articulada\n1. **Concepto y objetivo:** Traducir la suma parcial compleja en una máquina cinemática de epiciclos en $\\mathbb{C}$.\n2. **Ecuaciones, hipótesis y unidades:** $z_K(t) = c_0 + \\sum_{k=1}^K \\left(c_k e^{ik\\omega_0 t} + c_{-k} e^{-ik\\omega_0 t}\\right)$, $c_k = |c_k|e^{i\\arg(c_k)}$.\n3. **Derivación/fenómeno:** Cada término fija el radio $|c_k|$, la fase inicial $\\arg(c_k)$ y la velocidad angular $k\\omega_0$ de un brazo rotatorio articulado cabeza–cola.\n4. **Datos y parámetros:** `[SIMULACIÓN SINTÉTICA]` Cadena de 5 epiciclos ordenados por $|c_k|$ decreciente, opacidad de circunferencias $0.65/\\sqrt{|k|+1}$.\n5. **Limitaciones y lagunas:** El ordenamiento por amplitud mejora la legibilidad visual sin alterar la suma algebraica finita.\n6. **Visualización:** Plano $\\mathbb{C}$ sobre retícula `#0B1018`; circunferencias traslúcidas y vectores cian ($+k$) / ámbar ($-k$); *tracking* cercano de la articulación de los 3 primeros brazos.\n7. **Sonificación:** Pulsos armónicos suaves en las frecuencias $k f_0$ al activarse cada circunferencia, espacializados según el ángulo instantáneo.\n8. **Narración:** Explicar cómo cada coeficiente fija el radio y fase inicial de un brazo rotatorio encadenado al extremo del anterior."
+    },
+    {
+      "id": "3.2",
+      "act_number": 1,
+      "scene_number": 3,
+      "title": "Asimetría entre $+k$ y $-k$ para Dibujar Curvas Cerradas en $\\mathbb{C}$",
+      "timing_estimate_seconds": 32,
+      "epistemic_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "fields": {
+        "concept": "Demostrar la ruptura de simetría hermítica para generar trayectorias cerradas bidimensionales.",
+        "equations_hypotheses_units": "$z(t) \\in \\mathbb{C}\\setminus\\mathbb{R} \\implies c_{-k} \\neq \\overline{c_k}$; par $(+k,-k)$ genera una elipse inclinada con semiejes $||c_k| \\pm |c_{-k}||$ e inclinación $\\frac{1}{2}(\\arg c_k + \\arg c_{-k})$.",
+        "derivation_phenomenon": "La independencia entre amplitudes positivas y negativas permite cancelar el confinamiento al eje real y esculpir cualquier contorno cerrado en $\\mathbb{R}^2 \\cong \\mathbb{C}$.",
+        "data_parameters": "`[DEMOSTRACIÓN]` Par único $(+1,-1)$ con $|c_{+1}| \\neq |c_{-1}|$ trazando una elipse inclinada.",
+        "limitations_gaps": "La representación requiere que la curva sea cerrada y periódica en el parámetro $t$.",
+        "visual_direction": "*Split-screen*: izquierda, par conjugado colapsado al eje real 1D; derecha, par asimétrico dibujando una elipse en $\\mathbb{C}$; *pull-back* cenital + pausa de `2.5 s` hacia Acto II.",
+        "sonification": "Estéreo balanceado en L/R para $+k/-k$: al romper la simetría de amplitudes, la imagen sonora abandona el centro y describe un campo orbital estéreo.",
+        "narration": "Contrastar la prisión 1D de las señales reales con la libertad 2D de los coeficientes complejos independientes."
+      },
+      "source_report_line_start": 92,
+      "source_excerpt": "#### PLANO 3.2 — Asimetría entre $+k$ y $-k$ para Dibujar Curvas Cerradas en $\\mathbb{C}$\n1. **Concepto y objetivo:** Demostrar la ruptura de simetría hermítica para generar trayectorias cerradas bidimensionales.\n2. **Ecuaciones, hipótesis y unidades:** $z(t) \\in \\mathbb{C}\\setminus\\mathbb{R} \\implies c_{-k} \\neq \\overline{c_k}$; par $(+k,-k)$ genera una elipse inclinada con semiejes $||c_k| \\pm |c_{-k}||$ e inclinación $\\frac{1}{2}(\\arg c_k + \\arg c_{-k})$.\n3. **Derivación/fenómeno:** La independencia entre amplitudes positivas y negativas permite cancelar el confinamiento al eje real y esculpir cualquier contorno cerrado en $\\mathbb{R}^2 \\cong \\mathbb{C}$.\n4. **Datos y parámetros:** `[DEMOSTRACIÓN]` Par único $(+1,-1)$ con $|c_{+1}| \\neq |c_{-1}|$ trazando una elipse inclinada.\n5. **Limitaciones y lagunas:** La representación requiere que la curva sea cerrada y periódica en el parámetro $t$.\n6. **Visualización:** *Split-screen*: izquierda, par conjugado colapsado al eje real 1D; derecha, par asimétrico dibujando una elipse en $\\mathbb{C}$; *pull-back* cenital + pausa de `2.5 s` hacia Acto II.\n7. **Sonificación:** Estéreo balanceado en L/R para $+k/-k$: al romper la simetría de amplitudes, la imagen sonora abandona el centro y describe un campo orbital estéreo.\n8. **Narración:** Contrastar la prisión 1D de las señales reales con la libertad 2D de los coeficientes complejos independientes.\n\n---\n\n### ACTO II: DEL CONTINUO AL SILICIO (Escenas 4–6, Planos 4.1 a 6.5)"
+    },
+    {
+      "id": "4.1",
+      "act_number": 2,
+      "scene_number": 4,
+      "title": "Límite $T_0 \\to \\infty$ y el Par Continuo de Fourier",
+      "timing_estimate_seconds": 28,
+      "epistemic_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "fields": {
+        "concept": "Deducir heurísticamente la Transformada Continua de Fourier para señales aperiódicas.",
+        "equations_hypotheses_units": "$\\hat{f}(\\omega) = \\int_{-\\infty}^{\\infty} f(t)e^{-i\\omega t}\\,dt$, $f(t) = \\frac{1}{2\\pi}\\int_{-\\infty}^{\\infty} \\hat{f}(\\omega)e^{i\\omega t}\\,d\\omega$; $\\Delta\\omega = 2\\pi/T_0 \\to d\\omega$, $T_0 c_n \\to \\hat{f}(\\omega)$.",
+        "derivation_phenomenon": "Al crecer el período hacia infinito, las barras espectrales discretas se comprimen y funden en una densidad espectral continua $\\hat{f}(\\omega)$.",
+        "data_parameters": "`[DEMOSTRACIÓN]` Pulso rectangular de ancho fijo con $T_0 = 2, 4, 8, 16 \\to \\infty$.",
+        "limitations_gaps": "El paso al límite requiere condiciones de integrabilidad ($f \\in L^1(\\mathbb{R})$) para que la integral exista puntualmente.",
+        "visual_direction": "Deformación continua de barras espectrales discretas cayendo en altura ($O(1/T_0)$) pero convergiendo bajo la envolvente reescalada $T_0 c_n$; *zoom-in* al eje $\\omega$.",
+        "sonification": "Series de tonos discretos que se densifican progresivamente hasta fundirse en un espectro continuo filtrado (*bandpass sweep*).",
+        "narration": "Mostrar cómo $\\Delta\\omega \\to 0$ transforma la suma de Riemann en integral continua y justifica el factor $1/(2\\pi)$ en la inversión angular."
+      },
+      "source_report_line_start": 106,
+      "source_excerpt": "#### PLANO 4.1 — Límite $T_0 \\to \\infty$ y el Par Continuo de Fourier\n1. **Concepto y objetivo:** Deducir heurísticamente la Transformada Continua de Fourier para señales aperiódicas.\n2. **Ecuaciones, hipótesis y unidades:** $\\hat{f}(\\omega) = \\int_{-\\infty}^{\\infty} f(t)e^{-i\\omega t}\\,dt$, $f(t) = \\frac{1}{2\\pi}\\int_{-\\infty}^{\\infty} \\hat{f}(\\omega)e^{i\\omega t}\\,d\\omega$; $\\Delta\\omega = 2\\pi/T_0 \\to d\\omega$, $T_0 c_n \\to \\hat{f}(\\omega)$.\n3. **Derivación/fenómeno:** Al crecer el período hacia infinito, las barras espectrales discretas se comprimen y funden en una densidad espectral continua $\\hat{f}(\\omega)$.\n4. **Datos y parámetros:** `[DEMOSTRACIÓN]` Pulso rectangular de ancho fijo con $T_0 = 2, 4, 8, 16 \\to \\infty$.\n5. **Limitaciones y lagunas:** El paso al límite requiere condiciones de integrabilidad ($f \\in L^1(\\mathbb{R})$) para que la integral exista puntualmente.\n6. **Visualización:** Deformación continua de barras espectrales discretas cayendo en altura ($O(1/T_0)$) pero convergiendo bajo la envolvente reescalada $T_0 c_n$; *zoom-in* al eje $\\omega$.\n7. **Sonificación:** Series de tonos discretos que se densifican progresivamente hasta fundirse en un espectro continuo filtrado (*bandpass sweep*).\n8. **Narración:** Mostrar cómo $\\Delta\\omega \\to 0$ transforma la suma de Riemann en integral continua y justifica el factor $1/(2\\pi)$ en la inversión angular."
+    },
+    {
+      "id": "4.2",
+      "act_number": 2,
+      "scene_number": 4,
+      "title": "Convergencia en $L^2(\\mathbb{R})$ (`l.i.m.`), Plancherel y Distribuciones $\\mathcal{S}'(\\mathbb{R})$",
+      "timing_estimate_seconds": 30,
+      "epistemic_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "fields": {
+        "concept": "Extender la transformada a señales de energía finita fuera de $L^1$ y a distribuciones templadas.",
+        "equations_hypotheses_units": "$\\hat{f}(\\omega) = \\text{l.i.m.}_{N\\to\\infty}\\int_{-N}^N f(t)e^{-i\\omega t}\\,dt$; $\\int_{\\mathbb{R}}|f(t)|^2\\,dt = \\frac{1}{2\\pi}\\int_{\\mathbb{R}}|\\hat{f}(\\omega)|^2\\,d\\omega$; en $\\mathcal{S}'(\\mathbb{R})$: $\\delta(t)\\leftrightarrow 1$, $1\\leftrightarrow 2\\pi\\delta(\\omega)$, $u(t)\\leftrightarrow \\pi\\delta(\\omega)+\\text{PV}\\frac{1}{i\\omega}$.",
+        "derivation_phenomenon": "$\\text{sinc}(t) \\in L^2(\\mathbb{R})\\setminus L^1(\\mathbb{R})$ exige límite en media cuadrática (Plancherel); fuera de $L^2$, la dualidad con el espacio de Schwartz $\\mathcal{S}(\\mathbb{R})$ da sentido riguroso a $\\delta(t)$ y al escalón $u(t)$.",
+        "data_parameters": "`[DEMOSTRACIÓN]` Truncamientos $\\text{sinc}(t)\\mathbf{1}_{[-N,N]}(t)$ convergiendo en norma $L^2$ al rectángulo ideal $\\Pi(\\omega)$.",
+        "limitations_gaps": "La convergencia en $\\text{l.i.m.}$ no implica convergencia puntual en las discontinuidades del filtro ideal.",
+        "visual_direction": "Escena dual: izquierda, oscilaciones de $\\hat{f}_N(\\omega)$ ciñéndose al rectángulo; derecha, emparejamiento dual y singularidad en $\\omega=0$ de $\\text{PV}\\frac{1}{i\\omega}$; *pan* horizontal.",
+        "sonification": "Ruido blanco (espectro plano de $\\delta(t)$) contrastado con un tono puro ($1 \\leftrightarrow 2\\pi\\delta(\\omega)$).",
+        "narration": "Explicar cómo Plancherel vuelve unitaria la transformada en $L^2$ y cómo las distribuciones templadas doman impulsos y escalones."
+      },
+      "source_report_line_start": 116,
+      "source_excerpt": "#### PLANO 4.2 — Convergencia en $L^2(\\mathbb{R})$ (`l.i.m.`), Plancherel y Distribuciones $\\mathcal{S}'(\\mathbb{R})$\n1. **Concepto y objetivo:** Extender la transformada a señales de energía finita fuera de $L^1$ y a distribuciones templadas.\n2. **Ecuaciones, hipótesis y unidades:** $\\hat{f}(\\omega) = \\text{l.i.m.}_{N\\to\\infty}\\int_{-N}^N f(t)e^{-i\\omega t}\\,dt$; $\\int_{\\mathbb{R}}|f(t)|^2\\,dt = \\frac{1}{2\\pi}\\int_{\\mathbb{R}}|\\hat{f}(\\omega)|^2\\,d\\omega$; en $\\mathcal{S}'(\\mathbb{R})$: $\\delta(t)\\leftrightarrow 1$, $1\\leftrightarrow 2\\pi\\delta(\\omega)$, $u(t)\\leftrightarrow \\pi\\delta(\\omega)+\\text{PV}\\frac{1}{i\\omega}$.\n3. **Derivación/fenómeno:** $\\text{sinc}(t) \\in L^2(\\mathbb{R})\\setminus L^1(\\mathbb{R})$ exige límite en media cuadrática (Plancherel); fuera de $L^2$, la dualidad con el espacio de Schwartz $\\mathcal{S}(\\mathbb{R})$ da sentido riguroso a $\\delta(t)$ y al escalón $u(t)$.\n4. **Datos y parámetros:** `[DEMOSTRACIÓN]` Truncamientos $\\text{sinc}(t)\\mathbf{1}_{[-N,N]}(t)$ convergiendo en norma $L^2$ al rectángulo ideal $\\Pi(\\omega)$.\n5. **Limitaciones y lagunas:** La convergencia en $\\text{l.i.m.}$ no implica convergencia puntual en las discontinuidades del filtro ideal.\n6. **Visualización:** Escena dual: izquierda, oscilaciones de $\\hat{f}_N(\\omega)$ ciñéndose al rectángulo; derecha, emparejamiento dual y singularidad en $\\omega=0$ de $\\text{PV}\\frac{1}{i\\omega}$; *pan* horizontal.\n7. **Sonificación:** Ruido blanco (espectro plano de $\\delta(t)$) contrastado con un tono puro ($1 \\leftrightarrow 2\\pi\\delta(\\omega)$).\n8. **Narración:** Explicar cómo Plancherel vuelve unitaria la transformada en $L^2$ y cómo las distribuciones templadas doman impulsos y escalones."
+    },
+    {
+      "id": "4.3",
+      "act_number": 2,
+      "scene_number": 4,
+      "title": "Extensión al Plano $\\mathbb{C}$, Lema de Jordan, Residuos y Límite SEM",
+      "timing_estimate_seconds": 42,
+      "epistemic_tags": [
+        "[REPRODUCCIÓN DE ARTÍCULO]"
+      ],
+      "fields": {
+        "concept": "Evaluar transformadas inversas mediante polos y residuos, exponiendo sus límites físicos en dispersión de ondas.",
+        "equations_hypotheses_units": "$\\oint_C F(z)\\,dz = 2\\pi i\\sum \\text{Res}(F, z_k)$; Lema de Jordan para $e^{izt}$ en $\\operatorname{Im} z > 0$ ($t>0$) o $\\operatorname{Im} z < 0$ ($t<0$); valor principal en polos reales; expansión SEM $\\mathbf{u}(x,t)\\approx \\sum_j e^{-i\\omega_j t}\\frac{\\langle \\mathbf{f},\\mathbf{\\Psi}_j\\rangle}{\\langle \\mathbf{\\Phi}_j,\\mathbf{\\Psi}_j\\rangle}\\mathbf{\\Phi}_j(x)$ sobre $\\gamma_R=\\{Re^{-is}\\}$.",
+        "derivation_phenomenon": "Para tiempos tempranos $t < t_0$ antes de que el frente incidente abandone el dispersor, la integral sobre el arco $\\gamma_R$ no se anula y el SEM diverge respecto a la integral real exacta (GEM).",
+        "data_parameters": "`[REPRODUCCIÓN DE ARTÍCULO]` Wilks et al. (2025), *Wave Motion* 132 [321, 330, 335–336]: cuerda $\\mu=1\\text{ kg/m}$, $T=1\\text{ N}$, $k=80\\text{ kg/s}^2$, $M=5\\text{ kg}$ (masa-resorte) y $L=5\\text{ m}, M=1\\text{ kg}$ con 18 polos ($-9\\le j\\le 8$).",
+        "limitations_gaps": "La holomorfía de $F_b(u)$ no basta sin comprobar decaimiento asintótico en el arco; la normalización de modos resonantes exige regularización explícita [326, 336–337].",
+        "visual_direction": "Superficie 3D $|F(z)|$ coloreada por fase HSV + contornos $C_R^\\pm$ + comparación de onda GEM (azul sólido) vs. SEM (rojo discontinuo); órbita $45^\\circ$ + pausa `2.5 s`.",
+        "sonification": "Modos complejos $z_j = \\omega_j - i\\gamma_j$ sonificados como campanas amortiguadas; distorsión transitoria en $t<t_0$ en el canal SEM que desaparece al converger con GEM.",
+        "narration": "Demostrar el poder del teorema de residuos y advertir con el contraejemplo SEM que su validez depende del cierre asintótico del arco."
+      },
+      "source_report_line_start": 126,
+      "source_excerpt": "#### PLANO 4.3 — Extensión al Plano $\\mathbb{C}$, Lema de Jordan, Residuos y Límite SEM\n1. **Concepto y objetivo:** Evaluar transformadas inversas mediante polos y residuos, exponiendo sus límites físicos en dispersión de ondas.\n2. **Ecuaciones, hipótesis y unidades:** $\\oint_C F(z)\\,dz = 2\\pi i\\sum \\text{Res}(F, z_k)$; Lema de Jordan para $e^{izt}$ en $\\operatorname{Im} z > 0$ ($t>0$) o $\\operatorname{Im} z < 0$ ($t<0$); valor principal en polos reales; expansión SEM $\\mathbf{u}(x,t)\\approx \\sum_j e^{-i\\omega_j t}\\frac{\\langle \\mathbf{f},\\mathbf{\\Psi}_j\\rangle}{\\langle \\mathbf{\\Phi}_j,\\mathbf{\\Psi}_j\\rangle}\\mathbf{\\Phi}_j(x)$ sobre $\\gamma_R=\\{Re^{-is}\\}$.\n3. **Derivación/fenómeno:** Para tiempos tempranos $t < t_0$ antes de que el frente incidente abandone el dispersor, la integral sobre el arco $\\gamma_R$ no se anula y el SEM diverge respecto a la integral real exacta (GEM).\n4. **Datos y parámetros:** `[REPRODUCCIÓN DE ARTÍCULO]` Wilks et al. (2025), *Wave Motion* 132 [321, 330, 335–336]: cuerda $\\mu=1\\text{ kg/m}$, $T=1\\text{ N}$, $k=80\\text{ kg/s}^2$, $M=5\\text{ kg}$ (masa-resorte) y $L=5\\text{ m}, M=1\\text{ kg}$ con 18 polos ($-9\\le j\\le 8$).\n5. **Limitaciones y lagunas:** La holomorfía de $F_b(u)$ no basta sin comprobar decaimiento asintótico en el arco; la normalización de modos resonantes exige regularización explícita [326, 336–337].\n6. **Visualización:** Superficie 3D $|F(z)|$ coloreada por fase HSV + contornos $C_R^\\pm$ + comparación de onda GEM (azul sólido) vs. SEM (rojo discontinuo); órbita $45^\\circ$ + pausa `2.5 s`.\n7. **Sonificación:** Modos complejos $z_j = \\omega_j - i\\gamma_j$ sonificados como campanas amortiguadas; distorsión transitoria en $t<t_0$ en el canal SEM que desaparece al converger con GEM.\n8. **Narración:** Demostrar el poder del teorema de residuos y advertir con el contraejemplo SEM que su validez depende del cierre asintótico del arco."
+    },
+    {
+      "id": "5.1",
+      "act_number": 2,
+      "scene_number": 5,
+      "title": "El Peine de Dirac y la Replicación Espectral",
+      "timing_estimate_seconds": 26,
+      "epistemic_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "fields": {
+        "concept": "Formalizar distribucionalmente el muestreo ideal como periodización espectral.",
+        "equations_hypotheses_units": "$s(t)=\\sum_{n\\in\\mathbb{Z}}\\delta(t-nT_s)$; $\\hat{X}_s(\\omega)=\\frac{1}{T_s}\\sum_{k\\in\\mathbb{Z}}\\hat{X}(\\omega-k\\omega_s)$, con $\\omega_s = 2\\pi/T_s$ ($\\text{rad/s}$), $f_s = 1/T_s$ ($\\text{Hz}$).",
+        "derivation_phenomenon": "Multiplicar en tiempo por el peine de Dirac equivale a convolucionar en frecuencia con el peine recíproco, creando copias idénticas del espectro cada $\\omega_s$.",
+        "data_parameters": "`[DEMOSTRACIÓN]` Espectro triangular limitado en banda $\\pm\\omega_M$ replicado para $k=-1,0,+1,+2$.",
+        "limitations_gaps": "El peine de Dirac es una idealización distribucional; físicamente el muestreo ocurre mediante *Sample & Hold* de ancho finito.",
+        "visual_direction": "Dualidad tiempo-frecuencia con tren de impulsos rojo deslizando $T_s$ y mostrando réplicas acercándose en el eje $\\omega$; *pan* horizontal.",
+        "sonification": "Tren de clics a tasa $f_s$ y duplicación espectral audible de una banda filtrada al reducir $f_s$.",
+        "narration": "Explicar la dualidad de paso recíproco entre $T_s$ y $\\omega_s=2\\pi/T_s$ y la condición geométrica de separación espectral."
+      },
+      "source_report_line_start": 136,
+      "source_excerpt": "#### PLANO 5.1 — El Peine de Dirac y la Replicación Espectral\n1. **Concepto y objetivo:** Formalizar distribucionalmente el muestreo ideal como periodización espectral.\n2. **Ecuaciones, hipótesis y unidades:** $s(t)=\\sum_{n\\in\\mathbb{Z}}\\delta(t-nT_s)$; $\\hat{X}_s(\\omega)=\\frac{1}{T_s}\\sum_{k\\in\\mathbb{Z}}\\hat{X}(\\omega-k\\omega_s)$, con $\\omega_s = 2\\pi/T_s$ ($\\text{rad/s}$), $f_s = 1/T_s$ ($\\text{Hz}$).\n3. **Derivación/fenómeno:** Multiplicar en tiempo por el peine de Dirac equivale a convolucionar en frecuencia con el peine recíproco, creando copias idénticas del espectro cada $\\omega_s$.\n4. **Datos y parámetros:** `[DEMOSTRACIÓN]` Espectro triangular limitado en banda $\\pm\\omega_M$ replicado para $k=-1,0,+1,+2$.\n5. **Limitaciones y lagunas:** El peine de Dirac es una idealización distribucional; físicamente el muestreo ocurre mediante *Sample & Hold* de ancho finito.\n6. **Visualización:** Dualidad tiempo-frecuencia con tren de impulsos rojo deslizando $T_s$ y mostrando réplicas acercándose en el eje $\\omega$; *pan* horizontal.\n7. **Sonificación:** Tren de clics a tasa $f_s$ y duplicación espectral audible de una banda filtrada al reducir $f_s$.\n8. **Narración:** Explicar la dualidad de paso recíproco entre $T_s$ y $\\omega_s=2\\pi/T_s$ y la condición geométrica de separación espectral."
+    },
+    {
+      "id": "5.2",
+      "act_number": 2,
+      "scene_number": 5,
+      "title": "Interpolación de Whittaker–Shannon, *Aliasing* y Cadena Anti-Alias",
+      "timing_estimate_seconds": 34,
+      "epistemic_tags": [
+        "[SIMULACIÓN SINTÉTICA]"
+      ],
+      "fields": {
+        "concept": "Mostrar la reconstrucción exacta bajo Nyquist y la pérdida irreversible de identificabilidad por *aliasing*.",
+        "equations_hypotheses_units": "$x(t) = \\sum_{n=-\\infty}^{\\infty} x[n]\\,\\text{sinc}\\!\\left(\\frac{t-nT_s}{T_s}\\right)$ si $f_s > 2f_M$; identidad de indistinguibilidad $\\cos((\\omega_0+m\\omega_s)nT_s) = \\cos(\\omega_0 nT_s)$.",
+        "derivation_phenomenon": "Muestrear por debajo de $2f_M$ pliega frecuencias altas sobre bajas de forma irreversible; solo un filtro analógico previo al ADC previene este colapso.",
+        "data_parameters": "`[SIMULACIÓN SINTÉTICA]` $\\cos(2\\pi\\cdot 7000t)$ y $\\cos(2\\pi\\cdot 3000t)$ muestreadas a $f_s=10\\text{ kHz}$ produciendo muestras idénticas.",
+        "limitations_gaps": "El interpolador $\\text{sinc}$ ideal es no causal y de soporte infinito; los DAC reales usan retención y filtrado aproximado.",
+        "visual_direction": "Superposición exacta de ambas sinusoides pasando por los mismos puntos rojos + diagrama de flujo `Sensor → Anti-Alias → S&H → ADC → DSP`; *zoom-in* a las muestras.",
+        "sonification": "Barrido ascendente (*chirp*) a $f_s=10\\text{ kHz}$ que al cruzar $f_N=5\\text{ kHz}$ rebota auditablemente hacia abajo ($7\\text{ kHz} \\to 3\\text{ kHz}$).",
+        "narration": "Demostrar el pliegue de $7\\text{ kHz}$ en $3\\text{ kHz}$ y justificar por qué ningún algoritmo digital posterior puede deshacer el *aliasing* una vez muestreado."
+      },
+      "source_report_line_start": 146,
+      "source_excerpt": "#### PLANO 5.2 — Interpolación de Whittaker–Shannon, *Aliasing* y Cadena Anti-Alias\n1. **Concepto y objetivo:** Mostrar la reconstrucción exacta bajo Nyquist y la pérdida irreversible de identificabilidad por *aliasing*.\n2. **Ecuaciones, hipótesis y unidades:** $x(t) = \\sum_{n=-\\infty}^{\\infty} x[n]\\,\\text{sinc}\\!\\left(\\frac{t-nT_s}{T_s}\\right)$ si $f_s > 2f_M$; identidad de indistinguibilidad $\\cos((\\omega_0+m\\omega_s)nT_s) = \\cos(\\omega_0 nT_s)$.\n3. **Derivación/fenómeno:** Muestrear por debajo de $2f_M$ pliega frecuencias altas sobre bajas de forma irreversible; solo un filtro analógico previo al ADC previene este colapso.\n4. **Datos y parámetros:** `[SIMULACIÓN SINTÉTICA]` $\\cos(2\\pi\\cdot 7000t)$ y $\\cos(2\\pi\\cdot 3000t)$ muestreadas a $f_s=10\\text{ kHz}$ produciendo muestras idénticas.\n5. **Limitaciones y lagunas:** El interpolador $\\text{sinc}$ ideal es no causal y de soporte infinito; los DAC reales usan retención y filtrado aproximado.\n6. **Visualización:** Superposición exacta de ambas sinusoides pasando por los mismos puntos rojos + diagrama de flujo `Sensor → Anti-Alias → S&H → ADC → DSP`; *zoom-in* a las muestras.\n7. **Sonificación:** Barrido ascendente (*chirp*) a $f_s=10\\text{ kHz}$ que al cruzar $f_N=5\\text{ kHz}$ rebota auditablemente hacia abajo ($7\\text{ kHz} \\to 3\\text{ kHz}$).\n8. **Narración:** Demostrar el pliegue de $7\\text{ kHz}$ en $3\\text{ kHz}$ y justificar por qué ningún algoritmo digital posterior puede deshacer el *aliasing* una vez muestreado."
+    },
+    {
+      "id": "6.1",
+      "act_number": 2,
+      "scene_number": 6,
+      "title": "DTFT en $\\ell^2(\\mathbb{Z})$, Cilindro $2\\pi$-Periódico y Muestreo hacia la DFT",
+      "timing_estimate_seconds": 30,
+      "epistemic_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "fields": {
+        "concept": "Conectar secuencias infinitas con bloques finitos mediante el muestreo de la circunferencia unitaria.",
+        "equations_hypotheses_units": "$X(e^{j\\omega})=\\sum_{n=-\\infty}^\\infty x[n]e^{-j\\omega n}$; DFT: $X[k]=\\sum_{n=0}^{N-1}x[n]W_N^{-kn}$, $x[n]=\\frac{1}{N}\\sum_{k=0}^{N-1}X[k]W_N^{kn}$ (o convención $W_N = e^{-i2\\pi/N}$ en `Fourier.pdf`); ortogonalidad $\\sum_{k=0}^{N-1}W_N^{k(m-n)}=N\\delta_{mn}$.",
+        "derivation_phenomenon": "La DTFT vive sobre el cilindro $2\\pi$-periódico ($\\mathbb{T}$); evaluarla en $N$ raíces equiespaciadas de la unidad produce la DFT cuya invertibilidad descansa en el cierre poligonal de fasores.",
+        "data_parameters": "`[DEMOSTRACIÓN]` $N=8$ raíces de la unidad formando polígonos cerrados nulos cuando $m\\neq n$.",
+        "limitations_gaps": "La DFT asume implícitamente periodicidad módulo $N$ sobre la secuencia finita.",
+        "visual_direction": "Cilindro 3D desplegado que se enrolla en el círculo unitario $\\mathbb{T}$ con el polígono de 8 fasores; *match-cut* del cilindro al círculo.",
+        "sonification": "8 osciladores en relaciones de fase $2\\pi k/8$ que interfieren destructivamente en silencio exacto salvo cuando $m=n$.",
+        "narration": "Trazar el puente exacto desde la DTFT continua $2\\pi$-periódica hasta las $N$ muestras de la DFT y su ortogonalidad poligonal."
+      },
+      "source_report_line_start": 156,
+      "source_excerpt": "#### PLANO 6.1 — DTFT en $\\ell^2(\\mathbb{Z})$, Cilindro $2\\pi$-Periódico y Muestreo hacia la DFT\n1. **Concepto y objetivo:** Conectar secuencias infinitas con bloques finitos mediante el muestreo de la circunferencia unitaria.\n2. **Ecuaciones, hipótesis y unidades:** $X(e^{j\\omega})=\\sum_{n=-\\infty}^\\infty x[n]e^{-j\\omega n}$; DFT: $X[k]=\\sum_{n=0}^{N-1}x[n]W_N^{-kn}$, $x[n]=\\frac{1}{N}\\sum_{k=0}^{N-1}X[k]W_N^{kn}$ (o convención $W_N = e^{-i2\\pi/N}$ en `Fourier.pdf`); ortogonalidad $\\sum_{k=0}^{N-1}W_N^{k(m-n)}=N\\delta_{mn}$.\n3. **Derivación/fenómeno:** La DTFT vive sobre el cilindro $2\\pi$-periódico ($\\mathbb{T}$); evaluarla en $N$ raíces equiespaciadas de la unidad produce la DFT cuya invertibilidad descansa en el cierre poligonal de fasores.\n4. **Datos y parámetros:** `[DEMOSTRACIÓN]` $N=8$ raíces de la unidad formando polígonos cerrados nulos cuando $m\\neq n$.\n5. **Limitaciones y lagunas:** La DFT asume implícitamente periodicidad módulo $N$ sobre la secuencia finita.\n6. **Visualización:** Cilindro 3D desplegado que se enrolla en el círculo unitario $\\mathbb{T}$ con el polígono de 8 fasores; *match-cut* del cilindro al círculo.\n7. **Sonificación:** 8 osciladores en relaciones de fase $2\\pi k/8$ que interfieren destructivamente en silencio exacto salvo cuando $m=n$.\n8. **Narración:** Trazar el puente exacto desde la DTFT continua $2\\pi$-periódica hasta las $N$ muestras de la DFT y su ortogonalidad poligonal."
+    },
+    {
+      "id": "6.2",
+      "act_number": 2,
+      "scene_number": 6,
+      "title": "Matriz de Vandermonde–Fourier $\\mathbf{W}_N$, Unitariedad de $\\mathbf{U}_N$ y Parseval Discreto",
+      "timing_estimate_seconds": 28,
+      "epistemic_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "fields": {
+        "concept": "Formular la DFT como operador lineal en $\\mathbb{C}^N$ y corregir su normalización unitaria.",
+        "equations_hypotheses_units": "$(\\mathbf{W}_N)_{k,n} = W_N^{kn}$, $\\mathbf{W}_N^H \\mathbf{W}_N = N\\mathbf{I}_N$, $\\mathbf{W}_N^{-1} = \\frac{1}{N}\\mathbf{W}_N^H$; matriz unitaria $\\mathbf{U}_N = \\frac{1}{\\sqrt{N}}\\mathbf{W}_N$ ($\\mathbf{U}_N^H\\mathbf{U}_N = \\mathbf{I}_N$); Parseval $\\sum_{n=0}^{N-1}|x[n]|^2 = \\frac{1}{N}\\sum_{k=0}^{N-1}|X[k]|^2$.",
+        "derivation_phenomenon": "$\\mathbf{W}_N$ no es unitaria hasta reescalarla por $1/\\sqrt{N}$; el costo directo de multiplicar matriz por vector es $\\mathcal{O}(N^2)$.",
+        "data_parameters": "`[DEMOSTRACIÓN]` Matriz $\\mathbf{W}_8$ con entradas coloreadas por fase HSV multiplicando a $\\mathbf{W}_8^H$ para colapsar en $8\\mathbf{I}_8$.",
+        "limitations_gaps": "Sin lagunas; corrección explícita incorporada en `Fourier.pdf` (§87).",
+        "visual_direction": "Matriz $8\\times 8$ en rueda cíclica HSV de fase $\\arg(W_8^{kn})$ colapsando en la diagonal brillante $8\\mathbf{I}_8$, con barra energética de Parseval; *pan* lateral.",
+        "sonification": "Acorde de 8 frecuencias cuya potencia total permanece invariante al conmutar entre dominio temporal y espectral unitario.",
+        "narration": "Precisar que $\\mathbf{W}_N$ es ortogonal salvo factor $N$, que $\\mathbf{U}_N$ es la rotación unitaria real en $\\mathbb{C}^N$, y plantear el cuello de botella $\\mathcal{O}(N^2)$."
+      },
+      "source_report_line_start": 166,
+      "source_excerpt": "#### PLANO 6.2 — Matriz de Vandermonde–Fourier $\\mathbf{W}_N$, Unitariedad de $\\mathbf{U}_N$ y Parseval Discreto\n1. **Concepto y objetivo:** Formular la DFT como operador lineal en $\\mathbb{C}^N$ y corregir su normalización unitaria.\n2. **Ecuaciones, hipótesis y unidades:** $(\\mathbf{W}_N)_{k,n} = W_N^{kn}$, $\\mathbf{W}_N^H \\mathbf{W}_N = N\\mathbf{I}_N$, $\\mathbf{W}_N^{-1} = \\frac{1}{N}\\mathbf{W}_N^H$; matriz unitaria $\\mathbf{U}_N = \\frac{1}{\\sqrt{N}}\\mathbf{W}_N$ ($\\mathbf{U}_N^H\\mathbf{U}_N = \\mathbf{I}_N$); Parseval $\\sum_{n=0}^{N-1}|x[n]|^2 = \\frac{1}{N}\\sum_{k=0}^{N-1}|X[k]|^2$.\n3. **Derivación/fenómeno:** $\\mathbf{W}_N$ no es unitaria hasta reescalarla por $1/\\sqrt{N}$; el costo directo de multiplicar matriz por vector es $\\mathcal{O}(N^2)$.\n4. **Datos y parámetros:** `[DEMOSTRACIÓN]` Matriz $\\mathbf{W}_8$ con entradas coloreadas por fase HSV multiplicando a $\\mathbf{W}_8^H$ para colapsar en $8\\mathbf{I}_8$.\n5. **Limitaciones y lagunas:** Sin lagunas; corrección explícita incorporada en `Fourier.pdf` (§87).\n6. **Visualización:** Matriz $8\\times 8$ en rueda cíclica HSV de fase $\\arg(W_8^{kn})$ colapsando en la diagonal brillante $8\\mathbf{I}_8$, con barra energética de Parseval; *pan* lateral.\n7. **Sonificación:** Acorde de 8 frecuencias cuya potencia total permanece invariante al conmutar entre dominio temporal y espectral unitario.\n8. **Narración:** Precisar que $\\mathbf{W}_N$ es ortogonal salvo factor $N$, que $\\mathbf{U}_N$ es la rotación unitaria real en $\\mathbb{C}^N$, y plantear el cuello de botella $\\mathcal{O}(N^2)$."
+    },
+    {
+      "id": "6.3",
+      "act_number": 2,
+      "scene_number": 6,
+      "title": "FFT de Cooley–Tukey (DIT/DIF) y Complejidad $\\mathcal{O}(N\\log_2 N)$",
+      "timing_estimate_seconds": 32,
+      "epistemic_tags": [
+        "[DEMOSTRACIÓN]"
+      ],
+      "fields": {
+        "concept": "Explicar la factorización algebraica exacta de la DFT mediante diezmado en tiempo y en frecuencia.",
+        "equations_hypotheses_units": "$X[k]=E[k]+W_N^k O[k]$, $X[k+N/2]=E[k]-W_N^k O[k]$; recurrencia $T(N)=2T(N/2)+cN \\implies \\mathcal{O}(N\\log_2 N)$; DIT (entrada *bit-reversed*, *twiddle* previo) vs. DIF (entrada natural, *twiddle* tras diferencia).",
+        "derivation_phenomenon": "La simetría $W_N^{k+N/2}=-W_N^k$ y la periodicidad reducen $\\mathbf{W}_N$ a productos de matrices dispersas en $\\log_2 N$ etapas.",
+        "data_parameters": "`[DEMOSTRACIÓN]` Red radix-2 para $N=8$ (3 etapas) y comparación numérica para $N=2^{20}$: $1.10\\times 10^{12}$ vs. $1.05\\times 10^7$ operaciones.",
+        "limitations_gaps": "La FFT calcula exactamente la misma DFT (no es una transformada distinta); la versión radix-2 mostrada asume $N=2^m$.",
+        "visual_direction": "Red 3D de mariposas para $N=8$ en paralelo con gráfica log-log $N^2$ vs. $\\frac{N}{2}\\log_2 N$; *travelling* axial atravesando las 3 etapas de mariposas.",
+        "sonification": "Pulso rítmico denso ($\\mathcal{O}(N^2)$) que al factorizarse se reduce en 3 chasquidos limpios y rápidos de reloj ($\\mathcal{O}(N\\log_2 N)$).",
+        "narration": "Acreditar la anticipación de Gauss (1805) y la formalización de Cooley–Tukey (1965), enfatizando que DIT y DIF tienen idéntica complejidad."
+      },
+      "source_report_line_start": 176,
+      "source_excerpt": "#### PLANO 6.3 — FFT de Cooley–Tukey (DIT/DIF) y Complejidad $\\mathcal{O}(N\\log_2 N)$\n1. **Concepto y objetivo:** Explicar la factorización algebraica exacta de la DFT mediante diezmado en tiempo y en frecuencia.\n2. **Ecuaciones, hipótesis y unidades:** $X[k]=E[k]+W_N^k O[k]$, $X[k+N/2]=E[k]-W_N^k O[k]$; recurrencia $T(N)=2T(N/2)+cN \\implies \\mathcal{O}(N\\log_2 N)$; DIT (entrada *bit-reversed*, *twiddle* previo) vs. DIF (entrada natural, *twiddle* tras diferencia).\n3. **Derivación/fenómeno:** La simetría $W_N^{k+N/2}=-W_N^k$ y la periodicidad reducen $\\mathbf{W}_N$ a productos de matrices dispersas en $\\log_2 N$ etapas.\n4. **Datos y parámetros:** `[DEMOSTRACIÓN]` Red radix-2 para $N=8$ (3 etapas) y comparación numérica para $N=2^{20}$: $1.10\\times 10^{12}$ vs. $1.05\\times 10^7$ operaciones.\n5. **Limitaciones y lagunas:** La FFT calcula exactamente la misma DFT (no es una transformada distinta); la versión radix-2 mostrada asume $N=2^m$.\n6. **Visualización:** Red 3D de mariposas para $N=8$ en paralelo con gráfica log-log $N^2$ vs. $\\frac{N}{2}\\log_2 N$; *travelling* axial atravesando las 3 etapas de mariposas.\n7. **Sonificación:** Pulso rítmico denso ($\\mathcal{O}(N^2)$) que al factorizarse se reduce en 3 chasquidos limpios y rápidos de reloj ($\\mathcal{O}(N\\log_2 N)$).\n8. **Narración:** Acreditar la anticipación de Gauss (1805) y la formalización de Cooley–Tukey (1965), enfatizando que DIT y DIF tienen idéntica complejidad."
+    },
+    {
+      "id": "6.4",
+      "act_number": 2,
+      "scene_number": 6,
+      "title": "Fuga Espectral Exacta vs. Asintótica, Ventanas y *Zero-Padding* vs. Rayleigh",
+      "timing_estimate_seconds": 38,
+      "epistemic_tags": [
+        "[REPRODUCCIÓN DE ARTÍCULO]",
+        "[SIMULACIÓN SINTÉTICA]"
+      ],
+      "fields": {
+        "concept": "Analizar la fuga espectral por truncamiento finito y distinguir interpolación en grilla de resolución física.",
+        "equations_hypotheses_units": "$f_1 = (k_1+\\alpha_1)\\delta f$ ($|\\alpha_1|<1/2$); aproximación $\\operatorname{Re}(X_k)=\\cos[\\pi(k-\\alpha_1)-\\phi_1]U_1(k)+\\mathcal{O}(1/k_1)$ [84–85]; $\\text{ENBW}=N\\frac{\\sum w^2[n]}{(\\sum w[n])^2}$; $\\Delta f_{\\text{física}} = \\frac{1}{NT_s}$ frente a $\\Delta f_{\\text{grilla}} = \\frac{1}{MT_s}$.",
+        "derivation_phenomenon": "El truncamiento equivale a convolucionar con el núcleo de Dirichlet; *zero-padding* evalúa la misma DTFT en más puntos sin poder resolver dos tonos más cercanos que $\\Delta f_{\\text{Rayleigh}}$.",
+        "data_parameters": "`[REPRODUCCIÓN DE ARTÍCULO]` y `[SIMULACIÓN SINTÉTICA]` Lóbulos de ventanas (`Fourier.pdf` §94: Rectangular $-13.3\\text{ dB}$ / ENBW $1.00$, Hann $-31.5\\text{ dB}$ / $1.50$, Hamming $-42.7\\text{ dB}$ / $1.36$, Blackman $-58.1\\text{ dB}$ / $1.73$) y error $\\mathcal{O}(1/k_1)$ de Makowski & Victor (2021).",
+        "limitations_gaps": "Las ventanas suaves reducen lóbulos laterales a costa de ensanchar el lóbulo principal.",
+        "visual_direction": "*Split-screen* $N$ vs. $M=4N$ deslizando $\\alpha_1\\in[0,0.5]$ y superponiendo la curva continua DTFT sobre los bins; *zoom-in* en $k_1$.",
+        "sonification": "Tono fuera de grilla produciendo rugosidad espectral (*leakage*) que se limpia al aplicar ventana Hamming.",
+        "narration": "Explicar la diferencia entre densidad de muestreo espectral (*zero-padding*) y resolución física de Rayleigh."
+      },
+      "source_report_line_start": 186,
+      "source_excerpt": "#### PLANO 6.4 — Fuga Espectral Exacta vs. Asintótica, Ventanas y *Zero-Padding* vs. Rayleigh\n1. **Concepto y objetivo:** Analizar la fuga espectral por truncamiento finito y distinguir interpolación en grilla de resolución física.\n2. **Ecuaciones, hipótesis y unidades:** $f_1 = (k_1+\\alpha_1)\\delta f$ ($|\\alpha_1|<1/2$); aproximación $\\operatorname{Re}(X_k)=\\cos[\\pi(k-\\alpha_1)-\\phi_1]U_1(k)+\\mathcal{O}(1/k_1)$ [84–85]; $\\text{ENBW}=N\\frac{\\sum w^2[n]}{(\\sum w[n])^2}$; $\\Delta f_{\\text{física}} = \\frac{1}{NT_s}$ frente a $\\Delta f_{\\text{grilla}} = \\frac{1}{MT_s}$.\n3. **Derivación/fenómeno:** El truncamiento equivale a convolucionar con el núcleo de Dirichlet; *zero-padding* evalúa la misma DTFT en más puntos sin poder resolver dos tonos más cercanos que $\\Delta f_{\\text{Rayleigh}}$.\n4. **Datos y parámetros:** `[REPRODUCCIÓN DE ARTÍCULO]` y `[SIMULACIÓN SINTÉTICA]` Lóbulos de ventanas (`Fourier.pdf` §94: Rectangular $-13.3\\text{ dB}$ / ENBW $1.00$, Hann $-31.5\\text{ dB}$ / $1.50$, Hamming $-42.7\\text{ dB}$ / $1.36$, Blackman $-58.1\\text{ dB}$ / $1.73$) y error $\\mathcal{O}(1/k_1)$ de Makowski & Victor (2021).\n5. **Limitaciones y lagunas:** Las ventanas suaves reducen lóbulos laterales a costa de ensanchar el lóbulo principal.\n6. **Visualización:** *Split-screen* $N$ vs. $M=4N$ deslizando $\\alpha_1\\in[0,0.5]$ y superponiendo la curva continua DTFT sobre los bins; *zoom-in* en $k_1$.\n7. **Sonificación:** Tono fuera de grilla produciendo rugosidad espectral (*leakage*) que se limpia al aplicar ventana Hamming.\n8. **Narración:** Explicar la diferencia entre densidad de muestreo espectral (*zero-padding*) y resolución física de Rayleigh."
+    },
+    {
+      "id": "6.5",
+      "act_number": 2,
+      "scene_number": 6,
+      "title": "Convolución Circular vs. Lineal (OLA/OLS) y Slepian / DPSS / *Multitaper*",
+      "timing_estimate_seconds": 42,
+      "epistemic_tags": [
+        "[REPRODUCCIÓN DE ARTÍCULO]"
+      ],
+      "fields": {
+        "concept": "Resolver la convolución lineal mediante relleno y presentar el límite óptimo de concentración tiempo–frecuencia.",
+        "equations_hypotheses_units": "$N \\ge N_1 + N_2 - 1$ para convolución lineal sin solapamiento circular; matriz prolata $\\mathbf{B}[m,n]=\\frac{\\sin[2\\pi W(m-n)]}{\\pi(m-n)}$ [70–71, 349]; cota de transición $\\#\\{k:\\epsilon<\\lambda_k<1-\\epsilon\\} = \\mathcal{O}(\\log(NW)\\log\\frac{1}{\\epsilon})$; estimador $\\hat{P}_{\\text{MT}}(f)=\\frac{1}{K}\\sum_{k=0}^{K-1}|\\sum_n x[n]v_k[n]e^{-i2\\pi fn}|^2$.",
+        "derivation_phenomenon": "En un intervalo finito $N$ y banda $[-W,W]$, cerca de $2NW$ modos retienen casi el $100\\%$ de su energía y la zona de transición es apenas logarítmica.",
+        "data_parameters": "`[REPRODUCCIÓN DE ARTÍCULO]` Karnik, Romberg & Davenport (2021), *ACHA* 55 (Fig. 1): para $N=1000, W=1/8$ ($2NW=250$), $244$ autovalores en $[0.999,1)$, $744$ en $(0,0.001]$ y solo $12$ en $(0.001, 0.999)$.",
+        "limitations_gaps": "Ninguna señal no nula puede ser simultáneamente limitada en tiempo y en banda.",
+        "visual_direction": "Toro 3D desdoblándose en banda plana (OLA/OLS) a la izquierda; escalera espectral DPSS (1.000 autovalores) + formas de onda Slepian a la derecha; *zoom-in* en $240\\le k\\le 260$ + pausa de `3.0 s`.",
+        "sonification": "Promediado progresivo de $K$ ventanas ortogonales reduciendo el piso de ruido blanco en factor $1/K$.",
+        "narration": "Conectar OLA/OLS con el problema fundamental de concentración de Slepian y las cotas no asintóticas de Karnik et al."
+      },
+      "source_report_line_start": 196,
+      "source_excerpt": "#### PLANO 6.5 — Convolución Circular vs. Lineal (OLA/OLS) y Slepian / DPSS / *Multitaper*\n1. **Concepto y objetivo:** Resolver la convolución lineal mediante relleno y presentar el límite óptimo de concentración tiempo–frecuencia.\n2. **Ecuaciones, hipótesis y unidades:** $N \\ge N_1 + N_2 - 1$ para convolución lineal sin solapamiento circular; matriz prolata $\\mathbf{B}[m,n]=\\frac{\\sin[2\\pi W(m-n)]}{\\pi(m-n)}$ [70–71, 349]; cota de transición $\\#\\{k:\\epsilon<\\lambda_k<1-\\epsilon\\} = \\mathcal{O}(\\log(NW)\\log\\frac{1}{\\epsilon})$; estimador $\\hat{P}_{\\text{MT}}(f)=\\frac{1}{K}\\sum_{k=0}^{K-1}|\\sum_n x[n]v_k[n]e^{-i2\\pi fn}|^2$.\n3. **Derivación/fenómeno:** En un intervalo finito $N$ y banda $[-W,W]$, cerca de $2NW$ modos retienen casi el $100\\%$ de su energía y la zona de transición es apenas logarítmica.\n4. **Datos y parámetros:** `[REPRODUCCIÓN DE ARTÍCULO]` Karnik, Romberg & Davenport (2021), *ACHA* 55 (Fig. 1): para $N=1000, W=1/8$ ($2NW=250$), $244$ autovalores en $[0.999,1)$, $744$ en $(0,0.001]$ y solo $12$ en $(0.001, 0.999)$.\n5. **Limitaciones y lagunas:** Ninguna señal no nula puede ser simultáneamente limitada en tiempo y en banda.\n6. **Visualización:** Toro 3D desdoblándose en banda plana (OLA/OLS) a la izquierda; escalera espectral DPSS (1.000 autovalores) + formas de onda Slepian a la derecha; *zoom-in* en $240\\le k\\le 260$ + pausa de `3.0 s`.\n7. **Sonificación:** Promediado progresivo de $K$ ventanas ortogonales reduciendo el piso de ruido blanco en factor $1/K$.\n8. **Narración:** Conectar OLA/OLS con el problema fundamental de concentración de Slepian y las cotas no asintóticas de Karnik et al.\n\n---\n\n### ACTO III: CASO PROTAGONISTA — EL NAUTILUS REAL (Escena 7, Planos 7.1 a 7.6)"
+    },
+    {
+      "id": "7.1",
+      "act_number": 3,
+      "scene_number": 7,
+      "title": "La Fotografía Real y la Frontera Epistémica del Modelo 2D",
+      "timing_estimate_seconds": 32,
+      "epistemic_tags": [
+        "[DATO DEL USUARIO]"
+      ],
+      "fields": {
+        "concept": "Fijar la fotografía real como dato primario y delimitar estrictamente lo observable en 2D frente a lo no observable.",
+        "equations_hypotheses_units": "Dominio de imagen $W\\times H = 1500 \\times 1024\\text{ px}$ ($1\\,536\\,000\\text{ px}$), $0\\le u\\le 1499$, $0\\le v\\le 1023$; objeto $\\Gamma \\subset \\mathbb{R}^2$.",
+        "derivation_phenomenon": "Una sola vista plana proyectada captura la silueta exterior (concha dorsal bandada, margen ventral dentado, capuchón, ojo y tentáculos) pero no contiene información de profundidad 3D ni de anatomía interna.",
+        "data_parameters": "`[DATO DEL USUARIO]` `nautilus_source_original.webp` ($1500 \\times 1024\\text{ px}$).",
+        "limitations_gaps": "Prohibido reconstruir o inferir volumen 3D, septos nacarados, cámaras de flotación o sifúnculo.",
+        "visual_direction": "Fotografía real calibrada sobre retícula ortogonal; *dolly-in* $1.0\\times \\to 1.35\\times$ y breve inclinación isométrica de $15^\\circ$ que vuelve a aplanarse en 2D; pausa de `2.0 s`.",
+        "sonification": "Ambiente marino sutil filtrado y pulso de calibración de retícula al aparecer los ejes de píxeles.",
+        "narration": "Declarar explícitamente la frontera epistémica: modelamos exclusivamente la frontera 2D visible en la fotografía real."
+      },
+      "source_report_line_start": 210,
+      "source_excerpt": "#### PLANO 7.1 — La Fotografía Real y la Frontera Epistémica del Modelo 2D\n1. **Concepto y objetivo:** Fijar la fotografía real como dato primario y delimitar estrictamente lo observable en 2D frente a lo no observable.\n2. **Ecuaciones, hipótesis y unidades:** Dominio de imagen $W\\times H = 1500 \\times 1024\\text{ px}$ ($1\\,536\\,000\\text{ px}$), $0\\le u\\le 1499$, $0\\le v\\le 1023$; objeto $\\Gamma \\subset \\mathbb{R}^2$.\n3. **Derivación/fenómeno:** Una sola vista plana proyectada captura la silueta exterior (concha dorsal bandada, margen ventral dentado, capuchón, ojo y tentáculos) pero no contiene información de profundidad 3D ni de anatomía interna.\n4. **Datos y parámetros:** `[DATO DEL USUARIO]` `nautilus_source_original.webp` ($1500 \\times 1024\\text{ px}$).\n5. **Limitaciones y lagunas:** Prohibido reconstruir o inferir volumen 3D, septos nacarados, cámaras de flotación o sifúnculo.\n6. **Visualización:** Fotografía real calibrada sobre retícula ortogonal; *dolly-in* $1.0\\times \\to 1.35\\times$ y breve inclinación isométrica de $15^\\circ$ que vuelve a aplanarse en 2D; pausa de `2.0 s`.\n7. **Sonificación:** Ambiente marino sutil filtrado y pulso de calibración de retícula al aparecer los ejes de píxeles.\n8. **Narración:** Declarar explícitamente la frontera epistémica: modelamos exclusivamente la frontera 2D visible en la fotografía real.",
+      "narrative_role": "illustrative_case_study",
+      "visual_policy": "Use only as a planar closed-contour example for Fourier coefficients, harmonic pairs and epicycle reconstruction. Avoid framing as the film protagonist or implying 3D biology."
+    },
+    {
+      "id": "7.1B",
+      "act_number": 3,
+      "scene_number": 7,
+      "title": "Atlas Descriptivo 2D: Centroide de Frontera vs. Área y Tensores",
+      "timing_estimate_seconds": 45,
+      "epistemic_tags": [
+        "[DATO DEL USUARIO]"
+      ],
+      "fields": {
+        "concept": "Demostrar la no equivalencia entre geometría de frontera (longitud de arco) y geometría de masa/área.",
+        "equations_hypotheses_units": "$c_0 = \\frac{1}{L}\\oint_\\Gamma z(s)\\,ds$ vs. $\\bar{z}_A = \\frac{1}{A}\\iint_\\Omega z\\,dA$; matrices de covarianza de muestras de frontera vs. tensor de momentos de inercia del área.",
+        "derivation_phenomenon": "El perímetro densamente plegado de los tentáculos atrae al centroide de frontera y rota sus ejes principales respecto al centroide y tensor del área sólida.",
+        "data_parameters": "`[DATO DEL USUARIO]` Medidos sobre `nautilus_single_component_mask.png`: $A=492\\,381\\text{ px}^2$, $L=7.028,40\\text{ px}$; $c_0=(563.20, 622.04)\\text{ px}$, $\\bar{z}_A=(801.73, 563.15)\\text{ px}$, distancia $=245.70\\text{ px}$ ($16.4\\%$ del ancho); covarianza frontera $\\lambda=\\{38\\,856.7,\\;148\\,955.7\\}$ (eje $-177.12^\\circ$) vs. covarianza área $\\lambda=\\{24\\,976.2,\\;77\\,060.1\\}$ (eje $-166.33^\\circ$), divergencia $=10.79^\\circ$.",
+        "limitations_gaps": "Mediciones dependientes de la máscara binaria segmentada provista.",
+        "visual_direction": "Fotografía atenuada al $25\\%$; envolvente convexo azul translúcido; vector de separación de $245.70\\text{ px}$ entre $c_0$ (cian) y $\\bar{z}_A$ (ámbar); elipses de ejes principales cruzadas; *pan* lento + *zoom* al vector.",
+        "sonification": "Dos tonos de referencia separados espacialmente en proporción a $245.70\\text{ px}$ y un intervalo disonante sutil de $10.79^\\circ$ entre ejes.",
+        "narration": "Explicar por qué ni el centro ni los ejes principales son únicos y cuantificar la discrepancia real medida en la máscara."
+      },
+      "source_report_line_start": 220,
+      "source_excerpt": "#### PLANO 7.1B — Atlas Descriptivo 2D: Centroide de Frontera vs. Área y Tensores\n1. **Concepto y objetivo:** Demostrar la no equivalencia entre geometría de frontera (longitud de arco) y geometría de masa/área.\n2. **Ecuaciones, hipótesis y unidades:** $c_0 = \\frac{1}{L}\\oint_\\Gamma z(s)\\,ds$ vs. $\\bar{z}_A = \\frac{1}{A}\\iint_\\Omega z\\,dA$; matrices de covarianza de muestras de frontera vs. tensor de momentos de inercia del área.\n3. **Derivación/fenómeno:** El perímetro densamente plegado de los tentáculos atrae al centroide de frontera y rota sus ejes principales respecto al centroide y tensor del área sólida.\n4. **Datos y parámetros:** `[DATO DEL USUARIO]` Medidos sobre `nautilus_single_component_mask.png`: $A=492\\,381\\text{ px}^2$, $L=7.028,40\\text{ px}$; $c_0=(563.20, 622.04)\\text{ px}$, $\\bar{z}_A=(801.73, 563.15)\\text{ px}$, distancia $=245.70\\text{ px}$ ($16.4\\%$ del ancho); covarianza frontera $\\lambda=\\{38\\,856.7,\\;148\\,955.7\\}$ (eje $-177.12^\\circ$) vs. covarianza área $\\lambda=\\{24\\,976.2,\\;77\\,060.1\\}$ (eje $-166.33^\\circ$), divergencia $=10.79^\\circ$.\n5. **Limitaciones y lagunas:** Mediciones dependientes de la máscara binaria segmentada provista.\n6. **Visualización:** Fotografía atenuada al $25\\%$; envolvente convexo azul translúcido; vector de separación de $245.70\\text{ px}$ entre $c_0$ (cian) y $\\bar{z}_A$ (ámbar); elipses de ejes principales cruzadas; *pan* lento + *zoom* al vector.\n7. **Sonificación:** Dos tonos de referencia separados espacialmente en proporción a $245.70\\text{ px}$ y un intervalo disonante sutil de $10.79^\\circ$ entre ejes.\n8. **Narración:** Explicar por qué ni el centro ni los ejes principales son únicos y cuantificar la discrepancia real medida en la máscara.",
+      "narrative_role": "illustrative_case_study",
+      "visual_policy": "Use only as a planar closed-contour example for Fourier coefficients, harmonic pairs and epicycle reconstruction. Avoid framing as the film protagonist or implying 3D biology."
+    },
+    {
+      "id": "7.2",
+      "act_number": 3,
+      "scene_number": 7,
+      "title": "Extracción del Contorno Cerrado ($5.985$ Vértices) y Escala de Píxeles",
+      "timing_estimate_seconds": 28,
+      "epistemic_tags": [
+        "[DATO DEL USUARIO]"
+      ],
+      "fields": {
+        "concept": "Extraer la poligonal cerrada de la máscara binaria y exponer el ruido de discretización cartesiana.",
+        "equations_hypotheses_units": "$\\mathcal{P}_{\\text{orig}} = \\{P_m\\}_{m=0}^{5984}$, $P_{5985}=P_0$, $M_{\\text{orig}}=5.985$, $L=7.028,40\\text{ px}$.",
+        "derivation_phenomenon": "La rejilla discreta de píxeles introduce escalones ortogonales microscópicos cuyas diferencias finitas crudas destruyen cualquier cálculo directo de derivadas de orden superior.",
+        "data_parameters": "`[DATO DEL USUARIO]` `nautilus_single_contour_overlay.png` y `nautilus_threshold_binary.png`.",
+        "limitations_gaps": "El contorno depende del umbral binario de segmentación original.",
+        "visual_direction": "Trazo luminoso recorriendo en sentido antihorario los $5.985$ vértices con lupa de $12\\times$ sobre un tentáculo y el borde dentado ventral; *zoom-in* rápido al escalonado de píxeles.",
+        "sonification": "Textura granular fina sincronizada con los escalones horizontales/verticales de la rejilla de píxeles.",
+        "narration": "Presentar los $5.985$ vértices reales y justificar la necesidad de remuestreo y regularización antes de diferenciar."
+      },
+      "source_report_line_start": 230,
+      "source_excerpt": "#### PLANO 7.2 — Extracción del Contorno Cerrado ($5.985$ Vértices) y Escala de Píxeles\n1. **Concepto y objetivo:** Extraer la poligonal cerrada de la máscara binaria y exponer el ruido de discretización cartesiana.\n2. **Ecuaciones, hipótesis y unidades:** $\\mathcal{P}_{\\text{orig}} = \\{P_m\\}_{m=0}^{5984}$, $P_{5985}=P_0$, $M_{\\text{orig}}=5.985$, $L=7.028,40\\text{ px}$.\n3. **Derivación/fenómeno:** La rejilla discreta de píxeles introduce escalones ortogonales microscópicos cuyas diferencias finitas crudas destruyen cualquier cálculo directo de derivadas de orden superior.\n4. **Datos y parámetros:** `[DATO DEL USUARIO]` `nautilus_single_contour_overlay.png` y `nautilus_threshold_binary.png`.\n5. **Limitaciones y lagunas:** El contorno depende del umbral binario de segmentación original.\n6. **Visualización:** Trazo luminoso recorriendo en sentido antihorario los $5.985$ vértices con lupa de $12\\times$ sobre un tentáculo y el borde dentado ventral; *zoom-in* rápido al escalonado de píxeles.\n7. **Sonificación:** Textura granular fina sincronizada con los escalones horizontales/verticales de la rejilla de píxeles.\n8. **Narración:** Presentar los $5.985$ vértices reales y justificar la necesidad de remuestreo y regularización antes de diferenciar.",
+      "narrative_role": "illustrative_case_study",
+      "visual_policy": "Use only as a planar closed-contour example for Fourier coefficients, harmonic pairs and epicycle reconstruction. Avoid framing as the film protagonist or implying 3D biology."
+    },
+    {
+      "id": "7.3",
+      "act_number": 3,
+      "scene_number": 7,
+      "title": "Parametrización por Longitud de Arco y Muestreo Uniforme ($N = 4.096$ en $\\mathbb{C}$)",
+      "timing_estimate_seconds": 28,
+      "epistemic_tags": [
+        "[DATO DEL USUARIO]"
+      ],
+      "fields": {
+        "concept": "Mapear las coordenadas de imagen $(u,v)$ a una señal compleja periódica de velocidad unitaria.",
+        "equations_hypotheses_units": "$z[n] = (u[n]-u_c) + i(v_c - v[n])$, $n=0,\\dots,4095$; $N=4.096=2^{12}$, paso $\\Delta s = L/4096 = 1.716\\text{ px}$, $|z'(s)|=1$.",
+        "derivation_phenomenon": "Invertir el eje $v$ orienta positivamente el plano complejo; elegir $N=2^{12}$ habilita una FFT radix-2 exacta de 12 etapas con paso espacial uniforme.",
+        "data_parameters": "`[DATO DEL USUARIO]` $4.096$ muestras complejas centradas en $c_0=(563.20, 622.04)\\text{ px}$.",
+        "limitations_gaps": "El remuestreo lineal por tramos conserva el perímetro pero requiere suavizado para derivadas $C^2$.",
+        "visual_direction": "Rotación del eje vertical de píxeles hacia $+i\\operatorname{Im}(z)$ y aparición de marcas equidistantes cada $\\Delta s=1.716\\text{ px}$.",
+        "sonification": "Pulso isócrono uniforme marcando la constancia de $|z'(s)|=1$.",
+        "narration": "Explicar la traslación al centroide, la inversión del eje vertical y el remuestreo en $4.096$ muestras equidistantes."
+      },
+      "source_report_line_start": 240,
+      "source_excerpt": "#### PLANO 7.3 — Parametrización por Longitud de Arco y Muestreo Uniforme ($N = 4.096$ en $\\mathbb{C}$)\n1. **Concepto y objetivo:** Mapear las coordenadas de imagen $(u,v)$ a una señal compleja periódica de velocidad unitaria.\n2. **Ecuaciones, hipótesis y unidades:** $z[n] = (u[n]-u_c) + i(v_c - v[n])$, $n=0,\\dots,4095$; $N=4.096=2^{12}$, paso $\\Delta s = L/4096 = 1.716\\text{ px}$, $|z'(s)|=1$.\n3. **Derivación/fenómeno:** Invertir el eje $v$ orienta positivamente el plano complejo; elegir $N=2^{12}$ habilita una FFT radix-2 exacta de 12 etapas con paso espacial uniforme.\n4. **Datos y parámetros:** `[DATO DEL USUARIO]` $4.096$ muestras complejas centradas en $c_0=(563.20, 622.04)\\text{ px}$.\n5. **Limitaciones y lagunas:** El remuestreo lineal por tramos conserva el perímetro pero requiere suavizado para derivadas $C^2$.\n6. **Visualización:** Rotación del eje vertical de píxeles hacia $+i\\operatorname{Im}(z)$ y aparición de marcas equidistantes cada $\\Delta s=1.716\\text{ px}$.\n7. **Sonificación:** Pulso isócrono uniforme marcando la constancia de $|z'(s)|=1$.\n8. **Narración:** Explicar la traslación al centroide, la inversión del eje vertical y el remuestreo en $4.096$ muestras equidistantes.",
+      "narrative_role": "illustrative_case_study",
+      "visual_policy": "Use only as a planar closed-contour example for Fourier coefficients, harmonic pairs and epicycle reconstruction. Avoid framing as the film protagonist or implying 3D biology."
+    },
+    {
+      "id": "7.3B",
+      "act_number": 3,
+      "scene_number": 7,
+      "title": "Duelo Paramétrico: Polar $r(\\theta)$ vs. Longitud de Arco $z(s)$",
+      "timing_estimate_seconds": 50,
+      "epistemic_tags": [
+        "[DATO DEL USUARIO]"
+      ],
+      "fields": {
+        "concept": "Demostrar computacionalmente por qué la parametrización polar fracasa en la silueta real del Nautilus.",
+        "equations_hypotheses_units": "Trazado de rayos $\\theta \\in [0, 2\\pi)$ desde $c_0$ y $\\bar{z}_A$ buscando intersecciones con $\\Gamma$.",
+        "derivation_phenomenon": "Un rayo desde el centroide hacia la zona anterior de tentáculos corta la frontera múltiples veces, haciendo que $r(\\theta)$ sea multivaluada; $z(s)$ permanece unívoca.",
+        "data_parameters": "`[DATO DEL USUARIO]` $3.600$ ángulos evaluados sobre la máscara real: desde $c_0$, $18.44\\%$ ($664/3600$) son multivaluados (hasta $17$ cortes); desde $\\bar{z}_A$, $14.00\\%$ ($504/3600$, hasta $15$ cortes).",
+        "limitations_gaps": "Se rechaza explícitamente imponer una espiral logarítmica ideal o razón áurea sin evidencia geométrica sobre la silueta completa.",
+        "visual_direction": "*Split-screen*: izquierda, rayo polar fracturándose en múltiples puntos rojos sobre los tentáculos; derecha, partícula $z(s)$ avanzando limpiamente; macro sobre tentáculos.",
+        "sonification": "Múltiples clics simultáneos en el canal izquierdo cuando el rayo corta varios tentáculos frente al pulso único estable en el derecho.",
+        "narration": "Responder por qué no se usa $r(\\theta)$ y por qué no se impone una espiral ideal sobre partes blandas y tentáculos reales."
+      },
+      "source_report_line_start": 250,
+      "source_excerpt": "#### PLANO 7.3B — Duelo Paramétrico: Polar $r(\\theta)$ vs. Longitud de Arco $z(s)$\n1. **Concepto y objetivo:** Demostrar computacionalmente por qué la parametrización polar fracasa en la silueta real del Nautilus.\n2. **Ecuaciones, hipótesis y unidades:** Trazado de rayos $\\theta \\in [0, 2\\pi)$ desde $c_0$ y $\\bar{z}_A$ buscando intersecciones con $\\Gamma$.\n3. **Derivación/fenómeno:** Un rayo desde el centroide hacia la zona anterior de tentáculos corta la frontera múltiples veces, haciendo que $r(\\theta)$ sea multivaluada; $z(s)$ permanece unívoca.\n4. **Datos y parámetros:** `[DATO DEL USUARIO]` $3.600$ ángulos evaluados sobre la máscara real: desde $c_0$, $18.44\\%$ ($664/3600$) son multivaluados (hasta $17$ cortes); desde $\\bar{z}_A$, $14.00\\%$ ($504/3600$, hasta $15$ cortes).\n5. **Limitaciones y lagunas:** Se rechaza explícitamente imponer una espiral logarítmica ideal o razón áurea sin evidencia geométrica sobre la silueta completa.\n6. **Visualización:** *Split-screen*: izquierda, rayo polar fracturándose en múltiples puntos rojos sobre los tentáculos; derecha, partícula $z(s)$ avanzando limpiamente; macro sobre tentáculos.\n7. **Sonificación:** Múltiples clics simultáneos en el canal izquierdo cuando el rayo corta varios tentáculos frente al pulso único estable en el derecho.\n8. **Narración:** Responder por qué no se usa $r(\\theta)$ y por qué no se impone una espiral ideal sobre partes blandas y tentáculos reales.",
+      "narrative_role": "illustrative_case_study",
+      "visual_policy": "Use only as a planar closed-contour example for Fourier coefficients, harmonic pairs and epicycle reconstruction. Avoid framing as the film protagonist or implying 3D biology."
+    },
+    {
+      "id": "7.3C",
+      "act_number": 3,
+      "scene_number": 7,
+      "title": "Marco de Frenet, Regularización de Curvatura y Círculo Osculador",
+      "timing_estimate_seconds": 55,
+      "epistemic_tags": [
+        "[DATO DEL USUARIO]"
+      ],
+      "fields": {
+        "concept": "Revelar la anatomía diferencial de la silueta real mediante el marco móvil de Frenet y analizar la sensibilidad de $\\kappa(s)$.",
+        "equations_hypotheses_units": "$\\mathbf{T}(s)=\\frac{z'(s)}{|z'(s)|}$, $\\mathbf{N}(s)=i\\mathbf{T}(s)$, $\\kappa(s)=\\frac{\\operatorname{Im}(\\overline{z'(s)}z''(s))}{|z'(s)|^3}$ ($\\text{px}^{-1}$), $R(s)=\\frac{1}{|\\kappa(s)|}$ ($\\text{px}$).",
+        "derivation_phenomenon": "Las diferencias finitas crudas amplifican el ruido de píxeles; el suavizado en longitud de arco estabiliza $|z'(s)|\\approx 1$ y hace decrecer monótonamente el percentil 95 de $|\\kappa|$ al aumentar la regularización, a diferencia del truncamiento espectral duro a bajo $K$ que frena la curva en cúspides locales.",
+        "data_parameters": "`[DATO DEL USUARIO]` Diferencias crudas ($\\max|\\kappa|=5.22\\text{ px}^{-1}$, $p_{95}=0.3694\\text{ px}^{-1}$) frente a corte espectral ($K=256: p_{95}=0.2175$; $K=128: 0.2083$; $K=64: 0.1949\\text{ px}^{-1}$, mientras $\\max|\\kappa|$ sube a $17.72\\text{ px}^{-1}$ en $K=64$ y $60.77\\text{ px}^{-1}$ en $K=32$ por frenado local).",
+        "limitations_gaps": "$\\kappa(s)$ es sensible al radio de suavizado elegido; se declara el valor numérico medido.",
+        "visual_direction": "*Tracking* lento siguiendo a $z(s)$: $\\mathbf{T}(s)$ verde esmeralda, $\\mathbf{N}(s)$ magenta, círculo osculador al $40\\%$ y núcleo de curva coloreado con mapa divergente exclusivo de $\\kappa(s)$ (azul cóncavo – neutro – carmín convexo).",
+        "sonification": "Altura tonal inversamente proporcional al radio osculador $R(s)$: grave y estable en el arco dorsal, aguda y rápida en los tentáculos.",
+        "narration": "Contrastar la suavidad del arco dorsal frente a la violencia diferencial de los tentáculos y explicar la regularización necesaria."
+      },
+      "source_report_line_start": 260,
+      "source_excerpt": "#### PLANO 7.3C — Marco de Frenet, Regularización de Curvatura y Círculo Osculador\n1. **Concepto y objetivo:** Revelar la anatomía diferencial de la silueta real mediante el marco móvil de Frenet y analizar la sensibilidad de $\\kappa(s)$.\n2. **Ecuaciones, hipótesis y unidades:** $\\mathbf{T}(s)=\\frac{z'(s)}{|z'(s)|}$, $\\mathbf{N}(s)=i\\mathbf{T}(s)$, $\\kappa(s)=\\frac{\\operatorname{Im}(\\overline{z'(s)}z''(s))}{|z'(s)|^3}$ ($\\text{px}^{-1}$), $R(s)=\\frac{1}{|\\kappa(s)|}$ ($\\text{px}$).\n3. **Derivación/fenómeno:** Las diferencias finitas crudas amplifican el ruido de píxeles; el suavizado en longitud de arco estabiliza $|z'(s)|\\approx 1$ y hace decrecer monótonamente el percentil 95 de $|\\kappa|$ al aumentar la regularización, a diferencia del truncamiento espectral duro a bajo $K$ que frena la curva en cúspides locales.\n4. **Datos y parámetros:** `[DATO DEL USUARIO]` Diferencias crudas ($\\max|\\kappa|=5.22\\text{ px}^{-1}$, $p_{95}=0.3694\\text{ px}^{-1}$) frente a corte espectral ($K=256: p_{95}=0.2175$; $K=128: 0.2083$; $K=64: 0.1949\\text{ px}^{-1}$, mientras $\\max|\\kappa|$ sube a $17.72\\text{ px}^{-1}$ en $K=64$ y $60.77\\text{ px}^{-1}$ en $K=32$ por frenado local).\n5. **Limitaciones y lagunas:** $\\kappa(s)$ es sensible al radio de suavizado elegido; se declara el valor numérico medido.\n6. **Visualización:** *Tracking* lento siguiendo a $z(s)$: $\\mathbf{T}(s)$ verde esmeralda, $\\mathbf{N}(s)$ magenta, círculo osculador al $40\\%$ y núcleo de curva coloreado con mapa divergente exclusivo de $\\kappa(s)$ (azul cóncavo – neutro – carmín convexo).\n7. **Sonificación:** Altura tonal inversamente proporcional al radio osculador $R(s)$: grave y estable en el arco dorsal, aguda y rápida en los tentáculos.\n8. **Narración:** Contrastar la suavidad del arco dorsal frente a la violencia diferencial de los tentáculos y explicar la regularización necesaria.",
+      "narrative_role": "illustrative_case_study",
+      "visual_policy": "Use only as a planar closed-contour example for Fourier coefficients, harmonic pairs and epicycle reconstruction. Avoid framing as the film protagonist or implying 3D biology."
+    },
+    {
+      "id": "7.4",
+      "act_number": 3,
+      "scene_number": 7,
+      "title": "Descomposición Espectral FFT ($N = 4.096$) y Coeficientes Reales Medidos",
+      "timing_estimate_seconds": 35,
+      "epistemic_tags": [
+        "[DATO DEL USUARIO]"
+      ],
+      "fields": {
+        "concept": "Obtener los coeficientes complejos reales de la silueta mediante FFT de 12 etapas y codificar su fase de forma ortogonal.",
+        "equations_hypotheses_units": "$c_k = \\frac{1}{4096}\\sum_{n=0}^{4095} z[n]e^{-i2\\pi kn/4096}$ ($\\text{px}$); fase $\\arg(c_k)\\in[-\\pi,\\pi]$ ($\\text{rad}$).",
+        "derivation_phenomenon": "Los coeficientes reales medidos confirman la asimetría $|c_{+k}|\\neq|c_{-k}|$ y su inversión de predominio en armónicos superiores.",
+        "data_parameters": "`[DATO DEL USUARIO]` Medidos sobre `nautilus_single_component_mask.png`: $k=1: |c_{+1}|=379.63\\text{ px}$ ($\\arg=+49.60^\\circ$) vs. $|c_{-1}|=132.81\\text{ px}$ ($\\arg=-48.61^\\circ$); $k=2: 127.68$ vs. $45.98\\text{ px}$; $k=3: 47.69$ vs. $33.79\\text{ px}$; $k=10: 5.97$ vs. $14.86\\text{ px}$.",
+        "limitations_gaps": "Ninguna; todos los valores fueron computados directamente sobre la máscara real.",
+        "visual_direction": "Cascada FFT de 12 etapas desembocando en un espectro bilateral asimétrico cian/ámbar con rueda cíclica HSV exclusiva para $\\arg(c_k)$; *travelling* por las mariposas.",
+        "sonification": "Barrido espectral izquierdo-derecho asignando frecuencias positivas al canal derecho y negativas al izquierdo, reflejando la asimetría real en $k=1,2,10$.",
+        "narration": "Presentar los valores reales medidos y la independencia cromática de la fase respecto a la curvatura."
+      },
+      "source_report_line_start": 270,
+      "source_excerpt": "#### PLANO 7.4 — Descomposición Espectral FFT ($N = 4.096$) y Coeficientes Reales Medidos\n1. **Concepto y objetivo:** Obtener los coeficientes complejos reales de la silueta mediante FFT de 12 etapas y codificar su fase de forma ortogonal.\n2. **Ecuaciones, hipótesis y unidades:** $c_k = \\frac{1}{4096}\\sum_{n=0}^{4095} z[n]e^{-i2\\pi kn/4096}$ ($\\text{px}$); fase $\\arg(c_k)\\in[-\\pi,\\pi]$ ($\\text{rad}$).\n3. **Derivación/fenómeno:** Los coeficientes reales medidos confirman la asimetría $|c_{+k}|\\neq|c_{-k}|$ y su inversión de predominio en armónicos superiores.\n4. **Datos y parámetros:** `[DATO DEL USUARIO]` Medidos sobre `nautilus_single_component_mask.png`: $k=1: |c_{+1}|=379.63\\text{ px}$ ($\\arg=+49.60^\\circ$) vs. $|c_{-1}|=132.81\\text{ px}$ ($\\arg=-48.61^\\circ$); $k=2: 127.68$ vs. $45.98\\text{ px}$; $k=3: 47.69$ vs. $33.79\\text{ px}$; $k=10: 5.97$ vs. $14.86\\text{ px}$.\n5. **Limitaciones y lagunas:** Ninguna; todos los valores fueron computados directamente sobre la máscara real.\n6. **Visualización:** Cascada FFT de 12 etapas desembocando en un espectro bilateral asimétrico cian/ámbar con rueda cíclica HSV exclusiva para $\\arg(c_k)$; *travelling* por las mariposas.\n7. **Sonificación:** Barrido espectral izquierdo-derecho asignando frecuencias positivas al canal derecho y negativas al izquierdo, reflejando la asimetría real en $k=1,2,10$.\n8. **Narración:** Presentar los valores reales medidos y la independencia cromática de la fase respecto a la curvatura.",
+      "narrative_role": "illustrative_case_study",
+      "visual_policy": "Use only as a planar closed-contour example for Fourier coefficients, harmonic pairs and epicycle reconstruction. Avoid framing as the film protagonist or implying 3D biology."
+    },
+    {
+      "id": "7.4B",
+      "act_number": 3,
+      "scene_number": 7,
+      "title": "Descomposición Elíptica $(+k, -k)$ del Contorno Real",
+      "timing_estimate_seconds": 45,
+      "epistemic_tags": [
+        "[DATO DEL USUARIO]"
+      ],
+      "fields": {
+        "concept": "Mostrar cómo cada par simétrico en índice $(+k,-k)$ construye una elipse orientada en $\\mathbb{C}$.",
+        "equations_hypotheses_units": "$z_k(t) = c_k e^{ikt}+c_{-k}e^{-ikt}$; semieje mayor $|c_k|+|c_{-k}|$, semieje menor $||c_k|-|c_{-k}||$.",
+        "derivation_phenomenon": "Para $k=1$, el par fundamental real genera una elipse inclinada de semiejes $512.44\\text{ px}$ y $246.82\\text{ px}$ que fija la orientación macroscópica de la silueta.",
+        "data_parameters": "`[DATO DEL USUARIO]` $k=1$: $379.63 \\pm 132.81 \\implies 512.44\\text{ px}$ y $246.82\\text{ px}$; $k=2$: $127.68 \\pm 45.98 \\implies 173.66\\text{ px}$ y $81.70\\text{ px}$.",
+        "limitations_gaps": "Las elipses individuales representan proyecciones parciales antes del acoplamiento de alta frecuencia.",
+        "visual_direction": "Vista cenital translúcida aislando $k=1,2,3$ en el centro y luego encadenándolos cabeza-cola sobre la silueta tenue; *zoom* cenital.",
+        "sonification": "Tres acordes elípticos superpuestos por capas cuyas modulaciones reflejan la excentricidad de cada par.",
+        "narration": "Mostrar cómo la elipse fundamental captura la envolvente global antes de que los pares superiores tallen capuchón y tentáculos."
+      },
+      "source_report_line_start": 280,
+      "source_excerpt": "#### PLANO 7.4B — Descomposición Elíptica $(+k, -k)$ del Contorno Real\n1. **Concepto y objetivo:** Mostrar cómo cada par simétrico en índice $(+k,-k)$ construye una elipse orientada en $\\mathbb{C}$.\n2. **Ecuaciones, hipótesis y unidades:** $z_k(t) = c_k e^{ikt}+c_{-k}e^{-ikt}$; semieje mayor $|c_k|+|c_{-k}|$, semieje menor $||c_k|-|c_{-k}||$.\n3. **Derivación/fenómeno:** Para $k=1$, el par fundamental real genera una elipse inclinada de semiejes $512.44\\text{ px}$ y $246.82\\text{ px}$ que fija la orientación macroscópica de la silueta.\n4. **Datos y parámetros:** `[DATO DEL USUARIO]` $k=1$: $379.63 \\pm 132.81 \\implies 512.44\\text{ px}$ y $246.82\\text{ px}$; $k=2$: $127.68 \\pm 45.98 \\implies 173.66\\text{ px}$ y $81.70\\text{ px}$.\n5. **Limitaciones y lagunas:** Las elipses individuales representan proyecciones parciales antes del acoplamiento de alta frecuencia.\n6. **Visualización:** Vista cenital translúcida aislando $k=1,2,3$ en el centro y luego encadenándolos cabeza-cola sobre la silueta tenue; *zoom* cenital.\n7. **Sonificación:** Tres acordes elípticos superpuestos por capas cuyas modulaciones reflejan la excentricidad de cada par.\n8. **Narración:** Mostrar cómo la elipse fundamental captura la envolvente global antes de que los pares superiores tallen capuchón y tentáculos.",
+      "narrative_role": "illustrative_case_study",
+      "visual_policy": "Use only as a planar closed-contour example for Fourier coefficients, harmonic pairs and epicycle reconstruction. Avoid framing as the film protagonist or implying 3D biology."
+    },
+    {
+      "id": "7.5B",
+      "act_number": 3,
+      "scene_number": 7,
+      "title": "Epiciclos Multicapa, Halo de Error y Reconstrucción Progresiva",
+      "timing_estimate_seconds": 65,
+      "epistemic_tags": [
+        "[DATO DEL USUARIO]"
+      ],
+      "fields": {
+        "concept": "Reconstruir progresivamente la fotografía real corrigiendo los defectos visuales y tipográficos de la captura previa.",
+        "equations_hypotheses_units": "$z_K[n]=\\sum_{k=-K}^K c_k e^{i2\\pi kn/4096}$; $\\text{RMSE}(K)=\\sqrt{\\sum_{|k|>K}|c_k|^2}$ ($\\text{px}$).",
+        "derivation_phenomenon": "Conforme crece $K$, la energía residual en la cola espectral cae por Parseval llevando el error cuadrático medio por debajo de $1\\text{ px}$ en $K=256$.",
+        "data_parameters": "`[DATO DEL USUARIO]` $\\text{RMSE}(K)$ medido: $K=1: 161.28\\text{ px}$, $K=3: 64.64\\text{ px}$, $K=9: 37.80\\text{ px}$, $K=32: 10.28\\text{ px}$, $K=64: 4.08\\text{ px}$, $K=128: 1.75\\text{ px}$, $K=256: 0.78\\text{ px}$.",
+        "limitations_gaps": "La reconstrucción se valida contra la máscara segmentada, no contra una malla 3D.",
+        "visual_direction": "Epiciclos integrados directamente sobre `nautilus_source_original.webp` (sin cajas colisionando ni glitches `??`), con halo externo de luminancia exclusivo para $|z[n]-z_K[n]|$; *tracking* en $K=32$ seguido de *pull-back* en $K=256$.",
+        "sonification": "Crecimiento armónico progresivo ($K=1 \\to 256$) mientras un zumbido de error en el canal residual se atenúa proporcionalmente a $\\text{RMSE}(K)$.",
+        "narration": "Destacar el descenso cuantitativo del error por Parseval hasta el ajuste sub-píxel en $K=256$."
+      },
+      "source_report_line_start": 290,
+      "source_excerpt": "#### PLANO 7.5B — Epiciclos Multicapa, Halo de Error y Reconstrucción Progresiva\n1. **Concepto y objetivo:** Reconstruir progresivamente la fotografía real corrigiendo los defectos visuales y tipográficos de la captura previa.\n2. **Ecuaciones, hipótesis y unidades:** $z_K[n]=\\sum_{k=-K}^K c_k e^{i2\\pi kn/4096}$; $\\text{RMSE}(K)=\\sqrt{\\sum_{|k|>K}|c_k|^2}$ ($\\text{px}$).\n3. **Derivación/fenómeno:** Conforme crece $K$, la energía residual en la cola espectral cae por Parseval llevando el error cuadrático medio por debajo de $1\\text{ px}$ en $K=256$.\n4. **Datos y parámetros:** `[DATO DEL USUARIO]` $\\text{RMSE}(K)$ medido: $K=1: 161.28\\text{ px}$, $K=3: 64.64\\text{ px}$, $K=9: 37.80\\text{ px}$, $K=32: 10.28\\text{ px}$, $K=64: 4.08\\text{ px}$, $K=128: 1.75\\text{ px}$, $K=256: 0.78\\text{ px}$.\n5. **Limitaciones y lagunas:** La reconstrucción se valida contra la máscara segmentada, no contra una malla 3D.\n6. **Visualización:** Epiciclos integrados directamente sobre `nautilus_source_original.webp` (sin cajas colisionando ni glitches `??`), con halo externo de luminancia exclusivo para $|z[n]-z_K[n]|$; *tracking* en $K=32$ seguido de *pull-back* en $K=256$.\n7. **Sonificación:** Crecimiento armónico progresivo ($K=1 \\to 256$) mientras un zumbido de error en el canal residual se atenúa proporcionalmente a $\\text{RMSE}(K)$.\n8. **Narración:** Destacar el descenso cuantitativo del error por Parseval hasta el ajuste sub-píxel en $K=256$.",
+      "narrative_role": "illustrative_case_study",
+      "visual_policy": "Use only as a planar closed-contour example for Fourier coefficients, harmonic pairs and epicycle reconstruction. Avoid framing as the film protagonist or implying 3D biology."
+    },
+    {
+      "id": "7.6",
+      "act_number": 3,
+      "scene_number": 7,
+      "title": "Pausa Contemplativa de Ciclo Completo y Cierre Epistémico",
+      "timing_estimate_seconds": 30,
+      "epistemic_tags": [
+        "[DATO DEL USUARIO]"
+      ],
+      "fields": {
+        "concept": "Consolidar visualmente el recorrido completo $n=0\\to 4095$ y reafirmar la frontera 2D.",
+        "equations_hypotheses_units": "$N=4.096$, $5.985$ vértices originales, $1500\\times 1024\\text{ px}$, $\\text{RMSE}(256)=0.783\\text{ px}$.",
+        "derivation_phenomenon": "Cierre exacto de la trayectoria compleja periódica sin cortes ni discontinuidades.",
+        "data_parameters": "`[DATO DEL USUARIO]` Ciclo completo $K=256$ sobre la imagen real.",
+        "limitations_gaps": "Sello explícito: `Silueta 2D ✓ | Geometría 3D / cámaras ×`.",
+        "visual_direction": "Recorrido continuo de $K=256$ y desvanecimiento suave de la fotografía dejando las dos curvas superpuestas; plano fijo sereno con pausa de `5.0 s`.",
+        "sonification": "Silencio absoluto durante la pausa contemplativa de `5.0 s`.",
+        "narration": "Resumir en una sola idea cómo una forma biológica real se reduce a su frontera 2D y se reconstruye con precisión sub-píxel sin inventar geometría oculta."
+      },
+      "source_report_line_start": 300,
+      "source_excerpt": "#### PLANO 7.6 — Pausa Contemplativa de Ciclo Completo y Cierre Epistémico\n1. **Concepto y objetivo:** Consolidar visualmente el recorrido completo $n=0\\to 4095$ y reafirmar la frontera 2D.\n2. **Ecuaciones, hipótesis y unidades:** $N=4.096$, $5.985$ vértices originales, $1500\\times 1024\\text{ px}$, $\\text{RMSE}(256)=0.783\\text{ px}$.\n3. **Derivación/fenómeno:** Cierre exacto de la trayectoria compleja periódica sin cortes ni discontinuidades.\n4. **Datos y parámetros:** `[DATO DEL USUARIO]` Ciclo completo $K=256$ sobre la imagen real.\n5. **Limitaciones y lagunas:** Sello explícito: `Silueta 2D ✓ | Geometría 3D / cámaras ×`.\n6. **Visualización:** Recorrido continuo de $K=256$ y desvanecimiento suave de la fotografía dejando las dos curvas superpuestas; plano fijo sereno con pausa de `5.0 s`.\n7. **Sonificación:** Silencio absoluto durante la pausa contemplativa de `5.0 s`.\n8. **Narración:** Resumir en una sola idea cómo una forma biológica real se reduce a su frontera 2D y se reconstruye con precisión sub-píxel sin inventar geometría oculta.\n\n---\n\n### ACTO IV: TRANSFORMADA Z, ROC, POLOS/CEROS Y FILTROS (Escena 8, Planos 8.1 a 8.4)",
+      "narrative_role": "illustrative_case_study",
+      "visual_policy": "Use only as a planar closed-contour example for Fourier coefficients, harmonic pairs and epicycle reconstruction. Avoid framing as the film protagonist or implying 3D biology."
+    },
+    {
+      "id": "8.1",
+      "act_number": 4,
+      "scene_number": 8,
+      "title": "Mapeo Conforme $z = e^{sT_s}$, Transformada Z y Lagunas",
+      "timing_estimate_seconds": 30,
+      "epistemic_tags": [
+        "[LAGUNA DOCUMENTAL]",
+        "[DEMOSTRACIÓN]"
+      ],
+      "fields": {
+        "concept": "Generalizar el análisis espectral discreto fuera de la circunferencia unitaria hacia el plano $z$.",
+        "equations_hypotheses_units": "$z = e^{sT_s} = e^{\\sigma T_s}e^{j\\omega T_s}$; $X(z)=\\sum_{n=-\\infty}^{\\infty} x[n]z^{-n}$, $x[n]=\\frac{1}{2\\pi j}\\oint_C X(z)z^{n-1}\\,dz$.",
+        "derivation_phenomenon": "El mapeo conforme pliega $\\operatorname{Re}(s)<0$ en el disco abierto $|z|<1$, el eje imaginario $\\operatorname{Re}(s)=0$ en $|z|=1$ (DTFT) y $\\operatorname{Re}(s)>0$ en $|z|>1$.",
+        "data_parameters": "`[LAGUNA DOCUMENTAL]` y `[DEMOSTRACIÓN]` Listado en `Syllabus ee410` Caps. 6, 7 y 9 [442–444] sin derivaciones impresas en los artículos; formulación estándar complementaria.",
+        "limitations_gaps": "Se declara explícitamente la laguna documental del *Syllabus* para la teoría general de la Transformada Z.",
+        "visual_direction": "Deformación topológica 3D de la grilla cartesiana $s$ enrollándose en coordenadas polares $z$; *morphing* continuo.",
+        "sonification": "*Glissando* envolvente que pasa de líneas paralelas a una rotación cíclica periódica cada $2\\pi/T_s$.",
+        "narration": "Presentar la extensión al plano $z$ y declarar con transparencia su estatus como marco estándar del *Syllabus EE-410*."
+      },
+      "source_report_line_start": 314,
+      "source_excerpt": "#### PLANO 8.1 — Mapeo Conforme $z = e^{sT_s}$, Transformada Z y Lagunas\n1. **Concepto y objetivo:** Generalizar el análisis espectral discreto fuera de la circunferencia unitaria hacia el plano $z$.\n2. **Ecuaciones, hipótesis y unidades:** $z = e^{sT_s} = e^{\\sigma T_s}e^{j\\omega T_s}$; $X(z)=\\sum_{n=-\\infty}^{\\infty} x[n]z^{-n}$, $x[n]=\\frac{1}{2\\pi j}\\oint_C X(z)z^{n-1}\\,dz$.\n3. **Derivación/fenómeno:** El mapeo conforme pliega $\\operatorname{Re}(s)<0$ en el disco abierto $|z|<1$, el eje imaginario $\\operatorname{Re}(s)=0$ en $|z|=1$ (DTFT) y $\\operatorname{Re}(s)>0$ en $|z|>1$.\n4. **Datos y parámetros:** `[LAGUNA DOCUMENTAL]` y `[DEMOSTRACIÓN]` Listado en `Syllabus ee410` Caps. 6, 7 y 9 [442–444] sin derivaciones impresas en los artículos; formulación estándar complementaria.\n5. **Limitaciones y lagunas:** Se declara explícitamente la laguna documental del *Syllabus* para la teoría general de la Transformada Z.\n6. **Visualización:** Deformación topológica 3D de la grilla cartesiana $s$ enrollándose en coordenadas polares $z$; *morphing* continuo.\n7. **Sonificación:** *Glissando* envolvente que pasa de líneas paralelas a una rotación cíclica periódica cada $2\\pi/T_s$.\n8. **Narración:** Presentar la extensión al plano $z$ y declarar con transparencia su estatus como marco estándar del *Syllabus EE-410*."
+    },
+    {
+      "id": "8.2",
+      "act_number": 4,
+      "scene_number": 8,
+      "title": "Región de Convergencia (ROC), Causalidad y Estabilidad BIBO",
+      "timing_estimate_seconds": 32,
+      "epistemic_tags": [
+        "[SIMULACIÓN SINTÉTICA]",
+        "[LAGUNA DOCUMENTAL]"
+      ],
+      "fields": {
+        "concept": "Vincular la topología de la ROC y la posición de los polos con la causalidad y estabilidad de sistemas LTI discretos.",
+        "equations_hypotheses_units": "Estabilidad BIBO $\\iff \\sum_{n=-\\infty}^{\\infty}|h[n]|<\\infty \\iff \\{|z|=1\\}\\subset\\text{ROC}$; causal + estable $\\iff |d_k|<1\\;\\forall k$.",
+        "derivation_phenomenon": "Si un polo causal cruza $|z|=1$, la ROC exterior deja de contener la circunferencia unitaria y la respuesta impulsiva $h[n]=d_1^n u[n]$ diverge exponencialmente.",
+        "data_parameters": "`[SIMULACIÓN SINTÉTICA]` Polo estable $|d_1|=0.85$ (ROC $|z|>0.85$) vs. inestable $|d_1|=1.15$ (ROC $|z|>1.15$), más caso acausal anular.",
+        "limitations_gaps": "`[LAGUNA DOCUMENTAL]` Caso didáctico estándar complementario al *Syllabus*.",
+        "visual_direction": "Superficie 3D $|H(z)|$ con anillos de ROC sombreados y *split-screen* mostrando $h[n]$; órbita de $35^\\circ$ + pausa de `2.0 s` en $|d_1|=1$.",
+        "sonification": "Pulso exponencialmente amortiguado ($|d_1|=0.85$) frente a tono creciente saturado ($|d_1|=1.15$).",
+        "narration": "Fijar la regla geométrica de oro: estabilidad BIBO equivale a que el círculo unitario viva dentro de la ROC."
+      },
+      "source_report_line_start": 324,
+      "source_excerpt": "#### PLANO 8.2 — Región de Convergencia (ROC), Causalidad y Estabilidad BIBO\n1. **Concepto y objetivo:** Vincular la topología de la ROC y la posición de los polos con la causalidad y estabilidad de sistemas LTI discretos.\n2. **Ecuaciones, hipótesis y unidades:** Estabilidad BIBO $\\iff \\sum_{n=-\\infty}^{\\infty}|h[n]|<\\infty \\iff \\{|z|=1\\}\\subset\\text{ROC}$; causal + estable $\\iff |d_k|<1\\;\\forall k$.\n3. **Derivación/fenómeno:** Si un polo causal cruza $|z|=1$, la ROC exterior deja de contener la circunferencia unitaria y la respuesta impulsiva $h[n]=d_1^n u[n]$ diverge exponencialmente.\n4. **Datos y parámetros:** `[SIMULACIÓN SINTÉTICA]` Polo estable $|d_1|=0.85$ (ROC $|z|>0.85$) vs. inestable $|d_1|=1.15$ (ROC $|z|>1.15$), más caso acausal anular.\n5. **Limitaciones y lagunas:** `[LAGUNA DOCUMENTAL]` Caso didáctico estándar complementario al *Syllabus*.\n6. **Visualización:** Superficie 3D $|H(z)|$ con anillos de ROC sombreados y *split-screen* mostrando $h[n]$; órbita de $35^\\circ$ + pausa de `2.0 s` en $|d_1|=1$.\n7. **Sonificación:** Pulso exponencialmente amortiguado ($|d_1|=0.85$) frente a tono creciente saturado ($|d_1|=1.15$).\n8. **Narración:** Fijar la regla geométrica de oro: estabilidad BIBO equivale a que el círculo unitario viva dentro de la ROC."
+    },
+    {
+      "id": "8.3",
+      "act_number": 4,
+      "scene_number": 8,
+      "title": "Geometría Polar de Bode, Filtros FIR vs. IIR y Transformada Bilineal",
+      "timing_estimate_seconds": 32,
+      "epistemic_tags": [
+        "[LAGUNA DOCUMENTAL]",
+        "[SIMULACIÓN SINTÉTICA]"
+      ],
+      "fields": {
+        "concept": "Interpretar la respuesta en frecuencia como geometría de vectores desde ceros y polos, y contrastar filtros IIR y FIR.",
+        "equations_hypotheses_units": "$|H(e^{j\\Omega})| = |b_0|\\frac{\\prod_m |e^{j\\Omega}-c_m|}{\\prod_k |e^{j\\Omega}-d_k|}$; transformada bilineal $s=\\frac{2}{T_s}\\frac{1-z^{-1}}{1+z^{-1}}$ con *warping* $\\Omega_a = \\frac{2}{T_s}\\tan(\\omega_d T_s/2)$.",
+        "derivation_phenomenon": "Los IIR bilineales heredan cortes abruptos deformando la escala frecuencial y perdiendo fase lineal; los FIR confinan sus polos en $z=0$, garantizando estabilidad incondicional.",
+        "data_parameters": "`[LAGUNA DOCUMENTAL]` y `[SIMULACIÓN SINTÉTICA]` Comparativa estándar Bode + plano $z$ (enlazando *Syllabus* Caps. 4, 7 y 9 [441, 443–444]).",
+        "limitations_gaps": "La transformada bilineal está enunciada en el *Syllabus* Cap. 4 como transformación de Möbius sin desarrollo detallado en los PDFs.",
+        "visual_direction": "Vectores trazados desde polos y ceros hacia $e^{j\\Omega}$ recorriendo $\\Omega\\in[0,\\pi]$ sincronizados con la curva de Bode; *tracking* polar.",
+        "sonification": "Barrido de ruido rosa a través de un filtro paso-bajos resonante mostrando el pico cuando $e^{j\\Omega}$ pasa cerca de un polo.",
+        "narration": "Mostrar la lectura geométrica de Bode desde el plano $z$ y el compromiso entre selectividad IIR y estabilidad/fase lineal FIR."
+      },
+      "source_report_line_start": 334,
+      "source_excerpt": "#### PLANO 8.3 — Geometría Polar de Bode, Filtros FIR vs. IIR y Transformada Bilineal\n1. **Concepto y objetivo:** Interpretar la respuesta en frecuencia como geometría de vectores desde ceros y polos, y contrastar filtros IIR y FIR.\n2. **Ecuaciones, hipótesis y unidades:** $|H(e^{j\\Omega})| = |b_0|\\frac{\\prod_m |e^{j\\Omega}-c_m|}{\\prod_k |e^{j\\Omega}-d_k|}$; transformada bilineal $s=\\frac{2}{T_s}\\frac{1-z^{-1}}{1+z^{-1}}$ con *warping* $\\Omega_a = \\frac{2}{T_s}\\tan(\\omega_d T_s/2)$.\n3. **Derivación/fenómeno:** Los IIR bilineales heredan cortes abruptos deformando la escala frecuencial y perdiendo fase lineal; los FIR confinan sus polos en $z=0$, garantizando estabilidad incondicional.\n4. **Datos y parámetros:** `[LAGUNA DOCUMENTAL]` y `[SIMULACIÓN SINTÉTICA]` Comparativa estándar Bode + plano $z$ (enlazando *Syllabus* Caps. 4, 7 y 9 [441, 443–444]).\n5. **Limitaciones y lagunas:** La transformada bilineal está enunciada en el *Syllabus* Cap. 4 como transformación de Möbius sin desarrollo detallado en los PDFs.\n6. **Visualización:** Vectores trazados desde polos y ceros hacia $e^{j\\Omega}$ recorriendo $\\Omega\\in[0,\\pi]$ sincronizados con la curva de Bode; *tracking* polar.\n7. **Sonificación:** Barrido de ruido rosa a través de un filtro paso-bajos resonante mostrando el pico cuando $e^{j\\Omega}$ pasa cerca de un polo.\n8. **Narración:** Mostrar la lectura geométrica de Bode desde el plano $z$ y el compromiso entre selectividad IIR y estabilidad/fase lineal FIR."
+    },
+    {
+      "id": "8.4",
+      "act_number": 4,
+      "scene_number": 8,
+      "title": "Caso Verificado del Corpus: FIR MAF en Cascada (Terriche et al., 2022)",
+      "timing_estimate_seconds": 38,
+      "epistemic_tags": [
+        "[REPRODUCCIÓN DE ARTÍCULO]"
+      ],
+      "fields": {
+        "concept": "Demostrar una aplicación real de cancelación polo-cero en $z=1$ y muescas armónicas en el plano $z$.",
+        "equations_hypotheses_units": "$H_{\\text{MAF}}(z)=\\frac{1}{N_k}\\frac{1-z^{-N_k}}{1-z^{-1}}$, $H_{\\text{MAF}}(1)=1$; cascada de 3 MAFs con $T_W = 0.02/2,\\; 0.02/4,\\; 0.02/2\\text{ s}$ (suma $=0.02\\text{ s}$, 1 ciclo a $50\\text{ Hz}$); Ecs. (20)–(21) [126–128].",
+        "derivation_phenomenon": "El cero en $z=1$ cancela exactamente el polo aparente en $z=1$, dejando todos los polos reales en $z=0$; al demodular en cuadratura, los armónicos $6h\\pm 1$ se desplazan a $100, 200, 300\\dots\\text{ Hz}$, donde la cascada excava muescas bajo $-150\\text{ a }-300\\text{ dB}$ [128–129].",
+        "data_parameters": "`[REPRODUCCIÓN DE ARTÍCULO]` Terriche et al. (2022), *Applied Energy* 307 (Figs. 5–8 [128–129]).",
+        "limitations_gaps": "Sin lagunas; caso completamente verificado en el corpus.",
+        "visual_direction": "*Split-screen*: plano $z$ con cancelación en $z=1$ y $N_k-1$ ceros en $|z|=1$ a la izquierda; Bode acumulativo (azul $\\to$ rojo $\\to$ amarillo) de las 3 etapas a la derecha.",
+        "sonification": "Señal contaminada con armónicos cuya distorsión se silencia en tres pasos sucesivos al activar cada bloque MAF.",
+        "narration": "Conectar la teoría del plano $z$ con el diseño real de 3 bloques MAF que suman un ciclo sin requerir PLL."
+      },
+      "source_report_line_start": 344,
+      "source_excerpt": "#### PLANO 8.4 — Caso Verificado del Corpus: FIR MAF en Cascada (Terriche et al., 2022)\n1. **Concepto y objetivo:** Demostrar una aplicación real de cancelación polo-cero en $z=1$ y muescas armónicas en el plano $z$.\n2. **Ecuaciones, hipótesis y unidades:** $H_{\\text{MAF}}(z)=\\frac{1}{N_k}\\frac{1-z^{-N_k}}{1-z^{-1}}$, $H_{\\text{MAF}}(1)=1$; cascada de 3 MAFs con $T_W = 0.02/2,\\; 0.02/4,\\; 0.02/2\\text{ s}$ (suma $=0.02\\text{ s}$, 1 ciclo a $50\\text{ Hz}$); Ecs. (20)–(21) [126–128].\n3. **Derivación/fenómeno:** El cero en $z=1$ cancela exactamente el polo aparente en $z=1$, dejando todos los polos reales en $z=0$; al demodular en cuadratura, los armónicos $6h\\pm 1$ se desplazan a $100, 200, 300\\dots\\text{ Hz}$, donde la cascada excava muescas bajo $-150\\text{ a }-300\\text{ dB}$ [128–129].\n4. **Datos y parámetros:** `[REPRODUCCIÓN DE ARTÍCULO]` Terriche et al. (2022), *Applied Energy* 307 (Figs. 5–8 [128–129]).\n5. **Limitaciones y lagunas:** Sin lagunas; caso completamente verificado en el corpus.\n6. **Visualización:** *Split-screen*: plano $z$ con cancelación en $z=1$ y $N_k-1$ ceros en $|z|=1$ a la izquierda; Bode acumulativo (azul $\\to$ rojo $\\to$ amarillo) de las 3 etapas a la derecha.\n7. **Sonificación:** Señal contaminada con armónicos cuya distorsión se silencia en tres pasos sucesivos al activar cada bloque MAF.\n8. **Narración:** Conectar la teoría del plano $z$ con el diseño real de 3 bloques MAF que suman un ciclo sin requerir PLL.\n\n---\n\n### ACTO V: FRONTERAS FÍSICAS Y DE INGENIERÍA (Escenas 9–11, Planos 9.1 a 11.3B)"
+    },
+    {
+      "id": "9.1",
+      "act_number": 5,
+      "scene_number": 9,
+      "title": "Calidad de Energía en Micro-Redes Navales (Terriche et al., 2022)",
+      "timing_estimate_seconds": 45,
+      "epistemic_tags": [
+        "[DATO EXPERIMENTAL]"
+      ],
+      "fields": {
+        "concept": "Resolver la medición de THD bajo derivas bruscas de frecuencia en buques totalmente eléctricos sin lazo cerrado PLL.",
+        "equations_hypotheses_units": "S-TPAS (*offline*): $[G_2]-\\lambda[G_1]=0$ con SVD y $f=\\frac{f_s}{2\\pi}\\operatorname{Im}\\log(\\lambda_{1,2})$ adaptando ST-FFT; L-TPAS (*online*): cascada 3 MAFs.",
+        "derivation_phenomenon": "S-TPAS supera la resolución del MPM tradicional a baja frecuencia de muestreo evitando fuga; L-TPAS logra respuesta transitoria de $\\approx 1$ ciclo frente a 12 ciclos de IEC 61000-4-7/30.",
+        "data_parameters": "`[DATO EXPERIMENTAL]` Buque granelero (propulsores/VFD $80\\text{–}90\\%$ de potencia), analizador Fluke a $f_s=5\\text{ kHz}$ y `dSPACE-1006` a $100\\text{ kHz}$; deriva $60\\text{ Hz}\\to 64\\text{ Hz}$ resuelta en $0.025\\text{ s}$ (Fig. 1, 10–16 [115–116, 130–134]).",
+        "limitations_gaps": "S-TPAS es *offline*; L-TPAS asume interarmónicos bajos respecto a característicos.",
+        "visual_direction": "Esquema de micro-red naval + espectrograma 3D comparando MPM, ST-FFT, FFT estándar y método propuesto + curvas de THD; *dolly-in* + *pan*.",
+        "sonification": "Zumbido de corriente de $60\\text{ Hz}\\to 64\\text{ Hz}$ con armónicos VFD cuya estimación limpia estabiliza un tono de referencia en $25\\text{ ms}$.",
+        "narration": "Contrastar las dos estrategias (S-TPAS *offline* y L-TPAS *online*) frente al retardo ciego de 12 ciclos de la norma IEC."
+      },
+      "source_report_line_start": 358,
+      "source_excerpt": "#### PLANO 9.1 — Calidad de Energía en Micro-Redes Navales (Terriche et al., 2022)\n1. **Concepto y objetivo:** Resolver la medición de THD bajo derivas bruscas de frecuencia en buques totalmente eléctricos sin lazo cerrado PLL.\n2. **Ecuaciones, hipótesis y unidades:** S-TPAS (*offline*): $[G_2]-\\lambda[G_1]=0$ con SVD y $f=\\frac{f_s}{2\\pi}\\operatorname{Im}\\log(\\lambda_{1,2})$ adaptando ST-FFT; L-TPAS (*online*): cascada 3 MAFs.\n3. **Derivación/fenómeno:** S-TPAS supera la resolución del MPM tradicional a baja frecuencia de muestreo evitando fuga; L-TPAS logra respuesta transitoria de $\\approx 1$ ciclo frente a 12 ciclos de IEC 61000-4-7/30.\n4. **Datos y parámetros:** `[DATO EXPERIMENTAL]` Buque granelero (propulsores/VFD $80\\text{–}90\\%$ de potencia), analizador Fluke a $f_s=5\\text{ kHz}$ y `dSPACE-1006` a $100\\text{ kHz}$; deriva $60\\text{ Hz}\\to 64\\text{ Hz}$ resuelta en $0.025\\text{ s}$ (Fig. 1, 10–16 [115–116, 130–134]).\n5. **Limitaciones y lagunas:** S-TPAS es *offline*; L-TPAS asume interarmónicos bajos respecto a característicos.\n6. **Visualización:** Esquema de micro-red naval + espectrograma 3D comparando MPM, ST-FFT, FFT estándar y método propuesto + curvas de THD; *dolly-in* + *pan*.\n7. **Sonificación:** Zumbido de corriente de $60\\text{ Hz}\\to 64\\text{ Hz}$ con armónicos VFD cuya estimación limpia estabiliza un tono de referencia en $25\\text{ ms}$.\n8. **Narración:** Contrastar las dos estrategias (S-TPAS *offline* y L-TPAS *online*) frente al retardo ciego de 12 ciclos de la norma IEC."
+    },
+    {
+      "id": "9.2",
+      "act_number": 5,
+      "scene_number": 9,
+      "title": "Fusión Nuclear: Polarimetría MSE en el Tokamak DIII-D (Makowski & Victor, 2021)",
+      "timing_estimate_seconds": 45,
+      "epistemic_tags": [
+        "[DATO EXPERIMENTAL]"
+      ],
+      "fields": {
+        "concept": "Recuperar el ángulo de inclinación magnético del plasma usando la fórmula analítica exacta de fuga espectral.",
+        "equations_hypotheses_units": "$\\gamma = \\frac{1}{2}\\arctan(A_{2f_1}/A_{2f_2}) - \\frac{\\pi}{8}$; ajuste complejo simultáneo de 5 picos ($3f_2-f_1, 2f_1, f_1+f_2, 2f_2, 3f_1-f_2$) sobre Ecs. (8–9, 21–23).",
+        "derivation_phenomenon": "Modelar analíticamente el acoplamiento de lóbulos $\\text{sinc}$ vecinos permite encoger la ventana a $M=100$ muestras sin perder precisión donde el ajuste de 2 picos colapsa [359–360].",
+        "data_parameters": "`[DATO EXPERIMENTAL]` Tokamak DIII-D disparos `179591` y `179491` (Canal 8 MSE), PMT a $f_s=500\\text{ kHz}$, $M\\approx 100\\text{–}115 \\implies f_r = 5\\text{ kHz}$ ($10\\times$ sobre *lock-in* analógico limitado a $500\\text{ Hz}$).",
+        "limitations_gaps": "Para $M<100$ los picos colapsan incluso en el ajuste complejo de 5 picos.",
+        "visual_direction": "Sección toroidal DIII-D + espectro complejo de 5 picos acoplados + gráfica $\\gamma$ vs. $M\\in[100,10^4]$; *dolly-in* + *zoom*.",
+        "sonification": "Batida dual entre $2f_1$ y $2f_2$ rodeada de 3 armónicos laterales parásitos que se resuelven limpiamente al encoger la ventana.",
+        "narration": "Explicar cómo la teoría de fuga del Acto II reemplaza al filtro paso-bajos analógico multiplicando por diez la velocidad de diagnóstico en fusión."
+      },
+      "source_report_line_start": 368,
+      "source_excerpt": "#### PLANO 9.2 — Fusión Nuclear: Polarimetría MSE en el Tokamak DIII-D (Makowski & Victor, 2021)\n1. **Concepto y objetivo:** Recuperar el ángulo de inclinación magnético del plasma usando la fórmula analítica exacta de fuga espectral.\n2. **Ecuaciones, hipótesis y unidades:** $\\gamma = \\frac{1}{2}\\arctan(A_{2f_1}/A_{2f_2}) - \\frac{\\pi}{8}$; ajuste complejo simultáneo de 5 picos ($3f_2-f_1, 2f_1, f_1+f_2, 2f_2, 3f_1-f_2$) sobre Ecs. (8–9, 21–23).\n3. **Derivación/fenómeno:** Modelar analíticamente el acoplamiento de lóbulos $\\text{sinc}$ vecinos permite encoger la ventana a $M=100$ muestras sin perder precisión donde el ajuste de 2 picos colapsa [359–360].\n4. **Datos y parámetros:** `[DATO EXPERIMENTAL]` Tokamak DIII-D disparos `179591` y `179491` (Canal 8 MSE), PMT a $f_s=500\\text{ kHz}$, $M\\approx 100\\text{–}115 \\implies f_r = 5\\text{ kHz}$ ($10\\times$ sobre *lock-in* analógico limitado a $500\\text{ Hz}$).\n5. **Limitaciones y lagunas:** Para $M<100$ los picos colapsan incluso en el ajuste complejo de 5 picos.\n6. **Visualización:** Sección toroidal DIII-D + espectro complejo de 5 picos acoplados + gráfica $\\gamma$ vs. $M\\in[100,10^4]$; *dolly-in* + *zoom*.\n7. **Sonificación:** Batida dual entre $2f_1$ y $2f_2$ rodeada de 3 armónicos laterales parásitos que se resuelven limpiamente al encoger la ventana.\n8. **Narración:** Explicar cómo la teoría de fuga del Acto II reemplaza al filtro paso-bajos analógico multiplicando por diez la velocidad de diagnóstico en fusión."
+    },
+    {
+      "id": "9.3B",
+      "act_number": 5,
+      "scene_number": 9,
+      "title": "QFT en Cojinetes, Órbita de Concordia y Esfera de Stokes (Egole Rikam et al., 2022)",
+      "timing_estimate_seconds": 45,
+      "epistemic_tags": [
+        "[REPRODUCCIÓN DE ARTÍCULO]"
+      ],
+      "fields": {
+        "concept": "Resolver la asimetría espectral en corrientes trifásicas desequilibradas mediante la Transformada Cuaterniónica de Fourier.",
+        "equations_hypotheses_units": "Vector espacial de Concordia $v_q(t)=i_\\alpha(t)+\\mathbf{i}i_\\beta(t)$; QPSD $\\Gamma_{xx}(f)=S_0(f)+\\mathbf{i}S_3(f)+\\mathbf{j}S_1(f)+\\mathbf{k}S_2(f)$; grado de polarización $\\Phi(f)=\\frac{\\sqrt{S_1^2+S_2^2+S_3^2}}{S_0}$.",
+        "derivation_phenomenon": "Bajo desequilibrio eléctrico ($d_k$), la FFT compleja pierde simetría en Nyquist; la QFT respecto al eje $\\mathbf{j}$ restaura simetría y separa el desequilibrio ($S_1,S_2$) de la modulación de falla ($S_0,S_3$) [151–153, 386].",
+        "data_parameters": "`[REPRODUCCIÓN DE ARTÍCULO]` Egole Rikam et al. (2022), *MSSP* 168: $20\\text{ rpm}$, $f_0=67.17\\text{ Hz}$, falla pista interna $f_\\phi=3.45\\text{ Hz}$, Welch Hamming ($f_s=4\\text{ kHz}$, $60\\text{ s}$, $50\\%$ solape); $r(I_{S3},I_{S0})=0.99991$, LDA $94.2\\%$ ($I_{S0}$) y $93.8\\%$ ($I_{S3}$) [141, 155–156].",
+        "limitations_gaps": "Las definiciones de QPSD dependen de la convención de núcleo elegida (eje $\\mathbf{j}$); no aplica directamente a régimen no estacionario sin adaptación.",
+        "visual_direction": "*Split-screen*: órbita de Concordia deformándose de círculo a elipse + Esfera de Poincaré–Stokes 3D rotando con migración polar de $S_3$; vista cenital a órbita 3D.",
+        "sonification": "Modulación de fase en $67.17 \\pm 3.45\\text{ Hz}$ rotando en campo estéreo elíptico.",
+        "narration": "Mostrar por qué la QFT supera a la análisis monofásico y a la FFT clásica en máquinas trifásicas desequilibradas."
+      },
+      "source_report_line_start": 378,
+      "source_excerpt": "#### PLANO 9.3B — QFT en Cojinetes, Órbita de Concordia y Esfera de Stokes (Egole Rikam et al., 2022)\n1. **Concepto y objetivo:** Resolver la asimetría espectral en corrientes trifásicas desequilibradas mediante la Transformada Cuaterniónica de Fourier.\n2. **Ecuaciones, hipótesis y unidades:** Vector espacial de Concordia $v_q(t)=i_\\alpha(t)+\\mathbf{i}i_\\beta(t)$; QPSD $\\Gamma_{xx}(f)=S_0(f)+\\mathbf{i}S_3(f)+\\mathbf{j}S_1(f)+\\mathbf{k}S_2(f)$; grado de polarización $\\Phi(f)=\\frac{\\sqrt{S_1^2+S_2^2+S_3^2}}{S_0}$.\n3. **Derivación/fenómeno:** Bajo desequilibrio eléctrico ($d_k$), la FFT compleja pierde simetría en Nyquist; la QFT respecto al eje $\\mathbf{j}$ restaura simetría y separa el desequilibrio ($S_1,S_2$) de la modulación de falla ($S_0,S_3$) [151–153, 386].\n4. **Datos y parámetros:** `[REPRODUCCIÓN DE ARTÍCULO]` Egole Rikam et al. (2022), *MSSP* 168: $20\\text{ rpm}$, $f_0=67.17\\text{ Hz}$, falla pista interna $f_\\phi=3.45\\text{ Hz}$, Welch Hamming ($f_s=4\\text{ kHz}$, $60\\text{ s}$, $50\\%$ solape); $r(I_{S3},I_{S0})=0.99991$, LDA $94.2\\%$ ($I_{S0}$) y $93.8\\%$ ($I_{S3}$) [141, 155–156].\n5. **Limitaciones y lagunas:** Las definiciones de QPSD dependen de la convención de núcleo elegida (eje $\\mathbf{j}$); no aplica directamente a régimen no estacionario sin adaptación.\n6. **Visualización:** *Split-screen*: órbita de Concordia deformándose de círculo a elipse + Esfera de Poincaré–Stokes 3D rotando con migración polar de $S_3$; vista cenital a órbita 3D.\n7. **Sonificación:** Modulación de fase en $67.17 \\pm 3.45\\text{ Hz}$ rotando en campo estéreo elíptico.\n8. **Narración:** Mostrar por qué la QFT supera a la análisis monofásico y a la FFT clásica en máquinas trifásicas desequilibradas."
+    },
+    {
+      "id": "9.4",
+      "act_number": 5,
+      "scene_number": 9,
+      "title": "Generador Sincrónico de 370 MVA con Sensores Ópticos FBG (Dureck et al., 2025)",
+      "timing_estimate_seconds": 40,
+      "epistemic_tags": [
+        "[DATO EXPERIMENTAL]"
+      ],
+      "fields": {
+        "concept": "Detectar cambios de régimen operacional en generadores de gran potencia mediante aprendizaje de atributos frecuenciales inmunes a EMI.",
+        "equations_hypotheses_units": "$\\frac{\\Delta\\lambda_B}{\\lambda_B} = (1-\\rho_e)\\epsilon_Z + (\\alpha+\\eta)\\Delta T$; PSD mediana por minuto en bandas de $50\\text{ Hz}$ ($<60\\text{ Hz}$) y $2\\text{ Hz}$ ($2\\text{–}3.99\\text{ Hz}$ y $6\\text{–}7.99\\text{ Hz}$) [59–60].",
+        "derivation_phenomenon": "Al pasar de generación activa a compensador síncrono disminuye la tracción magnética rotor–estator, desplazando energía vibracional hacia $2\\text{–}3.99\\text{ Hz}$ y $6\\text{ Hz}$.",
+        "data_parameters": "`[DATO EXPERIMENTAL]` Planta Salto Santiago (Brasil), generador $370\\text{ MVA}$, 4 transductores (`T1–T4`, 12 FBGs), $f_s=1000\\text{ Hz}$ durante $21\\text{ h}$; transición en hora 6 de $310\\text{ MW}$ ($80^\\circ\\text{C}$) a $-5.6\\text{ MW}$ ($55^\\circ\\text{C}$); silueta K-means $=0.597$.",
+        "limitations_gaps": "Dos FBGs del Transductor 2 no mostraron variación del tercer armónico por su ubicación física específica.",
+        "visual_direction": "Estator instrumentado + espectrograma continuo de $21\\text{ h}$ + burbujas radiales por índice de Gini separando clústeres `C1`/`C2`; *dolly-in* + *pan*.",
+        "sonification": "*Time-lapse* sonoro de 21 horas donde la caída térmica y de corriente en la hora 6 desplaza el centroide espectral hacia el modo mecánico de $6\\text{ Hz}$.",
+        "narration": "Explicar la inmunidad electromagnética de las redes de Bragg ópticas y la separación no supervisada de estados operativos."
+      },
+      "source_report_line_start": 388,
+      "source_excerpt": "#### PLANO 9.4 — Generador Sincrónico de 370 MVA con Sensores Ópticos FBG (Dureck et al., 2025)\n1. **Concepto y objetivo:** Detectar cambios de régimen operacional en generadores de gran potencia mediante aprendizaje de atributos frecuenciales inmunes a EMI.\n2. **Ecuaciones, hipótesis y unidades:** $\\frac{\\Delta\\lambda_B}{\\lambda_B} = (1-\\rho_e)\\epsilon_Z + (\\alpha+\\eta)\\Delta T$; PSD mediana por minuto en bandas de $50\\text{ Hz}$ ($<60\\text{ Hz}$) y $2\\text{ Hz}$ ($2\\text{–}3.99\\text{ Hz}$ y $6\\text{–}7.99\\text{ Hz}$) [59–60].\n3. **Derivación/fenómeno:** Al pasar de generación activa a compensador síncrono disminuye la tracción magnética rotor–estator, desplazando energía vibracional hacia $2\\text{–}3.99\\text{ Hz}$ y $6\\text{ Hz}$.\n4. **Datos y parámetros:** `[DATO EXPERIMENTAL]` Planta Salto Santiago (Brasil), generador $370\\text{ MVA}$, 4 transductores (`T1–T4`, 12 FBGs), $f_s=1000\\text{ Hz}$ durante $21\\text{ h}$; transición en hora 6 de $310\\text{ MW}$ ($80^\\circ\\text{C}$) a $-5.6\\text{ MW}$ ($55^\\circ\\text{C}$); silueta K-means $=0.597$.\n5. **Limitaciones y lagunas:** Dos FBGs del Transductor 2 no mostraron variación del tercer armónico por su ubicación física específica.\n6. **Visualización:** Estator instrumentado + espectrograma continuo de $21\\text{ h}$ + burbujas radiales por índice de Gini separando clústeres `C1`/`C2`; *dolly-in* + *pan*.\n7. **Sonificación:** *Time-lapse* sonoro de 21 horas donde la caída térmica y de corriente en la hora 6 desplaza el centroide espectral hacia el modo mecánico de $6\\text{ Hz}$.\n8. **Narración:** Explicar la inmunidad electromagnética de las redes de Bragg ópticas y la separación no supervisada de estados operativos."
+    },
+    {
+      "id": "9.5",
+      "act_number": 5,
+      "scene_number": 9,
+      "title": "Identificación Frecuencial No Lineal de Accionamiento Directo PMSM (Łuczak, 2021)",
+      "timing_estimate_seconds": 42,
+      "epistemic_tags": [
+        "[DATO EXPERIMENTAL]"
+      ],
+      "fields": {
+        "concept": "Identificar parámetros mecánicos continuos de múltiples resonancias directamente desde cocientes DFT sin deformación bilineal.",
+        "equations_hypotheses_units": "CTTF de 4 masas $H_{1,1}(s)$; $Z_{\\text{dB}}=20\\log_{10}|Z|$; Levenberg–Marquardt acotado a banda excitada; $\\omega_d = \\Delta\\theta_M/\\Delta t$, $k_T=17.5\\text{ Nm/A}$, $\\tau_{\\text{cur}}=300\\,\\mu\\text{s}$, $\\tau_{\\text{sam}}=200\\,\\mu\\text{s}$.",
+        "derivation_phenomenon": "Dividir DFTs de velocidad y par por encima del ancho de banda del lazo de corriente ($530\\text{ Hz}$) amplifica ruido; restringir NLS a la banda excitada y usar escala logarítmica $Z_{\\text{dB}}$ garantiza convergencia sobre las 3 resonancias y 3 antirresonancias.",
+        "data_parameters": "`[DATO EXPERIMENTAL]` PMSM 12 pares de polos, $145\\text{ rpm}$, PWM $10\\text{ kHz}$, encoder $125\\,000\\text{ imp/rev}$ ($\\times 4$), *chirp* lineal $50\\text{–}500\\text{ Hz}$ en $819.2\\text{ ms}$ ($T_s=100\\,\\mu\\text{s}$), 1.000 puntos iniciales aleatorios, umbral residuo $5\\times 10^{-5}$ [98–107].",
+        "limitations_gaps": "Velocidad y par de la carga ($\\omega_L, T_L$) no son medibles en el banco [100–102].",
+        "visual_direction": "Banco PMSM + Bode $Z_{\\text{dB}}$ con *time-lapse* de Levenberg–Marquardt convergiendo sobre las 3 resonancias; *pan* + pausa de `2.0 s`.",
+        "sonification": "*Chirp* plano ascendente de $50$ a $500\\text{ Hz}$ excitando auditablemente las 3 resonancias mecánicas del eje.",
+        "narration": "Justificar por qué la escala en dB y el acotamiento estricto a la banda excitada evitan mínimos locales espurios."
+      },
+      "source_report_line_start": 398,
+      "source_excerpt": "#### PLANO 9.5 — Identificación Frecuencial No Lineal de Accionamiento Directo PMSM (Łuczak, 2021)\n1. **Concepto y objetivo:** Identificar parámetros mecánicos continuos de múltiples resonancias directamente desde cocientes DFT sin deformación bilineal.\n2. **Ecuaciones, hipótesis y unidades:** CTTF de 4 masas $H_{1,1}(s)$; $Z_{\\text{dB}}=20\\log_{10}|Z|$; Levenberg–Marquardt acotado a banda excitada; $\\omega_d = \\Delta\\theta_M/\\Delta t$, $k_T=17.5\\text{ Nm/A}$, $\\tau_{\\text{cur}}=300\\,\\mu\\text{s}$, $\\tau_{\\text{sam}}=200\\,\\mu\\text{s}$.\n3. **Derivación/fenómeno:** Dividir DFTs de velocidad y par por encima del ancho de banda del lazo de corriente ($530\\text{ Hz}$) amplifica ruido; restringir NLS a la banda excitada y usar escala logarítmica $Z_{\\text{dB}}$ garantiza convergencia sobre las 3 resonancias y 3 antirresonancias.\n4. **Datos y parámetros:** `[DATO EXPERIMENTAL]` PMSM 12 pares de polos, $145\\text{ rpm}$, PWM $10\\text{ kHz}$, encoder $125\\,000\\text{ imp/rev}$ ($\\times 4$), *chirp* lineal $50\\text{–}500\\text{ Hz}$ en $819.2\\text{ ms}$ ($T_s=100\\,\\mu\\text{s}$), 1.000 puntos iniciales aleatorios, umbral residuo $5\\times 10^{-5}$ [98–107].\n5. **Limitaciones y lagunas:** Velocidad y par de la carga ($\\omega_L, T_L$) no son medibles en el banco [100–102].\n6. **Visualización:** Banco PMSM + Bode $Z_{\\text{dB}}$ con *time-lapse* de Levenberg–Marquardt convergiendo sobre las 3 resonancias; *pan* + pausa de `2.0 s`.\n7. **Sonificación:** *Chirp* plano ascendente de $50$ a $500\\text{ Hz}$ excitando auditablemente las 3 resonancias mecánicas del eje.\n8. **Narración:** Justificar por qué la escala en dB y el acotamiento estricto a la banda excitada evitan mínimos locales espurios."
+    },
+    {
+      "id": "10.1",
+      "act_number": 5,
+      "scene_number": 10,
+      "title": "Neurotecnología BCI: ZPFDCNN para SSVEP y *Zero-Padding* (Gao et al., 2022)",
+      "timing_estimate_seconds": 42,
+      "epistemic_tags": [
+        "[DATO EXPERIMENTAL]"
+      ],
+      "fields": {
+        "concept": "Mostrar cómo el *zero-padding* en EEG-BCI evita el colapso por *picket-fence* sin violar el límite de Rayleigh.",
+        "equations_hypotheses_units": "$f_0 = F_s/N = 1/(Nt_s)$; extensión a $M+N$ puntos; matriz de características $80\\times 9$ (fundamental + 2.º armónico en 9 electrodos occipitales `Pz, PO5, PO3, POz, PO4, PO6, O1, Oz, O2`).",
+        "derivation_phenomenon": "En ventanas de $1.0\\text{ s}$ ($\\Delta f=1\\text{ Hz}$), estímulos separados $0.2\\text{ Hz}$ ($11.6, 11.8, 12.0\\text{ Hz}$) caen en el mismo bin; igualar la grilla con *zero-padding* permite a la CNN leer las envolventes interpoladas.",
+        "data_parameters": "`[DATO EXPERIMENTAL]` Downsampling a $250\\text{ Hz}$, latencia visual $\\approx 130\\text{ ms}$ (Fig. 3); BETA:SSVEP (40 clases, $8\\text{–}15.8\\text{ Hz}$, $\\Delta=0.2\\text{ Hz}$, $T=1.0\\text{ s}$): $89.99\\%$ acc, ITR $167.36\\text{ bit/min}$; SSMVEP (35 clases, $3\\text{–}20\\text{ Hz}$, $\\Delta=0.5\\text{ Hz}$, $T=0.7\\text{ s}$): $89.84\\%$ acc, ITR $198.64\\text{ bit/min}$ [19–22].",
+        "limitations_gaps": "SSMVEP presenta escasa respuesta en el 2.º armónico frente al SSVEP clásico.",
+        "visual_direction": "Corte occipital + matriz $80\\times 9$ comparando el colapso sin relleno vs. separación limpia con *zero-padding* (Fig. 4); *pan* + *zoom* en $11.6\\text{–}12.0\\text{ Hz}$.",
+        "sonification": "Tres frecuencias próximas ($11.6, 11.8, 12.0\\text{ Hz}$ escaladas a octava audible) indistinguibles en resolución gruesa que se separan al densificar la grilla.",
+        "narration": "Resolver la aparente paradoja con el Acto II: *zero-padding* no crea resolución física nueva, pero evita el colapso de picos vecinos en clasificadores profundos."
+      },
+      "source_report_line_start": 408,
+      "source_excerpt": "#### PLANO 10.1 — Neurotecnología BCI: ZPFDCNN para SSVEP y *Zero-Padding* (Gao et al., 2022)\n1. **Concepto y objetivo:** Mostrar cómo el *zero-padding* en EEG-BCI evita el colapso por *picket-fence* sin violar el límite de Rayleigh.\n2. **Ecuaciones, hipótesis y unidades:** $f_0 = F_s/N = 1/(Nt_s)$; extensión a $M+N$ puntos; matriz de características $80\\times 9$ (fundamental + 2.º armónico en 9 electrodos occipitales `Pz, PO5, PO3, POz, PO4, PO6, O1, Oz, O2`).\n3. **Derivación/fenómeno:** En ventanas de $1.0\\text{ s}$ ($\\Delta f=1\\text{ Hz}$), estímulos separados $0.2\\text{ Hz}$ ($11.6, 11.8, 12.0\\text{ Hz}$) caen en el mismo bin; igualar la grilla con *zero-padding* permite a la CNN leer las envolventes interpoladas.\n4. **Datos y parámetros:** `[DATO EXPERIMENTAL]` Downsampling a $250\\text{ Hz}$, latencia visual $\\approx 130\\text{ ms}$ (Fig. 3); BETA:SSVEP (40 clases, $8\\text{–}15.8\\text{ Hz}$, $\\Delta=0.2\\text{ Hz}$, $T=1.0\\text{ s}$): $89.99\\%$ acc, ITR $167.36\\text{ bit/min}$; SSMVEP (35 clases, $3\\text{–}20\\text{ Hz}$, $\\Delta=0.5\\text{ Hz}$, $T=0.7\\text{ s}$): $89.84\\%$ acc, ITR $198.64\\text{ bit/min}$ [19–22].\n5. **Limitaciones y lagunas:** SSMVEP presenta escasa respuesta en el 2.º armónico frente al SSVEP clásico.\n6. **Visualización:** Corte occipital + matriz $80\\times 9$ comparando el colapso sin relleno vs. separación limpia con *zero-padding* (Fig. 4); *pan* + *zoom* en $11.6\\text{–}12.0\\text{ Hz}$.\n7. **Sonificación:** Tres frecuencias próximas ($11.6, 11.8, 12.0\\text{ Hz}$ escaladas a octava audible) indistinguibles en resolución gruesa que se separan al densificar la grilla.\n8. **Narración:** Resolver la aparente paradoja con el Acto II: *zero-padding* no crea resolución física nueva, pero evita el colapso de picos vecinos en clasificadores profundos."
+    },
+    {
+      "id": "10.2",
+      "act_number": 5,
+      "scene_number": 10,
+      "title": "Hardware Mínimo: Periodogramas de 1 Bit (Yakimov, 2021)",
+      "timing_estimate_seconds": 35,
+      "epistemic_tags": [
+        "[REPRODUCCIÓN DE ARTÍCULO]"
+      ],
+      "fields": {
+        "concept": "Reducir el cálculo de densidad espectral de potencia a sumas y restas puras mediante cuantización estocástica de 1 bit.",
+        "equations_hypotheses_units": "$y[n]=\\text{sign}(x[n]+d[n]) \\in \\{-1, +1\\}$; $\\hat{S}_{XX}(f_k) = \\frac{1}{M}\\sum_{m=1}^M \\frac{\\xi_{\\max}^2}{T W}(A_{k,m}^2 + B_{k,m}^2)$ integrando analíticamente las antiderivadas $H_{\\cos}(f_k, t_i^Z)$ y $H_{\\sin}(f_k, t_i^Z)$.",
+        "derivation_phenomenon": "Con *dither* uniforme $\\xi(t)$, las conmutaciones $\\pm 1$ en instantes $t_i^Z$ preservan la media condicional lineal y permiten precalcular la integral de ventana sin multiplicadores.",
+        "data_parameters": "`[REPRODUCCIÓN DE ARTÍCULO]` Yakimov (2021), *Devices Methods Meas.* 12(3): tren binario reconstruyendo el espectro promediado de 9 tonos limpios.",
+        "limitations_gaps": "Requiere que la señal de entrada permanezca dentro del rango del *dither* uniforme $[-\\xi_{\\max}, \\xi_{\\max}]$.",
+        "visual_direction": "Comparación instantánea contra ruido auxiliar + tren binario $\\pm 1$ con cruces $t_i^Z$ alimentando un espectro de 9 tonos; *tracking* por los cruces.",
+        "sonification": "Tren de pulsos de 1 bit (sonido áspero binario) promediándose en bloques hasta revelar 9 tonos senoidales puros.",
+        "narration": "Demostrar cómo la estadística del *dither* y la integración analítica eliminan por completo la aritmética de punto flotante en tiempo real."
+      },
+      "source_report_line_start": 418,
+      "source_excerpt": "#### PLANO 10.2 — Hardware Mínimo: Periodogramas de 1 Bit (Yakimov, 2021)\n1. **Concepto y objetivo:** Reducir el cálculo de densidad espectral de potencia a sumas y restas puras mediante cuantización estocástica de 1 bit.\n2. **Ecuaciones, hipótesis y unidades:** $y[n]=\\text{sign}(x[n]+d[n]) \\in \\{-1, +1\\}$; $\\hat{S}_{XX}(f_k) = \\frac{1}{M}\\sum_{m=1}^M \\frac{\\xi_{\\max}^2}{T W}(A_{k,m}^2 + B_{k,m}^2)$ integrando analíticamente las antiderivadas $H_{\\cos}(f_k, t_i^Z)$ y $H_{\\sin}(f_k, t_i^Z)$.\n3. **Derivación/fenómeno:** Con *dither* uniforme $\\xi(t)$, las conmutaciones $\\pm 1$ en instantes $t_i^Z$ preservan la media condicional lineal y permiten precalcular la integral de ventana sin multiplicadores.\n4. **Datos y parámetros:** `[REPRODUCCIÓN DE ARTÍCULO]` Yakimov (2021), *Devices Methods Meas.* 12(3): tren binario reconstruyendo el espectro promediado de 9 tonos limpios.\n5. **Limitaciones y lagunas:** Requiere que la señal de entrada permanezca dentro del rango del *dither* uniforme $[-\\xi_{\\max}, \\xi_{\\max}]$.\n6. **Visualización:** Comparación instantánea contra ruido auxiliar + tren binario $\\pm 1$ con cruces $t_i^Z$ alimentando un espectro de 9 tonos; *tracking* por los cruces.\n7. **Sonificación:** Tren de pulsos de 1 bit (sonido áspero binario) promediándose en bloques hasta revelar 9 tonos senoidales puros.\n8. **Narración:** Demostrar cómo la estadística del *dither* y la integración analítica eliminan por completo la aritmética de punto flotante en tiempo real."
+    },
+    {
+      "id": "10.3",
+      "act_number": 5,
+      "scene_number": 10,
+      "title": "Dinámica Vehicular: Carretera IFFT y Suspensiones MR (Qiu & Jettanasen, 2026; Wang et al., 2026)",
+      "timing_estimate_seconds": 40,
+      "epistemic_tags": [
+        "[DATO EXPERIMENTAL]"
+      ],
+      "fields": {
+        "concept": "Aplicar la IFFT y la STFT al modelado de rugosidad vial y control semi-activo de suspensiones con hardware mínimo.",
+        "equations_hypotheses_units": "Controlador STFT Hamming $w[k]=0.54-0.46\\cos\\frac{2\\pi(k-1)}{L_D-1}$; optimización de amortiguamiento $c_{\\text{in}}(\\lambda)\\in[c_{a,\\min}, c_{a,\\max}]$ sobre $J(\\lambda)$; fusión tiempo-frecuencia por PSD–IFFT.",
+        "derivation_phenomenon": "La respuesta del cuarto de vehículo separa el rebote de chasis ($\\sim 1\\text{–}2\\text{ Hz}$) del modo de rueda ($\\sim 10\\text{–}14\\text{ Hz}$); actuar en frecuencia a $1\\text{ Hz}$ con solo 2 acelerómetros supera estrategias clásicas en tiempo real.",
+        "data_parameters": "`[DATO EXPERIMENTAL]` Qiu & Jettanasen (2026): errores RMS $1.15\\%$ (masa no suspendida) y $-7.39\\%$ (suspendida). Wang et al. (2026), *MSSP* 242: $m_s=188\\text{ kg}$, $m_t=25\\text{ kg}$, $f_s=1.64\\text{ Hz}$ en Raspberry Pi a $1\\text{ Hz}$ con mejoras $\\ge 31.6\\%$ (SMA), $46.3\\%$ (SWS) y $20.7\\%$ (DTD).",
+        "limitations_gaps": "La no linealidad fuerte del amortiguador MR invalida la FRF lineal clásica, obligando a usar ganancia de varianza [229–230].",
+        "visual_direction": "*Split-screen*: perfil vial IFFT a la izquierda; mesa vibratoria 2-DOF con espectro Hamming y amortiguamiento adaptable a la derecha.",
+        "sonification": "Vibración grave de carretera ($1.6\\text{–}14\\text{ Hz}$ escalada) atenuada suavemente al conmutar la estrategia STFT.",
+        "narration": "Mostrar la doble dirección del análisis espectral en automoción: síntesis IFFT del terreno y control STFT de la suspensión."
+      },
+      "source_report_line_start": 428,
+      "source_excerpt": "#### PLANO 10.3 — Dinámica Vehicular: Carretera IFFT y Suspensiones MR (Qiu & Jettanasen, 2026; Wang et al., 2026)\n1. **Concepto y objetivo:** Aplicar la IFFT y la STFT al modelado de rugosidad vial y control semi-activo de suspensiones con hardware mínimo.\n2. **Ecuaciones, hipótesis y unidades:** Controlador STFT Hamming $w[k]=0.54-0.46\\cos\\frac{2\\pi(k-1)}{L_D-1}$; optimización de amortiguamiento $c_{\\text{in}}(\\lambda)\\in[c_{a,\\min}, c_{a,\\max}]$ sobre $J(\\lambda)$; fusión tiempo-frecuencia por PSD–IFFT.\n3. **Derivación/fenómeno:** La respuesta del cuarto de vehículo separa el rebote de chasis ($\\sim 1\\text{–}2\\text{ Hz}$) del modo de rueda ($\\sim 10\\text{–}14\\text{ Hz}$); actuar en frecuencia a $1\\text{ Hz}$ con solo 2 acelerómetros supera estrategias clásicas en tiempo real.\n4. **Datos y parámetros:** `[DATO EXPERIMENTAL]` Qiu & Jettanasen (2026): errores RMS $1.15\\%$ (masa no suspendida) y $-7.39\\%$ (suspendida). Wang et al. (2026), *MSSP* 242: $m_s=188\\text{ kg}$, $m_t=25\\text{ kg}$, $f_s=1.64\\text{ Hz}$ en Raspberry Pi a $1\\text{ Hz}$ con mejoras $\\ge 31.6\\%$ (SMA), $46.3\\%$ (SWS) y $20.7\\%$ (DTD).\n5. **Limitaciones y lagunas:** La no linealidad fuerte del amortiguador MR invalida la FRF lineal clásica, obligando a usar ganancia de varianza [229–230].\n6. **Visualización:** *Split-screen*: perfil vial IFFT a la izquierda; mesa vibratoria 2-DOF con espectro Hamming y amortiguamiento adaptable a la derecha.\n7. **Sonificación:** Vibración grave de carretera ($1.6\\text{–}14\\text{ Hz}$ escalada) atenuada suavemente al conmutar la estrategia STFT.\n8. **Narración:** Mostrar la doble dirección del análisis espectral en automoción: síntesis IFFT del terreno y control STFT de la suspensión."
+    },
+    {
+      "id": "10.4B",
+      "act_number": 5,
+      "scene_number": 10,
+      "title": "Espacio-$k$ Complejo en fMRI BGRAPPA, MIMO-SAR 3D y Tomografía FBP",
+      "timing_estimate_seconds": 55,
+      "epistemic_tags": [
+        "[DATO EXPERIMENTAL]",
+        "[REPRODUCCIÓN DE ARTÍCULO]"
+      ],
+      "fields": {
+        "concept": "Exponer cómo las mediciones físicas en medicina, radar terahercios y microondas viven directamente en el espacio de Fourier.",
+        "equations_hypotheses_units": "BGRAPPA: $f_{ec}(\\nu)=W_c(\\nu)f_{kc}(\\nu)+\\eta_c(\\nu)$ con $\\eta_c\\sim N(0,\\tau_c^2(1+i))$; MIMO-SAR 3D: $\\hat{k}_x=k_{xt}+k_{xr}$, $\\hat{k}_z=\\sqrt{k^2-k_{xt}^2}+\\sqrt{k^2-k_{xr}^2}-k_y^2$ por MSP y Taylor; FBP: $\\sigma(\\mathbf{r})=\\iiint \\tilde{\\sigma}(k_x'',k_y'',k_z'')e^{j(k_x''x+k_y''y+k_z''z)}dk_x''dk_y''d\\omega / z_{\\text{PSF}}$.",
+        "derivation_phenomenon": "El modelo bayesiano complejo en espacio-$k$ reduce el ruido y eleva la detección funcional; el desacoplamiento $k\\text{–}\\omega$ reemplaza la interpolación de Stolt por FFTs; la normalización por PSF evita singularidades de nulos de antena.",
+        "data_parameters": "`[DATO EXPERIMENTAL]` y `[REPRODUCCIÓN DE ARTÍCULO]` Sakitis & Rowe (2024): $96\\times 96$, $n_C=8$ bobinas, $3.0\\text{ T}$, $n_A=2,3,4$ (detección motora $21/28, 19/28, 14/28$ vs. $16/28, 12/28, 8/28$, Figs. 7, 9, S1 [2–4]). Gao et al. (2020): $75\\text{–}110\\text{ GHz}$ ($0.1\\text{ THz}$), 6 TX, 39 RX, $B=15.75\\text{ GHz}$, $3\\text{ s}$ vs. $50\\,858\\text{ s}$ sim. / $50\\,982\\text{ s}$ exp. (Tabla 3, Fig. 7). Ren et al. (2019): $2\\text{–}10\\text{ GHz}$, $10\\text{ dB}$ SNR, $4\\text{ s}$ total ($0.04\\text{ s}$/corte).",
+        "limitations_gaps": "El desacoplamiento MIMO-SAR emplea aproximación de Taylor de rango bajo fase estacionaria; las imágenes 2D de fMRI no se extruyen en volumen falso.",
+        "visual_direction": "Trilogía continua: 8 capas de espacio-$k$ + fase cerebral HSV $\\to$ *fly-through* 3D de 9 dispersores MIMO-SAR $\\to$ cortes FBP normalizados por PSF; *pan* fluido.",
+        "sonification": "Pulso de gradiente MRI fundiéndose en barrido radar de terahercios que enfoca un acorde nítido en $3\\text{ s}$.",
+        "narration": "Unificar tres escalas físicas bajo la misma 2D/3D IFFT como instrumento de reconstrucción espacial."
+      },
+      "source_report_line_start": 438,
+      "source_excerpt": "#### PLANO 10.4B — Espacio-$k$ Complejo en fMRI BGRAPPA, MIMO-SAR 3D y Tomografía FBP\n1. **Concepto y objetivo:** Exponer cómo las mediciones físicas en medicina, radar terahercios y microondas viven directamente en el espacio de Fourier.\n2. **Ecuaciones, hipótesis y unidades:** BGRAPPA: $f_{ec}(\\nu)=W_c(\\nu)f_{kc}(\\nu)+\\eta_c(\\nu)$ con $\\eta_c\\sim N(0,\\tau_c^2(1+i))$; MIMO-SAR 3D: $\\hat{k}_x=k_{xt}+k_{xr}$, $\\hat{k}_z=\\sqrt{k^2-k_{xt}^2}+\\sqrt{k^2-k_{xr}^2}-k_y^2$ por MSP y Taylor; FBP: $\\sigma(\\mathbf{r})=\\iiint \\tilde{\\sigma}(k_x'',k_y'',k_z'')e^{j(k_x''x+k_y''y+k_z''z)}dk_x''dk_y''d\\omega / z_{\\text{PSF}}$.\n3. **Derivación/fenómeno:** El modelo bayesiano complejo en espacio-$k$ reduce el ruido y eleva la detección funcional; el desacoplamiento $k\\text{–}\\omega$ reemplaza la interpolación de Stolt por FFTs; la normalización por PSF evita singularidades de nulos de antena.\n4. **Datos y parámetros:** `[DATO EXPERIMENTAL]` y `[REPRODUCCIÓN DE ARTÍCULO]` Sakitis & Rowe (2024): $96\\times 96$, $n_C=8$ bobinas, $3.0\\text{ T}$, $n_A=2,3,4$ (detección motora $21/28, 19/28, 14/28$ vs. $16/28, 12/28, 8/28$, Figs. 7, 9, S1 [2–4]). Gao et al. (2020): $75\\text{–}110\\text{ GHz}$ ($0.1\\text{ THz}$), 6 TX, 39 RX, $B=15.75\\text{ GHz}$, $3\\text{ s}$ vs. $50\\,858\\text{ s}$ sim. / $50\\,982\\text{ s}$ exp. (Tabla 3, Fig. 7). Ren et al. (2019): $2\\text{–}10\\text{ GHz}$, $10\\text{ dB}$ SNR, $4\\text{ s}$ total ($0.04\\text{ s}$/corte).\n5. **Limitaciones y lagunas:** El desacoplamiento MIMO-SAR emplea aproximación de Taylor de rango bajo fase estacionaria; las imágenes 2D de fMRI no se extruyen en volumen falso.\n6. **Visualización:** Trilogía continua: 8 capas de espacio-$k$ + fase cerebral HSV $\\to$ *fly-through* 3D de 9 dispersores MIMO-SAR $\\to$ cortes FBP normalizados por PSF; *pan* fluido.\n7. **Sonificación:** Pulso de gradiente MRI fundiéndose en barrido radar de terahercios que enfoca un acorde nítido en $3\\text{ s}$.\n8. **Narración:** Unificar tres escalas físicas bajo la misma 2D/3D IFFT como instrumento de reconstrucción espacial."
+    },
+    {
+      "id": "10.5",
+      "act_number": 5,
+      "scene_number": 10,
+      "title": "CDI *Beamstop*, Difracción Escalar RASM y Ecosistema del Cuaderno",
+      "timing_estimate_seconds": 48,
+      "epistemic_tags": [
+        "[REPRODUCCIÓN DE ARTÍCULO]"
+      ],
+      "fields": {
+        "concept": "Mostrar la recuperación lineal de datos perdidos en difracción coherente y el conjunto de aplicaciones ópticas/multiescala del corpus.",
+        "equations_hypotheses_units": "CDI: $|\\hat{\\rho}(\\mathbf{k})|^2 = |\\hat{\\rho}(\\mathbf{0})|^2 e^{-\\langle B\\mathbf{k},\\mathbf{k}\\rangle}+\\mathcal{O}(\\|\\mathbf{k}\\|^4)$ con operador $\\mathbf{F}_{R,W}^*$; RASM: $H(f_x,z)=e^{i2\\pi z\\sqrt{\\lambda^{-2}-f_x^2}}$; LPC en LS-ASM: $\\varphi_{\\text{on-axis}}=\\varphi_u+\\varphi_{\\text{comp}}$.",
+        "derivation_phenomenon": "El soporte finito $S_{AC}$ permite recuperar magnitudes tras el *beamstop*, pero el número de condición $\\kappa(\\mathbf{F}_{R,W}^*)$ crece exponencialmente con $k_0$; en óptica, remuestrear el espectro angular según la energía $\\eta$ evita NUFFT y *aliasing*.",
+        "data_parameters": "`[REPRODUCCIÓN DE ARTÍCULO]` Barmherzig et al. (2020): $k$-hole $=49\\to 81$ ($\\kappa = 3.902\\times 10^5 \\to 3.31\\times 10^7$, Fig. 7). Wu & Li (2026), *Opt. Commun.* 618: RASM $\\eta=99.7\\% \\implies >70\\text{ dB}$ SNR (Figs. 3, 5 [181–182]); LS-ASM $35^\\circ$ con $17\\times$ menos muestras. Mosaico verificado: Shang et al. (2019, THz $0.3\\text{ THz}$ + Hadamard $32\\times 32$ [207–208]), PIII (`SFDF-Nets`, $+5.64\\text{ dB}$), holoscopía NFFT ($8.5\\times$), radiometría Kaiser–Bessel, divisores binarios ($59.5\\%$), DIFF-SIM, RIBE ($d=10\\text{ mm}$ [454–455]), Fraunhofer, interferometría cuasi-común ($0.03\\lambda$ RMS), PSF desenfocada, fuente biarmónica por Vandermonde, fotoacústica CHO, *jamming* SAR, Kikuchi EBSD Ge:Sb [289–293] y MSA por wavelets [90–91].",
+        "limitations_gaps": "La extrapolación analítica en CDI sin recuperación de fase es intrínsecamente mal condicionada para huecos grandes.",
+        "visual_direction": "Cráter del *beamstop* rellenado por el vector singular gaussiano $\\to$ convergencia RASM $\\eta=0.950\\to 0.999$ $\\to$ mosaico sincrónico de láminas ópticas; *zoom-in* + *pan*.",
+        "sonification": "Filtro paso-altos abriéndose al recuperar el hueco central de bajas frecuencias en CDI.",
+        "narration": "Sintetizar el límite algebraico del *beamstop* y el panorama completo de aplicaciones ópticas y de imagen del cuaderno."
+      },
+      "source_report_line_start": 448,
+      "source_excerpt": "#### PLANO 10.5 — CDI *Beamstop*, Difracción Escalar RASM y Ecosistema del Cuaderno\n1. **Concepto y objetivo:** Mostrar la recuperación lineal de datos perdidos en difracción coherente y el conjunto de aplicaciones ópticas/multiescala del corpus.\n2. **Ecuaciones, hipótesis y unidades:** CDI: $|\\hat{\\rho}(\\mathbf{k})|^2 = |\\hat{\\rho}(\\mathbf{0})|^2 e^{-\\langle B\\mathbf{k},\\mathbf{k}\\rangle}+\\mathcal{O}(\\|\\mathbf{k}\\|^4)$ con operador $\\mathbf{F}_{R,W}^*$; RASM: $H(f_x,z)=e^{i2\\pi z\\sqrt{\\lambda^{-2}-f_x^2}}$; LPC en LS-ASM: $\\varphi_{\\text{on-axis}}=\\varphi_u+\\varphi_{\\text{comp}}$.\n3. **Derivación/fenómeno:** El soporte finito $S_{AC}$ permite recuperar magnitudes tras el *beamstop*, pero el número de condición $\\kappa(\\mathbf{F}_{R,W}^*)$ crece exponencialmente con $k_0$; en óptica, remuestrear el espectro angular según la energía $\\eta$ evita NUFFT y *aliasing*.\n4. **Datos y parámetros:** `[REPRODUCCIÓN DE ARTÍCULO]` Barmherzig et al. (2020): $k$-hole $=49\\to 81$ ($\\kappa = 3.902\\times 10^5 \\to 3.31\\times 10^7$, Fig. 7). Wu & Li (2026), *Opt. Commun.* 618: RASM $\\eta=99.7\\% \\implies >70\\text{ dB}$ SNR (Figs. 3, 5 [181–182]); LS-ASM $35^\\circ$ con $17\\times$ menos muestras. Mosaico verificado: Shang et al. (2019, THz $0.3\\text{ THz}$ + Hadamard $32\\times 32$ [207–208]), PIII (`SFDF-Nets`, $+5.64\\text{ dB}$), holoscopía NFFT ($8.5\\times$), radiometría Kaiser–Bessel, divisores binarios ($59.5\\%$), DIFF-SIM, RIBE ($d=10\\text{ mm}$ [454–455]), Fraunhofer, interferometría cuasi-común ($0.03\\lambda$ RMS), PSF desenfocada, fuente biarmónica por Vandermonde, fotoacústica CHO, *jamming* SAR, Kikuchi EBSD Ge:Sb [289–293] y MSA por wavelets [90–91].\n5. **Limitaciones y lagunas:** La extrapolación analítica en CDI sin recuperación de fase es intrínsecamente mal condicionada para huecos grandes.\n6. **Visualización:** Cráter del *beamstop* rellenado por el vector singular gaussiano $\\to$ convergencia RASM $\\eta=0.950\\to 0.999$ $\\to$ mosaico sincrónico de láminas ópticas; *zoom-in* + *pan*.\n7. **Sonificación:** Filtro paso-altos abriéndose al recuperar el hueco central de bajas frecuencias en CDI.\n8. **Narración:** Sintetizar el límite algebraico del *beamstop* y el panorama completo de aplicaciones ópticas y de imagen del cuaderno."
+    },
+    {
+      "id": "11.1",
+      "act_number": 5,
+      "scene_number": 11,
+      "title": "Dinámica Dispersiva y Cuántica: NLSE 1D y TDSE Masa Variable",
+      "timing_estimate_seconds": 42,
+      "epistemic_tags": [
+        "[REPRODUCCIÓN DE ARTÍCULO]"
+      ],
+      "fields": {
+        "concept": "Resolver EDPs cuánticas y no lineales con datos de baja regularidad y potenciales espaciales mediante operadores espectrales rápidos.",
+        "equations_hypotheses_units": "NLSE: $i\\partial_t u + \\partial_x^2 u = \\lambda |u|^2 u$, $\\partial_x u|_{\\partial\\Omega}=0$; error $L^2 \\le \\mathcal{O}(\\tau[\\ln(1/\\tau)]^2 + N^{-1})$ en $H^1$; TDSE: $i\\epsilon\\partial_t\\phi = -\\frac{\\epsilon^2}{2}\\nabla\\cdot(\\frac{1}{m(\\mathbf{x})}\\nabla\\phi)+v(\\mathbf{x},t)\\phi$ con estiramiento PML $s_i(x_i)=\\frac{1}{1+e^{i\\pi/4}\\sigma_i(x_i)}$.",
+        "derivation_phenomenon": "La descomposición diádica de Littlewood–Paley y multiplicadores coseno DCT mantienen convergencia casi lineal sin restricción CFL; el propagador Krylov/WKBJ con PML complejo absorbe reflexiones en $\\mathcal{O}(N\\log N)$ [370–371].",
+        "data_parameters": "`[REPRODUCCIÓN DE ARTÍCULO]` Bai, Li & Wu (2022) para $u_0 \\in H^1\\setminus H^2$; Gao, Mayfield & Luo (2023) en $[0, 1.5]^3$, $\\epsilon=10^{-2}$, $m(\\mathbf{x})=1/(0.5\\sum x_i^2+1)$; más solución analítica/Crank–Nicolson NLSE [373–374] y *denoising* ECG por Schrödinger.",
+        "limitations_gaps": "El *denoising* ECG por Schrödinger usa descomposición espectral de autovalores propia, distinta de la DFT clásica.",
+        "visual_direction": "Solitón 3D $(x,t,|u|)$ coloreado en fase HSV + torres diádicas Littlewood–Paley a la izquierda; caja cuántica $[0,1.5]^3$ con borde PML violeta semitransparente a la derecha; *travelling* + *zoom* log-log.",
+        "sonification": "Espectro armónico cuántico donde las octavas diádicas intercambian energía no lineal mientras los bordes PML amortiguan el eco.",
+        "narration": "Mostrar cómo las bases coseno y la descomposición diádica doman soluciones rugosas y dominios cuánticos absorbentes en $\\mathcal{O}(N\\log N)$."
+      },
+      "source_report_line_start": 458,
+      "source_excerpt": "#### PLANO 11.1 — Dinámica Dispersiva y Cuántica: NLSE 1D y TDSE Masa Variable\n1. **Concepto y objetivo:** Resolver EDPs cuánticas y no lineales con datos de baja regularidad y potenciales espaciales mediante operadores espectrales rápidos.\n2. **Ecuaciones, hipótesis y unidades:** NLSE: $i\\partial_t u + \\partial_x^2 u = \\lambda |u|^2 u$, $\\partial_x u|_{\\partial\\Omega}=0$; error $L^2 \\le \\mathcal{O}(\\tau[\\ln(1/\\tau)]^2 + N^{-1})$ en $H^1$; TDSE: $i\\epsilon\\partial_t\\phi = -\\frac{\\epsilon^2}{2}\\nabla\\cdot(\\frac{1}{m(\\mathbf{x})}\\nabla\\phi)+v(\\mathbf{x},t)\\phi$ con estiramiento PML $s_i(x_i)=\\frac{1}{1+e^{i\\pi/4}\\sigma_i(x_i)}$.\n3. **Derivación/fenómeno:** La descomposición diádica de Littlewood–Paley y multiplicadores coseno DCT mantienen convergencia casi lineal sin restricción CFL; el propagador Krylov/WKBJ con PML complejo absorbe reflexiones en $\\mathcal{O}(N\\log N)$ [370–371].\n4. **Datos y parámetros:** `[REPRODUCCIÓN DE ARTÍCULO]` Bai, Li & Wu (2022) para $u_0 \\in H^1\\setminus H^2$; Gao, Mayfield & Luo (2023) en $[0, 1.5]^3$, $\\epsilon=10^{-2}$, $m(\\mathbf{x})=1/(0.5\\sum x_i^2+1)$; más solución analítica/Crank–Nicolson NLSE [373–374] y *denoising* ECG por Schrödinger.\n5. **Limitaciones y lagunas:** El *denoising* ECG por Schrödinger usa descomposición espectral de autovalores propia, distinta de la DFT clásica.\n6. **Visualización:** Solitón 3D $(x,t,|u|)$ coloreado en fase HSV + torres diádicas Littlewood–Paley a la izquierda; caja cuántica $[0,1.5]^3$ con borde PML violeta semitransparente a la derecha; *travelling* + *zoom* log-log.\n7. **Sonificación:** Espectro armónico cuántico donde las octavas diádicas intercambian energía no lineal mientras los bordes PML amortiguan el eco.\n8. **Narración:** Mostrar cómo las bases coseno y la descomposición diádica doman soluciones rugosas y dominios cuánticos absorbentes en $\\mathcal{O}(N\\log N)$."
+    },
+    {
+      "id": "11.2",
+      "act_number": 5,
+      "scene_number": 11,
+      "title": "Metamateriales de Drude y Estabilidad de von Neumann vs. Transformada Z",
+      "timing_estimate_seconds": 42,
+      "epistemic_tags": [
+        "[REPRODUCCIÓN DE ARTÍCULO]"
+      ],
+      "fields": {
+        "concept": "Contrastar las resonancias continuas en interfaces de metamateriales con la estabilidad numérica discreta en EDPs hiperbólicas.",
+        "equations_hypotheses_units": "Drude: $\\varepsilon_\\lambda^+ = \\varepsilon_0(1-\\Omega_e^2/\\lambda^2)$, $\\mu_\\lambda^+ = \\mu_0(1-\\Omega_m^2/\\lambda^2)$, curva plasmónica $W_{k,\\lambda}=\\frac{\\theta_{k,\\lambda}^-}{\\mu_\\lambda^-}+\\frac{\\theta_{k,\\lambda}^+}{\\mu_\\lambda^+}=0$ [188–189]; von Neumann en $u_{tt}=c^2 u_{xx}+f$: $\\hat{\\mathbf{U}}^{n+1}(\\xi)=\\mathbf{G}(\\xi)\\hat{\\mathbf{U}}^n(\\xi)$, $\\rho(\\mathbf{G}(\\xi))\\le 1 \\iff \\sigma \\ge \\frac{1}{4}-\\frac{1}{4\\gamma}$ ($\\gamma=c^2\\tau^2/h^2$) [243–244].",
+        "derivation_phenomenon": "En $\\Omega_e=\\Omega_m$, surge un autovalor embebido $\\pm\\Omega_p$ de multiplicidad infinita y crecimiento $\\propto t$; en diferencias finitas, el criterio de von Neumann acota modos espaciales $\\xi\\in[-\\pi,\\pi]$, concepto distinto de los polos $z$ de un filtro LTI.",
+        "data_parameters": "`[REPRODUCCIÓN DE ARTÍCULO]` Cassier, Hazard & Joly (2021): 5 zonas espectrales $\\Lambda_{dd}, \\Lambda_{de}, \\Lambda_{di}, \\Lambda_{ei}, \\Lambda_{ee}$ [425–426]; Atanasova et al. (2025): $\\gamma=25$, umbral exacto $\\sigma=0.24$ (error $\\sim 10^{-5}$ para $\\sigma\\ge 0.24$ vs. explosión para $\\sigma<0.24$, Tabla 1–3 [252–254]).",
+        "limitations_gaps": "La estabilidad de von Neumann requiere además consistencia (Teorema de equivalencia de Lax) para garantizar convergencia.",
+        "visual_direction": "Mapa $(k,\\lambda)$ de 5 zonas + campo $E$ creciente en $x=0$ a la izquierda; disco espectral de $\\mathbf{G}(\\xi)$ disparando explosión en malla $(x,t)$ cuando $\\sigma<0.24$ a la derecha; *pan*.",
+        "sonification": "Oscilación superficial en crecimiento lineal ($\\propto t$) frente a inestabilidad numérica de alta frecuencia al cruzar $\\sigma=0.24$.",
+        "narration": "Subrayar la distinción rigurosa entre radio espectral de von Neumann en EDPs y polos en $|z|<1$ de sistemas LTI."
+      },
+      "source_report_line_start": 468,
+      "source_excerpt": "#### PLANO 11.2 — Metamateriales de Drude y Estabilidad de von Neumann vs. Transformada Z\n1. **Concepto y objetivo:** Contrastar las resonancias continuas en interfaces de metamateriales con la estabilidad numérica discreta en EDPs hiperbólicas.\n2. **Ecuaciones, hipótesis y unidades:** Drude: $\\varepsilon_\\lambda^+ = \\varepsilon_0(1-\\Omega_e^2/\\lambda^2)$, $\\mu_\\lambda^+ = \\mu_0(1-\\Omega_m^2/\\lambda^2)$, curva plasmónica $W_{k,\\lambda}=\\frac{\\theta_{k,\\lambda}^-}{\\mu_\\lambda^-}+\\frac{\\theta_{k,\\lambda}^+}{\\mu_\\lambda^+}=0$ [188–189]; von Neumann en $u_{tt}=c^2 u_{xx}+f$: $\\hat{\\mathbf{U}}^{n+1}(\\xi)=\\mathbf{G}(\\xi)\\hat{\\mathbf{U}}^n(\\xi)$, $\\rho(\\mathbf{G}(\\xi))\\le 1 \\iff \\sigma \\ge \\frac{1}{4}-\\frac{1}{4\\gamma}$ ($\\gamma=c^2\\tau^2/h^2$) [243–244].\n3. **Derivación/fenómeno:** En $\\Omega_e=\\Omega_m$, surge un autovalor embebido $\\pm\\Omega_p$ de multiplicidad infinita y crecimiento $\\propto t$; en diferencias finitas, el criterio de von Neumann acota modos espaciales $\\xi\\in[-\\pi,\\pi]$, concepto distinto de los polos $z$ de un filtro LTI.\n4. **Datos y parámetros:** `[REPRODUCCIÓN DE ARTÍCULO]` Cassier, Hazard & Joly (2021): 5 zonas espectrales $\\Lambda_{dd}, \\Lambda_{de}, \\Lambda_{di}, \\Lambda_{ei}, \\Lambda_{ee}$ [425–426]; Atanasova et al. (2025): $\\gamma=25$, umbral exacto $\\sigma=0.24$ (error $\\sim 10^{-5}$ para $\\sigma\\ge 0.24$ vs. explosión para $\\sigma<0.24$, Tabla 1–3 [252–254]).\n5. **Limitaciones y lagunas:** La estabilidad de von Neumann requiere además consistencia (Teorema de equivalencia de Lax) para garantizar convergencia.\n6. **Visualización:** Mapa $(k,\\lambda)$ de 5 zonas + campo $E$ creciente en $x=0$ a la izquierda; disco espectral de $\\mathbf{G}(\\xi)$ disparando explosión en malla $(x,t)$ cuando $\\sigma<0.24$ a la derecha; *pan*.\n7. **Sonificación:** Oscilación superficial en crecimiento lineal ($\\propto t$) frente a inestabilidad numérica de alta frecuencia al cruzar $\\sigma=0.24$.\n8. **Narración:** Subrayar la distinción rigurosa entre radio espectral de von Neumann en EDPs y polos en $|z|<1$ de sistemas LTI."
+    },
+    {
+      "id": "11.3B",
+      "act_number": 5,
+      "scene_number": 11,
+      "title": "Grafos Dirigidos, Cubierta de Ciclos y Fase en Midtown Manhattan (Chan, Cionca & Van De Ville)",
+      "timing_estimate_seconds": 45,
+      "epistemic_tags": [
+        "[REPRODUCCIÓN DE ARTÍCULO]"
+      ],
+      "fields": {
+        "concept": "Generalizar la Transformada de Hilbert y el concepto de fase a redes dirigidas no diagonalizables.",
+        "equations_hypotheses_units": "$\\mathbf{A}'=\\mathbf{U}\\mathbf{\\Lambda}\\mathbf{U}^{-1}$; GFT $\\hat{\\mathbf{x}}=\\mathbf{U}^{-1}\\mathbf{x}$; $\\hat{\\mathbf{H}}[k,k]=-j\\operatorname{sgn}(\\operatorname{Im}\\lambda_k)$; señal analítica $\\tilde{\\mathbf{x}}=\\mathbf{x}+j\\mathcal{H}(\\mathbf{x})=\\mathbf{U}(\\mathbf{I}+j\\hat{\\mathbf{H}})\\hat{\\mathbf{x}}$.",
+        "derivation_phenomenon": "Las ramas acíclicas crean bloques de Jordan con autovalor cero donde JNF colapsa la señal; añadir un conjunto mínimo de aristas transforma la red en una cubierta de ciclos invertible con pares $\\lambda_k,\\overline{\\lambda_k}$.",
+        "data_parameters": "`[REPRODUCCIÓN DE ARTÍCULO]` Roseta sintética ($N_C=20, N_F=20$, Fig. 1) y subgrafo de Midtown Manhattan ($1.970$ aristas originales $+ 252$ aristas verdes perturbadoras, Fig. 3a–f [63–65]).",
+        "limitations_gaps": "La descomposición depende de la perturbación mínima elegida para romper los bloques de Jordan.",
+        "visual_direction": "Inserción animada de las 252 aristas verdes sobre la roseta y Midtown Manhattan encendiendo el gradiente rojo/azul de fase de la onda plana norte-sur dispersada; *pull-back* cenital.",
+        "sonification": "Onda propagándose y dispersándose asimétricamente por canales estéreo conforme las calles de un solo sentido desvían la fase en $\\pi/2$.",
+        "narration": "Mostrar cómo la topología de cubierta de ciclos rescata la fase instantánea en redes urbanas dirigidas."
+      },
+      "source_report_line_start": 478,
+      "source_excerpt": "#### PLANO 11.3B — Grafos Dirigidos, Cubierta de Ciclos y Fase en Midtown Manhattan (Chan, Cionca & Van De Ville)\n1. **Concepto y objetivo:** Generalizar la Transformada de Hilbert y el concepto de fase a redes dirigidas no diagonalizables.\n2. **Ecuaciones, hipótesis y unidades:** $\\mathbf{A}'=\\mathbf{U}\\mathbf{\\Lambda}\\mathbf{U}^{-1}$; GFT $\\hat{\\mathbf{x}}=\\mathbf{U}^{-1}\\mathbf{x}$; $\\hat{\\mathbf{H}}[k,k]=-j\\operatorname{sgn}(\\operatorname{Im}\\lambda_k)$; señal analítica $\\tilde{\\mathbf{x}}=\\mathbf{x}+j\\mathcal{H}(\\mathbf{x})=\\mathbf{U}(\\mathbf{I}+j\\hat{\\mathbf{H}})\\hat{\\mathbf{x}}$.\n3. **Derivación/fenómeno:** Las ramas acíclicas crean bloques de Jordan con autovalor cero donde JNF colapsa la señal; añadir un conjunto mínimo de aristas transforma la red en una cubierta de ciclos invertible con pares $\\lambda_k,\\overline{\\lambda_k}$.\n4. **Datos y parámetros:** `[REPRODUCCIÓN DE ARTÍCULO]` Roseta sintética ($N_C=20, N_F=20$, Fig. 1) y subgrafo de Midtown Manhattan ($1.970$ aristas originales $+ 252$ aristas verdes perturbadoras, Fig. 3a–f [63–65]).\n5. **Limitaciones y lagunas:** La descomposición depende de la perturbación mínima elegida para romper los bloques de Jordan.\n6. **Visualización:** Inserción animada de las 252 aristas verdes sobre la roseta y Midtown Manhattan encendiendo el gradiente rojo/azul de fase de la onda plana norte-sur dispersada; *pull-back* cenital.\n7. **Sonificación:** Onda propagándose y dispersándose asimétricamente por canales estéreo conforme las calles de un solo sentido desvían la fase en $\\pi/2$.\n8. **Narración:** Mostrar cómo la topología de cubierta de ciclos rescata la fase instantánea en redes urbanas dirigidas.\n\n---\n\n### ACTO VI: LÍMITES INFRANQUEABLES Y SÍNTESIS ORBITAL (Escena 12, Planos 12.1 a 12.3)"
+    },
+    {
+      "id": "12.1",
+      "act_number": 6,
+      "scene_number": 12,
+      "title": "Gabor–Heisenberg y Mal Condicionamiento Exponencial",
+      "timing_estimate_seconds": 32,
+      "epistemic_tags": [
+        "[LAGUNA DOCUMENTAL]"
+      ],
+      "fields": {
+        "concept": "Unificar los límites físicos y numéricos observados en toda la obra bajo el principio de incertidumbre.",
+        "equations_hypotheses_units": "$\\sigma_t \\sigma_\\omega \\ge \\frac{1}{2}$ (igualdad en envolventes gaussianas); síntesis con Rayleigh $\\Delta f = \\frac{1}{NT_s}$, transición DPSS $\\mathcal{O}(\\log(NW)\\log\\frac{1}{\\epsilon})$ y CDI $\\kappa \\sim e^{ck_0}$.",
+        "derivation_phenomenon": "La dualidad de Fourier impide localizar arbitrariamente en ambos dominios conjugados a la vez, gobernando tanto la resolución espectral como la explosión de condición al extrapolar datos faltantes.",
+        "data_parameters": "`[LAGUNA DOCUMENTAL]` Desigualdad de Gabor–Heisenberg como marco clásico complementario; cotas DPSS y CDI verificadas en sus artículos.",
+        "limitations_gaps": "Se declara explícitamente qué proviene del marco clásico y qué de los artículos.",
+        "visual_direction": "Elipse de incertidumbre en $(t,\\omega)$ deformándose con área constante; plano cenital.",
+        "sonification": "Pulso breve estirándose espectralmente en ruido amplio frente a un tono largo estrechándose en frecuencia.",
+        "narration": "Unificar las restricciones fundamentales vistas desde el Acto II hasta el Acto V."
+      },
+      "source_report_line_start": 492,
+      "source_excerpt": "#### PLANO 12.1 — Gabor–Heisenberg y Mal Condicionamiento Exponencial\n1. **Concepto y objetivo:** Unificar los límites físicos y numéricos observados en toda la obra bajo el principio de incertidumbre.\n2. **Ecuaciones, hipótesis y unidades:** $\\sigma_t \\sigma_\\omega \\ge \\frac{1}{2}$ (igualdad en envolventes gaussianas); síntesis con Rayleigh $\\Delta f = \\frac{1}{NT_s}$, transición DPSS $\\mathcal{O}(\\log(NW)\\log\\frac{1}{\\epsilon})$ y CDI $\\kappa \\sim e^{ck_0}$.\n3. **Derivación/fenómeno:** La dualidad de Fourier impide localizar arbitrariamente en ambos dominios conjugados a la vez, gobernando tanto la resolución espectral como la explosión de condición al extrapolar datos faltantes.\n4. **Datos y parámetros:** `[LAGUNA DOCUMENTAL]` Desigualdad de Gabor–Heisenberg como marco clásico complementario; cotas DPSS y CDI verificadas en sus artículos.\n5. **Limitaciones y lagunas:** Se declara explícitamente qué proviene del marco clásico y qué de los artículos.\n6. **Visualización:** Elipse de incertidumbre en $(t,\\omega)$ deformándose con área constante; plano cenital.\n7. **Sonificación:** Pulso breve estirándose espectralmente en ruido amplio frente a un tono largo estrechándose en frecuencia.\n8. **Narración:** Unificar las restricciones fundamentales vistas desde el Acto II hasta el Acto V."
+    },
+    {
+      "id": "12.2",
+      "act_number": 6,
+      "scene_number": 12,
+      "title": "Inventario Explícito de Lagunas y Transparencia",
+      "timing_estimate_seconds": 28,
+      "epistemic_tags": [
+        "[DATO DEL USUARIO]",
+        "[LAGUNA DOCUMENTAL]"
+      ],
+      "fields": {
+        "concept": "Auditar públicamente la procedencia epistémica de cada bloque de la película.",
+        "equations_hypotheses_units": "Taxonomía de 3 categorías: (1) Marco clásico (Calor, Gabor–Heisenberg); (2) *Syllabus EE-410* + caso aplicado MAF (Transformada Z); (3) Cálculos reales 2D sobre el Nautilus (`nautilus_source_original.webp` + máscara).",
+        "derivation_phenomenon": "Trazabilidad total sin mezclar deducciones de artículos con supuestos no verificados.",
+        "data_parameters": "`[DATO DEL USUARIO]` y `[LAGUNA DOCUMENTAL]` Resumen de inventario de fuentes.",
+        "limitations_gaps": "Transparencia explícita de las lagunas del corpus.",
+        "visual_direction": "Tabla limpia de trazabilidad sobre fondo `#0B1018` con desplazamiento suave de filas; plano fijo sobrio.",
+        "sonification": "Pulso minimalista constante de metrónomo técnico.",
+        "narration": "Declarar ante el espectador qué se demostró en los artículos, qué pertenece al marco clásico y qué se midió en la silueta real 2D."
+      },
+      "source_report_line_start": 502,
+      "source_excerpt": "#### PLANO 12.2 — Inventario Explícito de Lagunas y Transparencia\n1. **Concepto y objetivo:** Auditar públicamente la procedencia epistémica de cada bloque de la película.\n2. **Ecuaciones, hipótesis y unidades:** Taxonomía de 3 categorías: (1) Marco clásico (Calor, Gabor–Heisenberg); (2) *Syllabus EE-410* + caso aplicado MAF (Transformada Z); (3) Cálculos reales 2D sobre el Nautilus (`nautilus_source_original.webp` + máscara).\n3. **Derivación/fenómeno:** Trazabilidad total sin mezclar deducciones de artículos con supuestos no verificados.\n4. **Datos y parámetros:** `[DATO DEL USUARIO]` y `[LAGUNA DOCUMENTAL]` Resumen de inventario de fuentes.\n5. **Limitaciones y lagunas:** Transparencia explícita de las lagunas del corpus.\n6. **Visualización:** Tabla limpia de trazabilidad sobre fondo `#0B1018` con desplazamiento suave de filas; plano fijo sobrio.\n7. **Sonificación:** Pulso minimalista constante de metrónomo técnico.\n8. **Narración:** Declarar ante el espectador qué se demostró en los artículos, qué pertenece al marco clásico y qué se midió en la silueta real 2D."
+    },
+    {
+      "id": "12.3",
+      "act_number": 6,
+      "scene_number": 12,
+      "title": "Cierre Orbital Unificado",
+      "timing_estimate_seconds": 40,
+      "epistemic_tags": [
+        "[SIMULACIÓN SINTÉTICA]"
+      ],
+      "fields": {
+        "concept": "Cerrar el arco narrativo conectando todas las representaciones sobre $\\mathbb{C}$.",
+        "equations_hypotheses_units": "$L^2 \\longleftrightarrow \\mathcal{F} \\longleftrightarrow \\text{FFT }\\mathcal{O}(N\\log_2 N) \\longleftrightarrow \\mathcal{Z}$.",
+        "derivation_phenomenon": "Cambiar de base no altera el fenómeno físico: revela su estructura invariante oculta.",
+        "data_parameters": "`[SIMULACIÓN SINTÉTICA]` Síntesis visual inversa de los 6 actos.",
+        "limitations_gaps": "Mantiene la frontera 2D del Nautilus hasta el último fotograma.",
+        "visual_direction": "*Pull-back* orbital continuo desde los epiciclos del Nautilus rodeados de polos/ceros en $z$, proyectándose en $\\mathbf{U}_N$, densificándose en Plancherel hasta el perfil térmico inicial y fundido a negro; pausa final de `5.0 s`.",
+        "sonification": "Acorde final resolviendo en la fundamental de `110 Hz` del Plano 1.1, seguido de `5.0 s` de silencio absoluto.",
+        "narration": "Recapitulación concisa del viaje completo desde el calor de Fourier hasta la estabilidad del plano $z$ y el Nautilus."
+      },
+      "source_report_line_start": 512,
+      "source_excerpt": "#### PLANO 12.3 — Cierre Orbital Unificado\n1. **Concepto y objetivo:** Cerrar el arco narrativo conectando todas las representaciones sobre $\\mathbb{C}$.\n2. **Ecuaciones, hipótesis y unidades:** $L^2 \\longleftrightarrow \\mathcal{F} \\longleftrightarrow \\text{FFT }\\mathcal{O}(N\\log_2 N) \\longleftrightarrow \\mathcal{Z}$.\n3. **Derivación/fenómeno:** Cambiar de base no altera el fenómeno físico: revela su estructura invariante oculta.\n4. **Datos y parámetros:** `[SIMULACIÓN SINTÉTICA]` Síntesis visual inversa de los 6 actos.\n5. **Limitaciones y lagunas:** Mantiene la frontera 2D del Nautilus hasta el último fotograma.\n6. **Visualización:** *Pull-back* orbital continuo desde los epiciclos del Nautilus rodeados de polos/ceros en $z$, proyectándose en $\\mathbf{U}_N$, densificándose en Plancherel hasta el perfil térmico inicial y fundido a negro; pausa final de `5.0 s`.\n7. **Sonificación:** Acorde final resolviendo en la fundamental de `110 Hz` del Plano 1.1, seguido de `5.0 s` de silencio absoluto.\n8. **Narración:** Recapitulación concisa del viaje completo desde el calor de Fourier hasta la estabilidad del plano $z$ y el Nautilus."
+    }
+  ],
+  "narrative_policy": {
+    "central_subject": "Fourier analysis, the complex plane and the mathematical structures connecting continuous, discrete and applied spectral representations.",
+    "nautilus_role": "Illustrative geometric example of a closed planar contour represented by complex Fourier coefficients and reconstructed with epicycles; it is not the protagonist or organizing subject of the film.",
+    "appearance_rule": "Use the Nautilus only in the contour/epicycle case-study sequence or when a later mathematical argument specifically needs a concrete closed contour. Elsewhere use abstract, equation-derived signals, operators, spectra, complex-plane geometry, poles/zeros, transforms and application-specific data.",
+    "evidence_constraints": [
+      "Use the supplied photograph as a 2D image and the source-derived contour as its planar boundary only.",
+      "Do not infer shell volume, internal chambers, septa, siphuncle, 3D anatomy, biological dynamics or unobserved geometry.",
+      "Do not invent a logarithmic spiral, golden ratio, or other idealized shell law.",
+      "Do not present measurements on a binary mask as independently verified unless the exact mask, coordinate convention, contour extraction, processing parameters and checksums are available and reproduced.",
+      "Keep synthetic epicycle coefficients distinct from coefficients measured from the actual contour.",
+      "Use the example to explain positive/negative Fourier modes, coefficient amplitude/phase, reconstruction bandwidth and residual error; do not let the example displace the film's mathematical narrative."
+    ],
+    "caution": "The supplied report contains a rich Nautilus case study, but the user clarifies that it is only an illustrative example of epicycles. Any expansion beyond that role requires a direct mathematical reason and source evidence."
+  },
+  "act_framing": {
+    "3": {
+      "original_heading_from_report": "ACTO III: CASO PROTAGONISTA — EL NAUTILUS REAL",
+      "working_title": "Aplicación geométrica: un contorno cerrado como ejemplo de epiciclos",
+      "narrative_role": "supporting mathematical case study; not protagonist",
+      "editorial_rule": "The ten IDs are preserved for source traceability, but their final shot count and runtime are not pre-approved. Retain only distinct mathematical steps needed to explain the contour, complex Fourier coefficients, harmonic pairs, epicycle synthesis and reconstruction error. Condense redundant beats rather than extending the film around the Nautilus."
+    }
+  }
+}

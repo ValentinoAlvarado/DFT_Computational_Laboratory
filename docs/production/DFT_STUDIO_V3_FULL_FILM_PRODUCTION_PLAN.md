@@ -1,3 +1,9 @@
+> **Estado en `production/dft-studio-v3-recovery` (2026-12-09): HISTÓRICO / SUPERSEDED.**
+>
+> Este plan describe una revisión anterior de 45 planos derivada de otro PDF y una entrega 1920×1080/60 fps. El informe de producción v2 aportado en esta conversación enumera 49 IDs (seis actos, doce escenas) y especifica un perfil 1920×1080/24 fps con audio PCM estéreo 48 kHz/24-bit. La tabla de 45 fórmulas y el renderizador genérico `full_film_v3.py` no son la fuente de producción activa.
+>
+> La transcripción estructurada de v2 es `production/manifests/dft_studio_v2_49shot.json`. Antes de implementar o renderizar el largometraje, se debe reconciliar el conteo 45/49, la discrepancia temporal de 25 s y el parámetro incompleto del plano 1.4B. No utilice el launcher descrito abajo desde esta rama; su workflow de render se encuentra deshabilitado.
+
 # DFT-STUDIO V3 — Producción integral del largometraje
 
 ## Decisión editorial

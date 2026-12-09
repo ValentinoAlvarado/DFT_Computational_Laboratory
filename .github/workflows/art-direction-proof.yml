@@ -1,8 +1,9 @@
 name: dft-studio-cinematic-language-v3
+# This is a short art-direction proof, not the 49-plan feature-film render. Nautilus is an illustrative epicycle example only.
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "production/dft-studio-v3-recovery"]
     paths:
       - ".github/workflows/art-direction-proof.yml"
       - "production/manim/scenes/cinematic_language_v3.py"
@@ -13,7 +14,7 @@ on:
       - "pyproject.toml"
       - "uv.lock"
   pull_request:
-    branches: ["main"]
+    branches: ["main", "production/dft-z-discovery-v1"]
     paths:
       - ".github/workflows/art-direction-proof.yml"
       - "production/manim/scenes/cinematic_language_v3.py"
@@ -34,7 +35,7 @@ concurrency:
 
 jobs:
   v3-cinematic-sequence:
-    name: Sequential V3 mathematical cinema sequence — native 1080p60
+    name: Sequential V3 mathematical cinema sequence — native 1080p24 pilot
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
@@ -69,13 +70,13 @@ jobs:
           test -s assets/digital-twin/nautilus/nautilus_source_primary.webp.b64
           uv run python production/manim/validate_cinematic_language_v3.py
 
-      - name: Render one chronological V3 camera timeline at 1080p60
-        run: uv run python production/manim/render_cinematic_language_v3.py --quality h --fps 60
+      - name: Render one chronological V3 camera timeline at 1080p24
+        run: uv run python production/manim/render_cinematic_language_v3.py --quality h --fps 24
 
       - name: Upload single-timeline render, contact sheet and QA report
         uses: actions/upload-artifact@v4
         with:
-          name: DFT-STUDIO-CINEMATIC-LANGUAGE-V3-1080P60
+          name: DFT-STUDIO-CINEMATIC-LANGUAGE-V3-1080P24
           path: |
             outputs/DFT_STUDIO_CINEMATIC_LANGUAGE_V3/*.mp4
             outputs/DFT_STUDIO_CINEMATIC_LANGUAGE_V3/*.png
