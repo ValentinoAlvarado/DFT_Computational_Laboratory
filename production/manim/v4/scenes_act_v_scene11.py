@@ -319,12 +319,13 @@ class V4_M11_4_DirectedGraphHilbertAndCycleCover(Scene):
         added_edges = [("c", "a"), ("f", "d"), ("e", "b")]
         for start, end in added_edges:
             added.add(
-                DashedLine(
+                Arrow(
                     points[start],
                     points[end],
                     color=GREEN,
-                    dash_length=0.08,
+                    buff=0.12,
                     stroke_width=2.2,
+                    max_tip_length_to_length_ratio=0.12,
                 )
             )
         nodes = VGroup(
