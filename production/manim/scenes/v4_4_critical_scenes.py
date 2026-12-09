@@ -1,0 +1,471 @@
+"""Critical V4.4 Manim prototypes: M1.1, M1.4 and M4.3.
+
+M1.1 and M1.4 are deterministic mathematical demonstrations.
+M4.3 is deliberately a qualitative S1 storyboard: the V4.4 script gives
+physical parameters and a pole count, but not the complex pole/residue table
+needed to reproduce Wilks et al.'s numerical Fig. 5.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+from manim import (
+    BLACK,
+    BLUE_C,
+    DOWN,
+    GREEN_C,
+    LEFT,
+    ORIGIN,
+    RED_C,
+    RIGHT,
+    UP,
+    WHITE,
+    YELLOW,
+    Arrow,
+    Axes,
+    Circle,
+    Create,
+    DashedLine,
+    DashedVMobject,
+    Dot,
+    FadeIn,
+    FadeOut,
+    Line,
+    MathTex,
+    MovingCameraScene,
+    Polygon,
+    Text,
+    ValueTracker,
+    VGroup,
+    VMobject,
+    always_redraw,
+    linear,
+)
+
+BG = "#07111D"
+GRID = "#26384B"
+AXIS = "#9AABBD"
+SIGNAL = "#E9F6FA"
+THERMAL = "#F1A45D"
+MODE_COLORS = ("#45C8DF", "#A78BFA", "#FF7AB6")
+GEM_COLOR = "#45C8DF"
+SEM_COLOR = "#FF7A8A"
+
+
+def _curve(axes: Axes, x_values: np.ndarray, y_values: np.ndarray, color: str, width: float = 2.6) -> VMobject:
+    points = [axes.c2p(float(x), float(y)) for x, y in zip(x_values, y_values, strict=True)]
+    result = VMobject()
+    result.set_points_as_corners(points)
+    result.set_stroke(color=color, width=width, opacity=0.98)
+    return result
+
+
+def _heat_coefficients(length: float, n_max: int) -> tuple[np.ndarray, np.ndarray]:
+    n = np.arange(1, n_max + 1, dtype=float)
+    # Initial plateau: u(x,0)=1 for L/3 < x < 2L/3; zero elsewhere.
+    coefficients = 2.0 / (n * np.pi) * (
+        np.cos(n * np.pi / 3.0) - np.cos(2.0 * n * np.pi / 3.0)
+    )
+    return n, coefficients
+
+
+def _heat_solution(x: np.ndarray, time: float, *, length: float, diffusivity: float, n_max: int = 36) -> np.ndarray:
+    n, coefficients = _heat_coefficients(length, n_max)
+    spatial = np.sin(np.outer(n * np.pi / length, x))
+    decay = np.exp(-diffusivity * (n * np.pi / length) ** 2 * time)
+    return (coefficients * decay) @ spatial
+
+
+class M11HeatEquation(MovingCameraScene):
+    """M1.1 — thermal eigenmodes decay first; periodic complex harmonics follow."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        length, diffusivity = 4.0, 0.55
+        x_values = np.linspace(0.0, length, 420)
+        time = ValueTracker(0.0)
+
+        heading = Text("M1.1  |  CALOR → FOURIER", font_size=25, color=SIGNAL).to_edge(UP, buff=0.28)
+        heat_axes = Axes(
+            x_range=[0, length, 1],
+            y_range=[0, 1.15, 0.5],
+            x_length=6.0,
+            y_length=2.55,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.5, "include_numbers": False},
+        ).move_to([-3.25, -0.35, 0])
+        heat_labels = VGroup(
+            MathTex(r"x\in[0,L]", color=AXIS).scale(0.55).next_to(heat_axes, DOWN, buff=0.12),
+            MathTex(r"\partial_tu=\alpha\,\partial_{xx}u", color=SIGNAL).scale(0.72).move_to([-3.1, 2.35, 0]),
+            MathTex(r"u(0,t)=u(L,t)=0", color=AXIS).scale(0.54).move_to([-3.1, 1.87, 0]),
+        )
+
+        heat_curve = always_redraw(
+            lambda: _curve(
+                heat_axes,
+                x_values,
+                _heat_solution(
+                    x_values,
+                    time.get_value(),
+                    length=length,
+                    diffusivity=diffusivity,
+                ),
+                THERMAL,
+                3.0,
+            )
+        )
+        timer = always_redraw(
+            lambda: MathTex(rf"t={time.get_value():.2f}\ \mathrm{{s}}", color=THERMAL)
+            .scale(0.58)
+            .move_to([-0.45, 1.72, 0])
+        )
+
+        mode_axes = VGroup()
+        mode_curves = VGroup()
+        mode_formulas = VGroup()
+        for index, n_mode in enumerate((1, 2, 3)):
+            axes = Axes(
+                x_range=[0, length, 2],
+                y_range=[-1.05, 1.05, 1],
+                x_length=3.1,
+                y_length=0.62,
+                tips=False,
+                axis_config={"color": GRID, "stroke_width": 0.8, "include_numbers": False},
+            ).move_to([3.25, 1.0 - index * 1.35, 0])
+            color = MODE_COLORS[index]
+            curve = always_redraw(
+                lambda a=axes, n=n_mode, c=color: _curve(
+                    a,
+                    x_values,
+                    np.sin(n * np.pi * x_values / length)
+                    * np.exp(-diffusivity * (n * np.pi / length) ** 2 * time.get_value()),
+                    c,
+                    2.0,
+                )
+            )
+            formula = MathTex(
+                rf"n={n_mode}:\ e^{{-\alpha(n\pi/L)^2t}}",
+                color=color,
+            ).scale(0.43).next_to(axes, UP, buff=0.025)
+            mode_axes.add(axes)
+            mode_curves.add(curve)
+            mode_formulas.add(formula)
+
+        modal_heading = Text("MODOS ESPACIALES", font_size=17, color=AXIS).move_to([3.25, 2.10, 0])
+        heat_group = VGroup(heading, heat_axes, heat_labels, heat_curve, timer, mode_axes, mode_curves, mode_formulas, modal_heading)
+        self.add(heat_group)
+        self.play(time.animate.set_value(2.4), run_time=5.0, rate_func=linear)
+        self.wait(0.4)
+
+        # Explicit transition: spatial coordinate x is replaced by temporal t on [0,T0].
+        self.play(FadeOut(heat_group), run_time=0.8)
+        plane_axes = Axes(
+            x_range=[-1.35, 1.35, 0.5],
+            y_range=[-1.35, 1.35, 0.5],
+            x_length=5.2,
+            y_length=5.2,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.4, "include_numbers": False},
+        )
+        unit_circle = Circle(radius=1.7, color=GRID, stroke_width=1.6)
+        phase = ValueTracker(0.0)
+        vector = always_redraw(
+            lambda: Arrow(
+                ORIGIN,
+                np.array(
+                    [1.7 * np.cos(phase.get_value()), 1.7 * np.sin(phase.get_value()), 0.0]
+                ),
+                buff=0,
+                color=THERMAL,
+                stroke_width=4.2,
+                max_tip_length_to_length_ratio=0.12,
+            )
+        )
+        endpoint = always_redraw(
+            lambda: Dot(
+                [1.7 * np.cos(phase.get_value()), 1.7 * np.sin(phase.get_value()), 0],
+                radius=0.065,
+                color=WHITE,
+            )
+        )
+        complex_heading = Text("SEÑALES PERIÓDICAS · ESPACIO L²([0,T₀])", font_size=23, color=SIGNAL).to_edge(UP, buff=0.32)
+        formula = MathTex(
+            r"\phi_n(t)=e^{in\omega_0t},\qquad \omega_0=\frac{2\pi}{T_0}",
+            color=SIGNAL,
+        ).scale(0.72).move_to([0, -2.55, 0])
+        inner_product = MathTex(
+            r"\langle\phi_n,\phi_m\rangle=T_0\,\delta_{nm}",
+            color=THERMAL,
+        ).scale(0.72).move_to([0, -3.18, 0])
+        time_label = MathTex(r"t\in[0,T_0]", color=AXIS).scale(0.58).next_to(plane_axes, DOWN, buff=0.15)
+        complex_group = VGroup(plane_axes, unit_circle, vector, endpoint, complex_heading, formula, inner_product, time_label)
+        self.add(complex_group)
+        self.play(phase.animate.set_value(4.0 * np.pi), run_time=5.0, rate_func=linear)
+        self.wait(0.5)
+
+
+def _square_partial(x_values: np.ndarray, n_max: int) -> np.ndarray:
+    odd = np.arange(1, n_max + 1, 2, dtype=float)
+    return (4.0 / np.pi) * (
+        np.sin(np.outer(odd, x_values)) / odd[:, None]
+    ).sum(axis=0)
+
+
+def _error_area(axes: Axes, x_values: np.ndarray, error: np.ndarray) -> Polygon:
+    stride = max(1, len(x_values) // 700)
+    xs = x_values[::stride]
+    ys = (error**2)[::stride]
+    points = [axes.c2p(float(x), float(y)) for x, y in zip(xs, ys, strict=True)]
+    points.extend([axes.c2p(float(xs[-1]), 0.0), axes.c2p(float(xs[0]), 0.0)])
+    return Polygon(*points, stroke_width=0.4, stroke_color=BLUE_C, fill_color=BLUE_C, fill_opacity=0.18)
+
+
+class M14GibbsL2LInf(MovingCameraScene):
+    """M1.4 — synchronized L2 error contraction and non-vanishing L-infinity bound."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        left_x = np.linspace(-np.pi, np.pi, 10001)
+        right_x = np.linspace(-0.20, 0.20, 14001)
+        ideal_left = np.where(np.sin(left_x) >= 0.0, 1.0, -1.0)
+        ideal_right = np.where(right_x >= 0.0, 1.0, -1.0)
+
+        left_axes = Axes(
+            x_range=[-np.pi, np.pi, np.pi],
+            y_range=[-1.35, 1.35, 1],
+            x_length=5.85,
+            y_length=2.75,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.25, "include_numbers": False},
+        ).move_to([-3.35, -0.25, 0])
+        right_axes = Axes(
+            x_range=[-0.20, 0.20, 0.10],
+            y_range=[-1.35, 1.40, 1],
+            x_length=5.35,
+            y_length=2.75,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.25, "include_numbers": False},
+        ).move_to([3.25, -0.25, 0])
+
+        title = Text("M1.4  |  GIBBS: DOS NORMAS, DOS COMPORTAMIENTOS", font_size=22, color=SIGNAL).to_edge(UP, buff=0.26)
+        left_title = MathTex(r"\|x-S_N\|_2^2\longrightarrow0", color=BLUE_C).scale(0.63).move_to([-3.35, 1.85, 0])
+        right_title = MathTex(r"\|x-S_N\|_\infty\geq\frac{|\Delta|}{2}", color=THERMAL).scale(0.63).move_to([3.25, 1.85, 0])
+
+        left_step = VGroup(
+            Line(left_axes.c2p(-np.pi, -1), left_axes.c2p(0, -1), color=AXIS, stroke_width=1.7),
+            Line(left_axes.c2p(0, 1), left_axes.c2p(np.pi, 1), color=AXIS, stroke_width=1.7),
+        )
+        right_step = VGroup(
+            Line(right_axes.c2p(-0.20, -1), right_axes.c2p(0, -1), color=AXIS, stroke_width=1.7),
+            Line(right_axes.c2p(0, 1), right_axes.c2p(0.20, 1), color=AXIS, stroke_width=1.7),
+        )
+
+        def left_data(n: int) -> tuple[VMobject, Polygon, float]:
+            partial = _square_partial(left_x, n)
+            error = ideal_left - partial
+            squared_error = float(np.sum(error**2) * (left_x[1] - left_x[0]))
+            return (
+                _curve(left_axes, left_x[::2], partial[::2], SIGNAL, 2.15),
+                _error_area(left_axes, left_x, error),
+                squared_error,
+            )
+
+        def right_data(n: int) -> tuple[VMobject, float]:
+            partial = _square_partial(right_x, n)
+            local_max = float(partial[(right_x > 0.0) & (right_x < 0.18)].max())
+            return _curve(right_axes, right_x, partial, SIGNAL, 2.3), local_max
+
+        x_zero = right_axes.c2p(0.0, 0.0)
+        x_half_jump = right_axes.c2p(0.0, 1.0)
+        half_jump = Line(x_zero, x_half_jump, color=THERMAL, stroke_width=3.0)
+        plateau = DashedLine(
+            right_axes.c2p(-0.20, 1.0),
+            right_axes.c2p(0.20, 1.0),
+            color=AXIS,
+            dash_length=0.09,
+            stroke_width=1.2,
+        )
+        midpoint = DashedLine(
+            right_axes.c2p(-0.20, 0.0),
+            right_axes.c2p(0.20, 0.0),
+            color=THERMAL,
+            dash_length=0.08,
+            stroke_width=1.2,
+        )
+        bound_label = MathTex(r"|\Delta|/2=1", color=THERMAL).scale(0.47).next_to(half_jump, RIGHT, buff=0.12)
+        peak_reference = DashedLine(
+            right_axes.c2p(0.0, 1.17898),
+            right_axes.c2p(0.20, 1.17898),
+            color=RED_C,
+            dash_length=0.07,
+            stroke_width=1.15,
+        )
+        peak_label = MathTex(r"1+0.08949|\Delta|", color=RED_C).scale(0.40).move_to([4.25, 1.45, 0])
+
+        initial_n = 5
+        left_curve, area, error_energy = left_data(initial_n)
+        right_curve, local_peak = right_data(initial_n)
+        metric = MathTex(
+            rf"N={initial_n}\qquad \int_{{-\pi}}^{{\pi}}|x-S_N|^2dt={error_energy:.3f}",
+            color=BLUE_C,
+        ).scale(0.52).move_to([-3.25, -2.45, 0])
+        peak_metric = MathTex(rf"\max S_N={local_peak:.3f}", color=RED_C).scale(0.50).move_to([3.25, -2.45, 0])
+
+        self.add(
+            title,
+            left_title,
+            right_title,
+            left_axes,
+            right_axes,
+            left_step,
+            right_step,
+            area,
+            left_curve,
+            right_curve,
+            half_jump,
+            plateau,
+            midpoint,
+            bound_label,
+            peak_reference,
+            peak_label,
+            metric,
+            peak_metric,
+        )
+
+        for n in (25, 125, 500):
+            next_left, next_area, next_energy = left_data(n)
+            next_right, next_peak = right_data(n)
+            next_metric = MathTex(
+                rf"N={n}\qquad \int_{{-\pi}}^{{\pi}}|x-S_N|^2dt={next_energy:.3f}",
+                color=BLUE_C,
+            ).scale(0.52).move_to([-3.25, -2.45, 0])
+            next_peak_metric = MathTex(rf"\max S_N={next_peak:.3f}", color=RED_C).scale(0.50).move_to([3.25, -2.45, 0])
+            self.play(
+                *[
+                    __import__("manim").Transform(target, source)
+                    for target, source in (
+                        (left_curve, next_left),
+                        (area, next_area),
+                        (right_curve, next_right),
+                        (metric, next_metric),
+                        (peak_metric, next_peak_metric),
+                    )
+                ],
+                run_time=1.7,
+                rate_func=linear,
+            )
+        self.wait(0.7)
+
+
+class M43SEMGEMStoryboard(MovingCameraScene):
+    """M4.3 — causal comparison storyboard; not a numerical reproduction of Fig. 5."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        x_values = np.linspace(-5.0, 8.0, 1600)
+        time = ValueTracker(0.0)
+        x_axis = Axes(
+            x_range=[-5, 8, 1],
+            y_range=[-1.35, 1.35, 1],
+            x_length=9.8,
+            y_length=2.7,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.2, "include_numbers": False},
+        ).move_to([-0.15, 0.35, 0])
+
+        def gem_profile(t: float) -> np.ndarray:
+            # Normalized travelling Gaussian packet; c=sqrt(T/mu)=1 m/s.
+            center = -3.6 + t
+            incident = np.exp(-0.5 * ((x_values - center) / 0.50) ** 2) * np.cos(6.0 * (x_values - center))
+            post = max(0.0, 1.0 - np.exp(-max(t - 4.0, 0.0) / 1.5))
+            tail = 0.32 * post * np.exp(-np.maximum(x_values, 0.0) / 2.6) * np.cos(
+                2.4 * x_values - 1.35 * max(t - 4.0, 0.0)
+            )
+            return incident + tail
+
+        def sem_profile(t: float) -> np.ndarray:
+            # Conceptual 18-pole truncation: deliberately qualitative, not fitted residues.
+            gem = gem_profile(t)
+            gate = max(0.0, min(1.0, (t - 3.6) / 1.4))
+            modal_tail = 0.30 * gate * np.exp(-np.maximum(x_values, 0.0) / 2.8) * np.cos(
+                2.35 * x_values - 1.30 * max(t - 4.0, 0.0)
+            )
+            pre_front_artifact = (1.0 - gate) * 0.24 * np.exp(
+                -0.5 * ((x_values - (-2.7 + 0.55 * t)) / 1.15) ** 2
+            ) * np.sin(3.2 * (x_values + 0.25 * t))
+            return gem - 0.32 * gate * np.exp(-np.maximum(x_values, 0.0) / 2.6) * np.cos(
+                2.4 * x_values - 1.35 * max(t - 4.0, 0.0)
+            ) + modal_tail + pre_front_artifact
+
+        gem_curve = always_redraw(
+            lambda: _curve(x_axis, x_values, gem_profile(time.get_value()), GEM_COLOR, 2.8)
+        )
+        sem_curve = always_redraw(
+            lambda: DashedVMobject(
+                _curve(x_axis, x_values, sem_profile(time.get_value()), SEM_COLOR, 2.4),
+                num_dashes=190,
+            )
+        )
+        title = Text("M4.3  |  EXPANSIÓN GENERALIZADA GEM vs. RESIDUOS SEM", font_size=22, color=SIGNAL).to_edge(UP, buff=0.25)
+        source_parameters = MathTex(
+            r"L=5\,\mathrm m,\quad M=1\,\mathrm{kg},\quad \mu=1\,\mathrm{kg\,m^{-1}},\quad T=1\,\mathrm N",
+            color=AXIS,
+        ).scale(0.53).move_to([0, 2.1, 0])
+        wave_speed = MathTex(r"c=\sqrt{T/\mu}=1\,\mathrm{m\,s^{-1}}", color=AXIS).scale(0.5).move_to([0, 1.75, 0])
+
+        anchor = Line(x_axis.c2p(-5.0, -0.75), x_axis.c2p(-5.0, 0.75), color=WHITE, stroke_width=3.0)
+        anchor_cap = Line(x_axis.c2p(-5.25, -0.75), x_axis.c2p(-4.75, -0.75), color=WHITE, stroke_width=2.0)
+        mass = Circle(radius=0.18, color=THERMAL, stroke_width=2.4).move_to(x_axis.c2p(0.0, 0.0))
+        mass_label = MathTex(r"M", color=THERMAL).scale(0.55).next_to(mass, UP, buff=0.08)
+        labels = VGroup(
+            MathTex(r"\mathrm{GEM}", color=GEM_COLOR).scale(0.55).move_to([-3.2, -1.75, 0]),
+            MathTex(r"\mathrm{SEM:\ 18\ polos}", color=SEM_COLOR).scale(0.55).move_to([3.0, -1.75, 0]),
+            Text("t = 0, 5, 10, 15 s", font_size=17, color=AXIS).move_to([0, -2.25, 0]),
+        )
+        time_readout = always_redraw(
+            lambda: MathTex(rf"t={time.get_value():.1f}\,\mathrm{{s}}", color=WHITE)
+            .scale(0.55)
+            .move_to([5.0, 1.78, 0])
+        )
+        epistemic_note = Text(
+            "S1 · ESQUEMA CUALITATIVO · polos/residuos no ajustados",
+            font_size=14,
+            color=THERMAL,
+        ).to_edge(DOWN, buff=0.20)
+
+        # The lower-half-plane pole cloud is topological only; no spectral coordinates are asserted.
+        pole_axes = Axes(
+            x_range=[-2.2, 2.2, 1],
+            y_range=[-2.0, 0.25, 1],
+            x_length=2.3,
+            y_length=1.25,
+            tips=False,
+            axis_config={"color": GRID, "stroke_width": 0.8, "include_numbers": False},
+        ).move_to([5.0, -0.05, 0])
+        pole_dots = VGroup()
+        for index, j in enumerate(range(-9, 9)):
+            x = -1.75 + 3.5 * index / 17.0
+            y = -0.45 - 1.15 * (0.5 + 0.5 * np.sin((index + 1) * 1.7))
+            pole_dots.add(Dot(pole_axes.c2p(x, y), radius=0.028, color=SEM_COLOR))
+        pole_caption = MathTex(r"\operatorname{Im}(\omega_j)<0", color=SEM_COLOR).scale(0.42).next_to(pole_axes, DOWN, buff=0.02)
+        pole_group = VGroup(pole_axes, pole_dots, pole_caption)
+
+        self.add(
+            title,
+            source_parameters,
+            wave_speed,
+            x_axis,
+            anchor,
+            anchor_cap,
+            mass,
+            mass_label,
+            gem_curve,
+            sem_curve,
+            labels,
+            time_readout,
+            epistemic_note,
+            pole_group,
+        )
+        for snapshot in (0.0, 5.0, 10.0, 15.0):
+            self.play(time.animate.set_value(snapshot), run_time=1.5, rate_func=linear)
+            self.wait(0.35)
