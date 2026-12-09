@@ -21,6 +21,8 @@ MODULES = (
     "contourpy",
     "cairo",
     "manimpango",
+    "moderngl",
+    "moderngl_window",
     "manim",
 )
 
