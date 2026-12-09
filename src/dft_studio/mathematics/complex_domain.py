@@ -54,8 +54,20 @@ class ComplexPlaneGrid:
         """Return the real and imaginary axes generated on the configured accelerator."""
         torch = get_torch()
         device = get_device()
-        real = torch.linspace(self.real_min, self.real_max, self.columns, dtype=torch.float64, device=device)
-        imag = torch.linspace(self.imag_min, self.imag_max, self.rows, dtype=torch.float64, device=device)
+        real = torch.linspace(
+            self.real_min,
+            self.real_max,
+            self.columns,
+            dtype=torch.float64,
+            device=device,
+        )
+        imag = torch.linspace(
+            self.imag_min,
+            self.imag_max,
+            self.rows,
+            dtype=torch.float64,
+            device=device,
+        )
         return (
             np.asarray(to_numpy(real), dtype=np.float64),
             np.asarray(to_numpy(imag), dtype=np.float64),
