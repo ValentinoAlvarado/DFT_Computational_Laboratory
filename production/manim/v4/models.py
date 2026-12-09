@@ -782,3 +782,118 @@ def kolmogorov_power_law(frequencies_hz: ArrayLike) -> FloatArray:
     if not np.all(np.isfinite(frequencies)) or np.any(frequencies <= 0):
         raise ValueError("frequencies_hz must be finite and strictly positive.")
     return np.asarray(frequencies ** (-5.0 / 3.0), dtype=float)
+
+
+
+def linear_frequency_drift_signal(
+    sampling_frequency: float,
+    duration: float,
+    start_frequency: float,
+    end_frequency: float,
+    amplitude: float = 1.0,
+    phase: float = 0.0,
+) -> tuple[FloatArray, FloatArray]:
+    """Generate an illustrative linear frequency-drift sinusoid."""
+    values = (sampling_frequency, duration, start_frequency, end_frequency, amplitude, phase)
+    if not all(np.isfinite(value) for value in values):
+        raise ValueError("All signal parameters must be finite.")
+    if sampling_frequency <= 0 or duration <= 0:
+        raise ValueError("sampling_frequency and duration must be positive.")
+    if start_frequency < 0 or end_frequency < 0:
+        raise ValueError("Frequencies must be non-negative.")
+    count = int(round(sampling_frequency * duration))
+    if count < 2:
+        raise ValueError("The requested signal must contain at least two samples.")
+    times = np.arange(count, dtype=float) / sampling_frequency
+    slope = (end_frequency - start_frequency) / duration
+    phase_track = 2.0 * np.pi * (
+        start_frequency * times + 0.5 * slope * times**2
+    ) + phase
+    return times, np.asarray(amplitude * np.cos(phase_track), dtype=float)
+
+
+def linear_chirp_signal(
+    sampling_frequency: float,
+    duration: float,
+    start_frequency: float,
+    end_frequency: float,
+    amplitude: float = 1.0,
+) -> tuple[FloatArray, FloatArray]:
+    """Generate a sampled linear chirp for a model-identification illustration."""
+    return linear_frequency_drift_signal(
+        sampling_frequency,
+        duration,
+        start_frequency,
+        end_frequency,
+        amplitude,
+    )
+
+
+def concordia_stokes_spectrum(
+    u_signal: ArrayLike,
+    v_signal: ArrayLike,
+    sampling_frequency: float,
+) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray]:
+    """Return f, S0, S2 and S3=2 Im(Puv) from a one-sided Hann-windowed cross spectrum."""
+    u = np.asarray(u_signal, dtype=float)
+    v = np.asarray(v_signal, dtype=float)
+    if u.ndim != 1 or v.ndim != 1 or u.size != v.size or u.size < 4:
+        raise ValueError("u_signal and v_signal must be equal-length 1D arrays.")
+    if not np.all(np.isfinite(u)) or not np.all(np.isfinite(v)):
+        raise ValueError("u_signal and v_signal must contain finite values.")
+    if not np.isfinite(sampling_frequency) or sampling_frequency <= 0:
+        raise ValueError("sampling_frequency must be finite and positive.")
+    window = np.hanning(u.size)
+    scale = np.sum(window**2)
+    u_spectrum = np.fft.rfft((u - np.mean(u)) * window)
+    v_spectrum = np.fft.rfft((v - np.mean(v)) * window)
+    p_uu = np.abs(u_spectrum) ** 2 / scale
+    p_vv = np.abs(v_spectrum) ** 2 / scale
+    p_uv = u_spectrum * np.conjugate(v_spectrum) / scale
+    s0 = p_uu + p_vv
+    s2 = 2.0 * np.real(p_uv)
+    s3 = 2.0 * np.imag(p_uv)
+    frequencies = np.fft.rfftfreq(u.size, d=1.0 / sampling_frequency)
+    return (
+        frequencies.astype(float),
+        s0.astype(float),
+        s2.astype(float),
+        s3.astype(float),
+    )
+
+
+def rf_cavity_poles(quality_factor: float) -> NDArray[np.complex128]:
+    """Return the conjugate pole pair r± for the normalized RF cavity model."""
+    if not np.isfinite(quality_factor) or quality_factor <= 0.5:
+        raise ValueError("quality_factor must be finite and greater than 0.5.")
+    q = float(quality_factor)
+    root = np.sqrt(4.0 - 1.0 / q**2)
+    return np.asarray(
+        [
+            0.5 * (1j / q + root),
+            0.5 * (1j / q - root),
+        ],
+        dtype=np.complex128,
+    )
+
+
+def kolmogorov_power_spectrum(
+    frequencies: ArrayLike,
+    reference_frequency: float = 1.0,
+    reference_power: float = 1.0,
+) -> FloatArray:
+    """Return a normalized f^(-5/3) power-law illustration."""
+    f = np.asarray(frequencies, dtype=float)
+    if not np.all(np.isfinite(f)) or np.any(f <= 0):
+        raise ValueError("frequencies must be finite and positive.")
+    if (
+        not np.isfinite(reference_frequency)
+        or reference_frequency <= 0
+        or not np.isfinite(reference_power)
+        or reference_power <= 0
+    ):
+        raise ValueError("Reference frequency and power must be finite and positive.")
+    return np.asarray(
+        reference_power * (f / reference_frequency) ** (-5.0 / 3.0),
+        dtype=float,
+    )
