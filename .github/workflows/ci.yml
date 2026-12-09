@@ -155,5 +155,8 @@ jobs:
       - name: Export and validate Thurston eversion geometric sweep
         run: python scripts/cinema/export_eversion_sweep.py --device cpu
 
+      - name: Validate spatial and temporal eversion refinement
+        run: python scripts/cinema/export_eversion_convergence.py --device cpu
+
       - name: Compile project modules
         run: python -m compileall -q src/dft_studio production
