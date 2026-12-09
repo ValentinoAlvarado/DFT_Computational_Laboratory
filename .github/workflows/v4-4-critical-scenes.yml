@@ -77,6 +77,16 @@ jobs:
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M52SamplingAliasing
 
+      - name: Render M6.1 — DFT conjugate symmetry
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M61DftConjugateSymmetry
+
+      - name: Render M6.2 — unitary Fourier matrix and Parseval
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M62UnitaryFourierMatrix
+
       - name: Render M6.3 — Cooley-Tukey FFT butterfly
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
