@@ -152,6 +152,21 @@ jobs:
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M25BilateralEllipses
 
+      - name: Render M5.1 — Dirac comb and spectral replicas
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M51DiracCombSpectralReplication
+
+      - name: Render M6.5 — overlap-add and STFT
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M65OverlapAddStft
+
+      - name: Render M8.1 — s-plane to z-plane mapping
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M81SPlaneToZPlane
+
       - name: Render M7.1 — Nautilus mask and 2D boundary
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
