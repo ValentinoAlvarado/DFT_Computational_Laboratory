@@ -28,7 +28,9 @@ def discrete_fourier_spectrum(
     torch = get_torch()
     tensor = torch.as_tensor(values, dtype=torch.complex128, device=get_device())
     count = tensor.numel()
-    modes = torch.round(torch.fft.fftfreq(count, dtype=torch.float64, device=tensor.device) * count).to(torch.int64)
+    modes = torch.round(
+        torch.fft.fftfreq(count, dtype=torch.float64, device=tensor.device) * count
+    ).to(torch.int64)
     coefficients = torch.fft.fft(tensor) / count
     return (
         np.asarray(to_numpy(modes), dtype=np.int64),
@@ -51,7 +53,10 @@ def evaluate_fourier_series(
         raise ValueError("Modes and coefficients must have identical lengths.")
     if phase_values.ndim != 1 or not np.isfinite(phase_values).all():
         raise ValueError("Phases must be a finite one-dimensional array.")
-    if not np.isfinite(coefficient_values.real).all() or not np.isfinite(coefficient_values.imag).all():
+    if (
+        not np.isfinite(coefficient_values.real).all()
+        or not np.isfinite(coefficient_values.imag).all()
+    ):
         raise ValueError("Fourier coefficients must be finite.")
     torch = get_torch()
     device = get_device()
