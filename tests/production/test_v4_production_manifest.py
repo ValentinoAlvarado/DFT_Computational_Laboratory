@@ -70,13 +70,12 @@ def test_v4_2_csv_and_json_manifests_are_row_aligned() -> None:
         rows = list(csv.DictReader(handle))
 
     assert len(rows) == 52
-    assert [row["shot_id"] for row in rows] == [
-        plan["shot_id"] for plan in manifest["plans"]
-    ]
+    assert [row["shot_id"] for row in rows] == [plan["shot_id"] for plan in manifest["plans"]]
     for row, plan in zip(rows, manifest["plans"], strict=True):
         assert row["narration"] == plan["narration"]
-        assert int(row["narration_words_whitespace_count"]) == (
-            plan["narration_words_whitespace_count"]
+        assert (
+            int(row["narration_words_whitespace_count"])
+            == (plan["narration_words_whitespace_count"])
         )
 
 
