@@ -9,14 +9,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "production" / "manifests" / "dft_studio_v4_52shot.json"
 EXPECTED_ACT_COUNTS = {1: 9, 2: 7, 3: 9, 4: 8, 5: 16, 6: 3}
-EXPECTED_WORDS = 5915
-EXPECTED_VOICE_SECONDS = {130: 2730, 140: 2535, 145: 2448, 150: 2366}
-EXPECTED_TOTAL_SECONDS = {130: 3090, 140: 2895, 145: 2808, 150: 2726}
+EXPECTED_WORDS = 6012
+EXPECTED_VOICE_SECONDS = {130: 2775, 140: 2577, 145: 2488, 150: 2405}
+EXPECTED_TOTAL_SECONDS = {130: 3135, 140: 2937, 145: 2848, 150: 2765}
 EXPECTED_NAUTILUS_IDS = ["M7.1", "M7.2", "M7.3", "M7.4"]
 
 
 def validate_manifest() -> dict:
     data = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    if data.get("source_pdf") != "DFT-STUDIO_Guion_Definitivo_v4_2.pdf":
+        raise ValueError("The production manifest must point to the V4.2 source PDF.")
+    if data.get("source_pdf_sha256") != "1f36dea37896a54569d54fe614458651c8f5b74455fb33a020ee26e19233d7f6":
+        raise ValueError("V4.2 source PDF checksum mismatch.")
+    if data.get("source_pdf_pages") != 22:
+        raise ValueError("V4.2 source PDF page count mismatch.")
     plans = data["plans"]
     ids = [plan["shot_id"] for plan in plans]
     if len(plans) != 52 or len(set(ids)) != 52:
@@ -52,17 +58,31 @@ def validate_manifest() -> dict:
                 f"{plan['shot_id']} word count mismatch: "
                 f"{measured_words} != {plan['narration_words_whitespace_count']}."
             )
-        if "PROVISIONAL_FROM_V4_PDF" not in plan["production_status"]:
+        if "PROVISIONAL_FROM_V4_2_PDF" not in plan["production_status"]:
             raise ValueError(f"{plan['shot_id']} must remain provisional pending production.")
+
+    by_id = {plan["shot_id"]: plan for plan in plans}
+    m11 = by_id["M1.1"]
+    m14 = by_id["M1.4"]
+    if "x|_{[0,T₀]} ∈ L²([0,T₀])" not in m11["equations_and_reported_data"]:
+        raise ValueError("M1.1 must state finite energy over one period.")
+    if "T₀ Σ |c_n|²" not in m11["equations_and_reported_data"]:
+        raise ValueError("M1.1 Parseval normalization must include T₀.")
+    if "E_R" not in m11["equations_and_reported_data"] or "P_R" not in m11["equations_and_reported_data"]:
+        raise ValueError("M1.1 must separate period energy and mean power.")
+    if "|Δ|/2" not in m14["equations_and_reported_data"] or "0.08949 |Δ|" not in m14["equations_and_reported_data"]:
+        raise ValueError("M1.4 must distinguish the essential-supremum bound from Gibbs excess.")
+    if "[LAGUNA DEL CORPUS]" not in m14["epistemic_categories"]:
+        raise ValueError("M1.4 must retain its corpus-gap label.")
 
     words = sum(plan["narration_words_whitespace_count"] for plan in plans)
     audit = data["narration_audit"]
     if words != EXPECTED_WORDS:
         raise ValueError(f"Expected {EXPECTED_WORDS} narration words; found {words}.")
     if audit["declared_pdf_word_count"] != words:
-        raise ValueError("V4 declared narration count differs from extracted plan narration.")
+        raise ValueError("V4.2 declared narration count differs from extracted plan narration.")
     if audit["extracted_whitespace_word_count"] != words:
-        raise ValueError("V4 manifest whitespace count does not match plan narration.")
+        raise ValueError("V4.2 manifest whitespace count does not match plan narration.")
 
     for wpm, expected in EXPECTED_VOICE_SECONDS.items():
         if audit[f"voice_only_seconds_at_{wpm}_wpm"] != expected:
