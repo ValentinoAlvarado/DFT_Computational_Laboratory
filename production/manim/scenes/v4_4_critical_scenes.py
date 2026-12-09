@@ -2844,6 +2844,103 @@ class M81SPlaneToZPlane(MovingCameraScene):
         self.wait(0.6)
 
 
+class M41LaurentHolomorphy(MovingCameraScene):
+    """M4.1 — a pole separates two Laurent expansions on distinct annuli."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        title = Text(
+            "M4.1  |  HOLOMORFÍA, LAURENT Y CAUCHY–GOURSAT",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        axes = Axes(
+            x_range=[-2.5, 2.5, 1.0],
+            y_range=[-2.0, 2.0, 1.0],
+            x_length=5.3,
+            y_length=4.6,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-3.0, -0.1, 0])
+        pole = Dot(axes.c2p(1.0, 0.0), radius=0.09, color=RED_C)
+        inner = Circle(radius=0.75, color=GEM_COLOR, stroke_width=1.8).move_to(axes.c2p(0, 0))
+        outer = Circle(radius=1.65, color=THERMAL, stroke_width=1.8).move_to(axes.c2p(0, 0))
+        region = VGroup(
+            MathTex(r"0<|z|<1", color=GEM_COLOR).scale(0.58),
+            MathTex(r"1<|z-0|", color=THERMAL).scale(0.58),
+        ).arrange(DOWN, buff=0.2).move_to([2.8, 1.6, 0])
+        f1 = MathTex(
+            r"f(z)=\\frac1{z-1}",
+            color=SIGNAL,
+        ).scale(0.65).move_to([2.8, 0.65, 0])
+        inner_series = MathTex(
+            r"f(z)=-\\sum_{n=0}^{\\infty}z^n,\\quad |z|<1",
+            color=GEM_COLOR,
+        ).scale(0.5).move_to([2.8, -0.2, 0])
+        outer_series = MathTex(
+            r"f(z)=\\sum_{n=1}^{\\infty}z^{-n},\\quad |z|>1",
+            color=THERMAL,
+        ).scale(0.5).move_to([2.8, -0.9, 0])
+        cauchy = MathTex(
+            r"f(z_0)=\\frac1{2\\pi i}\\oint_\\Gamma\\frac{f(z)}{z-z_0}\\,dz",
+            color=WHITE,
+        ).scale(0.48).move_to([2.8, -1.75, 0])
+        note = Text(
+            "La expansión depende del anillo de convergencia; z = 1 es singular.",
+            font_size=13,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.12)
+        self.add(title, axes, outer, inner, pole, region, f1, inner_series, outer_series, cauchy, note)
+        self.wait(0.8)
+
+
+class M42JordanLemmaContours(MovingCameraScene):
+    """M4.2 — contour closure changes half-plane with the sign of time."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        title = Text(
+            "M4.2  |  LEMA DE JORDAN Y VALOR PRINCIPAL",
+            font_size=24,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        axes = Axes(
+            x_range=[-3.0, 3.0, 1.0],
+            y_range=[-2.6, 2.6, 1.0],
+            x_length=9.6,
+            y_length=4.8,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.1, "include_numbers": False},
+        ).move_to([0.0, -0.1, 0])
+        theta = np.linspace(0.0, np.pi, 300)
+        upper_x = 2.0 * np.cos(theta)
+        upper_y = 2.0 * np.sin(theta)
+        lower_x = 2.0 * np.cos(theta)
+        lower_y = -2.0 * np.sin(theta)
+        upper_arc = _curve(axes, upper_x, upper_y, GEM_COLOR, 2.5)
+        lower_arc = _curve(axes, lower_x, lower_y, THERMAL, 2.5)
+        upper_pole = Dot(axes.c2p(0.0, 1.0), radius=0.075, color=GEM_COLOR)
+        lower_pole = Dot(axes.c2p(0.0, -1.0), radius=0.075, color=THERMAL)
+        upper_label = MathTex(r"t<0:\\ \\mathrm{semiplano\\ superior}", color=GEM_COLOR).scale(0.5).move_to([2.7, 1.7, 0])
+        lower_label = MathTex(r"t>0:\\ \\mathrm{semiplano\\ inferior}", color=THERMAL).scale(0.5).move_to([2.7, -1.7, 0])
+        exponent = MathTex(
+            r"e^{-i\\omega t}:\\quad e^{\\omega t} \\text{ decae si }\\omega=-iR,\\ t>0",
+            color=SIGNAL,
+        ).scale(0.47).move_to([0.0, 2.2, 0])
+        pv = MathTex(
+            r"\\mathrm{PV}\\int_{-\\infty}^{\\infty}\\frac{e^{-i\\omega t}}{\\omega-\\omega_0}\\,d\\omega",
+            color=WHITE,
+        ).scale(0.52).move_to([0.0, -2.55, 0])
+        note = Text(
+            "La contribución del arco desaparece bajo las hipótesis del lema de Jordan.",
+            font_size=13,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.12)
+        self.add(title, axes, upper_arc, lower_arc, upper_pole, lower_pole)
+        self.play(FadeIn(upper_label), FadeIn(lower_label), FadeIn(exponent), FadeIn(pv), FadeIn(note), run_time=1.0)
+        self.wait(0.6)
+
+
 class M43SEMGEMStoryboard(MovingCameraScene):
     """M4.3 — causal comparison storyboard; not a numerical reproduction of Fig. 5."""
 
