@@ -74,14 +74,42 @@ def scene_signal(scene_id: str, t: np.ndarray, duration: float) -> tuple[np.ndar
         )
         pan = 0.22 * np.sin(two_pi * 0.12 * tau)
     elif scene_id == "S06":
-        # Unitary DFT: a small orthogonal set of frequency bins with stable energy.
-        signal = (
+        # DFT bins form a stable chord; the STFT cut becomes an exponential pitch sweep.
+        chord = (
             0.18 * np.sin(two_pi * 110.0 * tau)
             + 0.14 * np.sin(two_pi * 220.0 * tau + np.pi / 4.0)
             + 0.10 * np.sin(two_pi * 330.0 * tau + np.pi / 2.0)
             + 0.07 * np.sin(two_pi * 440.0 * tau + 3.0 * np.pi / 4.0)
         )
-        pan = 0.0
+        sweep_start = 0.687 * safe_duration
+        sweep_duration = 0.073 * safe_duration
+        sweep_elapsed = np.maximum(tau - sweep_start, 0.0)
+        sweep_progress = np.clip(sweep_elapsed / sweep_duration, 0.0, 1.0)
+        log_sweep_cycles = (
+            220.0
+            * sweep_duration
+            / np.log(2.0)
+            * (np.power(2.0, sweep_progress) - 1.0)
+        )
+        cycles_at_octave = 220.0 * sweep_duration / np.log(2.0)
+        steady_cycles = cycles_at_octave + 440.0 * np.maximum(
+            sweep_elapsed - sweep_duration, 0.0
+        )
+        chirp_cycles = np.where(
+            sweep_elapsed <= sweep_duration,
+            log_sweep_cycles,
+            steady_cycles,
+        )
+        chirp = 0.19 * np.sin(two_pi * chirp_cycles)
+        chirp += 0.045 * np.sin(2.0 * two_pi * chirp_cycles + 0.3)
+        transition = np.clip(
+            (u - 0.65) / 0.04,
+            0.0,
+            1.0,
+        )
+        transition = transition * transition * (3.0 - 2.0 * transition)
+        signal = (1.0 - transition) * chord + transition * chirp
+        pan = 0.28 * np.sin(two_pi * 0.035 * tau)
     elif scene_id == "S07":
         # MAF response is sonified as a swept carrier weighted by |H(e^jw)|.
         phase_cycles = 80.0 * safe_duration * (
