@@ -1017,9 +1017,13 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING; V4_4_WORKING_CORRECTION_CARDS.",
+      "scientific_review_flags": "La tesis del artículo contradice la atribución original a Matrix Pencil. Se retiraron fs=100 kHz y TW=0.025 s por no localizarse.",
+      "working_v44_visual_direction": "Deriva 60→64 Hz; comparación conceptual entre MPM tradicional con resolución degradada a baja fs, ST-FFT adaptada por autovalores (S-TPAS) y tres MAF en cascada (L-TPAS).",
+      "working_v44_equations_and_data": "fs=5 kHz (prueba experimental); TW=0.02 s (ciclo de 50 Hz); no usar 100 kHz ni 0.025 s no localizados. MPM tradicional pierde resolución a baja fs; Terriche propone S-TPAS/L-TPAS, no MPM como solución.",
+      "working_v44_narration": "En una micro-red naval, la deriva de la frecuencia fundamental de sesenta a sesenta y cuatro hercios dificulta la estimación espectral. El método Matrix Pencil tradicional también pierde capacidad de resolución cuando la frecuencia de muestreo es baja; por tanto, no es la solución presentada por Terriche y colaboradores. Su propuesta adapta la ventana de la ST-FFT mediante autovalores en el método S-TPAS y, en L-TPAS, emplea tres filtros MAF en cascada. En la prueba experimental se utiliza un muestreo de cinco kilohercios y una ventana de veinte milisegundos asociada al ciclo de cincuenta hercios.",
+      "working_v44_correction_reference": "docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M9_1_M9_6.md"
     },
     {
       "shot_id": "M9.2",
@@ -1045,9 +1049,13 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING; V4_4_WORKING_CORRECTION_CARDS.",
+      "scientific_review_flags": "Eliminar ventana Kaiser y no llamar resolución FFT a 500 Hz. Aclarar I_pi=0 para la expresión de gamma.",
+      "working_v44_visual_direction": "Cinco líneas MSE con ventana rectangular (top-hat) y núcleo sinc; separar respuesta del bloque de corte analógico del lock-in.",
+      "working_v44_equations_and_data": "fs=500 kHz; M=100; fr=fs/M=5 kHz. Corte analógico lock-in=500 Hz. Componentes: 3f2-f1, 2f1, f1+f2, 2f2, 3f1-f2. Fórmula simplificada de gamma condicionada a I_pi=0.",
+      "working_v44_narration": "En el tokamak DIII-D, la polarimetría MSE requiere separar cinco componentes espectrales próximas. Makowski y Victor muestrean a quinientos kilohercios y procesan bloques de cien muestras, cuya respuesta de frecuencia es cinco kilohercios. Los quinientos hercios corresponden al corte del filtro pasabajas analógico del circuito lock-in, no a la resolución de la FFT. El método emplea una ventana rectangular y corrige analíticamente su fuga mediante el núcleo sinc; la expresión simplificada del ángulo de paso requiere que la componente I_pi haya sido eliminada.",
+      "working_v44_correction_reference": "docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M9_1_M9_6.md"
     },
     {
       "shot_id": "M9.3",
@@ -1073,9 +1081,13 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING; V4_4_WORKING_CORRECTION_CARDS.",
+      "scientific_review_flags": "Falta factor 2 en S3 en V4.3; 54 Hz no concuerda con 50±3.45 Hz; retirar AUC 0.98 hasta encontrar respaldo.",
+      "working_v44_visual_direction": "Vector de Concordia u+iv, parámetros de Stokes y bandas laterales f0±fb.",
+      "working_v44_equations_and_data": "S0=Puu+Pvv; S2=2 Re(Puv); S3=2 Im(Puv). f0=50 Hz; fb=3.45 Hz; bandas=46.55 y 53.45 Hz. fs=4 kHz; T=60 s; exactitud 94.2%; retirar AUC=0.98 no localizada.",
+      "working_v44_narration": "Egole Rikam y colaboradores proyectaron las corrientes trifásicas en el vector espacial de Concordia y aplicaron una transformada de Fourier cuaterniónica. La representación espectral permite construir parámetros análogos a los de Stokes a partir de los autospectros y del espectro cruzado. En particular, S3 es dos veces la parte imaginaria de Puv. Para una componente de fallo de tres punto cuarenta y cinco hercios alrededor de una fundamental de cincuenta hercios, las bandas laterales aparecen en cuarenta y seis punto cincuenta y cinco y cincuenta y tres punto cuarenta y cinco hercios. El estudio reporta una exactitud de clasificación del noventa y cuatro punto dos por ciento.",
+      "working_v44_correction_reference": "docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M9_1_M9_6.md"
     },
     {
       "shot_id": "M9.4",
@@ -1101,9 +1113,13 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING; V4_4_WORKING_CORRECTION_CARDS.",
+      "scientific_review_flags": "Corregir 50 Hz a 60 Hz y ventanas 0.5 s a segmentos de 1 min; distinguir ancho de sub-banda.",
+      "working_v44_visual_direction": "Fibra FBG en estator 370 MVA, muestreo 1 kHz, red brasileña 60 Hz, segmentos de 1 min y dos escalas de sub-bandas.",
+      "working_v44_equations_and_data": "fs=1000 Hz; red=60 Hz; segmentos=1 min; sub-bandas 50 Hz en 2–500 Hz y 2 Hz en 2–21 Hz. El ancho de sub-banda no es resolución derivada de ventana 0.5 s.",
+      "working_v44_narration": "En el generador sincrónico de trescientos setenta MVA de Salto Santiago, Dureck y colaboradores emplearon sensores ópticos de rejilla de Bragg, muestreados a mil hercios. El sistema opera en una red brasileña de sesenta hercios. El análisis se organiza en segmentos de un minuto y en dos escalas de sub-bandas: cincuenta hercios en el intervalo de dos a quinientos hercios, y dos hercios en el intervalo de dos a veintiún hercios. Estos anchos de sub-banda no deben confundirse con una resolución derivada de ventanas de medio segundo.",
+      "working_v44_correction_reference": "docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M9_1_M9_6.md"
     },
     {
       "shot_id": "M9.5",
@@ -1129,9 +1145,13 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING; V4_4_WORKING_CORRECTION_CARDS.",
+      "scientific_review_flags": "V4.3 confunde corte del filtro de 500 Hz con fs=10 kHz, que resulta de Delta t=100 us.",
+      "working_v44_visual_direction": "Chirp 50–500 Hz y ajuste de H(iw;theta); mostrar muestreo, PWM y corte del filtro como magnitudes separadas.",
+      "working_v44_equations_and_data": "Delta t=100 us; fs=10 kHz; bloque=819.2 ms; chirp=50–500 Hz; PWM=10 kHz; filtro velocidad corte=500 Hz (no fs).",
+      "working_v44_narration": "Łuczak excitó el accionamiento PMSM con un chirp entre cincuenta y quinientos hercios. Los datos se muestrean cada cien microsegundos, es decir, a diez kilohercios, y se procesan en bloques de ochocientos diecinueve punto dos milisegundos, mientras el controlador PWM opera a diez kilohercios. Los quinientos hercios corresponden al extremo superior de la excitación y al corte del filtro digital de velocidad, no a la frecuencia de muestreo. A partir de la estimación espectral discreta se ajusta un modelo paramétrico continuo H(iw;theta) en la banda excitada.",
+      "working_v44_correction_reference": "docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M9_1_M9_6.md"
     },
     {
       "shot_id": "M9.6",
@@ -1157,9 +1177,13 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": "Plano con dos aplicaciones distintas (parques eólicos y cavidades RF); verificar por separado fuentes, variables y supuestos antes de compartir una sola visual."
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING; V4_4_WORKING_CORRECTION_CARDS.",
+      "scientific_review_flags": "La locución V4.3 solo menciona r+; explicitar que ambos polos integran la suma de residuos y justificar la simetría.",
+      "working_v44_visual_direction": "Espectro eólico de potencia con pendiente -5/3 y plano complejo de cavidad RF con polos r+ y r-.",
+      "working_v44_equations_and_data": "Conservar G_F(iw), I_w, Z(u), r±, g=10 cm, 500 MHz, Q=500, Rs=50 kΩ. La suma de residuos incluye ambos polos; por la simetría indicada puede bastar evaluar F_b en r+.",
+      "working_v44_narration": "En parques eólicos, Wan y colaboradores describen la distribución espectral de potencia mediante una ley de potencia de menos cinco tercios. En cavidades de radiofrecuencia, el cálculo de campos de estela conduce a dos polos complejos r+ y r-, que deben incluirse en la suma de residuos. Bajo la simetría conjugada del problema, la evaluación de la transformada del haz en uno de ellos, r+, permite obtener la contribución correspondiente del otro.",
+      "working_v44_correction_reference": "docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M9_1_M9_6.md"
     },
     {
       "shot_id": "M10.1",
