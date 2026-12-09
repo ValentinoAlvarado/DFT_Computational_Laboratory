@@ -17,6 +17,7 @@ SCENE_FILES = {
     "scene6": Path(__file__).with_name("scenes_act_iii_scene6.py"),
     "scene8": Path(__file__).with_name("scenes_act_iv_scene8.py"),
     "scene9": Path(__file__).with_name("scenes_act_v_scene9.py"),
+    "scene10": Path(__file__).with_name("scenes_act_v_scene10.py"),
 }
 IMPLEMENTED_SHOTS = {
     "M1.1": ("scene1", "V4_M1_1_HeatEquation"),
@@ -45,6 +46,12 @@ IMPLEMENTED_SHOTS = {
     "M9.4": ("scene9", "V4_M9_4_FBGGeneratorMonitoring"),
     "M9.5": ("scene9", "V4_M9_5_PMSMChirpFrequencyIdentification"),
     "M9.6": ("scene9", "V4_M9_6_WindSpectrumAndRFCavityPoles"),
+    "M10.1": ("scene10", "V4_M10_1_SSVEPZeroPaddingAndEEG"),
+    "M10.2": ("scene10", "V4_M10_2_OneBitDitherZeroCrossingPeriodogram"),
+    "M10.3": ("scene10", "V4_M10_3_RoadSpatialToTemporalPSD"),
+    "M10.4": ("scene10", "V4_M10_4_KSpaceBGRAPPAAndPhotoacoustic"),
+    "M10.5": ("scene10", "V4_M10_5_BistaticMIMOSARAndTHzDeconvolution"),
+    "M10.6": ("scene10", "V4_M10_6_CDI_OAM_EDOFAndNanolithography"),
 }
 EXPECTED_SOURCE = "DFT-STUDIO_Guion_Definitivo_v4_3.pdf"
 EXPECTED_SHA256 = "5c5309756ed7163ab9dddb68f54a6fbfe872df9b660226ad00c9e992dc7e3f93"
