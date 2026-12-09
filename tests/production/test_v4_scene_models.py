@@ -22,12 +22,15 @@ from production.manim.v4.models import (
     dpss_concentration_matrix,
     dpss_eigenpairs,
     dpss_nominal_degrees_of_freedom,
+    fir_linear_phase_type,
     fourier_parseval_period_energy,
     fourier_phasor_chain_points,
     full_scale_sinusoid_sqnr_db,
     heat_modal_amplitudes,
     heat_solution,
     ideal_uniform_quantization_noise_power,
+    moving_average_cascade_db,
+    moving_average_cascade_magnitude,
     overlap_add_convolution,
     overlap_save_convolution,
     periodic_fourier_signal,
@@ -44,6 +47,7 @@ from production.manim.v4.models import (
     square_wave_l2_error_mean,
     square_wave_linf_error_lower_bound,
     square_wave_partial_sum,
+    state_space_minimality_ranks,
     stft_complex,
     uniform_midrise_quantize,
     window_spectrum_db,
@@ -383,3 +387,43 @@ def test_m6_5_stft_retains_complex_phase_and_has_expected_frame_shape() -> None:
     magnitude = np.abs(spectrum)
     power = magnitude**2
     assert power == pytest.approx(magnitude * magnitude)
+
+
+
+def test_m8_3_fir_linear_phase_requires_symmetry_or_antisymmetry() -> None:
+    assert fir_linear_phase_type([1, 2, 3, 2, 1]) == "symmetric"
+    assert fir_linear_phase_type([-1, -2, 0, 2, 1]) == "antisymmetric"
+    assert fir_linear_phase_type([1, 2, 3, 4]) is None
+
+
+def test_m8_3_state_space_poles_need_a_minimal_realization() -> None:
+    state = np.diag([0.5, 1.2])
+    input_map = np.array([[1.0], [0.0]])
+    output_map = np.array([[1.0, 0.0]])
+    controllability_rank, observability_rank, minimal = (
+        state_space_minimality_ranks(state, input_map, output_map)
+    )
+    assert np.linalg.eigvals(state) == pytest.approx([0.5, 1.2])
+    assert controllability_rank == 1
+    assert observability_rank == 1
+    assert not minimal
+
+    minimal_state = np.diag([0.5, 0.3])
+    minimal_input = np.array([[1.0], [1.0]])
+    minimal_output = np.array([[1.0, 1.0]])
+    c_rank, o_rank, is_minimal = state_space_minimality_ranks(
+        minimal_state, minimal_input, minimal_output
+    )
+    assert c_rank == 2 and o_rank == 2 and is_minimal
+
+
+def test_m8_4_maf_cascade_has_exact_notches_at_inverse_window_durations() -> None:
+    durations = np.array([0.005, 0.010, 0.005])
+    frequencies = np.array([0.0, 100.0, 200.0, 250.0])
+    magnitude = moving_average_cascade_magnitude(frequencies, durations)
+    levels_db = moving_average_cascade_db(frequencies, durations)
+    assert magnitude[0] == pytest.approx(1.0)
+    assert magnitude[1] < 1e-12
+    assert magnitude[2] < 1e-12
+    assert levels_db[1] == pytest.approx(-240.0)
+    assert levels_db[2] == pytest.approx(-240.0)
