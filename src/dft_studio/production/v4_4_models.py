@@ -45,10 +45,7 @@ def heat_sine_series_coefficients(
         2.0
         * amplitude
         / (n * np.pi)
-        * (
-            np.cos(n * np.pi * left_fraction)
-            - np.cos(n * np.pi * right_fraction)
-        )
+        * (np.cos(n * np.pi * left_fraction) - np.cos(n * np.pi * right_fraction))
     )
 
 
@@ -101,10 +98,9 @@ def square_wave_fourier(
         raise ValueError("x must contain only finite values.")
 
     odd_harmonics = np.arange(1, max_harmonic + 1, 2, dtype=np.float64)
-    return (4.0 / np.pi) * (
-        np.sin(np.outer(odd_harmonics, values)) / odd_harmonics[:, None]
-    ).sum(axis=0)
-
+    return (4.0 / np.pi) * (np.sin(np.outer(odd_harmonics, values)) / odd_harmonics[:, None]).sum(
+        axis=0
+    )
 
 
 def alias_frequency_hz(frequency_hz: float, sampling_hz: float) -> float:
@@ -122,7 +118,6 @@ def radix2_nontrivial_complex_multiplications(size: int) -> int:
     if size & (size - 1):
         raise ValueError("size must be a power of two.")
     return (size // 2) * (size.bit_length() - 1)
-
 
 
 def dpss_concentration_matrix(
@@ -144,9 +139,8 @@ def dpss_concentration_matrix(
     differences = indices[:, None] - indices[None, :]
     matrix = np.empty((n_samples, n_samples), dtype=np.float64)
     off_diagonal = differences != 0.0
-    matrix[off_diagonal] = (
-        np.sin(2.0 * np.pi * half_bandwidth * differences[off_diagonal])
-        / (np.pi * differences[off_diagonal])
+    matrix[off_diagonal] = np.sin(2.0 * np.pi * half_bandwidth * differences[off_diagonal]) / (
+        np.pi * differences[off_diagonal]
     )
     np.fill_diagonal(matrix, 2.0 * half_bandwidth)
     return matrix
@@ -163,7 +157,6 @@ def dpss_eigensystem(
     return eigenvalues[order], eigenvectors[:, order]
 
 
-
 def bilateral_harmonic_pair(
     parameter: NDArray[np.floating],
     c_positive: complex,
@@ -177,10 +170,7 @@ def bilateral_harmonic_pair(
         raise ValueError("c_positive must be finite.")
     if not np.isfinite(c_negative.real) or not np.isfinite(c_negative.imag):
         raise ValueError("c_negative must be finite.")
-    return (
-        c_positive * np.exp(1j * values)
-        + c_negative * np.exp(-1j * values)
-    )
+    return c_positive * np.exp(1j * values) + c_negative * np.exp(-1j * values)
 
 
 def bilateral_pair_ellipse_parameters(
@@ -198,7 +188,6 @@ def bilateral_pair_ellipse_parameters(
     semiminor = abs(radius_positive - radius_negative)
     orientation = 0.5 * (np.angle(c_positive) + np.angle(c_negative))
     return float(semimajor), float(semiminor), float(orientation)
-
 
 
 def fir_frequency_response(
@@ -259,7 +248,6 @@ def moving_average_zeros(n_taps: int) -> NDArray[np.complex128]:
     return np.exp(2j * np.pi * indices / n_taps)
 
 
-
 def uniform_quantize(
     signal: NDArray[np.floating],
     bits: int,
@@ -315,7 +303,6 @@ def windowed_spectrum_db(
     return frequency.astype(np.float64), magnitude_db.astype(np.float64)
 
 
-
 def discrete_fourier_transform(
     sequence: NDArray[np.complexfloating],
 ) -> NDArray[np.complex128]:
@@ -334,7 +321,6 @@ def unitary_dft_matrix(size: int) -> NDArray[np.complex128]:
     indices = np.arange(size, dtype=np.float64)
     kernel = np.exp(-2j * np.pi * np.outer(indices, indices) / size)
     return (kernel / np.sqrt(size)).astype(np.complex128)
-
 
 
 def real_trigonometric_to_complex(
@@ -380,11 +366,8 @@ def complex_fourier_partial_sum(
             raise TypeError("harmonic indices must be integers.")
         if not np.isfinite(coefficient.real) or not np.isfinite(coefficient.imag):
             raise ValueError("Fourier coefficients must be finite.")
-        result += coefficient * np.exp(
-            1j * harmonic * fundamental_frequency * values
-        )
+        result += coefficient * np.exp(1j * harmonic * fundamental_frequency * values)
     return result
-
 
 
 def discrete_inner_product(
@@ -443,7 +426,6 @@ def parseval_periodic_energy(
     return float(period * bessel_partial_energy(coefficients))
 
 
-
 def gaussian_fourier_transform(
     omega: NDArray[np.floating],
     sigma: float = 1.0,
@@ -454,11 +436,7 @@ def gaussian_fourier_transform(
         raise ValueError("omega must be a finite one-dimensional vector.")
     if not np.isfinite(sigma) or sigma <= 0.0:
         raise ValueError("sigma must be positive and finite.")
-    return (
-        sigma
-        * np.sqrt(2.0 * np.pi)
-        * np.exp(-0.5 * (sigma * frequencies) ** 2)
-    )
+    return sigma * np.sqrt(2.0 * np.pi) * np.exp(-0.5 * (sigma * frequencies) ** 2)
 
 
 def gaussian_time_signal(
@@ -486,9 +464,7 @@ def periodized_gaussian_fourier_coefficients(
     if not np.isfinite(period) or period <= 0.0:
         raise ValueError("period must be positive and finite.")
     omega = 2.0 * np.pi * indices.astype(np.float64) / period
-    return (
-        gaussian_fourier_transform(omega, sigma) / period
-    ).astype(np.complex128)
+    return (gaussian_fourier_transform(omega, sigma) / period).astype(np.complex128)
 
 
 def gaussian_derivative_fourier_transform(
@@ -497,9 +473,7 @@ def gaussian_derivative_fourier_transform(
 ) -> NDArray[np.complex128]:
     """Fourier transform of the time derivative of the Gaussian."""
     frequencies = np.asarray(omega, dtype=np.float64)
-    return (1j * frequencies * gaussian_fourier_transform(frequencies, sigma)).astype(
-        np.complex128
-    )
+    return (1j * frequencies * gaussian_fourier_transform(frequencies, sigma)).astype(np.complex128)
 
 
 def causal_exponential_lti_eigenvalue(
@@ -515,7 +489,6 @@ def causal_exponential_lti_eigenvalue(
     if np.any(values.real <= -decay_rate):
         raise ValueError("s must lie in the open ROC Re(s) > -decay_rate.")
     return 1.0 / (decay_rate + values)
-
 
 
 def load_svg_polyline(path: str | Path) -> FloatArray:
@@ -577,15 +550,15 @@ def closed_contour_metrics(points: NDArray[np.floating]) -> dict[str, float]:
     perimeter = float(np.sum(lengths))
     if perimeter <= 0.0:
         raise ValueError("contour perimeter must be positive.")
-    arc_centroid = np.sum(
-        ((vertices + following) / 2.0) * lengths[:, None],
-        axis=0,
-    ) / perimeter
-
-    cross = (
-        vertices[:, 0] * following[:, 1]
-        - following[:, 0] * vertices[:, 1]
+    arc_centroid = (
+        np.sum(
+            ((vertices + following) / 2.0) * lengths[:, None],
+            axis=0,
+        )
+        / perimeter
     )
+
+    cross = vertices[:, 0] * following[:, 1] - following[:, 0] * vertices[:, 1]
     signed_area = 0.5 * float(np.sum(cross))
     if abs(signed_area) <= np.finfo(float).eps:
         raise ValueError("polygon area is numerically zero.")
@@ -672,7 +645,6 @@ def complex_contour_fourier_coefficients(
     }
 
 
-
 def circular_gaussian_smooth(
     samples: NDArray[np.floating],
     sigma_samples: float,
@@ -692,7 +664,6 @@ def circular_gaussian_smooth(
     spectrum = np.fft.fft(values, axis=0)
     smoothed = np.fft.ifft(spectrum * transfer[:, None], axis=0).real
     return smoothed.astype(np.float64)
-
 
 
 def exponential_s_to_z(
@@ -736,10 +707,7 @@ def sampled_spectrum_replicas(
     _positive_integer(replicas, "replicas")
     if frequencies.ndim != 1 or not np.all(np.isfinite(frequencies)):
         raise ValueError("omega must be a finite one-dimensional vector.")
-    if (
-        not np.isfinite(sampling_angular_frequency)
-        or sampling_angular_frequency <= 0.0
-    ):
+    if not np.isfinite(sampling_angular_frequency) or sampling_angular_frequency <= 0.0:
         raise ValueError("sampling_angular_frequency must be positive and finite.")
     sample_period = 2.0 * np.pi / sampling_angular_frequency
     result = np.zeros_like(frequencies)
