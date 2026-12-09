@@ -15,7 +15,7 @@
 
 - Source-of-truth manifest: six acts, 12 scenes and 52 shots, transcribed from the 24-page V4.4 PDF.
 - Runtime table is encoded and validated: 55:06 at 130 wpm, 51:36 at 140 wpm and 48:34 at 150 wpm, including 4:00 of active demonstrations and 2:00 of transitions.
-- The V4.4 validator checks unique IDs, act/scene/shot associations, nested and flat shot indexes, and aggregate runtime arithmetic. Forty-six unit tests cover per-shot manifest state, heat/Gibbs models, quantization, leakage/windows, aliasing, FFT, DPSS, bilateral ellipses, FIR/IIR and MAF models.
+- The V4.4 validator checks unique IDs, act/scene/shot associations, nested and flat shot indexes, and aggregate runtime arithmetic. Fifty-one unit tests cover per-shot manifest state, heat/Gibbs models, quantization, leakage/windows, aliasing, FFT, DPSS, bilateral ellipses, FIR/IIR and MAF models.
 - The previous 49:00 / 10-scene / 41-plane manifest remains the V3 historical baseline; it is not the V4.4 timeline.
 - Evidence classes [A]/[B]/[C] remain distinct from S1/R2 computational reproduction status. No R1 reproduction is claimed.
 
@@ -48,6 +48,10 @@
 - **M6.2 — `M62UnitaryFourierMatrix`:** constructs the normalized DFT matrix, checks `UᴴU=I`, and compares input/output energy by Parseval.
 - **M6.3 — `M63CooleyTukeyButterfly`:** three radix-2 butterfly stages and the direct-versus-FFT operation-count comparison at `N=2²⁰`.
 - **M6.6 — `M66DPSSMultitaper`:** computes the sinc-kernel prolate matrix with the exact diagonal `B[n,n]=2W`, solves its eigensystem using `numpy.linalg.eigh`, and plots the actual leading tapers and concentration eigenvalues.
+- **M7.1 — `M71NautilusMaskBoundary`:** displays the stored primary photograph and its simplified closed SVG silhouette. Source-mask dimensions, area, perimeter and original vertex count are shown separately from the simplified vector asset.
+- **M7.2 — `M72NautilusCentroidsArcLength`:** overlays the source arc-length and area centroids, shows the documented polar ray-casting ambiguity, and the (N=4096) uniform arc-length sampling.
+- **M7.3 — `M73NautilusFrenetCurvature`:** derives the tangent, normal, signed curvature and osculating circle from resampled SVG points, with periodic Gaussian smoothing.
+- **M7.4 — `M74NautilusBilateralFourierReconstruction`:** computes the signed FFT of the simplified contour and animates orders (K=1,8,32,128,256). The original-mask Fourier measurements are reported separately and not presented as measurements of the simplified SVG.
 - **M8.2 — `M82RocBiboCrossing`:** moves a causal pole through the unit circle and tests the strict inclusion condition for BIBO stability.
 - **M8.3 — `M83BodeFirIirStateSpace`:** compares the Bode magnitude of a symmetric FIR example and a stable first-order IIR example, with the latter's minimal state-space realization. All numeric coefficients are explicitly S1 illustrative choices.
 - **M8.4 — `M84MovingAverageCascade`:** three cascaded MAF blocks, unit-circle roots and the exact DC pole-zero cancellation, with the ST-DFT / True-RMS architecture and no PLL/FLL.
