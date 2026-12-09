@@ -98,9 +98,7 @@ class ParsevalEnergyModel:
         result = self._evaluate_tensor(t, modes, coefficients)
         return np.asarray(to_numpy(result), dtype=np.complex128).reshape(raw.shape)
 
-    def partial_sum(
-        self, time: NDArray[np.float64] | float, order: int
-    ) -> NDArray[np.complex128]:
+    def partial_sum(self, time: NDArray[np.float64] | float, order: int) -> NDArray[np.complex128]:
         self._validate_order(order)
         raw = np.asarray(time, dtype=np.float64)
         torch = get_torch()
