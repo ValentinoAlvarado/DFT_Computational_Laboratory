@@ -82,7 +82,7 @@ jobs:
 
       - name: Check formatting
         run: |
-          ruff format --check \
+          ruff format --check --diff \
             src/dft_studio/mathematics/complex_visualization.py \
             src/dft_studio/mathematics/complex_projection.py \
             src/dft_studio/mathematics/symbolic_complex.py \
