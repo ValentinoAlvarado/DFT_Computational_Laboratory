@@ -33,6 +33,7 @@ IMPLEMENTED_SHOTS = {
     "M6.2": ("scene6", "V4_M6_2_UnitaryFourierMatrix"),
     "M6.3": ("scene6", "V4_M6_3_CooleyTukeyButterfly"),
     "M6.4": ("scene6", "V4_M6_4_LeakageWindowsRayleigh"),
+    "M6.5": ("scene6", "V4_M6_5_OLAOLSAndSTFT"),
     "M6.6": ("scene6", "V4_M6_6_DpssMultitaper"),
 }
 EXPECTED_SOURCE = "DFT-STUDIO_Guion_Definitivo_v4_3.pdf"
