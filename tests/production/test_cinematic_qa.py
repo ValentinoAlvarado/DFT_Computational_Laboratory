@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from production.cinematic_qa.cinetech import DIMENSIONS, validate_review
-from production.cinematic_qa.engine import load_profile
+from production.cinematic_qa.engine import _append_ai_video_findings, load_profile
 from production.cinematic_qa.native import evaluate_native_gate
 from production.cinematic_qa.providers import parse_dover_fused_score, run_vmaf
 from production.cinematic_qa.segments import build_segments
@@ -234,3 +234,39 @@ def test_vmaf_is_not_run_without_reference_even_when_enabled(tmp_path: Path) -> 
     )
     assert skipped["status"] == "SKIPPED"
     assert "no reference" in skipped["reason"].lower()
+
+
+
+def test_gemini_decisions_are_translated_into_gate_severity() -> None:
+    cases = (
+        ("REJECT", 0.95, "ERROR"),
+        ("REVISE", 0.90, "ERROR"),
+        ("REVISE", 0.60, "WARNING"),
+        ("CONDITIONAL_APPROVAL", 0.95, "WARNING"),
+        ("APPROVE", 0.99, None),
+    )
+    for decision, confidence, expected_severity in cases:
+        findings: list[dict] = []
+        _append_ai_video_findings(
+            findings,
+            {
+                "status": "PASS",
+                "review": {
+                    "overall_assessment": {
+                        "decision": decision,
+                        "summary": "Assessment from the source MP4.",
+                        "confidence": confidence,
+                    },
+                    "findings": [],
+                },
+            },
+        )
+        decision_findings = [
+            finding for finding in findings
+            if finding["code"].startswith("AI_VIDEO_DECISION_")
+        ]
+        if expected_severity is None:
+            assert decision_findings == []
+        else:
+            assert len(decision_findings) == 1
+            assert decision_findings[0]["severity"] == expected_severity
