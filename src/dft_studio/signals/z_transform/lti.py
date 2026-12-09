@@ -45,7 +45,8 @@ def moving_average_cascade_coefficients(lengths: ArrayLike) -> NDArray[np.float6
         kernel = torch.full((length,), 1.0 / length, dtype=torch.float64, device=device)
         padded = torch.nn.functional.pad(coefficients.reshape(1, 1, -1), (length - 1, length - 1))
         coefficients = torch.nn.functional.conv1d(
-            padded, kernel.flip(0).reshape(1, 1, -1)
+            padded,
+            kernel.flip(0).reshape(1, 1, -1),
         ).reshape(-1)
     return np.asarray(to_numpy(coefficients), dtype=np.float64)
 
