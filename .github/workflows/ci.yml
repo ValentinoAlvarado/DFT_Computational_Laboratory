@@ -2,7 +2,7 @@ name: quality
 
 on:
   push:
-    branches: ["main", "production/v4-act-i-*"]
+    branches: ["main", "production/v4-act-i-*", "production/dft-z-*"]
   pull_request:
     branches: ["main"]
 
@@ -85,7 +85,10 @@ jobs:
             scripts/cinema/export_eversion_sweep.py \
             scripts/cinema/export_eversion_convergence.py \
             scripts/cinema/qa_outside_in_eversion_render.py \
-            production/manim/scenes/outside_in_eversion.py
+            production/manim/scenes/outside_in_eversion.py \
+            production/manim/scenes/fourier_z_discovery.py \
+            src/dft_studio/cinema/fourier_z_discovery.py \
+            tests/unit/test_fourier_z_discovery.py
 
       - name: Check formatting
         run: |
@@ -131,6 +134,9 @@ jobs:
             scripts/cinema/export_eversion_convergence.py \
             scripts/cinema/qa_outside_in_eversion_render.py \
             production/manim/scenes/outside_in_eversion.py \
+            production/manim/scenes/fourier_z_discovery.py \
+            src/dft_studio/cinema/fourier_z_discovery.py \
+            tests/unit/test_fourier_z_discovery.py \
             src/dft_studio/cinema/camera.py \
             src/dft_studio/cinema/complex_color.py \
             src/dft_studio/cinema/field_geometry.py \
@@ -152,6 +158,8 @@ jobs:
           python -c "from production.manim.scenes.full_film_v3 import ActI; from manim import Surface, ThreeDAxes, ThreeDScene; print('Manim 3D scene import: PASS')"
           python -c "from production.manim.render_full_film_v3 import validate_complex_math_models; path, report = validate_complex_math_models(); assert report['status'] == 'PASS'; print('All-shot SO(4)/DFT/Z preflight:', report['shots_checked'], 'shots,', report['evaluations'], 'evaluations; report:', path)"
           python -c "from production.manim.scenes.outside_in_eversion import OutsideInEversion; from manim import Surface, ThreeDScene; assert issubclass(OutsideInEversion, ThreeDScene); print('Outside In scene import: PASS')"
+          python -c "from production.manim.scenes.fourier_z_discovery import S01NautilusContour, S02GibbsProjection, S03CauchyLaurentResidues, S04SEMDrudeSpectralZones, S05MobiusDPSS, S06DFTButterflies, S07ZPlaneMAF, S08QuaternionStokes, S09GraphHilbert, S10PDEVonNeumann, S11InverseKSpace, S12OrbitalSynthesis; print('Fourier/Z discovery scenes: 12 imports PASS')"
+          python -c "from dft_studio.cinema.fourier_z_discovery import discovery_numerical_audit; report = discovery_numerical_audit(); print(report); assert report['status'] == 'PASS', report['checks']"
           python -c "from dft_studio.mathematics.thurston_eversion import validate_eversion_sweep; report = validate_eversion_sweep(); print(report); assert report.status == 'PASS', report.failed_checks"
 
       - name: Export and validate Thurston eversion geometric sweep
