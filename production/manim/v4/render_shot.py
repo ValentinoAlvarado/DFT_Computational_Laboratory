@@ -9,12 +9,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 MANIFEST_PATH = ROOT / "production" / "manifests" / "dft_studio_v4_52shot.json"
-SCENE_PATH = Path(__file__).with_name("scenes_act_i_scene1.py")
+SCENE_FILES = {
+    "scene1": Path(__file__).with_name("scenes_act_i_scene1.py"),
+    "scene2": Path(__file__).with_name("scenes_act_i_scene2.py"),
+}
 IMPLEMENTED_SHOTS = {
-    "M1.1": "V4_M1_1_HeatEquation",
-    "M1.2": "V4_M1_2_ConjugateHarmonics",
-    "M1.3": "V4_M1_3_GibbsConvergence",
-    "M1.4": "V4_M1_4_FunctionalNorms",
+    "M1.1": ("scene1", "V4_M1_1_HeatEquation"),
+    "M1.2": ("scene1", "V4_M1_2_ConjugateHarmonics"),
+    "M1.3": ("scene1", "V4_M1_3_GibbsConvergence"),
+    "M1.4": ("scene1", "V4_M1_4_FunctionalNorms"),
+    "M2.1": ("scene2", "V4_M2_1_L1_L2Spaces"),
+    "M2.2": ("scene2", "V4_M2_2_OrthogonalProjection"),
 }
 EXPECTED_SOURCE = "DFT-STUDIO_Guion_Definitivo_v4_2.pdf"
 EXPECTED_SHA256 = "1f36dea37896a54569d54fe614458651c8f5b74455fb33a020ee26e19233d7f6"
@@ -62,11 +67,12 @@ def main() -> int:
     if args.validate_only or args.list_shots:
         print(json.dumps(report, indent=2, ensure_ascii=False))
         if args.list_shots:
-            for shot_id, scene_name in IMPLEMENTED_SHOTS.items():
-                print(f"{shot_id}: {scene_name}")
+            for shot_id, (scene_id, scene_name) in IMPLEMENTED_SHOTS.items():
+                print(f"{shot_id}: {scene_id}/{scene_name}")
         return 0
     if not args.shot:
-        parser.error("Use --shot M1.1, --shot M1.2, --shot M1.3 or --shot M1.4.")
+        parser.error("Specify one implemented shot with --shot; use --list to see the registry.")
+    scene_id, scene_name = IMPLEMENTED_SHOTS[args.shot]
     command = [
         sys.executable,
         "-m",
@@ -75,8 +81,8 @@ def main() -> int:
         "--disable_caching",
         "-o",
         f"DFT_STUDIO_V4_2_{args.shot.replace('.', '_')}_preview",
-        str(SCENE_PATH),
-        IMPLEMENTED_SHOTS[args.shot],
+        str(SCENE_FILES[scene_id]),
+        scene_name,
     ]
     print("Executing:", " ".join(command), flush=True)
     return int(subprocess.run(command, cwd=ROOT, check=False).returncode)
