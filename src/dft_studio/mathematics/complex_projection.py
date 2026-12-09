@@ -33,6 +33,8 @@ BoolArray = NDArray[np.bool_]
 RGBAArray = NDArray[np.float32]
 
 _SIGNAL_COUNT = 64
+
+
 @dataclass(frozen=True, slots=True)
 class ComplexProjectionFrame:
     """One numerical instant of the animated complex 4D manifold."""
@@ -137,20 +139,18 @@ def _family_signal(
         signal = np.zeros(count, dtype=np.complex128)
         for harmonic in range(1, 12, 2):
             signal += (
-                4.0 / (harmonic * np.pi)
+                4.0
+                / (harmonic * np.pi)
                 * np.sin(harmonic * phase)
                 * np.exp(-0.28 * harmonic**2 * t)
             )
     elif family == "eigenmodes":
         signal = sum(
-            np.sin(mode * phase + 0.13 * mode)
-            * np.exp(-0.15 * mode**2 * t) / mode
+            np.sin(mode * phase + 0.13 * mode) * np.exp(-0.15 * mode**2 * t) / mode
             for mode in range(1, 8)
         )
     elif family in {"fourier_series", "gibbs_convergence"}:
-        harmonic_count = (
-            2 + int(26 * t) if family == "gibbs_convergence" else 1 + int(10 * t)
-        )
+        harmonic_count = 2 + int(26 * t) if family == "gibbs_convergence" else 1 + int(10 * t)
         signal = sum(
             4.0 / np.pi * np.sin(harmonic * phase) / harmonic
             for harmonic in range(1, 2 * harmonic_count, 2)
@@ -161,10 +161,7 @@ def _family_signal(
         signal = np.exp(1j * phase) + 0.55 * np.exp(-2j * phase)
     elif family == "bessel_parseval":
         modulation = 0.8 + 1.2 * t
-        signal = sum(
-            jv(order, modulation) * np.exp(1j * order * phase)
-            for order in range(-6, 7)
-        )
+        signal = sum(jv(order, modulation) * np.exp(1j * order * phase) for order in range(-6, 7))
     elif family == "complex_phasors":
         a = 1.48 * np.exp(0.35j)
         b = (1.02 * np.exp(1.10j) * t) + (np.conjugate(a) * (1.0 - t))
@@ -207,9 +204,7 @@ def _family_signal(
         signal = window * np.exp(1j * (7.4 + 0.6 * t) * phase)
     elif family == "convolution_dpss":
         window = np.kaiser(count, 3.5 + 5.0 * t)
-        signal = window * (
-            np.exp(1j * 4.0 * phase) + 0.45 * np.exp(-1j * 7.0 * phase)
-        )
+        signal = window * (np.exp(1j * 4.0 * phase) + 0.45 * np.exp(-1j * 7.0 * phase))
     elif family == "dirac_sampling_comb":
         signal = np.zeros(count, dtype=np.complex128)
         signal[int(t * (count - 1)) % count] = 1.0
@@ -233,11 +228,7 @@ def _family_signal(
     elif family == "drude_von_neumann":
         signal = np.exp(-(0.08 + 1.8 * t) * n / count) * np.exp(1j * 0.6 * phase)
     elif family == "directed_graph_fourier_hilbert":
-        signal = (
-            np.exp(1j * phase)
-            + 0.72 * np.exp(-3j * phase)
-            + 0.24 * np.exp(7j * phase)
-        )
+        signal = np.exp(1j * phase) + 0.72 * np.exp(-3j * phase) + 0.24 * np.exp(7j * phase)
     elif family == "quaternion_bearings":
         signal = np.cos(phase) + 1j * (0.75 * np.sin(phase + 0.8 * t))
     elif family in {"naval_microgrid", "tokamak_mse", "pmsm_identification", "fbg_generator"}:
@@ -249,18 +240,14 @@ def _family_signal(
     elif family in {"ssvep_bci", "one_bit_psd"}:
         signal = np.sign(np.sin((7.0 + 2.0 * t) * phase)) + 0.2j * np.sin(2.0 * phase)
     elif family in {"vehicle_mr_suspension", "medical_industrial_imaging", "cdi_rasm"}:
-        signal = np.exp(-0.12 * n / count) * (
-            np.sin(2.0 * phase) + 1j * np.cos(4.0 * phase + t)
-        )
+        signal = np.exp(-0.12 * n / count) * (np.sin(2.0 * phase) + 1j * np.cos(4.0 * phase + t))
     elif family == "epistemic_gap_inventory":
         signal = np.exp(1j * phase) - 0.75 * np.exp(-2j * phase) + 0.25 * np.exp(5j * phase)
     else:
         # A finite complex multitone sequence is the declared generic model;
         # the exact shot formula remains visible and governs editorial meaning.
         signal = (
-            np.exp(1j * phase)
-            + 0.52 * np.exp(-2j * phase)
-            + 0.21 * np.exp(1j * (5.0 + t) * phase)
+            np.exp(1j * phase) + 0.52 * np.exp(-2j * phase) + 0.21 * np.exp(1j * (5.0 + t) * phase)
         )
 
     result = np.asarray(signal, dtype=np.complex128)
@@ -358,8 +345,7 @@ def complex_projection_frame(
     matrices = orthogonal_projection_matrices(float(progress))
     flat = embedding.reshape(-1, 4)
     projections = {
-        name: (flat @ matrix.T).reshape(*coordinates.shape, 2)
-        for name, matrix in matrices.items()
+        name: (flat @ matrix.T).reshape(*coordinates.shape, 2) for name, matrix in matrices.items()
     }
     rgba = domain_coloring(
         field,
@@ -399,9 +385,7 @@ def validate_complex_projection(
     dft_error = float(np.max(np.abs(reconstructed - frame.signal)))
     unit_circle = np.exp(2j * np.pi * np.arange(frame.signal.size) / frame.signal.size)
     dft_from_z = z_transform(frame.signal, unit_circle)
-    z_dft_error = float(
-        np.max(np.abs(dft_from_z - np.fft.fft(frame.signal)))
-    )
+    z_dft_error = float(np.max(np.abs(dft_from_z - np.fft.fft(frame.signal))))
     finite_count = int(np.count_nonzero(frame.valid))
     sample_count = int(frame.valid.size)
     finite_fraction = finite_count / sample_count
@@ -428,7 +412,6 @@ def validate_complex_projection(
         "projection_orthogonality_errors": projection_errors,
         "dft_inverse_max_error": dft_error,
     }
-
 
 
 def validate_projection_suite(
