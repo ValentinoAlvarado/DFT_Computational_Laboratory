@@ -10,8 +10,8 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 
 import numpy as np
-from numpy.typing import NDArray
 import sympy as sp
+from numpy.typing import NDArray
 
 
 ComplexArray = NDArray[np.complex128]
