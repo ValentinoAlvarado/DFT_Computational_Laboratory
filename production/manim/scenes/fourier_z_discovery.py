@@ -510,7 +510,6 @@ class S04SEMDrudeSpectralZones(DiscoveryScene):
         )
 
 
-
 class S05MobiusDPSS(DiscoveryScene):
     """Slepian concentration connects sampling limits to Möbius invariance."""
 
