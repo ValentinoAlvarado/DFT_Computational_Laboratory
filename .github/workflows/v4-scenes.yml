@@ -1,4 +1,4 @@
-name: V4.3 first-fifteen-shot implementation
+name: V4.3 first-sixteen-shot implementation
 
 on:
   push:
@@ -55,7 +55,7 @@ jobs:
           python production/manim/v4/render_shot.py --validate-only
       - name: Render low-quality previews for implemented V4.3 shots
         run: |
-          for shot in M1.1 M1.2 M1.3 M1.4 M2.1 M2.2 M2.3 M2.4 M2.5 M5.1 M5.2 M6.1 M6.2 M6.3 M6.4; do
+          for shot in M1.1 M1.2 M1.3 M1.4 M2.1 M2.2 M2.3 M2.4 M2.5 M5.1 M5.2 M5.3 M6.1 M6.2 M6.3 M6.4; do
             python production/manim/v4/render_shot.py --shot "$shot" --quality l
           done
       - name: Upload preview renders
