@@ -178,12 +178,12 @@ def main() -> int:
         item["decision"] = (
             "UNDERRESOLVED_REFERENCE"
             if index == 0 and item["status"] == "FAIL"
-            else "ACCEPTED" if item["status"] == "PASS" else "REJECTED"
+            else "ACCEPTED"
+            if item["status"] == "PASS"
+            else "REJECTED"
         )
 
-    decision_by_resolution = {
-        item["resolution_id"]: item for item in resolution_summaries
-    }
+    decision_by_resolution = {item["resolution_id"]: item for item in resolution_summaries}
     for row in rows:
         resolution = decision_by_resolution[row["resolution_id"]]
         row["resolution_role"] = resolution["role"]
@@ -206,20 +206,20 @@ def main() -> int:
                 ),
                 "relative_delta_minimum_sine_angle": abs(
                     float(current["minimum_sine_angle"]) - previous_angle
-                ) / max(abs(previous_angle), 1e-15),
+                )
+                / max(abs(previous_angle), 1e-15),
                 "absolute_delta_minimum_area_jacobian": abs(
                     float(current["minimum_area_jacobian"]) - previous_area
                 ),
                 "relative_delta_minimum_area_jacobian": abs(
                     float(current["minimum_area_jacobian"]) - previous_area
-                ) / max(abs(previous_area), 1e-15),
+                )
+                / max(abs(previous_area), 1e-15),
                 "absolute_delta_minimum_gauss_degree": abs(
-                    float(current["minimum_gauss_degree"])
-                    - float(previous["minimum_gauss_degree"])
+                    float(current["minimum_gauss_degree"]) - float(previous["minimum_gauss_degree"])
                 ),
                 "absolute_delta_maximum_gauss_degree": abs(
-                    float(current["maximum_gauss_degree"])
-                    - float(previous["maximum_gauss_degree"])
+                    float(current["maximum_gauss_degree"]) - float(previous["maximum_gauss_degree"])
                 ),
             }
         )
@@ -246,9 +246,7 @@ def main() -> int:
         writer.writeheader()
         writer.writerows(rows)
 
-    accepted_resolutions = [
-        item for item in resolution_summaries if item["role"] == "acceptance"
-    ]
+    accepted_resolutions = [item for item in resolution_summaries if item["role"] == "acceptance"]
     spatial_status = bool(accepted_resolutions) and all(
         item["status"] == "PASS" for item in accepted_resolutions
     )
@@ -265,17 +263,13 @@ def main() -> int:
             "temporal_sample_count": args.temporal_samples,
         },
         "spatial_refinement": resolution_summaries,
-        "acceptance_resolution_ids": [
-            item["resolution_id"] for item in accepted_resolutions
-        ],
+        "acceptance_resolution_ids": [item["resolution_id"] for item in accepted_resolutions],
         "coarse_reference_underresolved": resolution_summaries[0]["status"] != "PASS",
         "successive_refinement_deltas": refinement_deltas,
         "spatial_topology_stable_on_acceptance_grids": spatial_status,
         "temporal_refinement": temporal_summary,
         "status": (
-            "PASS"
-            if spatial_status and temporal_summary["regularity_status"] == "PASS"
-            else "FAIL"
+            "PASS" if spatial_status and temporal_summary["regularity_status"] == "PASS" else "FAIL"
         ),
         "interpretation": (
             "R1 is retained as a coarse diagnostic reference and is not an acceptance grid. "
