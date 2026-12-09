@@ -248,9 +248,9 @@ class FullFilmAct(ThreeDScene):
             duration = max(12.0, duration)
 
         tracker = ValueTracker(0.0)
-        equation = MathTex(_responsive_formula(formula), font_size=33, color=WHITE)
-        maximum_width = 9.25
-        maximum_height = 0.86
+        equation = MathTex(_responsive_formula(formula), font_size=34, color=WHITE)
+        maximum_width = 9.4
+        maximum_height = 0.92
         scale_factor = min(
             1.0,
             maximum_width / max(equation.width, 1e-9),
@@ -263,6 +263,20 @@ class FullFilmAct(ThreeDScene):
         # The 3D manifold and its two orthographic plots are generated from one
         # shared frame cache. The only fixed typography is mathematical.
         surface_group, projection_group = self._complex_projection_visual(shot, tracker)
+        equation.to_edge(DOWN, buff=0.22)
+        equation_top_limit = float(projection_group.get_bottom()[1]) - 0.18
+        equation_available_height = equation_top_limit - float(equation.get_bottom()[1])
+        if equation_available_height <= 0.20:
+            raise RuntimeError(
+                f"Shot {shot['shot_id']}: projection plots leave no equation band."
+            )
+        if equation.height > equation_available_height:
+            equation.scale(equation_available_height / equation.height)
+            equation.to_edge(DOWN, buff=0.22)
+        if float(equation.get_top()[1]) >= equation_top_limit:
+            raise RuntimeError(
+                f"Shot {shot['shot_id']}: equation collides with an orthographic plot."
+            )
         self.add(surface_group)
         self.add_fixed_in_frame_mobjects(projection_group, equation)
 
