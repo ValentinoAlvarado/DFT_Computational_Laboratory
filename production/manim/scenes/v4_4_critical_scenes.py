@@ -3374,7 +3374,7 @@ class M102OneBitDitherCrossings(MovingCameraScene):
             MathTex(r"y[n]=\operatorname{sign}(x[n]+d[n])\in\{-1,+1\}", color=SIGNAL).scale(0.55),
             MathTex(r"d[n]\sim\mathcal U[-A,A]", color=THERMAL).scale(0.55),
             MathTex(r"t_i^Z:\ \text{instantes de cambio de signo}", color=GEM_COLOR).scale(0.52),
-            MathTex(r"H_{cos},\ H_{sin}\quad\text{sin autocorrelación previa}", color=WHITE).scale(0.48),
+            MathTex(r"H_{cos},\ H_{sin}\quad\text{sin autocorrelacion previa}", color=WHITE).scale(0.48),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.16).move_to([0.0, -2.25, 0])
         count = MathTex(
             rf"N=128,\quad N_Z={len(change_indices)}",
