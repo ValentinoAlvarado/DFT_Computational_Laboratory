@@ -119,7 +119,7 @@ try {
             Write-Warning 'uv.lock has been updated locally. Review and commit this lockfile change after the render environment passes.'
         }
         Write-Host 'Synchronizing existing .venv from the reconciled lockfile...' -ForegroundColor Cyan
-        & $Uv.Source sync --locked --active --inexact --extra dev --extra cinema
+        & $Uv.Source sync --locked --active --inexact --extra dev --extra cinema --extra scientific
         if ($LASTEXITCODE -ne 0) { throw 'uv sync --locked --active --inexact --extra dev --extra cinema failed.' }
         $LockChanges = & git status --short -- uv.lock
         if ($LockChanges) {
@@ -127,7 +127,7 @@ try {
             Write-Host $LockChanges
         }
     } else {
-        & $Python -m pip install -e '.[dev,cinema]' --upgrade
+        & $Python -m pip install -e '.[dev,cinema,scientific]' --upgrade
         if ($LASTEXITCODE -ne 0) { throw 'pip could not install project extras [dev,cinema].' }
     }
 
