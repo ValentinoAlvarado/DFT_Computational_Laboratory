@@ -178,7 +178,8 @@ def main() -> int:
     frames_dir.mkdir(parents=True, exist_ok=True)
 
     duration = float(metadata["duration_seconds"])
-    timestamps = np.linspace(0.0, max(0.0, duration - 1.0 / max(metadata["fps"], 1.0)), args.sample_count)
+    last_sample_time = max(0.0, duration - 1.0 / max(metadata["fps"], 1.0))
+    timestamps = np.linspace(0.0, last_sample_time, args.sample_count)
     samples: list[tuple[float, Image.Image]] = []
     rows: list[dict[str, object]] = []
     previous_pixels: np.ndarray | None = None
@@ -192,7 +193,13 @@ def main() -> int:
         difference = (
             ""
             if previous_pixels is None
-            else float(np.mean(np.abs(pixels.astype(np.float32) - previous_pixels.astype(np.float32))))
+            else float(
+                np.mean(
+                    np.abs(
+                        pixels.astype(np.float32) - previous_pixels.astype(np.float32)
+                    )
+                )
+            )
         )
         rows.append(
             {
