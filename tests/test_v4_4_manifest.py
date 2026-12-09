@@ -97,4 +97,24 @@ def test_canonical_repository_manifest_passes() -> None:
     assert len(manifest["acts"]) == 6
     assert len(manifest["scenes"]) == 12
     assert len(manifest["shots"]) == 52
+    assert manifest["work"]["implemented_prototype_count"] == 8
+    assert manifest["work"]["not_implemented_count"] == 44
     assert validate_manifest(manifest) == []
+
+
+def test_invalid_implementation_status_is_rejected() -> None:
+    data = load_manifest()
+    data["shots"][0]["prototype_class"] = "invented_reproduction"
+    assert any(
+        "invalid prototype class" in error
+        for error in validate_manifest(data)
+    )
+
+
+def test_nested_and_flat_render_states_must_match() -> None:
+    data = load_manifest()
+    data["scenes"][0]["shots"][0]["render_status"] = "rendered"
+    assert any(
+        "render_status mismatch" in error
+        for error in validate_manifest(data)
+    )
