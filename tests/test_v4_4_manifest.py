@@ -70,9 +70,7 @@ def test_wrong_counts_are_reported() -> None:
 def test_scene_shot_association_is_checked() -> None:
     data = valid_manifest()
     data["shots"][0]["scene_id"] = "SC99"
-    assert any(
-        "association mismatch" in item for item in validate_manifest(data)
-    )
+    assert any("association mismatch" in item for item in validate_manifest(data))
 
 
 def test_aggregate_runtime_is_checked() -> None:
@@ -105,16 +103,10 @@ def test_canonical_repository_manifest_passes() -> None:
 def test_invalid_implementation_status_is_rejected() -> None:
     data = load_manifest()
     data["shots"][0]["prototype_class"] = "invented_reproduction"
-    assert any(
-        "invalid prototype class" in error
-        for error in validate_manifest(data)
-    )
+    assert any("invalid prototype class" in error for error in validate_manifest(data))
 
 
 def test_nested_and_flat_render_states_must_match() -> None:
     data = load_manifest()
     data["scenes"][0]["shots"][0]["render_status"] = "rendered"
-    assert any(
-        "render_status mismatch" in error
-        for error in validate_manifest(data)
-    )
+    assert any("render_status mismatch" in error for error in validate_manifest(data))
