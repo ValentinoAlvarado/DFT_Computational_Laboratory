@@ -3849,7 +3849,7 @@ class M121GaborHeisenberg2DConcentration(MovingCameraScene):
             color=SIGNAL,
         ).scale(0.68).move_to([0.0, -1.05, 0])
         equality = MathTex(
-            r"\sigma_t=1,\quad\sigma_\omega=\frac12,\quad"
+            r"\sigma_t=\frac1{\sqrt2},\quad\sigma_\omega=\frac1{\sqrt2},\quad"
             r"\sigma_t\sigma_\omega=\frac12",
             color=GEM_COLOR,
         ).scale(0.55).move_to([0.0, -1.85, 0])
