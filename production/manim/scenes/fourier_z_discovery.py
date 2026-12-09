@@ -504,7 +504,38 @@ class S04SEMDrudeSpectralZones(DiscoveryScene):
             rate_func=smooth,
         )
         self.pause(5.0)
-        self.pause(174.55)
+
+        def resonance_marker(tracker: ValueTracker, sign: float, color: str):
+            return always_redraw(
+                lambda: Line(
+                    axes.c2p(sign * tracker.get_value(), -1.15),
+                    axes.c2p(sign * tracker.get_value(), 1.15),
+                    color=color,
+                    stroke_width=2.2,
+                )
+            )
+
+        resonance_markers = VGroup(
+            resonance_marker(omega_e, 1.0, CYAN),
+            resonance_marker(omega_e, -1.0, CYAN),
+            resonance_marker(omega_m, 1.0, RED),
+            resonance_marker(omega_m, -1.0, RED),
+        )
+        self.add(resonance_markers)
+
+        sweep_seconds = 174.55 / 4.0
+        for electric, magnetic in (
+            (1.32, 0.68),
+            (1.0, 1.0),
+            (0.72, 1.28),
+            (1.0, 1.0),
+        ):
+            self.play(
+                omega_e.animate.set_value(electric),
+                omega_m.animate.set_value(magnetic),
+                run_time=_rt(sweep_seconds),
+                rate_func=smooth,
+            )
         self.remove_formula(formula)
         self.play(
             FadeOut(Group(axes, gem_curve, sem_curve, gem_label, sem_label, zones, mismatch)),
@@ -578,7 +609,31 @@ class S05MobiusDPSS(DiscoveryScene):
             Transform(source_intervals, target_intervals), Write(mobius_formula), run_time=_rt(8.0)
         )
         self.pause(5.0)
-        self.pause(159.1)
+
+        interval_parameter = ValueTracker(0.0)
+        left_marker = Dot(plane.n2p(-1.8), color=CYAN, radius=0.09)
+        right_marker = Dot(plane.n2p(0.8), color=AMBER, radius=0.09)
+        left_marker.add_updater(
+            lambda marker: marker.move_to(
+                plane.n2p(-1.8 + interval_parameter.get_value())
+            )
+        )
+        right_marker.add_updater(
+            lambda marker: marker.move_to(
+                plane.n2p(0.8 + interval_parameter.get_value())
+            )
+        )
+        self.add(left_marker, right_marker)
+
+        sweep_seconds = 159.1 / 6.0
+        for target in (1.0, 0.0, 1.0, 0.0, 1.0, 0.0):
+            self.play(
+                interval_parameter.animate.set_value(target),
+                run_time=_rt(sweep_seconds),
+                rate_func=linear,
+            )
+        left_marker.clear_updaters()
+        right_marker.clear_updaters()
         self.remove_formula(mobius_formula)
         self.play(FadeOut(Group(plane, source_intervals)), run_time=_rt(1.5))
 
@@ -664,7 +719,36 @@ class S06DFTButterflies(DiscoveryScene):
         self.play(Create(edges), FadeIn(network), run_time=_rt(7.0))
         self.play(Write(fft_formula), run_time=_rt(3.0))
         self.pause(7.0)
-        self.pause(195.1)
+
+        pulses = VGroup(
+            *[
+                Dot(node_positions[(0, node)], color=GREEN, radius=0.085)
+                for node in range(8)
+            ]
+        )
+        self.add(pulses)
+        pulse_indices = list(range(8))
+        sweep_seconds = (195.1 - 4.0) / 12.0
+        for direction in (1, -1, 1, -1):
+            stages = range(3) if direction > 0 else range(2, -1, -1)
+            for stage in stages:
+                next_indices = [
+                    index ^ (1 << stage) for index in pulse_indices
+                ]
+                self.play(
+                    *[
+                        pulse.animate.move_to(
+                            node_positions[(stage + direction, next_index)]
+                        )
+                        for pulse, next_index in zip(
+                            pulses, next_indices, strict=True
+                        )
+                    ],
+                    run_time=_rt(sweep_seconds),
+                    rate_func=linear,
+                )
+                pulse_indices = next_indices
+        self.play(FadeOut(pulses), run_time=_rt(2.0))
         self.remove_formula(fft_formula)
         self.play(FadeOut(Group(edges, network)), run_time=_rt(1.5))
 
