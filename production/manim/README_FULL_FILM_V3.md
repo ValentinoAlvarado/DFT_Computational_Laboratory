@@ -14,32 +14,59 @@ Todo el texto visible en el máster —títulos, etiquetas, anotaciones, unidade
 
 Cada plano presenta un sujeto matemático a pantalla completa, con geometría derivada de ecuaciones/operadores/datos y cámara motivada. No hay dashboard permanente, mosaico 2×2 ni plantilla izquierda/derecha.
 
-## Cómputo matemático y composición geométrica
+## Geometría compleja 4D y transformadas
 
-La capa científica precede a Manim: las escenas reciben resultados numéricos
-y geometría calculada, no inventan curvas ni alteran el sistema de coordenadas
-para compensar errores de composición.
+Cada uno de los 45 planos usa el mismo motor matemático animado. Para una
+coordenada compleja z = x + iy, el campo se eleva a:
 
-- NumPy: arrays complejos, muestreo vectorizado y evaluación de series.
-- SciPy: funciones especiales complejas y muestreo cuasi-Monte Carlo Sobol
-  replicado para integrales sobre dominios del plano complejo.
-- SymPy: expresiones exactas, derivadas simbólicas, residuos y generación de
-  evaluadores NumPy vectorizados antes del muestreo.
-- Matplotlib colormaps: únicamente como registro de mapas perceptuales; no se
-  usa pyplot, MathText ni rasterización de texto.
-- `complex_visualization.py`: muestreo de campos complejos, máscaras de
-  singularidad, domain coloring, gradiente de fase y estimación QMC.
-- Manim `Mobject`: escalado con preservación de aspecto y encuadre obtenido
-  de los límites reales de título, ecuación y cámara.
-- La cámara permanece fija durante cada plano. El movimiento visible procede
-  de los parámetros del modelo matemático; se eliminan desplazamientos,
-  rotaciones y escalas decorativas basadas en frases del guion.
+X(z,t) = [Re(z), Im(z), Re(F(z,t)), Im(F(z,t))]^T ∈ R⁴
 
-Instalación de las dependencias científicas:
+El tiempo t ∈ [0,1] gobierna la señal y una rotación Q(t) ∈ SO(4) construida
+mediante rotaciones de Givens. La composición muestra tres vistas sincronizadas:
 
-```powershell
-uv sync --active --extra dev --extra cinema --extra scientific
-```
+- Π₄→₂ Q(t) X: proyección oblicua 4D a 2D.
+- Πₓᵧ X: plano complejo de entrada.
+- ΠReF,ImF X: plano complejo de salida.
+
+Las matrices de proyección tienen filas ortonormales. No se deforman los ejes
+independientemente ni se compensan desplazamientos mediante correcciones
+visuales. La fase de F controla el matiz cíclico; su magnitud logarítmica
+controla la luminancia. El dominio cromático incluye contornos cuantizados
+para una estética espectral intensa sin destruir la correspondencia matemática.
+
+La señal x[n] se transforma mediante la TDF:
+
+X[k] = (1/N) Σₙ₌₀ᴺ⁻¹ x[n] exp(−i 2πkn/N)
+
+y se evalúa en el plano complejo mediante la TZ:
+
+X(q) = Σₙ₌₀ᴺ⁻¹ x[n] q⁻ⁿ,  q = exp(z)
+
+Sobre las raíces N-ésimas de la unidad, la TZ coincide con la TDF no normalizada.
+Esta identidad, la reconstrucción IDFT, la ortogonalidad QᵀQ = I, det(Q) = 1
+y las proyecciones se verifican numéricamente antes de renderizar cualquier acto.
+
+## Bibliotecas científicas
+
+- NumPy: álgebra lineal, arrays complejos, TDF/IDFT y rotaciones de Givens.
+- SciPy: funciones especiales complejas y muestreo cuasi-Monte Carlo Sobol.
+- SymPy: expresiones exactas, residuos y compilación NumPy de modelos.
+- Matplotlib: mapas cíclicos de fase y coloración del dominio complejo.
+- Manim: mallas vectoriales, operadores matemáticos y animación.
+- OpenCV/FFmpeg: decodificación y métricas de movimiento por plano.
+
+No se añade una segunda biblioteca de render 3D: la proyección 4D se calcula
+explícitamente mediante álgebra lineal y se compone en Manim. El máster no
+muestra títulos, número de plano, página del PDF, evidencia editorial ni
+subtítulos: solo la ecuación fuente del plano y los operadores matemáticos.
+
+La prueba global genera el reporte
+outputs/DFT_STUDIO_V3_FULL_FILM/qa/math_geometry/COMPLEX_4D_PROJECTION_VALIDATION.json
+y bloquea el render si falla cualquier plano o instante de validación.
+
+Instalación en el entorno existente:
+
+    uv sync --active --extra dev --extra cinema --extra scientific
 
 ## Arquitectura
 
