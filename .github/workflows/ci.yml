@@ -81,7 +81,9 @@ jobs:
             tests/unit/test_gpu_cinema_models.py \
             scripts/cinema/verify_cuda_acceleration.py \
             scripts/cinema/export_eversion_sweep.py \
-            scripts/cinema/export_eversion_convergence.py
+            scripts/cinema/export_eversion_convergence.py \
+            scripts/cinema/qa_outside_in_eversion_render.py \
+            production/manim/scenes/outside_in_eversion.py
 
       - name: Check formatting
         run: |
@@ -123,6 +125,8 @@ jobs:
             scripts/cinema/verify_cuda_acceleration.py \
             scripts/cinema/export_eversion_sweep.py \
             scripts/cinema/export_eversion_convergence.py \
+            scripts/cinema/qa_outside_in_eversion_render.py \
+            production/manim/scenes/outside_in_eversion.py \
             src/dft_studio/cinema/camera.py \
             src/dft_studio/cinema/complex_color.py \
             src/dft_studio/cinema/field_geometry.py \
