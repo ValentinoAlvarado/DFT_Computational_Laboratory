@@ -862,9 +862,18 @@ class FullFilmAct(MovingCameraScene):
                 font_size=18,
                 color=INK,
             ).move_to(axes.c2p(0.0, 2.34))
+            def contour_point(progress: float) -> np.ndarray:
+                # Traverse the upper semicircle, then close along the real axis.
+                arc_fraction = 0.72
+                if progress <= arc_fraction:
+                    theta = math.pi * progress / arc_fraction
+                    return axes.c2p(2.0 * math.cos(theta), 2.0 * math.sin(theta))
+                line_fraction = (progress - arc_fraction) / (1.0 - arc_fraction)
+                return axes.c2p(-2.0 + 4.0 * line_fraction, 0.0)
+
             tracer = always_redraw(
                 lambda: Dot(
-                    contour.point_from_proportion(tracker.get_value()),
+                    contour_point(tracker.get_value()),
                     color=WHITE,
                     radius=0.065,
                 )
