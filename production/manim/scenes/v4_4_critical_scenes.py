@@ -9,14 +9,6 @@ needed to reproduce Wilks et al.'s numerical Fig. 5.
 from __future__ import annotations
 
 import numpy as np
-
-from dft_studio.production.v4_4_models import (
-    alias_frequency_hz,
-    dpss_eigensystem,
-    heat_equation_profile,
-    radix2_nontrivial_complex_multiplications,
-    square_wave_fourier,
-)
 from manim import (
     BLUE_C,
     DOWN,
@@ -45,6 +37,14 @@ from manim import (
     VMobject,
     always_redraw,
     linear,
+)
+
+from dft_studio.production.v4_4_models import (
+    alias_frequency_hz,
+    dpss_eigensystem,
+    heat_equation_profile,
+    radix2_nontrivial_complex_multiplications,
+    square_wave_fourier,
 )
 
 BG = "#07111D"
