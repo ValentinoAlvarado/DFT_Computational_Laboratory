@@ -16,10 +16,12 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import numpy as np
+from scipy.interpolate import RegularGridInterpolator
 from manim import (
     BLACK,
     BLUE,
     DOWN,
+    DEGREES,
     LEFT,
     ORIGIN,
     RED,
@@ -38,7 +40,9 @@ from manim import (
     ImageMobject,
     Line,
     MathTex,
-    MovingCameraScene,
+    Surface,
+    ThreeDAxes,
+    ThreeDScene,
     ParametricFunction,
     Polygon,
     Rectangle,
@@ -64,6 +68,10 @@ from dft_studio.mathematics.complex_projection import complex_projection_frame
 from dft_studio.mathematics.complex_visualization import (
     domain_coloring,
     sample_complex_field,
+)
+from dft_studio.mathematics.temporal_functions import (
+    temporal_coordinate,
+    temporal_law_for_family,
 )
 from dft_studio.mathematics.symbolic_complex import (
     complex_residues,
@@ -203,14 +211,21 @@ def _nautilus_photo() -> Path:
     return NAUTILUS_PHOTO
 
 
-class FullFilmAct(MovingCameraScene):
+class FullFilmAct(ThreeDScene):
     """Base scene for one act; each shot is a chronological full-frame setup."""
 
     act_number = 1
 
     def construct(self) -> None:
         self.camera.background_color = BACKGROUND
-        self.camera.frame.set(width=14.222).move_to(ORIGIN)
+        self.set_camera_orientation(
+            phi=68 * DEGREES,
+            theta=-52 * DEGREES,
+            zoom=0.82,
+        )
+        self._camera_theta = -52 * DEGREES
+        self._camera_phi = 68 * DEGREES
+        self._shot_index = 0
         catalog = _catalog()
         formulas = _formulas()
         shots = [shot for shot in catalog["shots"] if shot["act_number"] == self.act_number]
@@ -233,48 +248,71 @@ class FullFilmAct(MovingCameraScene):
             duration = max(12.0, duration)
 
         tracker = ValueTracker(0.0)
-        equation = MathTex(_responsive_formula(formula), font_size=31, color=WHITE)
-        if equation.width > 12.5:
-            equation.scale_to_fit_width(12.5)
-        if equation.height > 1.45:
-            equation.scale_to_fit_height(1.45)
-        equation.to_edge(DOWN, buff=0.24)
+        equation = MathTex(_responsive_formula(formula), font_size=29, color=WHITE)
+        if equation.width > 7.3:
+            equation.scale_to_fit_width(7.3)
+        if equation.height > 0.78:
+            equation.scale_to_fit_height(0.78)
+        equation.to_edge(DOWN, buff=0.20)
 
-        # Every shot uses the same complex 4D field renderer. The only visible
-        # typography is the source equation and the projection operators.
-        art = self._complex_projection_visual(shot, tracker)
-        if art.get_bottom()[1] <= equation.get_top()[1] + 0.20:
-            raise RuntimeError(
-                f"Shot {shot['shot_id']}: 4D projected geometry collides with its equation."
-            )
-        visual_bundle = VGroup(art, equation)
+        # The 3D manifold and its two orthographic plots are generated from one
+        # shared frame cache. The only fixed typography is mathematical.
+        surface_group, projection_group = self._complex_projection_visual(shot, tracker)
+        self.add(surface_group)
+        self.add_fixed_in_frame_mobjects(projection_group, equation)
 
-        intro_duration = 1.0
+        intro_duration = 0.9
         exit_duration = 0.4
         motion_duration = max(1.0, duration - intro_duration - exit_duration)
-        self.play(FadeIn(art), Write(equation), run_time=intro_duration)
         self.play(
-            tracker.animate.set_value(1.0),
-            run_time=motion_duration,
-            rate_func=linear,
+            FadeIn(surface_group),
+            FadeIn(projection_group),
+            Write(equation),
+            run_time=intro_duration,
         )
-        self.play(FadeOut(visual_bundle), run_time=exit_duration)
-        self.camera.frame.set(width=14.222).move_to(ORIGIN)
+
+        family = str(shot["visual_family"])
+        law = temporal_law_for_family(family)
+        shot_phase = 2.0 * math.pi * (self._shot_index % 9) / 9.0
+        camera_theta = self._camera_theta + (0.30 + 0.22 * math.cos(shot_phase))
+        camera_phi = (66.0 + 8.0 * math.sin(shot_phase + 0.4)) * DEGREES
+        camera_rate = lambda alpha: temporal_coordinate(float(alpha), law)
+
+        self.move_camera(
+            theta=camera_theta,
+            phi=camera_phi,
+            zoom=0.82 + 0.035 * math.sin(shot_phase),
+            run_time=motion_duration,
+            added_anims=[tracker.animate.set_value(1.0)],
+            rate_func=camera_rate,
+        )
+        self._camera_theta = camera_theta
+        self._camera_phi = camera_phi
+        self._shot_index += 1
+
+        self.play(
+            FadeOut(surface_group),
+            FadeOut(projection_group),
+            FadeOut(equation),
+            run_time=exit_duration,
+        )
+        self.remove_fixed_in_frame_mobjects(projection_group, equation)
+        self.remove(surface_group, projection_group, equation)
 
     def _complex_projection_visual(
         self,
         shot: dict,
         tracker: ValueTracker,
-    ) -> VGroup:
-        """Render one animated R^4 complex graph and two orthogonal 2D views."""
+    ) -> tuple[VGroup, VGroup]:
+        """Plot the SO(4) complex manifold as one 3D surface plus two 2D graphs."""
         family = str(shot["visual_family"])
         grid = ComplexPlaneGrid(
             real_min=-0.8,
             real_max=0.8,
             imag_min=-np.pi,
             imag_max=np.pi,
-            columns=29,
-            rows=19,
+            columns=41,
+            rows=27,
         )
 
         contour_samples = None
@@ -289,82 +327,182 @@ class FullFilmAct(MovingCameraScene):
         }:
             contour_samples = _nautilus_samples(4096)
 
-        def hex_color(rgba: np.ndarray) -> str:
-            channels = np.asarray(np.clip(rgba[:3], 0.0, 1.0) * 255.0, dtype=np.uint8)
-            return "#" + "".join(f"{int(channel):02X}" for channel in channels)
+        frame_cache: dict[str, object] = {"tick": -1, "frame": None}
 
-        def panel_mesh(points: np.ndarray, valid: np.ndarray, rgba: np.ndarray) -> VGroup:
-            mesh = VGroup()
-            row_indices = np.unique(
-                np.linspace(0, points.shape[0] - 1, min(13, points.shape[0]), dtype=int)
-            )
-            col_indices = np.unique(
-                np.linspace(0, points.shape[1] - 1, min(17, points.shape[1]), dtype=int)
-            )
-            mesh_scale = 1.15
+        def current_frame():
+            tick = int(round(tracker.get_value() * 360.0))
+            if tick != frame_cache["tick"]:
+                frame_cache["frame"] = complex_projection_frame(
+                    family,
+                    grid,
+                    tracker.get_value(),
+                    contour_samples=contour_samples,
+                )
+                frame_cache["tick"] = tick
+            return frame_cache["frame"]
 
-            def add_runs(coordinates: np.ndarray, mask: np.ndarray, color: str) -> None:
-                indices = np.flatnonzero(mask)
-                if indices.size < 2:
-                    return
-                split_at = np.flatnonzero(np.diff(indices) > 1) + 1
-                for run_indices in np.split(indices, split_at):
-                    if run_indices.size < 2:
-                        continue
-                    run_points = coordinates[run_indices] * mesh_scale
-                    points_3d = np.column_stack(
-                        (run_points, np.zeros(run_points.shape[0], dtype=np.float64))
+        def color_hex(rgba: np.ndarray) -> str:
+            rgb = np.asarray(np.clip(rgba[:3], 0.0, 1.0) * 255.0, dtype=np.uint8)
+            return "#" + "".join(f"{int(channel):02X}" for channel in rgb)
+
+        three_d_axes = ThreeDAxes(
+            x_range=[-1.7, 1.7, 0.5],
+            y_range=[-1.7, 1.7, 0.5],
+            z_range=[-1.7, 1.7, 0.5],
+            x_length=7.15,
+            y_length=5.15,
+            z_length=3.55,
+            axis_config={"color": "#59677F", "stroke_width": 0.55},
+            tips=False,
+        ).move_to(LEFT * 1.95 + UP * 0.25)
+
+        surface_resolution = (13, 17)
+
+        def build_surface():
+            frame = current_frame()
+            real_axis, imag_axis = grid.axes()
+            interpolator = RegularGridInterpolator(
+                (imag_axis, real_axis),
+                frame.projection3d,
+                method="linear",
+                bounds_error=False,
+                fill_value=None,
+            )
+
+            def manifold(u: float, v: float) -> np.ndarray:
+                projected = interpolator(np.asarray([[v, u]], dtype=np.float64))[0]
+                return three_d_axes.c2p(*projected)
+
+            surface = Surface(
+                manifold,
+                u_range=[grid.real_min, grid.real_max],
+                v_range=[grid.imag_min, grid.imag_max],
+                resolution=surface_resolution,
+                fill_opacity=0.93,
+                checkerboard_colors=False,
+                stroke_color="#11182A",
+                stroke_width=0.16,
+            )
+
+            face_colors: list[str] = []
+            u_cells, v_cells = surface_resolution[0] - 1, surface_resolution[1] - 1
+            for row in range(u_cells):
+                sample_row = int(round((row + 0.5) * (frame.rgba.shape[0] - 1) / u_cells))
+                for column in range(v_cells):
+                    sample_column = int(
+                        round((column + 0.5) * (frame.rgba.shape[1] - 1) / v_cells)
                     )
-                    line = VMobject()
-                    line.set_points_as_corners(points_3d)
-                    line.set_stroke(color=color, width=1.05, opacity=0.90)
-                    mesh.add(line)
+                    face_colors.append(color_hex(frame.rgba[sample_row, sample_column]))
 
-            for row in row_indices:
-                add_runs(
-                    points[row, col_indices, :],
-                    valid[row, col_indices],
-                    hex_color(rgba[row, points.shape[1] // 2]),
+            if len(surface.submobjects) == len(face_colors):
+                for face, color in zip(surface.submobjects, face_colors, strict=True):
+                    face.set_fill(color, opacity=0.94)
+                    face.set_stroke(color="#080B18", opacity=0.24, width=0.12)
+            else:
+                # Manim's native height-based gradient is the safe fallback if
+                # a future Surface implementation changes its face topology.
+                surface.set_fill_by_value(
+                    axes=three_d_axes,
+                    colorscale=[
+                        "#180C45",
+                        "#343C93",
+                        "#2378A5",
+                        "#28B7A5",
+                        "#F2D35E",
+                        "#E46B42",
+                        "#A82B72",
+                    ],
+                    axis=2,
                 )
-            for col in col_indices:
-                add_runs(
-                    points[row_indices, col, :],
-                    valid[row_indices, col],
-                    hex_color(rgba[points.shape[0] // 2, col]),
-                )
-            return mesh
+            return surface
 
-        def build() -> VGroup:
-            frame = complex_projection_frame(
-                family,
-                grid,
-                tracker.get_value(),
-                contour_samples=contour_samples,
+        dynamic_surface = build_surface()
+        surface_state = {"tick": frame_cache["tick"]}
+
+        def update_surface(mobject):
+            tick = int(round(tracker.get_value() * 360.0))
+            if tick != surface_state["tick"]:
+                mobject.become(build_surface())
+                surface_state["tick"] = tick
+
+        dynamic_surface.add_updater(update_surface)
+        surface_group = VGroup(three_d_axes, dynamic_surface)
+
+        def build_projection_panel(
+            view_name: str,
+            symbol: str,
+            panel_center: np.ndarray,
+        ) -> VGroup:
+            frame = current_frame()
+            values = frame.projections[view_name]
+            chart_axes = Axes(
+                x_range=[-2.2, 2.2, 1.0],
+                y_range=[-2.2, 2.2, 1.0],
+                x_length=3.25,
+                y_length=1.70,
+                axis_config={
+                    "color": "#53627A",
+                    "stroke_width": 0.45,
+                    "include_ticks": False,
+                },
+                tips=False,
             )
-            view_specs = (
-                ("4d", r"\Pi_{\mathbb R^4\to\mathbb R^2}"),
-                ("xy", r"\Pi_{xy}"),
-                ("re_im", r"\Pi_{\Re X,\Im X}"),
+            curves = VGroup()
+            selected_rows = np.unique(
+                np.linspace(0, values.shape[0] - 1, 9, dtype=int)
             )
-            panels = VGroup()
-            for view_name, symbol in view_specs:
-                mesh = panel_mesh(
-                    frame.projections[view_name],
-                    frame.valid,
-                    frame.rgba,
+            for row in selected_rows:
+                valid = frame.valid[row]
+                points = values[row, valid]
+                if points.shape[0] < 2:
+                    continue
+                color = color_hex(frame.rgba[row, frame.rgba.shape[1] // 2])
+                curves.add(
+                    chart_axes.plot_line_graph(
+                        x_values=points[:, 0],
+                        y_values=points[:, 1],
+                        line_color=color,
+                        add_vertex_dots=False,
+                        stroke_width=1.15,
+                    )
                 )
-                operator = MathTex(symbol, font_size=18, color=WHITE)
-                operator.next_to(mesh, UP, buff=0.06)
-                panels.add(VGroup(mesh, operator))
-            panels.arrange(RIGHT, buff=0.38, aligned_edge=UP)
-            if panels.width > 12.9:
-                panels.scale_to_fit_width(12.9)
-            if panels.height > 5.05:
-                panels.scale_to_fit_height(5.05)
-            panels.move_to(UP * 0.48)
-            return panels
+            operator = MathTex(symbol, font_size=20, color=WHITE)
+            operator.next_to(chart_axes, UP, buff=0.08)
+            return VGroup(chart_axes, curves, operator).move_to(panel_center)
 
-        return always_redraw(build)
+        def dynamic_projection_panel(
+            view_name: str,
+            symbol: str,
+            panel_center: np.ndarray,
+        ) -> VGroup:
+            panel = build_projection_panel(view_name, symbol, panel_center)
+            state = {"tick": frame_cache["tick"]}
+
+            def update_panel(mobject):
+                tick = int(round(tracker.get_value() * 360.0))
+                if tick != state["tick"]:
+                    mobject.become(
+                        build_projection_panel(view_name, symbol, panel_center)
+                    )
+                    state["tick"] = tick
+
+            panel.add_updater(update_panel)
+            return panel
+
+        projection_group = VGroup(
+            dynamic_projection_panel(
+                "xy",
+                r"\Pi_{xy}",
+                RIGHT * 4.72 + UP * 1.72,
+            ),
+            dynamic_projection_panel(
+                "re_im",
+                r"\Pi_{\Re F,\Im F}",
+                RIGHT * 4.72 + DOWN * 1.55,
+            ),
+        )
+        self.add_fixed_in_frame_mobjects(projection_group)
+        return surface_group, projection_group
 
     def _build_visual(self, shot: dict, tracker: ValueTracker) -> VGroup:
         family = shot["visual_family"]
