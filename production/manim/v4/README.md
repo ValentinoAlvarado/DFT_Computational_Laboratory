@@ -1,6 +1,6 @@
 # DFT-STUDIO V4.3 source / V4.4 working corrections — Manim
 
-Implementación parcial de Acto I (Escenas 1 y 2), Acto III (Escenas 5 y 6), Acto IV (Escena 8) y Acto V (Escena 9), basada en `DFT-STUDIO_Guion_Definitivo_v4_3.pdf`.
+Implementación parcial de Acto I (Escenas 1 y 2), Acto III (Escenas 5 y 6), Acto IV (Escena 8) y Acto V (Escenas 9 y 10), basada en `DFT-STUDIO_Guion_Definitivo_v4_3.pdf`.
 
 | Plano | Implementación |
 |---|---|
@@ -60,19 +60,18 @@ Implementación parcial de Acto I (Escenas 1 y 2), Acto III (Escenas 5 y 6), Act
     python production/manim/v4/render_shot.py --shot M6.6 --quality l
     python production/manim/v4/render_shot.py --shot M8.3 --quality l
     python production/manim/v4/render_shot.py --shot M8.4 --quality l
-    python production/manim/v4/render_shot.py --shot M9.6 --quality l
-    python production/manim/v4/render_shot.py --shot M9.5 --quality l
-    python production/manim/v4/render_shot.py --shot M9.4 --quality l
-    python production/manim/v4/render_shot.py --shot M9.3 --quality l
-    python production/manim/v4/render_shot.py --shot M9.2 --quality l
     python production/manim/v4/render_shot.py --shot M9.1 --quality l
+    python production/manim/v4/render_shot.py --shot M9.2 --quality l
+    python production/manim/v4/render_shot.py --shot M9.3 --quality l
+    python production/manim/v4/render_shot.py --shot M9.4 --quality l
+    python production/manim/v4/render_shot.py --shot M9.5 --quality l
+    python production/manim/v4/render_shot.py --shot M9.6 --quality l
     python production/manim/v4/render_shot.py --shot M10.1 --quality l
     python production/manim/v4/render_shot.py --shot M10.2 --quality l
     python production/manim/v4/render_shot.py --shot M10.3 --quality l
     python production/manim/v4/render_shot.py --shot M10.4 --quality l
     python production/manim/v4/render_shot.py --shot M10.5 --quality l
     python production/manim/v4/render_shot.py --shot M10.6 --quality l
-
 La calidad `l` genera previews de baja resolución. No equivale al render final. Los MP4 se guardan bajo `media/videos/`.
 
 ## Modelos matemáticos
@@ -89,3 +88,14 @@ La calidad `l` genera previews de baja resolución. No equivale al render final.
 ## Estado y límites
 
 Treinta y dos de 52 planos tienen fuente Manim implementada; los otros 20 permanecen pendientes. M9.1–M10.6 corresponden a fichas de corrección de trabajo V4.4, mientras los campos de transcripción original conservan V4.3. Los estados de preview, QA visual y aprobación científica son independientes: el código fuente no equivale a aprobación. M2.3 y M2.5 cuentan con escenas Manim y pruebas numéricas; QA visual y aprobación científica siguen pendientes. Timecodes, demostraciones, sonido y locución grabada siguen pendientes.
+
+## Correcciones de trabajo V4.4 (Acto V)
+
+La transcripción V4.3 se conserva en los campos fuente del manifiesto. Para M9.1–M10.6, las propuestas de corrección y las locuciones de trabajo se registran por separado en `working_v44_*` y en:
+
+- `docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M9_1_M9_6.md`
+- `docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M10_1_M10_6.md`
+
+M10.1 distingue espaciado de estímulos de resolución de Rayleigh; M10.2 presenta periodogramas por eventos de cruce por cero; M10.3 usa la relación dimensional con (v^3); M10.4 corrige el TR de fMRI; M10.5 emplea la geometría bistática y los métodos Taylor/l1-magic/IFD citados; M10.6 describe propagación OAM casi invariante a difracción en una región EDOF, no eliminación total de difracción.
+
+**Alcance:** 32 fuentes Manim de 52 planos; 20 pendientes. Preview, QA visual y aprobación científica siguen siendo estados independientes. La capa V4.4 no es todavía un PDF maestro compilado.
