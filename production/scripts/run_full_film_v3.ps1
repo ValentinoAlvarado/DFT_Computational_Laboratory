@@ -13,6 +13,7 @@ Set-StrictMode -Version Latest
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 Set-Location $RepoRoot
+. (Join-Path $RepoRoot "scripts\cinema\Invoke-RenderPythonProbe.ps1")
 
 # Validate the branch before touching the environment or starting a render.
 $ExpectedBranch = "production/v4-act-i-math-render-gate"
@@ -45,8 +46,8 @@ $MissingNative = @(
     @("ffmpeg", "ffprobe", "latex", "dvisvgm") |
         Where-Object { $null -eq (Get-Command $_ -ErrorAction SilentlyContinue) }
 )
-$ProbeScript = Join-Path $RepoRoot "scripts\\cinema\\probe_render_environment.py"
-$ProbeLog = Join-Path $RepoRoot "outputs\\installation\\render_environment_probe.log"
+$ProbeScript = Join-Path $RepoRoot "scripts\cinema\probe_render_environment.py"
+$ProbeLog = Join-Path $RepoRoot "outputs\installation\render_environment_probe.log"
 $EnvironmentReady = $false
 $ProbeExitCode = Invoke-RenderPythonProbe -PythonPath $Python -ProbeScript $ProbeScript -LogPath $ProbeLog
 if ($ProbeExitCode -eq 0) { $EnvironmentReady = $true }
