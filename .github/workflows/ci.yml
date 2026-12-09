@@ -33,10 +33,10 @@ jobs:
           python -m pip install -r requirements/visual-engineering.txt
 
       - name: Lint
-        run: ruff check src/dft_studio/mathematics/complex_visualization.py src/dft_studio/mathematics/complex_projection.py src/dft_studio/mathematics/symbolic_complex.py src/dft_studio/mathematics/temporal_functions.py tests/unit/test_complex_visualization.py tests/unit/test_complex_projection.py tests/unit/test_symbolic_complex.py
+        run: ruff check src/dft_studio/mathematics/complex_visualization.py src/dft_studio/mathematics/complex_projection.py src/dft_studio/mathematics/symbolic_complex.py src/dft_studio/mathematics/temporal_functions.py tests/unit/test_complex_visualization.py tests/unit/test_complex_projection.py tests/unit/test_symbolic_complex.py scripts/cinema/probe_render_environment.py production/manim/validate_full_film_v3.py
 
       - name: Check formatting
-        run: ruff format --check src/dft_studio/mathematics/complex_visualization.py src/dft_studio/mathematics/complex_projection.py src/dft_studio/mathematics/symbolic_complex.py src/dft_studio/mathematics/temporal_functions.py tests/unit/test_complex_visualization.py tests/unit/test_complex_projection.py tests/unit/test_symbolic_complex.py
+        run: ruff format --check src/dft_studio/mathematics/complex_visualization.py src/dft_studio/mathematics/complex_projection.py src/dft_studio/mathematics/symbolic_complex.py src/dft_studio/mathematics/temporal_functions.py tests/unit/test_complex_visualization.py tests/unit/test_complex_projection.py tests/unit/test_symbolic_complex.py scripts/cinema/probe_render_environment.py production/manim/validate_full_film_v3.py
 
       - name: Run tests
         run: pytest
