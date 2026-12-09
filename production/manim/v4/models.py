@@ -342,3 +342,114 @@ def rayleigh_resolution(sampling_frequency: float, sample_count: int) -> float:
     if not np.isfinite(sampling_frequency) or sampling_frequency <= 0:
         raise ValueError("sampling_frequency must be finite and positive.")
     return float(sampling_frequency / count)
+
+
+
+def periodic_fourier_signal(
+    coefficients: dict[int, complex],
+    times: ArrayLike,
+    fundamental_angular_frequency: float,
+) -> NDArray[np.complex128]:
+    """Evaluate a finite complex Fourier series at the supplied time samples."""
+    if not coefficients:
+        raise ValueError("coefficients must contain at least one Fourier mode.")
+    if not np.isfinite(fundamental_angular_frequency) or fundamental_angular_frequency <= 0:
+        raise ValueError("fundamental_angular_frequency must be finite and positive.")
+    t = np.asarray(times, dtype=float)
+    if not np.all(np.isfinite(t)):
+        raise ValueError("times must contain only finite values.")
+    result = np.zeros(t.shape, dtype=np.complex128)
+    for harmonic, coefficient in coefficients.items():
+        if isinstance(harmonic, bool) or not isinstance(harmonic, int):
+            raise TypeError("Fourier mode indices must be integers.")
+        value = complex(coefficient)
+        if not np.isfinite(value.real) or not np.isfinite(value.imag):
+            raise ValueError("Fourier coefficients must be finite.")
+        result += value * np.exp(1j * harmonic * fundamental_angular_frequency * t)
+    return result
+
+
+def fourier_parseval_period_energy(
+    coefficients: dict[int, complex],
+    period: float,
+) -> float:
+    """Return E_T0 = T0 * sum_k |c_k|^2 for a finite periodic Fourier series."""
+    if not np.isfinite(period) or period <= 0:
+        raise ValueError("period must be finite and positive.")
+    if not coefficients:
+        raise ValueError("coefficients must contain at least one Fourier mode.")
+    spectral_power = 0.0
+    for harmonic, coefficient in coefficients.items():
+        if isinstance(harmonic, bool) or not isinstance(harmonic, int):
+            raise TypeError("Fourier mode indices must be integers.")
+        value = complex(coefficient)
+        if not np.isfinite(value.real) or not np.isfinite(value.imag):
+            raise ValueError("Fourier coefficients must be finite.")
+        spectral_power += abs(value) ** 2
+    return float(period * spectral_power)
+
+
+def resistor_period_energy_and_mean_power(
+    coefficients: dict[int, complex],
+    period: float,
+    resistance: float,
+) -> tuple[float, float]:
+    """Return (E_R[J], P_R[W]) for voltage Fourier coefficients across R."""
+    if not np.isfinite(resistance) or resistance <= 0:
+        raise ValueError("resistance must be finite and positive.")
+    energy = fourier_parseval_period_energy(coefficients, period) / resistance
+    power = energy / period
+    return float(energy), float(power)
+
+
+def complex_harmonic_pair(
+    times: ArrayLike,
+    c_positive: complex,
+    c_negative: complex,
+    harmonic: int = 1,
+    fundamental_angular_frequency: float = 1.0,
+) -> NDArray[np.complex128]:
+    """Evaluate c_{+k}e^{ikω0t}+c_{-k}e^{-ikω0t} in the complex plane."""
+    if isinstance(harmonic, bool) or not isinstance(harmonic, int) or harmonic < 1:
+        raise ValueError("harmonic must be a positive integer.")
+    if not np.isfinite(fundamental_angular_frequency) or fundamental_angular_frequency <= 0:
+        raise ValueError("fundamental_angular_frequency must be finite and positive.")
+    t = np.asarray(times, dtype=float)
+    if not np.all(np.isfinite(t)):
+        raise ValueError("times must contain only finite values.")
+    positive = complex(c_positive)
+    negative = complex(c_negative)
+    values = (positive.real, positive.imag, negative.real, negative.imag)
+    if not all(np.isfinite(value) for value in values):
+        raise ValueError("Fourier coefficients must be finite.")
+    phase = harmonic * fundamental_angular_frequency * t
+    return positive * np.exp(1j * phase) + negative * np.exp(-1j * phase)
+
+
+def complex_harmonic_ellipse_parameters(
+    c_positive: complex,
+    c_negative: complex,
+) -> tuple[float, float, float, str]:
+    """Return (semi-major, semi-minor, orientation, direction) for a ±k pair."""
+    positive = complex(c_positive)
+    negative = complex(c_negative)
+    values = (positive.real, positive.imag, negative.real, negative.imag)
+    if not all(np.isfinite(value) for value in values):
+        raise ValueError("Fourier coefficients must be finite.")
+    magnitude_positive = abs(positive)
+    magnitude_negative = abs(negative)
+    semi_major = magnitude_positive + magnitude_negative
+    semi_minor = abs(magnitude_positive - magnitude_negative)
+    orientation = 0.5 * (np.angle(positive) + np.angle(negative))
+    if np.isclose(magnitude_positive, magnitude_negative, rtol=1e-12, atol=1e-12):
+        direction = "degenerate"
+    elif magnitude_positive > magnitude_negative:
+        direction = "counterclockwise"
+    else:
+        direction = "clockwise"
+    return (
+        float(semi_major),
+        float(semi_minor),
+        float(orientation),
+        direction,
+    )
