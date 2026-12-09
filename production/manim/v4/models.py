@@ -731,3 +731,54 @@ def moving_average_cascade_db(
     if not np.isfinite(floor_db) or floor_db >= 0:
         raise ValueError("floor_db must be finite and negative.")
     return 20.0 * np.log10(np.maximum(magnitude, 10.0 ** (floor_db / 20.0)))
+
+
+
+def block_response_frequency(sampling_frequency: float, sample_count: int) -> float:
+    """Return the block response spacing fs/M in hertz."""
+    if not np.isfinite(sampling_frequency) or sampling_frequency <= 0:
+        raise ValueError("sampling_frequency must be finite and positive.")
+    count = _positive_integer(sample_count, "sample_count")
+    return float(sampling_frequency / count)
+
+
+def sampling_frequency_from_period(sample_period_s: float) -> float:
+    """Return fs=1/dt in hertz for a finite positive sample period."""
+    if not np.isfinite(sample_period_s) or sample_period_s <= 0:
+        raise ValueError("sample_period_s must be finite and positive.")
+    return float(1.0 / sample_period_s)
+
+
+def cross_spectral_stokes_terms(cross_spectrum: complex) -> tuple[float, float]:
+    """Return S2=2 Re(Puv) and S3=2 Im(Puv) for the cited Stokes convention."""
+    value = complex(cross_spectrum)
+    if not np.isfinite(value.real) or not np.isfinite(value.imag):
+        raise ValueError("cross_spectrum must be finite.")
+    return 2.0 * value.real, 2.0 * value.imag
+
+
+def symmetric_sideband_frequencies(
+    carrier_frequency_hz: float,
+    modulation_frequency_hz: float,
+) -> tuple[float, float]:
+    """Return carrier-minus and carrier-plus sidebands in hertz."""
+    if (
+        not np.isfinite(carrier_frequency_hz)
+        or not np.isfinite(modulation_frequency_hz)
+        or carrier_frequency_hz <= 0
+        or modulation_frequency_hz < 0
+        or modulation_frequency_hz >= carrier_frequency_hz
+    ):
+        raise ValueError("Require finite f0>0 and 0<=fb<f0.")
+    return (
+        float(carrier_frequency_hz - modulation_frequency_hz),
+        float(carrier_frequency_hz + modulation_frequency_hz),
+    )
+
+
+def kolmogorov_power_law(frequencies_hz: ArrayLike) -> FloatArray:
+    """Return the normalized f^(-5/3) inertial-range power-law shape."""
+    frequencies = np.asarray(frequencies_hz, dtype=float)
+    if not np.all(np.isfinite(frequencies)) or np.any(frequencies <= 0):
+        raise ValueError("frequencies_hz must be finite and strictly positive.")
+    return np.asarray(frequencies ** (-5.0 / 3.0), dtype=float)
