@@ -58,9 +58,10 @@
     "sum_of_scene_durations": "40:43",
     "screenplay_claim": "40:53",
     "discrepancy_seconds": 10,
-    "policy": "Durations are the executed Manim timeline: run_time values, repeated play/pause operations inside loops, the move_camera animation, and every remove_formula fade-out are included. Each of the twelve scenes adds a seven-second final observation hold. The screenplay-versus-scene duration residual remains explicit at ten seconds and is not inserted as unassigned footage.",
-    "additional_final_observation_hold_seconds_per_scene": 7,
-    "editorial_change_date": "2026-12-09"
+    "policy": "The 12 scene durations sum to approximately 40:43 and remain an editorial timing target, not a claim of a locked voiceover duration. They include run_time animations, repeated loop iterations, camera movement, formula transitions, short deliberate contemplative pauses and active scene-specific motion. The previously allocated seven-second per-scene editorial extension remains within each scene total and is now carried by active visual sequences rather than a multi-minute static freeze. The ten-second screenplay-versus-scene residual remains explicitly recorded and is not inserted as unassigned footage.",
+    "editorial_change_date": "2026-12-09",
+    "additional_editorial_duration_seconds_per_scene": 7,
+    "static_hold_policy": "Long multi-minute waits have been replaced by scene-specific animated sequences. Remaining self.pause calls are short contemplative beats; all twelve classes retain their declared scene duration targets."
   },
   "scenes": [
     {
