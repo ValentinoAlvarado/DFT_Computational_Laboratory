@@ -15,7 +15,7 @@ import json
 import platform
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -69,10 +69,17 @@ def _write_report_artifacts(report: dict[str, object]) -> dict[str, str]:
     for key, value in report["checks"].items():
         rows.append({"record_type": "check", "metric": key, "value": str(bool(value)), "unit": ""})
     for key, value in report["timings_seconds"].items():
-        rows.append({"record_type": "timing", "metric": key, "value": str(float(value)), "unit": "s"})
+        rows.append(
+            {"record_type": "timing", "metric": key, "value": str(float(value)), "unit": "s"}
+        )
     for key, value in report["max_errors"].items():
         rows.append(
-            {"record_type": "numerical_error", "metric": key, "value": str(float(value)), "unit": "absolute"}
+            {
+                "record_type": "numerical_error",
+                "metric": key,
+                "value": str(float(value)),
+                "unit": "absolute",
+            }
         )
     if "cuda_peak_memory_bytes" in report:
         rows.append(
@@ -109,7 +116,7 @@ def main() -> int:
 
     report: dict[str, object] = {
         "metadata": {
-            "started_at_utc": datetime.now(timezone.utc).isoformat(),
+            "started_at_utc": datetime.now(UTC).isoformat(),
             "python_version": sys.version.split()[0],
             "platform": platform.platform(),
             "numpy_version": np.__version__,
