@@ -6,9 +6,13 @@
 - Coverage report: `expected=52`, `rendered=52`, `missing_classes=[]`.
 - Artifact: `DFT-STUDIO-V4.4-CRITICAL-SCENES-LOW-QUALITY` (11,440,698 bytes; retention until 2027-01-08).
 - Render profile: Manim low quality, 480p15. These are previews, not final 1080p60 masters.
-- Contact sheets: 26/52 present in the artifact. The other 26 MP4 previews exist, but corresponding contact sheets were not produced or not packaged.
+- Contact sheets: 26/52 present in the artifact. The other 26 MP4 previews exist, but corresponding contact sheets were not generated. The job logs identify a truncated path (for example, `utputs/...`) caused by inherited shell `IFS` state in the null-delimited read loop.
 - Visual review: **pending for all 52 shots**. Render success is not visual/scientific approval.
+
+## Follow-up fix prepared
+
+The audit branch changes the null-delimited loop to use an explicit empty `IFS` and makes a missing MP4 or contact sheet fail the step. The coverage validator now checks the contact-sheet set as well as the rendered MP4 set. That change is committed in this branch but still requires a new Actions execution; it is not yet a validated repair.
 
 ## Review boundary
 
-This evidence establishes file-level render coverage from the artifact inventory and `render_coverage.json`. It does not establish visual correctness, mathematical correctness frame-by-frame, narration synchronization, audio, final color, or final-master quality. The workflow's per-shot render steps use `continue-on-error: true`; the final coverage gate is therefore the fail-closed protection for missing outputs. A future hardening pass should also persist per-shot exit status and distinguish renderer errors from incomplete outputs.
+This evidence establishes file-level render coverage from the downloaded artifact inventory and `render_coverage.json`. It does not establish visual correctness, mathematical correctness frame-by-frame, narration synchronization, audio, final color, or final-master quality. The baseline shot-list CSV is kept unchanged; the branch adds a separate render-state snapshot.
