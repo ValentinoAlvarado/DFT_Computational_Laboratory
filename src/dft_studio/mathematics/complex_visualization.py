@@ -1,8 +1,10 @@
-"""Scientific complex-domain sampling, coloring and quasi-Monte Carlo tools.
+"""Scientific complex-domain sampling, CUDA coloring and quasi-Monte Carlo tools.
 
-Numerical work is performed by NumPy/SciPy. Matplotlib is used only as a
-colormap registry; no plotting backend, raster text, or figure rendering is
-involved. Manim receives arrays, RGBA samples and geometric coordinates.
+PyTorch computes domain coloring and unwrapped phase gradients on the selected
+device. Matplotlib supplies a small color lookup table. Generic NumPy callbacks,
+SciPy complex special functions, Sobol point generation and ContourPy isoline
+extraction remain explicit CPU boundaries. Manim receives NumPy arrays, RGBA
+samples and geometric coordinates at its renderer interface.
 """
 
 from __future__ import annotations
