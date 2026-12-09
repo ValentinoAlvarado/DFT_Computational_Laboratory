@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
+from dft_studio.accelerators.gpu import get_device, get_torch, to_numpy
 from dft_studio.mathematics.dirichlet import DirichletSquareWave
 
 
@@ -82,10 +83,17 @@ class GibbsPhenomenon:
 
     def asymptotic_peak_value(self) -> float:
         """Evaluate the limiting first-lobe height by Gauss-Legendre quadrature."""
+        # Gauss-Legendre node construction is a small CPU setup operation;
+        # quadrature evaluation and reduction execute on the configured GPU.
         nodes, weights = np.polynomial.legendre.leggauss(self.quadrature_order)
-        u = 0.5 * np.pi * (nodes + 1.0)
-        integral = 0.5 * np.pi * np.sum(weights * np.sinc(u / np.pi))
-        return float((2.0 * self.amplitude / np.pi) * integral)
+        torch = get_torch()
+        device = get_device()
+        nodes_t = torch.as_tensor(nodes, dtype=torch.float64, device=device)
+        weights_t = torch.as_tensor(weights, dtype=torch.float64, device=device)
+        u = 0.5 * torch.pi * (nodes_t + 1.0)
+        integrand = torch.sin(u) / u
+        integral = 0.5 * torch.pi * torch.sum(weights_t * integrand)
+        return float(((2.0 * self.amplitude / torch.pi) * integral).item())
 
     def asymptotic_overshoot_fraction(self) -> float:
         """Universal overshoot expressed as a fraction of the full jump size."""
