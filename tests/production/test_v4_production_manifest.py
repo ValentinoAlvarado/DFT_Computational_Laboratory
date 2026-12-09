@@ -52,8 +52,11 @@ def test_per_shot_timecodes_and_demo_allocations_are_not_invented() -> None:
 def test_manifest_uses_v4_2_source_and_corrected_act_i_equations() -> None:
     import json
 
-    manifest = json.loads((ROOT / "production/manifests/dft_studio_v4_52shot.json").read_text(encoding="utf-8"))
+    manifest_path = ROOT / "production/manifests/dft_studio_v4_52shot.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     assert manifest["source_pdf"] == "DFT-STUDIO_Guion_Definitivo_v4_2.pdf"
     assert manifest["source_pdf_pages"] == 22
-    assert "T₀ Σ |c_n|²" in next(p for p in manifest["plans"] if p["shot_id"] == "M1.1")["equations_and_reported_data"]
-    assert "|Δ|/2" in next(p for p in manifest["plans"] if p["shot_id"] == "M1.4")["equations_and_reported_data"]
+    m11 = next(plan for plan in manifest["plans"] if plan["shot_id"] == "M1.1")
+    m14 = next(plan for plan in manifest["plans"] if plan["shot_id"] == "M1.4")
+    assert "T₀ Σ |c_n|²" in m11["equations_and_reported_data"]
+    assert "|Δ|/2" in m14["equations_and_reported_data"]
