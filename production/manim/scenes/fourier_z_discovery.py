@@ -1086,7 +1086,6 @@ class S10PDEVonNeumann(DiscoveryScene):
         surface.set_stroke("#0E1726", opacity=0.32, width=0.08)
         self.set_camera_orientation(phi=66 * DEGREES, theta=-45 * DEGREES, zoom=0.92)
         self.play(Create(surface), run_time=_rt(7.0))
-        self.add(wave_slice)
 
         plane = (
             ComplexPlane(
@@ -1126,6 +1125,7 @@ class S10PDEVonNeumann(DiscoveryScene):
                 width=2.2,
             )
         )
+        self.add(wave_slice)
         gamma = 25.0
         threshold = 0.25 - 0.25 / gamma
         formula = self.formula(
@@ -1217,11 +1217,9 @@ class S11InverseKSpace(DiscoveryScene):
 
         mask_progress = ValueTracker(0.0)
         beamstop_side = 3.1 * model.observed_mask.shape[0] * 0.0
-        beamstop_side = (
-            3.1
-            * (model.observed_mask.shape[0] - int(np.count_nonzero(model.observed_mask[0])))
-            / model.observed_mask.shape[0]
-        )
+        center_row = model.observed_mask.shape[0] // 2
+        missing_width = int(np.count_nonzero(~model.observed_mask[center_row]))
+        beamstop_side = 3.1 * missing_width / model.observed_mask.shape[0]
         beamstop_mask = always_redraw(
             lambda: Rectangle(
                 width=max(0.025, beamstop_side * mask_progress.get_value()),
