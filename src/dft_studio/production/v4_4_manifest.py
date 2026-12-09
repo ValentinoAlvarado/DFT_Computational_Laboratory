@@ -86,6 +86,7 @@ def validate_manifest(data: dict) -> list[str]:
                     "prototype_class",
                     "render_status",
                     "visual_review_status",
+                    "manim_class",
                 ):
                     if flat.get(field) != item.get(field):
                         errors.append(f"{shot_id}: {field} mismatch between indexes")
@@ -102,6 +103,17 @@ def validate_manifest(data: dict) -> list[str]:
     ]
     if len(implemented) + len(unimplemented) != len(shots):
         errors.append("unknown or missing shot implementation status")
+    manim_classes = [
+        shot.get("manim_class")
+        for shot in shots
+        if shot.get("implementation_status") == "prototype_implemented"
+    ]
+    if any(not isinstance(name, str) or not name for name in manim_classes):
+        errors.append("implemented shots require a non-empty manim_class")
+    if len(manim_classes) != len(set(manim_classes)):
+        errors.append("Manim class names must be unique across shots")
+    if work.get("manim_class_count") != len(manim_classes):
+        errors.append("manim_class_count does not match shot mappings")
     if work.get("implemented_prototype_count") != len(implemented):
         errors.append("implemented_prototype_count does not match shot statuses")
     if work.get("not_implemented_count") != len(unimplemented):
