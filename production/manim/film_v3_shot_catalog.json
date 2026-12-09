@@ -1504,5 +1504,12 @@
         "confidence": "editorial_estimate_not_locked"
       }
     }
-  ]
+  ],
+  "production_recovery": {
+    "active_narrative_revision": "DFT-STUDIO_Guion_Definitivo_v2.pdf",
+    "scope": "six acts, twelve scenes, forty-five integrated planes",
+    "legacy_status": "This 45-heading catalog was extracted from an older 30-page 36-plane source PDF; it is not synchronized with v2 narration.",
+    "duration_policy": "Do not render as the canonical film until shot IDs, per-shot narration, formulas and timecodes are reconciled against the v2 PDF. Duration derives from proofread narration and measured pauses/transitions, not a fixed runtime.",
+    "current_status": "RECONCILIATION_REQUIRED"
+  }
 }
