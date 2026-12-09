@@ -693,14 +693,10 @@ class S05MobiusDPSS(DiscoveryScene):
         left_marker = Dot(plane.n2p(-1.8), color=CYAN, radius=0.09)
         right_marker = Dot(plane.n2p(0.8), color=AMBER, radius=0.09)
         left_marker.add_updater(
-            lambda marker: marker.move_to(
-                plane.n2p(-1.8 + interval_parameter.get_value())
-            )
+            lambda marker: marker.move_to(plane.n2p(-1.8 + interval_parameter.get_value()))
         )
         right_marker.add_updater(
-            lambda marker: marker.move_to(
-                plane.n2p(0.8 + interval_parameter.get_value())
-            )
+            lambda marker: marker.move_to(plane.n2p(0.8 + interval_parameter.get_value()))
         )
         self.add(left_marker, right_marker)
 
@@ -800,10 +796,7 @@ class S06DFTButterflies(DiscoveryScene):
         self.pause(7.0)
 
         pulses = VGroup(
-            *[
-                Dot(node_positions[(0, node)], color=GREEN, radius=0.085)
-                for node in range(8)
-            ]
+            *[Dot(node_positions[(0, node)], color=GREEN, radius=0.085) for node in range(8)]
         )
         self.add(pulses)
         pulse_indices = list(range(8))
@@ -811,17 +804,13 @@ class S06DFTButterflies(DiscoveryScene):
         for direction in (1, -1, 1, -1):
             stages = range(3) if direction > 0 else range(2, -1, -1)
             for stage in stages:
-                next_indices = [
-                    index ^ (1 << stage) for index in pulse_indices
-                ]
+                next_indices = [index ^ (1 << stage) for index in pulse_indices]
                 self.play(
                     *[
                         pulse.animate.move_to(
                             node_positions[(stage + 1 if direction > 0 else stage, next_index)]
                         )
-                        for pulse, next_index in zip(
-                            pulses, next_indices, strict=True
-                        )
+                        for pulse, next_index in zip(pulses, next_indices, strict=True)
                     ],
                     run_time=_rt(sweep_seconds),
                     rate_func=linear,
@@ -1099,9 +1088,7 @@ class S09GraphHilbert(DiscoveryScene):
             radius=0.075,
         )
         cycle_walker.add_updater(
-            lambda marker: marker.move_to(
-                cycle_path.point_from_proportion(cycle_phase.get_value())
-            )
+            lambda marker: marker.move_to(cycle_path.point_from_proportion(cycle_phase.get_value()))
         )
         spectral_walker.add_updater(
             lambda marker: marker.move_to(
@@ -1183,9 +1170,7 @@ class S10PDEVonNeumann(DiscoveryScene):
                         x_values,
                         np.full_like(x_values, wave_time.get_value()),
                         1.1
-                        * np.sin(
-                            2.0 * np.pi * x_values - 2.8 * wave_time.get_value()
-                        )
+                        * np.sin(2.0 * np.pi * x_values - 2.8 * wave_time.get_value())
                         * np.exp(-0.16 * wave_time.get_value()),
                     )
                 ),
@@ -1309,9 +1294,7 @@ class S11InverseKSpace(DiscoveryScene):
         )
 
         def update_singular_cursor(marker: Dot) -> None:
-            location = float(
-                np.clip(singular_index.get_value(), 0.0, singular.size - 1)
-            )
+            location = float(np.clip(singular_index.get_value(), 0.0, singular.size - 1))
             lower = min(int(location), singular.size - 1)
             upper = min(lower + 1, singular.size - 1)
             fraction = location - lower
@@ -1411,9 +1394,7 @@ class S12OrbitalSynthesis(DiscoveryScene):
             radius=0.085,
         )
         contour_marker.add_updater(
-            lambda marker: marker.move_to(
-                contour.point_from_proportion(orbital_phase.get_value())
-            )
+            lambda marker: marker.move_to(contour.point_from_proportion(orbital_phase.get_value()))
         )
         for index, root in enumerate(roots):
             root.add_updater(
