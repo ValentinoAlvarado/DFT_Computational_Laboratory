@@ -144,6 +144,8 @@ def render_input_fingerprint(preview: bool) -> str:
     """Hash all source inputs that can change a shot's pixels or timing."""
     inputs = [
         SCENE,
+        ROOT / "src" / "dft_studio" / "mathematics" / "phasors.py",
+        ROOT / "src" / "dft_studio" / "mathematics" / "fourier_contour.py",
         CATALOG,
         ROOT / "production" / "manim" / "shot_math_v3.json",
         ROOT / "production" / "manim" / "tex_text.py",
