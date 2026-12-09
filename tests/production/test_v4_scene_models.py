@@ -9,6 +9,8 @@ import pytest
 
 from production.manim.v4 import render_shot
 from production.manim.v4.models import (
+    causal_exponential_inner_product,
+    causal_exponential_norms,
     conjugate_harmonic_pair,
     heat_modal_amplitudes,
     heat_solution,
@@ -16,6 +18,7 @@ from production.manim.v4.models import (
     square_wave_l2_error_mean,
     square_wave_linf_error_lower_bound,
     square_wave_partial_sum,
+    sinc_squared_integral,
 )
 from production.manim.v4.render_shot import IMPLEMENTED_SHOTS, validate_coverage
 
@@ -68,7 +71,7 @@ def test_linf_jump_bound_is_not_the_gibbs_overshoot() -> None:
 
 
 def test_v4_2_shot_registry_is_manifest_backed_and_partial(tmp_path, monkeypatch) -> None:
-    ids = list(IMPLEMENTED_SHOTS) + [f"PENDING-{i:02d}" for i in range(48)]
+    ids = list(IMPLEMENTED_SHOTS) + [f"PENDING-{i:02d}" for i in range(46)]
     manifest_path = tmp_path / "manifest.json"
     manifest_path.write_text(
         json.dumps(
@@ -84,7 +87,22 @@ def test_v4_2_shot_registry_is_manifest_backed_and_partial(tmp_path, monkeypatch
     report = validate_coverage()
     assert report["status"] == "PASS"
     assert report["manifest_plans"] == 52
-    assert report["implemented_count"] == 4
-    assert report["not_implemented_count"] == 48
+    assert report["implemented_count"] == 6
+    assert report["not_implemented_count"] == 46
     assert report["full_film_rendered"] is False
     assert report["scientific_approval"] == "PENDING"
+
+
+def test_m2_1_exact_exponential_and_sinc_l2_norms() -> None:
+    l1_norm, l2_squared = causal_exponential_norms(1.0)
+    assert l1_norm == pytest.approx(1.0)
+    assert l2_squared == pytest.approx(0.5)
+    assert sinc_squared_integral() == pytest.approx(np.pi)
+
+
+def test_m2_1_cauchy_schwarz_for_causal_exponentials() -> None:
+    inner_product = causal_exponential_inner_product(1.0, 2.0)
+    norm_x = np.sqrt(causal_exponential_norms(1.0)[1])
+    norm_y = np.sqrt(causal_exponential_norms(2.0)[1])
+    assert inner_product == pytest.approx(1.0 / 3.0)
+    assert inner_product <= norm_x * norm_y
