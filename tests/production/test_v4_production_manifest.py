@@ -79,7 +79,7 @@ def test_v4_3_csv_and_json_manifests_are_row_aligned() -> None:
         )
 
 
-def test_v4_3_marks_only_the_twenty_six_registered_shots_as_source_implemented() -> None:
+def test_v4_3_marks_only_the_thirty_two_registered_shots_as_source_implemented() -> None:
     report = _load_validator().validate_manifest()
     assert report["status"] == "PASS"
     manifest_path = ROOT / "production/manifests/dft_studio_v4_52shot.json"
