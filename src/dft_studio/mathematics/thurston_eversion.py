@@ -644,13 +644,9 @@ def validate_eversion_sweep(
         degrees.append(mesh.gauss_map.degree)
         if not mesh.immersion.is_immersion_on_sample:
             failed.append(f"rank-two condition failed at t={time:.8f}.")
-        if (
-            not mesh.gauss_map.is_integer_degree
-            or mesh.gauss_map.nearest_integer != 1
-        ):
+        if not mesh.gauss_map.is_integer_degree or mesh.gauss_map.nearest_integer != 1:
             failed.append(
-                f"Gauss-map degree at t={time:.8f} is "
-                f"{mesh.gauss_map.degree:.8f}, expected +1."
+                f"Gauss-map degree at t={time:.8f} is {mesh.gauss_map.degree:.8f}, expected +1."
             )
 
         if index in (0, len(times) - 1):
@@ -674,7 +670,9 @@ def validate_eversion_sweep(
                 torch.linalg.vector_norm(
                     mesh_vertices - expected.reshape(-1, 3),
                     dim=1,
-                ).max().item()
+                )
+                .max()
+                .item()
             )
             if index == 0:
                 start_error = error
