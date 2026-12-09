@@ -25,7 +25,7 @@ jobs:
   validate-and-render:
     name: Validate V4.4 and render critical Manim prototypes
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 120
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -211,6 +211,111 @@ jobs:
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M64SpectralLeakageWindows
+
+      - name: Render M4.1 — Laurent series and Cauchy-Goursat
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M41LaurentHolomorphy
+
+      - name: Render M4.2 — Jordan lemma and principal value
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M42JordanLemmaContours
+
+      - name: Render M9.1 — naval microgrid adaptive spectrum
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M91NavalMicrogridAdaptiveSpectrum
+
+      - name: Render M9.2 — MSE sinc leakage correction
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M92MseSincLeakageCorrection
+
+      - name: Render M9.3 — quaternion Stokes bearing diagnosis
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M93QuaternionStokesBearingDiagnosis
+
+      - name: Render M9.4 — FBG generator sub-band monitoring
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M94FbgGeneratorSubbandMonitoring
+
+      - name: Render M9.5 — PMSM chirp identification
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M95PmsmChirpIdentification
+
+      - name: Render M9.6 — wind spectrum and RF wake fields
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M96WindSpectrumAndRfWakeFields
+
+      - name: Render M10.1 — BCI, EEG and Gaussian wavelets
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M101BciEegSchrodingerWavelets
+
+      - name: Render M10.2 — one-bit dither periodogram
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M102OneBitDitherCrossings
+
+      - name: Render M10.3 — road IFFT and MR suspension
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M103RoadIfftAndMrSuspension
+
+      - name: Render M10.4 — Bayesian complex k-space
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M104ComplexKSpaceBayesianReconstruction
+
+      - name: Render M10.5 — MIMO-SAR terahertz imaging
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M105MimoSarTerahertzImaging
+
+      - name: Render M10.6 — CDI, RASM and OAM
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M106CoherentDiffractionRasmOam
+
+      - name: Render M11.1 — NLSE, TDSE and fractional diffusion
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M111NlseTdseFractionalDiffusion
+
+      - name: Render M11.2 — Drude and von Neumann stability
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M112DrudeAndVonNeumann
+
+      - name: Render M11.3 — residues and water-wave dispersion
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M113ResiduesWaterWavesAndStructures
+
+      - name: Render M11.4 — directed graph Fourier phase
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M114DirectedGraphFourierPhase
+
+      - name: Render M12.1 — Gabor-Heisenberg uncertainty
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M121GaborHeisenberg2DConcentration
+
+      - name: Render M12.2 — scientific transparency inventory
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M122ScientificTransparencyInventory
+
+      - name: Render M12.3 — unified representation orbit
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M123UnifiedRepresentationOrbit
 
       - name: Generate frame contact sheets
         shell: bash
