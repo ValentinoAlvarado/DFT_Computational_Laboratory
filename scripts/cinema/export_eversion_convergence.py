@@ -30,6 +30,8 @@ DEFAULT_PHASE_TIMES = (0.0, 0.05, 0.10, 0.23, 0.40, 0.60, 0.80, 0.93, 0.97, 1.0)
 FIELDNAMES = (
     "study",
     "resolution_id",
+    "resolution_role",
+    "resolution_decision",
     "u_samples",
     "azimuth_samples",
     "time_index",
@@ -178,6 +180,14 @@ def main() -> int:
             if index == 0 and item["status"] == "FAIL"
             else "ACCEPTED" if item["status"] == "PASS" else "REJECTED"
         )
+
+    decision_by_resolution = {
+        item["resolution_id"]: item for item in resolution_summaries
+    }
+    for row in rows:
+        resolution = decision_by_resolution[row["resolution_id"]]
+        row["resolution_role"] = resolution["role"]
+        row["resolution_decision"] = resolution["decision"]
 
     refinement_deltas = []
     for previous, current in zip(
