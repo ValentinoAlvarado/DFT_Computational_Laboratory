@@ -277,6 +277,14 @@ class FullFilmAct(MovingCameraScene):
             rows=19,
         )
 
+        contour_samples = None
+        if family in {
+            "epicycle_reconstruction",
+            "nautilus_epicycles",
+            "nautilus_full_cycle",
+        }:
+            contour_samples = _nautilus_samples(4096)
+
         def hex_color(rgba: np.ndarray) -> str:
             channels = np.asarray(np.clip(rgba[:3], 0.0, 1.0) * 255.0, dtype=np.uint8)
             return "#" + "".join(f"{int(channel):02X}" for channel in channels)
@@ -323,7 +331,12 @@ class FullFilmAct(MovingCameraScene):
             return mesh
 
         def build() -> VGroup:
-            frame = complex_projection_frame(family, grid, tracker.get_value())
+            frame = complex_projection_frame(
+                family,
+                grid,
+                tracker.get_value(),
+                contour_samples=contour_samples,
+            )
             view_specs = (
                 ("4d", r"\Pi_{\mathbb R^4\to\mathbb R^2}"),
                 ("xy", r"\Pi_{xy}"),
