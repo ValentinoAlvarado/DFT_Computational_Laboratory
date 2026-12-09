@@ -57,9 +57,7 @@ def main() -> int:
     }
 
     rng = np.random.default_rng(20261209)
-    samples = (
-        rng.standard_normal(32768) + 1j * rng.standard_normal(32768)
-    ).astype(np.complex128)
+    samples = (rng.standard_normal(32768) + 1j * rng.standard_normal(32768)).astype(np.complex128)
     transformed, elapsed = timed(lambda: dft(samples))
     reference = np.fft.fft(samples)
     dft_error = float(np.max(np.abs(transformed - reference)))
@@ -84,13 +82,9 @@ def main() -> int:
         )
     )
     report["checks"]["welch_psd_finite"] = bool(
-        np.isfinite(frequencies).all()
-        and np.isfinite(psd).all()
-        and np.all(psd >= 0.0)
+        np.isfinite(frequencies).all() and np.isfinite(psd).all() and np.all(psd >= 0.0)
     )
-    report["checks"]["welch_psd_expected_shape"] = (
-        len(frequencies) == 2049 and len(psd) == 2049
-    )
+    report["checks"]["welch_psd_expected_shape"] = len(frequencies) == 2049 and len(psd) == 2049
     report["timings_seconds"]["welch_65536_nperseg_4096"] = welch_elapsed
 
     z_points = np.asarray(
@@ -98,9 +92,7 @@ def main() -> int:
         dtype=np.complex128,
     )
     z_sequence = np.asarray([1.0, -0.5, 0.25, 0.125], dtype=np.complex128)
-    (z_values, z_elapsed) = timed(
-        lambda: finite_sequence_z_transform(z_sequence, z_points)
-    )
+    (z_values, z_elapsed) = timed(lambda: finite_sequence_z_transform(z_sequence, z_points))
     exponents = np.arange(z_sequence.size, dtype=np.float64)
     z_reference = np.sum(
         z_sequence[:, None] * z_points[None, :] ** (-exponents[:, None]),
@@ -119,18 +111,15 @@ def main() -> int:
         and np.isfinite(leakage.padded_magnitude).all()
     )
     report["checks"]["spectral_leakage_padding_grid"] = (
-        leakage.padded_frequency_hz.size
-        == leakage.sample_count * 8 // 2 + 1
+        leakage.padded_frequency_hz.size == leakage.sample_count * 8 // 2 + 1
     )
     report["timings_seconds"]["spectral_leakage_experiment"] = leakage_elapsed
 
-    complex_field = (
-        rng.standard_normal((128, 128)) + 1j * rng.standard_normal((128, 128))
-    ).astype(np.complex128)
+    complex_field = (rng.standard_normal((128, 128)) + 1j * rng.standard_normal((128, 128))).astype(
+        np.complex128
+    )
     (color_result, color_elapsed) = timed(
-        lambda: ComplexFieldColorMapper(
-            ComplexFieldScale(-2.0, 2.0)
-        ).map(complex_field)
+        lambda: ComplexFieldColorMapper(ComplexFieldScale(-2.0, 2.0)).map(complex_field)
     )
     report["checks"]["complex_color_cuda_shape_and_mask"] = (
         color_result.rgb.shape == (128, 128, 3)
@@ -144,9 +133,7 @@ def main() -> int:
     world_points = np.stack((xx, yy, np.zeros_like(xx)), axis=-1)
     camera_state = {"position": (0.0, -5.0, 2.0), "target": (0.0, 0.0, 0.0)}
     (projected, projection_elapsed) = timed(
-        lambda: PerspectiveProjection((640.0, 360.0)).project(
-            world_points, camera_state
-        )
+        lambda: PerspectiveProjection((640.0, 360.0)).project(world_points, camera_state)
     )
     report["checks"]["perspective_projection_cuda"] = bool(
         projected.pixels.shape == (64, 64, 2)
@@ -162,20 +149,15 @@ def main() -> int:
         )
     )
     (camera_pose, camera_elapsed) = timed(lambda: camera_rig.sample(1.0))
-    report["checks"]["camera_keyframe_interpolation_cuda"] = (
-        np.allclose(camera_pose["position"], (1.0, -5.0, 2.0))
-        and np.allclose(camera_pose["target"], (0.5, 0.0, 0.0))
-    )
+    report["checks"]["camera_keyframe_interpolation_cuda"] = np.allclose(
+        camera_pose["position"], (1.0, -5.0, 2.0)
+    ) and np.allclose(camera_pose["target"], (0.5, 0.0, 0.0))
     report["timings_seconds"]["camera_keyframe_interpolation"] = camera_elapsed
 
     laplace_s = np.asarray([-1.0 + 0.0j, 0.0 + 2.0j, 1.0 + 0.0j])
-    (z_mapping, mapping_elapsed) = timed(
-        lambda: LaplaceToZMap(0.1).evaluate(laplace_s)
-    )
+    (z_mapping, mapping_elapsed) = timed(lambda: LaplaceToZMap(0.1).evaluate(laplace_s))
     report["checks"]["laplace_to_z_region_mapping_cuda"] = bool(
-        abs(z_mapping[0]) < 1.0
-        and np.isclose(abs(z_mapping[1]), 1.0)
-        and abs(z_mapping[2]) > 1.0
+        abs(z_mapping[0]) < 1.0 and np.isclose(abs(z_mapping[1]), 1.0) and abs(z_mapping[2]) > 1.0
     )
     report["timings_seconds"]["laplace_to_z_mapping"] = mapping_elapsed
 
@@ -187,13 +169,9 @@ def main() -> int:
         columns=65,
         rows=49,
     )
-    (frame, frame_elapsed) = timed(
-        lambda: complex_projection_frame("complex_phasors", grid, 0.37)
-    )
+    (frame, frame_elapsed) = timed(lambda: complex_projection_frame("complex_phasors", grid, 0.37))
     projection_report = validate_complex_projection(frame)
-    report["checks"]["complex_projection_invariants"] = (
-        projection_report["status"] == "PASS"
-    )
+    report["checks"]["complex_projection_invariants"] = projection_report["status"] == "PASS"
     report["projection_validation"] = projection_report
     report["timings_seconds"]["complex_projection_65x49"] = frame_elapsed
 
