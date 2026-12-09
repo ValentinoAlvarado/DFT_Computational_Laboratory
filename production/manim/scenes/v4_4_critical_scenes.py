@@ -16,6 +16,7 @@ from manim import (
     RED_C,
     RIGHT,
     UP,
+    UR,
     WHITE,
     Arrow,
     Axes,
