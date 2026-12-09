@@ -168,11 +168,7 @@ def main() -> int:
         raise ValueError("--fps-tolerance must be non-negative.")
 
     metadata = _probe(video)
-    output_dir = (
-        args.output_dir.resolve()
-        if args.output_dir is not None
-        else video.parent / "qa"
-    )
+    output_dir = args.output_dir.resolve() if args.output_dir is not None else video.parent / "qa"
     frames_dir = output_dir / "sample_frames"
     frames_dir.mkdir(parents=True, exist_ok=True)
 
@@ -193,11 +189,7 @@ def main() -> int:
             ""
             if previous_pixels is None
             else float(
-                np.mean(
-                    np.abs(
-                        pixels.astype(np.float32) - previous_pixels.astype(np.float32)
-                    )
-                )
+                np.mean(np.abs(pixels.astype(np.float32) - previous_pixels.astype(np.float32)))
             )
         )
         rows.append(
