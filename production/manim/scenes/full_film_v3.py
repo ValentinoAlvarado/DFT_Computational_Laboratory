@@ -69,7 +69,6 @@ from dft_studio.mathematics.phasors import (
     complex_phasor_vectors,
     interpolate_phasor_coefficients,
 )
-from production.manim.layout import fit_to_safe_region
 from production.manim.tex_text import escape_tex_text as _escape_tex_text
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -270,14 +269,38 @@ class FullFilmAct(MovingCameraScene):
         art = self._build_visual(shot, tracker)
         if not isinstance(art, VGroup):
             art = VGroup(art)
-        fit_to_safe_region(
-            art,
-            frame_width=float(self.camera.frame.width),
-            frame_height=float(self.camera.frame.height),
-            top_reserved=1.15,
-            bottom_reserved=1.85,
-            side_margin=0.92,
-            allow_enlarge=False,
+        # Fit the actual Manim geometry between the screenplay overlays.
+        # Scale only through Manim's aspect-preserving Mobject API; the safe
+        # rectangle is derived from the rendered title/equation bounding boxes.
+        top_candidates = [
+            float(self.camera.frame.get_top()[1]) - 0.55,
+            float(shot_mark.get_bottom()[1]) - 0.12,
+        ]
+        if title is not None:
+            top_candidates.append(float(title.get_bottom()[1]) - 0.12)
+        if evidence_label is not None:
+            top_candidates.append(float(evidence_label.get_bottom()[1]) - 0.12)
+        top_limit = min(top_candidates)
+        bottom_limit = float(equation.get_top()[1]) + 0.12
+        left_limit = float(self.camera.frame.get_left()[0]) + 0.65
+        right_limit = float(self.camera.frame.get_right()[0]) - 0.65
+        available_height = top_limit - bottom_limit
+        available_width = right_limit - left_limit
+        if available_height <= 0 or available_width <= 0:
+            raise RuntimeError(f"Shot {shot_id}: screenplay overlays leave no safe visual area.")
+        if art.height > available_height:
+            art.scale_to_fit_height(available_height)
+        if art.width > available_width:
+            art.scale_to_fit_width(available_width)
+        art.move_to(
+            np.array(
+                [
+                    (left_limit + right_limit) / 2.0,
+                    (top_limit + bottom_limit) / 2.0,
+                    0.0,
+                ],
+                dtype=np.float64,
+            )
         )
 
         # Fail early rather than exporting a frame where art collides with maths.
