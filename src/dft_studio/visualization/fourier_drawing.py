@@ -71,7 +71,11 @@ class FourierContour:
         torch = get_torch()
         device = get_device()
         frequency = torch.as_tensor(self.frequencies[mask], dtype=torch.float64, device=device)
-        coefficient = torch.as_tensor(self.coefficients[mask], dtype=torch.complex128, device=device)
+        coefficient = torch.as_tensor(
+            self.coefficients[mask],
+            dtype=torch.complex128,
+            device=device,
+        )
         time = torch.as_tensor(values, dtype=torch.float64, device=device)
         flat = time.reshape(-1)
         phase = torch.exp(2j * torch.pi * flat[:, None] * frequency[None, :])
@@ -175,7 +179,9 @@ def point_to_polyline_distance(
     raw_vertices = np.asarray(polyline, dtype=np.complex128)
     raw_query = np.asarray(points, dtype=np.complex128).reshape(-1)
     if raw_vertices.ndim != 1 or raw_vertices.size < 2:
-        raise ValueError("polyline must be a one-dimensional complex array with at least two points.")
+        raise ValueError(
+            "polyline must be a one-dimensional complex array with at least two points."
+        )
     if not np.isfinite(raw_vertices.real).all() or not np.isfinite(raw_vertices.imag).all():
         raise ValueError("polyline must contain finite complex points.")
     if not np.isfinite(raw_query.real).all() or not np.isfinite(raw_query.imag).all():
