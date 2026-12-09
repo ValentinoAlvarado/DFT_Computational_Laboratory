@@ -10,6 +10,7 @@ on:
       - "src/dft_studio/production/**"
       - "tests/test_v4_4_manifest.py"
       - "tests/test_v4_4_models.py"
+      - "tests/test_v4_4_renderer_compat.py"
       - "pyproject.toml"
       - "uv.lock"
   workflow_dispatch:
