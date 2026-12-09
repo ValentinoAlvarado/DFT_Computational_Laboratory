@@ -9,11 +9,11 @@ from dft_studio.mathematics.complex_projection import (
     discrete_fourier_transform,
     givens_rotation4,
     inverse_discrete_fourier_transform,
+    julia_escape_texture,
     orthogonal_projection_matrices,
     validate_complex_projection,
     validate_projection_suite,
     z_transform,
-    julia_escape_texture,
 )
 from dft_studio.mathematics.temporal_functions import (
     LAW_NAMES,
