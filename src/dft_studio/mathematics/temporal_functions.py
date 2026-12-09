@@ -1,9 +1,8 @@
-"""Deterministic families of smooth time laws for scientific animations.
+"""CUDA-backed smooth time laws for scientific animations.
 
-Each family defines a positive temporal speed v(t). Its normalized integral
-tau(t)=int_0^t v(s)ds / int_0^1 v(s)ds is a monotone CDF-like clock. This
-lets harmonic, chirp, exponential, logistic, Gaussian, quasi-periodic and
-Weierstrass-type motion progress at different rates without reversing time.
+Clock tables, velocity profiles, numerical integration, interpolation and
+velocity estimates execute on the configured PyTorch device. Public functions
+retain scalar return values because Manim uses them as animation rate functions.
 """
 
 from __future__ import annotations
@@ -11,9 +10,8 @@ from __future__ import annotations
 from functools import lru_cache
 
 import numpy as np
-from numpy.typing import NDArray
-from scipy.integrate import cumulative_trapezoid
-from scipy.special import expit
+
+from dft_studio.accelerators.gpu import get_device, get_torch
 
 LAW_NAMES = (
     "harmonic",
@@ -82,42 +80,51 @@ def temporal_law_for_family(family: str) -> str:
         raise ValueError(f"No temporal law is registered for family {family!r}.") from exc
 
 
-def _positive_speed(law: str, t: NDArray[np.float64]) -> NDArray[np.float64]:
-    """Positive time-velocity profiles whose integral defines the time warp."""
+def _positive_speed(law: str, t):
+    """Positive time-velocity profiles; all elementwise math runs on CUDA."""
+    torch = get_torch()
     if law == "harmonic":
-        return 1.0 + 0.32 * (1.0 + np.cos(2.0 * np.pi * t + 0.35))
+        return 1.0 + 0.32 * (1.0 + torch.cos(2.0 * torch.pi * t + 0.35))
     if law == "chirp":
-        phase = 2.0 * np.pi * (1.5 * t + 1.35 * t**2)
-        return 1.0 + 0.25 * (1.0 + np.cos(phase))
+        phase = 2.0 * torch.pi * (1.5 * t + 1.35 * t.square())
+        return 1.0 + 0.25 * (1.0 + torch.cos(phase))
     if law == "exponential":
-        return np.exp(1.8 * (t - 0.5))
+        return torch.exp(1.8 * (t - 0.5))
     if law == "logistic":
-        return 0.18 + 1.65 * expit(13.0 * (t - 0.52))
+        return 0.18 + 1.65 * torch.sigmoid(13.0 * (t - 0.52))
     if law == "gaussian":
-        return 0.12 + np.exp(-0.5 * ((t - 0.52) / 0.19) ** 2)
+        return 0.12 + torch.exp(-0.5 * ((t - 0.52) / 0.19).square())
     if law == "quasiperiodic":
         return (
             1.0
-            + 0.18 * np.cos(2.0 * np.pi * np.sqrt(2.0) * t)
-            + 0.13 * np.cos(2.0 * np.pi * np.sqrt(3.0) * t + 0.7)
+            + 0.18 * torch.cos(2.0 * torch.pi * np.sqrt(2.0) * t)
+            + 0.13 * torch.cos(2.0 * torch.pi * np.sqrt(3.0) * t + 0.7)
         )
     if law == "weierstrass":
-        texture = np.zeros_like(t)
+        texture = torch.zeros_like(t)
         for scale in range(5):
-            texture += 0.55**scale * np.cos(np.pi * 3**scale * t + 0.21 * scale)
+            texture = texture + 0.55**scale * torch.cos(
+                torch.pi * 3**scale * t + 0.21 * scale
+            )
         return 1.0 + 0.075 * texture
     raise ValueError(f"Unsupported temporal law: {law!r}.")
 
 
 @lru_cache(maxsize=len(LAW_NAMES))
-def _clock_table(law: str) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+def _clock_table(law: str):
+    """Cache a monotone normalized clock table on the configured device."""
     if law not in LAW_NAMES:
         raise ValueError(f"Unsupported temporal law: {law!r}.")
-    samples = np.linspace(0.0, 1.0, 8193, dtype=np.float64)
+    torch = get_torch()
+    device = get_device()
+    samples = torch.linspace(0.0, 1.0, 8193, dtype=torch.float64, device=device)
     speed = _positive_speed(law, samples)
-    if np.any(speed <= 0.0) or not np.isfinite(speed).all():
+    if bool(torch.any(speed <= 0.0)) or not bool(torch.isfinite(speed).all()):
         raise ArithmeticError(f"Temporal velocity for {law!r} is not finite and positive.")
-    cumulative = cumulative_trapezoid(speed, samples, initial=0.0)
+    increments = 0.5 * (speed[1:] + speed[:-1]) * (samples[1:] - samples[:-1])
+    cumulative = torch.cat(
+        (torch.zeros(1, dtype=torch.float64, device=device), torch.cumsum(increments, dim=0))
+    )
     clock = cumulative / cumulative[-1]
     clock[0] = 0.0
     clock[-1] = 1.0
@@ -125,23 +132,33 @@ def _clock_table(law: str) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
 
 
 def temporal_coordinate(progress: float, law: str) -> float:
-    """Map normalized wall-clock progress to a smooth monotone law coordinate."""
+    """Map normalized progress to a smooth monotone clock coordinate on CUDA."""
     value = float(progress)
     if not np.isfinite(value) or not 0.0 <= value <= 1.0:
         raise ValueError("progress must be finite and in [0, 1].")
+    torch = get_torch()
     samples, clock = _clock_table(law)
-    return float(np.interp(value, samples, clock))
+    query = torch.tensor(value, dtype=torch.float64, device=samples.device)
+    upper = torch.searchsorted(samples, query).clamp(1, samples.numel() - 1)
+    lower = upper - 1
+    fraction = (query - samples[lower]) / (samples[upper] - samples[lower])
+    coordinate = clock[lower] + fraction * (clock[upper] - clock[lower])
+    return float(coordinate.item())
 
 
 def temporal_velocity(progress: float, law: str) -> float:
-    """Return normalized instantaneous velocity d(tau)/dt for a temporal law."""
+    """Return normalized instantaneous velocity using a CUDA finite difference."""
     value = float(progress)
     if not np.isfinite(value) or not 0.0 <= value <= 1.0:
         raise ValueError("progress must be finite and in [0, 1].")
+    torch = get_torch()
     samples, clock = _clock_table(law)
-    index = int(np.clip(round(value * (len(samples) - 1)), 1, len(samples) - 2))
-    derivative = (clock[index + 1] - clock[index - 1]) / (samples[index + 1] - samples[index - 1])
-    return float(derivative)
+    index = int(round(value * (samples.numel() - 1)))
+    index = max(1, min(index, samples.numel() - 2))
+    derivative = (clock[index + 1] - clock[index - 1]) / (
+        samples[index + 1] - samples[index - 1]
+    )
+    return float(derivative.item())
 
 
 def temporal_state(progress: float, family: str) -> dict[str, float | str]:
