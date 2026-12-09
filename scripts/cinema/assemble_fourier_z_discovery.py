@@ -295,7 +295,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--expected-height", type=int, required=True)
     parser.add_argument("--expected-fps", type=float, required=True)
     parser.add_argument("--preview", action="store_true")
-    parser.add_argument("--videos", type=Path, nargs="+", required=True)
+    parser.add_argument(
+        "--video",
+        dest="videos",
+        type=Path,
+        action="append",
+        required=True,
+        help="Rendered scene MP4 path; provide once per scene in any order.",
+    )
     return parser.parse_args()
 
 
