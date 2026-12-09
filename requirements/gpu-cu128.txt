@@ -1,0 +1,5 @@
+# Windows GPU runtime for DFT-STUDIO; Python 3.13.
+# CUDA 12.8 build matching the currently installed PyTorch 2.9.0 environment.
+--index-url https://download.pytorch.org/whl/cu128
+torch==2.9.0
+torchvision==0.24.0
