@@ -324,7 +324,11 @@ def evaluate_patch(
     h_raw = np.cross(tangent, dv)
     h = h_raw / np.maximum(np.linalg.norm(h_raw, axis=-1, keepdims=True), 1e-12) * size[..., None]
     w_raw = np.cross(h, tangent)
-    w = w_raw / np.maximum(np.linalg.norm(w_raw, axis=-1, keepdims=True), 1e-12) * (1.1 * size)[..., None]
+    w = (
+        w_raw
+        / np.maximum(np.linalg.norm(w_raw, axis=-1, keepdims=True), 1e-12)
+        * (1.1 * size)[..., None]
+    )
     bend = tangent * dsize[..., None]
 
     phase_v = 2.0 * np.pi * vv
