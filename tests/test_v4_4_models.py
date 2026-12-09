@@ -7,6 +7,8 @@ from dft_studio.production.v4_4_models import (
     alias_frequency_hz,
     bilateral_harmonic_pair,
     bilateral_pair_ellipse_parameters,
+    bessel_partial_energy,
+    discrete_inner_product,
     dpss_concentration_matrix,
     dpss_eigensystem,
     discrete_fourier_transform,
@@ -16,6 +18,8 @@ from dft_studio.production.v4_4_models import (
     iir_frequency_response,
     moving_average_frequency_response,
     moving_average_zeros,
+    orthogonal_projection,
+    parseval_periodic_energy,
     radix2_nontrivial_complex_multiplications,
     real_trigonometric_to_complex,
     complex_fourier_partial_sum,
@@ -322,3 +326,43 @@ def test_complex_fourier_sum_matches_real_trigonometric_form() -> None:
 def test_fourier_coefficient_conversion_rejects_inconsistent_indices() -> None:
     with pytest.raises(ValueError, match="identical positive indices"):
         real_trigonometric_to_complex({1: 0.5}, {2: 0.25})
+
+
+def test_hermitian_inner_product_is_linear_in_first_argument() -> None:
+    x = np.array([1.0 + 1.0j, 2.0 - 1.0j])
+    y = np.array([2.0 - 1.0j, -1.0 + 0.5j])
+    actual = discrete_inner_product(x, y)
+    expected = np.sum(x * np.conjugate(y))
+    assert actual == pytest.approx(expected)
+
+
+def test_orthogonal_projection_residual_is_orthogonal_to_basis() -> None:
+    basis = np.array(
+        [
+            [1.0, 0.0],
+            [0.0, 1.0],
+            [1.0, 1.0],
+            [1.0, -1.0],
+        ],
+        dtype=np.complex128,
+    )
+    vector = np.array([1.0, 2.0, 3.0, -1.0], dtype=np.complex128)
+    projection, residual, coefficients = orthogonal_projection(vector, basis)
+    np.testing.assert_allclose(basis.conj().T @ residual, 0.0, atol=1e-13)
+    np.testing.assert_allclose(projection + residual, vector, atol=1e-13)
+    assert coefficients.shape == (2,)
+
+
+def test_orthogonal_projection_rejects_dependent_basis() -> None:
+    basis = np.array([[1.0, 2.0], [2.0, 4.0], [3.0, 6.0]])
+    with pytest.raises(ValueError, match="linearly independent"):
+        orthogonal_projection(np.array([1.0, 2.0, 3.0]), basis)
+
+
+def test_parseval_periodic_energy_uses_period_scaling() -> None:
+    coefficients = np.array([1.0 + 0j, 0.5 + 0.2j, 0.5 - 0.2j])
+    partial = bessel_partial_energy(coefficients)
+    assert partial == pytest.approx(1.58)
+    assert parseval_periodic_energy(coefficients, 2.0 * np.pi) == pytest.approx(
+        2.0 * np.pi * partial
+    )
