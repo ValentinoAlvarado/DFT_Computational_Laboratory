@@ -3,9 +3,12 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from dft_studio.accelerators.gpu import to_numpy
 from dft_studio.mathematics.complex_domain import ComplexPlaneGrid
 from dft_studio.mathematics.complex_projection import (
     complex_projection_frame,
+    _family_signal,
+    _family_signal_tensor,
     discrete_fourier_transform,
     givens_rotation4,
     inverse_discrete_fourier_transform,
@@ -106,6 +109,17 @@ def test_projection_frame_is_four_dimensional_and_time_dependent() -> None:
     ],
 )
 def test_each_declared_family_produces_a_valid_complex_4d_projection(family: str) -> None:
+    expected_signal = _family_signal(family, 0.37)
+    accelerated_signal = np.asarray(
+        to_numpy(_family_signal_tensor(family, 0.37)),
+        dtype=np.complex128,
+    )
+    np.testing.assert_allclose(
+        accelerated_signal,
+        expected_signal,
+        rtol=2e-12,
+        atol=2e-12,
+    )
     frame = complex_projection_frame(family, _grid(), 0.37)
     report = validate_complex_projection(frame)
     assert report["status"] == "PASS", report
