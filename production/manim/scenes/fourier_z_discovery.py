@@ -891,7 +891,7 @@ class S06DFTButterflies(DiscoveryScene):
             )
             result.set_fill(CYAN, opacity=0.78)
             result.set_stroke("#111A2B", opacity=0.34, width=0.08)
-            return result.shift(LEFT * 1.25 + DOWN * 0.55)
+            return result.shift(LEFT * 1.75 + DOWN * 0.55)
 
         linear_frequency = frequencies / max(float(frequencies[-1]), 1.0) * 6.0
         logarithmic_frequency = np.log1p(frequencies) / np.log1p(
