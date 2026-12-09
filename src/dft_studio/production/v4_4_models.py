@@ -157,3 +157,40 @@ def dpss_eigensystem(
     eigenvalues, eigenvectors = np.linalg.eigh(matrix)
     order = np.argsort(eigenvalues)[::-1]
     return eigenvalues[order], eigenvectors[:, order]
+
+
+
+def bilateral_harmonic_pair(
+    parameter: NDArray[np.floating],
+    c_positive: complex,
+    c_negative: complex,
+) -> NDArray[np.complex128]:
+    """Evaluate c_+ exp(i t) + c_- exp(-i t) on a parameter array."""
+    values = np.asarray(parameter, dtype=np.float64)
+    if values.ndim != 1 or not np.all(np.isfinite(values)):
+        raise ValueError("parameter must be a finite one-dimensional array.")
+    if not np.isfinite(c_positive.real) or not np.isfinite(c_positive.imag):
+        raise ValueError("c_positive must be finite.")
+    if not np.isfinite(c_negative.real) or not np.isfinite(c_negative.imag):
+        raise ValueError("c_negative must be finite.")
+    return (
+        c_positive * np.exp(1j * values)
+        + c_negative * np.exp(-1j * values)
+    )
+
+
+def bilateral_pair_ellipse_parameters(
+    c_positive: complex,
+    c_negative: complex,
+) -> tuple[float, float, float]:
+    """Return ellipse semiaxes and major-axis orientation for a ±1 pair."""
+    if not np.isfinite(c_positive.real) or not np.isfinite(c_positive.imag):
+        raise ValueError("c_positive must be finite.")
+    if not np.isfinite(c_negative.real) or not np.isfinite(c_negative.imag):
+        raise ValueError("c_negative must be finite.")
+    radius_positive = abs(c_positive)
+    radius_negative = abs(c_negative)
+    semimajor = radius_positive + radius_negative
+    semiminor = abs(radius_positive - radius_negative)
+    orientation = 0.5 * (np.angle(c_positive) + np.angle(c_negative))
+    return float(semimajor), float(semiminor), float(orientation)
