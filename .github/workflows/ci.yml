@@ -2,7 +2,7 @@ name: quality
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "production/v4-act-i-*"]
   pull_request:
     branches: ["main"]
 
@@ -24,7 +24,7 @@ jobs:
       - name: Install project, development and visual-engineering dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ".[dev]"
+          python -m pip install -e ".[dev,scientific]"
           python -m pip install -r requirements/visual-engineering.txt
 
       - name: Lint
