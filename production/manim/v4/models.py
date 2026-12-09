@@ -943,3 +943,34 @@ def bistatic_vertical_wavenumber(
     if np.any(tx_radicand < 0) or np.any(rx_radicand < 0):
         raise ValueError("Bistatic propagation radicands must be non-negative.")
     return np.asarray(np.sqrt(tx_radicand) + np.sqrt(rx_radicand), dtype=float)
+
+
+
+def von_neumann_sigma_threshold(gamma: float) -> float:
+    """Return sigma >= 1/4 - 1/(4 gamma) for the cited (2,2) scheme."""
+    if not np.isfinite(gamma) or gamma <= 0:
+        raise ValueError("gamma must be finite and strictly positive.")
+    return float(0.25 - 1.0 / (4.0 * gamma))
+
+
+def graph_hilbert_multiplier(imaginary_eigenvalues: ArrayLike) -> NDArray[np.complex128]:
+    """Return -j sign(Im(lambda_k)) for the directed-graph Hilbert transform."""
+    values = np.asarray(imaginary_eigenvalues, dtype=float)
+    if not np.all(np.isfinite(values)):
+        raise ValueError("imaginary_eigenvalues must be finite.")
+    return np.asarray(-1j * np.sign(values), dtype=np.complex128)
+
+
+def gaussian_uncertainty_lower_bound(
+    sigma_time: float,
+    sigma_angular_frequency: float,
+) -> float:
+    """Return the non-negative excess over sigma_t sigma_omega >= 1/2."""
+    if (
+        not np.isfinite(sigma_time)
+        or not np.isfinite(sigma_angular_frequency)
+        or sigma_time < 0
+        or sigma_angular_frequency < 0
+    ):
+        raise ValueError("Standard deviations must be finite and non-negative.")
+    return float(sigma_time * sigma_angular_frequency - 0.5)
