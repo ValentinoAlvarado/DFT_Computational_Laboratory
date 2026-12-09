@@ -97,6 +97,8 @@ def complex_special_function(
     """Evaluate a vetted SciPy complex special function without dynamic eval."""
     from scipy import special
 
+    if not np.isfinite(float(order)):
+        raise ValueError("Special-function order must be finite.")
     values = np.asarray(z, dtype=np.complex128)
     functions = {
         "airy_ai": lambda x: special.airy(x)[0],
@@ -198,11 +200,15 @@ def sobol_complex_integral(
     y0, y1 = map(float, imag_bounds)
     if not (np.isfinite([x0, x1, y0, y1]).all() and x1 > x0 and y1 > y0):
         raise ValueError("Complex integration bounds must be finite and increasing.")
-    if isinstance(power, bool) or not 1 <= int(power) <= 24:
+    if isinstance(power, bool) or int(power) != power or not 1 <= int(power) <= 24:
         raise ValueError("power must be an integer in [1, 24].")
-    if isinstance(replicates, bool) or not 2 <= int(replicates) <= 128:
+    if (
+        isinstance(replicates, bool)
+        or int(replicates) != replicates
+        or not 2 <= int(replicates) <= 128
+    ):
         raise ValueError("replicates must be an integer in [2, 128].")
-    if isinstance(seed, bool) or int(seed) < 0:
+    if isinstance(seed, bool) or int(seed) != seed or int(seed) < 0:
         raise ValueError("seed must be a non-negative integer.")
 
     count = 2 ** int(power)
