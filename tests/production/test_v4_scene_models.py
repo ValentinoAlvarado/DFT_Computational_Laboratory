@@ -12,16 +12,21 @@ from production.manim.v4.models import (
     alias_frequency,
     causal_exponential_inner_product,
     causal_exponential_norms,
+    complex_harmonic_ellipse_parameters,
+    complex_harmonic_pair,
     conjugate_harmonic_pair,
     dft_matrix,
     dft_operation_counts,
     dft_transform,
     dirichlet_kernel,
+    fourier_parseval_period_energy,
     fourier_phasor_chain_points,
     heat_modal_amplitudes,
     heat_solution,
+    periodic_fourier_signal,
     radix2_fft,
     rayleigh_resolution,
+    resistor_period_energy_and_mean_power,
     sampled_cosine,
     sampling_period,
     sinc_reconstruction,
@@ -209,3 +214,87 @@ def test_m6_4_tapered_windows_reduce_peak_sidelobes() -> None:
     assert sidelobe_peaks["hann"] < sidelobe_peaks["rectangular"]
     assert sidelobe_peaks["hamming"] < sidelobe_peaks["rectangular"]
     assert sidelobe_peaks["blackman"] < sidelobe_peaks["hann"]
+
+
+
+def test_m2_3_parseval_period_energy_and_resistor_mean_power() -> None:
+    coefficients = {
+        -2: 0.5 + 0.0j,
+        -1: 1.5 + 0.0j,
+        0: 2.0 + 0.0j,
+        1: 1.5 + 0.0j,
+        2: 0.5 + 0.0j,
+    }
+    period = 2.0
+    expected_mean_square = sum(abs(value) ** 2 for value in coefficients.values())
+    period_energy = fourier_parseval_period_energy(coefficients, period)
+    resistor_energy, mean_power = resistor_period_energy_and_mean_power(
+        coefficients, period, resistance=10.0
+    )
+    assert expected_mean_square == pytest.approx(9.0)
+    assert period_energy == pytest.approx(18.0)
+    assert resistor_energy == pytest.approx(1.8)
+    assert mean_power == pytest.approx(0.9)
+    assert resistor_energy == pytest.approx(period * mean_power)
+
+    times = np.linspace(0.0, period, 100_001, endpoint=False)
+    signal = periodic_fourier_signal(coefficients, times, 2 * np.pi / period)
+    numerical_energy = np.trapezoid(np.abs(signal) ** 2, times)
+    assert numerical_energy == pytest.approx(period_energy, rel=1e-4)
+
+
+def test_m2_3_bessel_partial_sums_do_not_exceed_total_mean_square() -> None:
+    coefficients = {-2: 0.5, -1: 1.5, 0: 2.0, 1: 1.5, 2: 0.5}
+    total = sum(abs(value) ** 2 for value in coefficients.values())
+    partial_n0 = abs(coefficients[0]) ** 2
+    partial_n1 = partial_n0 + abs(coefficients[-1]) ** 2 + abs(coefficients[1]) ** 2
+    partial_n2 = partial_n1 + abs(coefficients[-2]) ** 2 + abs(coefficients[2]) ** 2
+    assert partial_n0 <= partial_n1 <= partial_n2
+    assert partial_n2 == pytest.approx(total)
+
+
+def test_m2_5_unequal_harmonic_pair_generates_a_proper_ellipse() -> None:
+    c_plus = 2.0 * np.exp(1j * np.deg2rad(30.0))
+    c_minus = 0.8 * np.exp(1j * np.deg2rad(-10.0))
+    semi_major, semi_minor, angle, direction = complex_harmonic_ellipse_parameters(
+        c_plus, c_minus
+    )
+    assert semi_major == pytest.approx(2.8)
+    assert semi_minor == pytest.approx(1.2)
+    assert np.rad2deg(angle) == pytest.approx(10.0)
+    assert direction == "counterclockwise"
+
+    values = complex_harmonic_pair(
+        np.linspace(0, 2 * np.pi, 1000), c_plus, c_minus
+    )
+    rotated = values * np.exp(-1j * angle)
+    assert np.max(rotated.real) == pytest.approx(semi_major, abs=1e-3)
+    assert np.min(rotated.real) == pytest.approx(-semi_major, abs=1e-3)
+    assert np.max(rotated.imag) == pytest.approx(semi_minor, abs=1e-3)
+    assert np.min(rotated.imag) == pytest.approx(-semi_minor, abs=1e-3)
+
+
+def test_m2_5_equal_magnitudes_are_a_rotated_degenerate_segment() -> None:
+    c_plus = 1.4 * np.exp(1j * np.deg2rad(55.0))
+    c_minus = 1.4 * np.exp(1j * np.deg2rad(-5.0))
+    semi_major, semi_minor, angle, direction = complex_harmonic_ellipse_parameters(
+        c_plus, c_minus
+    )
+    assert semi_major == pytest.approx(2.8)
+    assert semi_minor == pytest.approx(0.0)
+    assert np.rad2deg(angle) == pytest.approx(25.0)
+    assert direction == "degenerate"
+
+
+def test_m2_5_hermitian_pair_collapses_to_the_real_axis() -> None:
+    c_plus = 1.2 * np.exp(1j * np.deg2rad(35.0))
+    c_minus = np.conjugate(c_plus)
+    _, semi_minor, angle, direction = complex_harmonic_ellipse_parameters(
+        c_plus, c_minus
+    )
+    times = np.linspace(0, 2 * np.pi, 200)
+    values = complex_harmonic_pair(times, c_plus, c_minus)
+    assert semi_minor == pytest.approx(0.0)
+    assert angle == pytest.approx(0.0)
+    assert direction == "degenerate"
+    assert np.max(np.abs(values.imag)) < 1e-12
