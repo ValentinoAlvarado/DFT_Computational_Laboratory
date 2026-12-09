@@ -597,9 +597,9 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": "Para x∈ℓ², la DTFT se define en general como clase L² sobre el círculo, no como función necesariamente continua; continuidad requiere hipótesis adicionales como x∈ℓ¹."
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING.",
+      "scientific_review_flags": "La regla SQNR=6.02B+1.76 dB corresponde a una sinusoide de escala completa bajo el modelo ideal de error uniforme no correlacionado. Para x∈ℓ²(Z), la DTFT es una clase L² periódica y no necesariamente continua; x∈ℓ¹(Z) garantiza continuidad. Una secuencia cuantizada periódica no nula tiene energía infinita y no pertenece a ℓ²."
     },
     {
       "shot_id": "M6.1",
