@@ -580,6 +580,7 @@ def orthogonal_projection_matrices(
         name: np.asarray(to_numpy(matrix), dtype=np.float64) for name, matrix in matrices.items()
     }
 
+
 def _julia_escape_texture_tensor(
     coordinates,
     progress: float,
