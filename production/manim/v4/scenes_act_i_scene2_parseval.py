@@ -7,14 +7,11 @@ from manim import (
     BLUE,
     GREEN,
     ORANGE,
-    PURPLE,
     TEAL,
     WHITE,
     YELLOW,
     Axes,
     Create,
-    DashedLine,
-    Dot,
     FadeIn,
     Line,
     MathTex,
@@ -58,11 +55,9 @@ class V4_M2_3_BesselParsevalPower(Scene):
             1: 1.5 + 0.0j,
             2: 0.5 + 0.0j,
         }
-        total_period_energy = fourier_parseval_period_energy(coefficients, period)
         resistor_energy, mean_power = resistor_period_energy_and_mean_power(
             coefficients, period, resistance
         )
-        mean_square = total_period_energy / period
 
         axes = Axes(
             x_range=[-2, 2, 1],
@@ -77,8 +72,6 @@ class V4_M2_3_BesselParsevalPower(Scene):
         heights = [abs(coefficients[k]) ** 2 for k in frequencies]
         bars = VGroup()
         labels = VGroup()
-        cumulative = 0.0
-        cumulative_points = []
         for harmonic, height in zip(frequencies, heights, strict=True):
             left = axes.c2p(harmonic - 0.28, 0)
             right = axes.c2p(harmonic + 0.28, height)
@@ -92,10 +85,10 @@ class V4_M2_3_BesselParsevalPower(Scene):
             ).move_to((left + right) / 2)
             bars.add(bar)
             labels.add(
-                MathTex(fr"|c_{{{harmonic}}}|^2").scale(0.36).next_to(bar, np.array([0, 1, 0]), buff=0.06)
+                MathTex(fr"|c_{{{harmonic}}}|^2")
+                .scale(0.36)
+                .next_to(bar, np.array([0, 1, 0]), buff=0.06)
             )
-            cumulative += height
-            cumulative_points.append(cumulative)
 
         bessel_progress = MathTex(
             r"N=0:\ 4.00",
@@ -150,7 +143,10 @@ class V4_M2_3_BesselParsevalPower(Scene):
             *[FadeIn(label) for label in labels],
             run_time=1.3,
         )
-        self.play(Write(bessel_progress), Write(partial_formula), Write(parseval_formula), run_time=1.2)
+        self.play(
+            Write(bessel_progress), Write(partial_formula),
+            Write(parseval_formula), run_time=1.2,
+        )
         self.play(
             Create(source_line), Create(resistor_box), Create(load_line),
             FadeIn(resistor_label), Write(electrical_energy),
@@ -236,7 +232,10 @@ class V4_M2_5_ComplexEllipsePairs(Scene):
 
         self.play(Write(title), run_time=0.7)
         for panel in panels:
-            self.play(Create(panel[0]), Create(panel[1]), FadeIn(panel[2]), FadeIn(panel[3]), run_time=1.0)
+            self.play(
+                Create(panel[0]), Create(panel[1]), FadeIn(panel[2]),
+                FadeIn(panel[3]), run_time=1.0,
+            )
         self.play(*[Write(item) for item in formulas], run_time=0.8)
         self.play(Write(general_formula), Write(angle_formula), run_time=1.1)
         self.wait(0.8)
