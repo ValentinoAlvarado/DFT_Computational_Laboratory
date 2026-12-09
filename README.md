@@ -2,6 +2,47 @@
 
 Scientific Computing · Engineering · Scientific Cinema
 
+## Branch-scoped Fourier/Z discovery film
+
+The branch `production/dft-z-discovery-v1` contains a separate twelve-scene discovery cut.
+It is **not** the same editorial timeline as the older 49:00 / 41-plane manifest or the
+45-shot V3 picture-master pipeline described later in this repository. Do not combine
+their scene lists or runtime claims.
+
+The current executable scene timeline is **40:37.7** (2,437.7 seconds), 12 scenes,
+1920×1080 at 60 fps for production. The ten-second screenplay-versus-scene residual
+remains recorded in `production/manifests/fourier_z_discovery.json`; it is not inserted
+as unassigned footage. The picture master is silent by design. Human narration and
+the final audio mix remain separate pending deliverables.
+
+From the existing Windows `.venv`, preview all twelve scenes and assemble the ordered
+preview master:
+
+```powershell
+git switch production/dft-z-discovery-v1
+git pull --ff-only
+.\scripts\cinema\render_fourier_z_discovery.ps1 -Preview -Scene All
+```
+
+After human review of the global contact sheet and all twelve clips, render the
+1080p60 picture master:
+
+```powershell
+.\scripts\cinema\render_fourier_z_discovery.ps1 -Scene All
+```
+
+The `-Scene All` path assembles the scene MP4s in manifest order, checks H.264,
+dimensions, frame rate and scene duration, performs a full FFmpeg decode, and writes
+a global contact sheet plus a SHA-256 QA report. A metadata/decoding PASS is not
+scientific or artistic approval. Review every scene for equation correctness,
+epistemic labels, geometry, timing, camera continuity and clipping before approval.
+
+Outputs:
+- Preview: `outputs/cinema/fourier-z-discovery-preview/`
+- Picture master: `outputs/cinema/fourier-z-discovery/`
+- Global sheet: `fourier_z_discovery_contact_sheet.jpg`
+- Validation record: `fourier_z_discovery_master_qa.json`
+
 ## Canonical production
 
 **Work:** *EL ESPECTRO Y EL PLANO COMPLEJO*  
