@@ -660,7 +660,12 @@ def complex_contour_fourier_coefficients(
         raise ValueError("points must be an Nx2 array with N >= 2.")
     complex_values = vertices[:, 0] + 1j * vertices[:, 1]
     coefficients = np.fft.fft(complex_values) / len(complex_values)
-    frequencies = np.rint(np.fft.fftfreq(len(complex_values), d=1.0 / len(complex_values))).astype(int)
+    frequencies = np.rint(
+        np.fft.fftfreq(
+            len(complex_values),
+            d=1.0 / len(complex_values),
+        )
+    ).astype(int)
     return {
         int(harmonic): complex(coefficient)
         for harmonic, coefficient in zip(frequencies, coefficients, strict=True)
