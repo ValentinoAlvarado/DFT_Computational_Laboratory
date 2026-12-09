@@ -18,7 +18,7 @@ def _load_validator():
     return module
 
 
-def test_v4_manifest_has_52_unique_plans_and_expected_act_counts() -> None:
+def test_v4_3_manifest_has_52_unique_plans_and_expected_act_counts() -> None:
     report = _load_validator().validate_manifest()
     assert report["status"] == "PASS"
     assert report["plans"] == 52
@@ -26,15 +26,15 @@ def test_v4_manifest_has_52_unique_plans_and_expected_act_counts() -> None:
     assert report["scenes"] == 12
 
 
-def test_v4_narration_count_and_runtime_arithmetic_are_reproducible() -> None:
+def test_v4_3_narration_count_and_runtime_arithmetic_are_reproducible() -> None:
     report = _load_validator().validate_manifest()
-    assert report["narration_words"] == 6012
-    assert report["voice_only_seconds"] == {130: 2775, 140: 2577, 145: 2488, 150: 2405}
+    assert report["narration_words"] == 6222
+    assert report["voice_only_seconds"] == {130: 2872, 140: 2667, 145: 2575, 150: 2489}
     assert report["total_seconds_including_declared_six_minutes"] == {
-        130: 3135,
-        140: 2937,
-        145: 2848,
-        150: 2765,
+        130: 3232,
+        140: 3027,
+        145: 2935,
+        150: 2849,
     }
 
 
@@ -51,18 +51,18 @@ def test_per_shot_timecodes_and_demo_allocations_are_not_invented() -> None:
     assert report["scientific_approval"] == "PENDING"
 
 
-def test_manifest_uses_v4_2_source_and_corrected_act_i_equations() -> None:
+def test_manifest_uses_v4_3_source_and_corrected_act_i_equations() -> None:
     manifest_path = ROOT / "production/manifests/dft_studio_v4_52shot.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    assert manifest["source_pdf"] == "DFT-STUDIO_Guion_Definitivo_v4_2.pdf"
-    assert manifest["source_pdf_pages"] == 22
+    assert manifest["source_pdf"] == "DFT-STUDIO_Guion_Definitivo_v4_3.pdf"
+    assert manifest["source_pdf_pages"] == 23
     m11 = next(plan for plan in manifest["plans"] if plan["shot_id"] == "M1.1")
     m14 = next(plan for plan in manifest["plans"] if plan["shot_id"] == "M1.4")
     assert "T₀ Σ |c_n|²" in m11["equations_and_reported_data"]
     assert "|Δ|/2" in m14["equations_and_reported_data"]
 
 
-def test_v4_2_csv_and_json_manifests_are_row_aligned() -> None:
+def test_v4_3_csv_and_json_manifests_are_row_aligned() -> None:
     json_path = ROOT / "production/manifests/dft_studio_v4_52shot.json"
     csv_path = ROOT / "production/manifests/dft_studio_v4_52shot.csv"
     manifest = json.loads(json_path.read_text(encoding="utf-8"))
@@ -79,7 +79,7 @@ def test_v4_2_csv_and_json_manifests_are_row_aligned() -> None:
         )
 
 
-def test_v4_2_marks_only_the_nine_registered_shots_as_source_implemented() -> None:
+def test_v4_3_marks_only_the_thirteen_registered_shots_as_source_implemented() -> None:
     report = _load_validator().validate_manifest()
     assert report["status"] == "PASS"
     manifest_path = ROOT / "production/manifests/dft_studio_v4_52shot.json"
@@ -89,4 +89,4 @@ def test_v4_2_marks_only_the_nine_registered_shots_as_source_implemented() -> No
         for plan in manifest["plans"]
         if "MANIM_SOURCE_IMPLEMENTED" in plan["production_status"]
     ]
-    assert implemented == ["M1.1", "M1.2", "M1.3", "M1.4", "M2.1", "M2.2", "M2.4", "M5.1", "M5.2"]
+    assert implemented == ["M1.1", "M1.2", "M1.3", "M1.4", "M2.1", "M2.2", "M2.4", "M5.1", "M5.2", "M6.1", "M6.2", "M6.3", "M6.4"]
