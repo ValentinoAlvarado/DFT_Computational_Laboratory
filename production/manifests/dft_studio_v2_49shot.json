@@ -57,10 +57,256 @@
   },
   "timing_audit": {
     "per_shot_table": {
-      "shot_count": 0,
-      "sum_seconds": 0,
+      "shot_count": 49,
+      "sum_seconds": 1818,
       "sum_hhmmss": "30:18",
-      "values": []
+      "values": [
+        {
+          "shot_id": "1.1",
+          "duration_seconds": 30,
+          "duration_text": "0:30"
+        },
+        {
+          "shot_id": "1.2",
+          "duration_seconds": 32,
+          "duration_text": "0:32"
+        },
+        {
+          "shot_id": "1.3",
+          "duration_seconds": 32,
+          "duration_text": "0:32"
+        },
+        {
+          "shot_id": "1.4B",
+          "duration_seconds": 35,
+          "duration_text": "0:35"
+        },
+        {
+          "shot_id": "2.1",
+          "duration_seconds": 28,
+          "duration_text": "0:28"
+        },
+        {
+          "shot_id": "2.2",
+          "duration_seconds": 28,
+          "duration_text": "0:28"
+        },
+        {
+          "shot_id": "2.3",
+          "duration_seconds": 32,
+          "duration_text": "0:32"
+        },
+        {
+          "shot_id": "3.1",
+          "duration_seconds": 28,
+          "duration_text": "0:28"
+        },
+        {
+          "shot_id": "3.2",
+          "duration_seconds": 32,
+          "duration_text": "0:32"
+        },
+        {
+          "shot_id": "4.1",
+          "duration_seconds": 28,
+          "duration_text": "0:28"
+        },
+        {
+          "shot_id": "4.2",
+          "duration_seconds": 30,
+          "duration_text": "0:30"
+        },
+        {
+          "shot_id": "4.3",
+          "duration_seconds": 42,
+          "duration_text": "0:42"
+        },
+        {
+          "shot_id": "5.1",
+          "duration_seconds": 26,
+          "duration_text": "0:26"
+        },
+        {
+          "shot_id": "5.2",
+          "duration_seconds": 34,
+          "duration_text": "0:34"
+        },
+        {
+          "shot_id": "6.1",
+          "duration_seconds": 30,
+          "duration_text": "0:30"
+        },
+        {
+          "shot_id": "6.2",
+          "duration_seconds": 28,
+          "duration_text": "0:28"
+        },
+        {
+          "shot_id": "6.3",
+          "duration_seconds": 32,
+          "duration_text": "0:32"
+        },
+        {
+          "shot_id": "6.4",
+          "duration_seconds": 38,
+          "duration_text": "0:38"
+        },
+        {
+          "shot_id": "6.5",
+          "duration_seconds": 42,
+          "duration_text": "0:42"
+        },
+        {
+          "shot_id": "7.1",
+          "duration_seconds": 32,
+          "duration_text": "0:32"
+        },
+        {
+          "shot_id": "7.1B",
+          "duration_seconds": 45,
+          "duration_text": "0:45"
+        },
+        {
+          "shot_id": "7.2",
+          "duration_seconds": 28,
+          "duration_text": "0:28"
+        },
+        {
+          "shot_id": "7.3",
+          "duration_seconds": 28,
+          "duration_text": "0:28"
+        },
+        {
+          "shot_id": "7.3B",
+          "duration_seconds": 50,
+          "duration_text": "0:50"
+        },
+        {
+          "shot_id": "7.3C",
+          "duration_seconds": 55,
+          "duration_text": "0:55"
+        },
+        {
+          "shot_id": "7.4",
+          "duration_seconds": 35,
+          "duration_text": "0:35"
+        },
+        {
+          "shot_id": "7.4B",
+          "duration_seconds": 45,
+          "duration_text": "0:45"
+        },
+        {
+          "shot_id": "7.5B",
+          "duration_seconds": 65,
+          "duration_text": "1:05"
+        },
+        {
+          "shot_id": "7.6",
+          "duration_seconds": 30,
+          "duration_text": "0:30"
+        },
+        {
+          "shot_id": "8.1",
+          "duration_seconds": 30,
+          "duration_text": "0:30"
+        },
+        {
+          "shot_id": "8.2",
+          "duration_seconds": 32,
+          "duration_text": "0:32"
+        },
+        {
+          "shot_id": "8.3",
+          "duration_seconds": 32,
+          "duration_text": "0:32"
+        },
+        {
+          "shot_id": "8.4",
+          "duration_seconds": 38,
+          "duration_text": "0:38"
+        },
+        {
+          "shot_id": "9.1",
+          "duration_seconds": 45,
+          "duration_text": "0:45"
+        },
+        {
+          "shot_id": "9.2",
+          "duration_seconds": 45,
+          "duration_text": "0:45"
+        },
+        {
+          "shot_id": "9.3B",
+          "duration_seconds": 45,
+          "duration_text": "0:45"
+        },
+        {
+          "shot_id": "9.4",
+          "duration_seconds": 40,
+          "duration_text": "0:40"
+        },
+        {
+          "shot_id": "9.5",
+          "duration_seconds": 42,
+          "duration_text": "0:42"
+        },
+        {
+          "shot_id": "10.1",
+          "duration_seconds": 42,
+          "duration_text": "0:42"
+        },
+        {
+          "shot_id": "10.2",
+          "duration_seconds": 35,
+          "duration_text": "0:35"
+        },
+        {
+          "shot_id": "10.3",
+          "duration_seconds": 40,
+          "duration_text": "0:40"
+        },
+        {
+          "shot_id": "10.4B",
+          "duration_seconds": 55,
+          "duration_text": "0:55"
+        },
+        {
+          "shot_id": "10.5",
+          "duration_seconds": 48,
+          "duration_text": "0:48"
+        },
+        {
+          "shot_id": "11.1",
+          "duration_seconds": 42,
+          "duration_text": "0:42"
+        },
+        {
+          "shot_id": "11.2",
+          "duration_seconds": 42,
+          "duration_text": "0:42"
+        },
+        {
+          "shot_id": "11.3B",
+          "duration_seconds": 45,
+          "duration_text": "0:45"
+        },
+        {
+          "shot_id": "12.1",
+          "duration_seconds": 32,
+          "duration_text": "0:32"
+        },
+        {
+          "shot_id": "12.2",
+          "duration_seconds": 28,
+          "duration_text": "0:28"
+        },
+        {
+          "shot_id": "12.3",
+          "duration_seconds": 40,
+          "duration_text": "0:40"
+        }
+      ]
     },
     "per_act_declared_totals": [
       {
@@ -97,38 +343,44 @@
     "per_act_sums_from_individual_rows": [
       {
         "act": 1,
-        "shot_count": 0,
-        "per_shot_sum_seconds": 0
+        "shot_count": 9,
+        "per_shot_sum_seconds": 277,
+        "per_shot_sum_text": "4:37"
       },
       {
         "act": 2,
-        "shot_count": 0,
-        "per_shot_sum_seconds": 0
+        "shot_count": 10,
+        "per_shot_sum_seconds": 330,
+        "per_shot_sum_text": "5:30"
       },
       {
         "act": 3,
-        "shot_count": 0,
-        "per_shot_sum_seconds": 0
+        "shot_count": 10,
+        "per_shot_sum_seconds": 413,
+        "per_shot_sum_text": "6:53"
       },
       {
         "act": 4,
-        "shot_count": 0,
-        "per_shot_sum_seconds": 0
+        "shot_count": 4,
+        "per_shot_sum_seconds": 132,
+        "per_shot_sum_text": "2:12"
       },
       {
         "act": 5,
-        "shot_count": 0,
-        "per_shot_sum_seconds": 0
+        "shot_count": 13,
+        "per_shot_sum_seconds": 566,
+        "per_shot_sum_text": "9:26"
       },
       {
         "act": 6,
-        "shot_count": 0,
-        "per_shot_sum_seconds": 0
+        "shot_count": 3,
+        "per_shot_sum_seconds": 100,
+        "per_shot_sum_text": "1:40"
       }
     ],
     "per_act_total_seconds": 1793,
     "per_act_total_hhmmss": "29:53",
-    "discrepancy_seconds": -1793,
+    "discrepancy_seconds": 25,
     "other_duration_claims_in_report": {
       "narrated_words_approx": 3645,
       "base_with_pauses": "26:35",
@@ -261,7 +513,7 @@
       "act_number": 1,
       "scene_number": 1,
       "title": "El Problema del Calor y la Intuición Espectral",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 30,
       "epistemic_tags": [
         "[SIMULACIÓN SINTÉTICA]",
         "[LAGUNA DOCUMENTAL]"
@@ -284,7 +536,7 @@
       "act_number": 1,
       "scene_number": 1,
       "title": "Serie Trigonométrica vs. Serie Compleja",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 32,
       "epistemic_tags": [
         "[DEMOSTRACIÓN]",
         "[SIMULACIÓN SINTÉTICA]"
@@ -307,7 +559,7 @@
       "act_number": 1,
       "scene_number": 1,
       "title": "Criterio Suficiente de Dirichlet y Fenómeno de Gibbs",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 32,
       "epistemic_tags": [
         "[DEMOSTRACIÓN]"
       ],
@@ -329,7 +581,7 @@
       "act_number": 1,
       "scene_number": 1,
       "title": "Anatomía Analítica de Gibbs Separada de la Geometría Diferencial",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 35,
       "epistemic_tags": [
         "[DEMOSTRACIÓN]"
       ],
@@ -351,7 +603,7 @@
       "act_number": 1,
       "scene_number": 2,
       "title": "$L^1(\\mathbb{R})$ vs. $L^2(\\mathbb{R})$ y Producto Interno",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 28,
       "epistemic_tags": [
         "[DEMOSTRACIÓN]"
       ],
@@ -373,7 +625,7 @@
       "act_number": 1,
       "scene_number": 2,
       "title": "Proyección Ortogonal Óptima en el Subespacio $V_N$",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 28,
       "epistemic_tags": [
         "[DEMOSTRACIÓN]"
       ],
@@ -395,7 +647,7 @@
       "act_number": 1,
       "scene_number": 2,
       "title": "Desigualdad de Bessel, Completitud e Identidad de Parseval",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 32,
       "epistemic_tags": [
         "[DEMOSTRACIÓN]"
       ],
@@ -417,7 +669,7 @@
       "act_number": 1,
       "scene_number": 3,
       "title": "Anatomía del Fasor $c_k e^{ik\\omega_0 t}$ y Cadena Articulada",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 28,
       "epistemic_tags": [
         "[SIMULACIÓN SINTÉTICA]"
       ],
@@ -439,7 +691,7 @@
       "act_number": 1,
       "scene_number": 3,
       "title": "Asimetría entre $+k$ y $-k$ para Dibujar Curvas Cerradas en $\\mathbb{C}$",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 32,
       "epistemic_tags": [
         "[DEMOSTRACIÓN]"
       ],
@@ -461,7 +713,7 @@
       "act_number": 2,
       "scene_number": 4,
       "title": "Límite $T_0 \\to \\infty$ y el Par Continuo de Fourier",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 28,
       "epistemic_tags": [
         "[DEMOSTRACIÓN]"
       ],
@@ -483,7 +735,7 @@
       "act_number": 2,
       "scene_number": 4,
       "title": "Convergencia en $L^2(\\mathbb{R})$ (`l.i.m.`), Plancherel y Distribuciones $\\mathcal{S}'(\\mathbb{R})$",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 30,
       "epistemic_tags": [
         "[DEMOSTRACIÓN]"
       ],
@@ -505,7 +757,7 @@
       "act_number": 2,
       "scene_number": 4,
       "title": "Extensión al Plano $\\mathbb{C}$, Lema de Jordan, Residuos y Límite SEM",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 42,
       "epistemic_tags": [
         "[REPRODUCCIÓN DE ARTÍCULO]"
       ],
@@ -527,7 +779,7 @@
       "act_number": 2,
       "scene_number": 5,
       "title": "El Peine de Dirac y la Replicación Espectral",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 26,
       "epistemic_tags": [
         "[DEMOSTRACIÓN]"
       ],
@@ -549,7 +801,7 @@
       "act_number": 2,
       "scene_number": 5,
       "title": "Interpolación de Whittaker–Shannon, *Aliasing* y Cadena Anti-Alias",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 34,
       "epistemic_tags": [
         "[SIMULACIÓN SINTÉTICA]"
       ],
@@ -571,7 +823,7 @@
       "act_number": 2,
       "scene_number": 6,
       "title": "DTFT en $\\ell^2(\\mathbb{Z})$, Cilindro $2\\pi$-Periódico y Muestreo hacia la DFT",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 30,
       "epistemic_tags": [
         "[DEMOSTRACIÓN]"
       ],
@@ -593,7 +845,7 @@
       "act_number": 2,
       "scene_number": 6,
       "title": "Matriz de Vandermonde–Fourier $\\mathbf{W}_N$, Unitariedad de $\\mathbf{U}_N$ y Parseval Discreto",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 28,
       "epistemic_tags": [
         "[DEMOSTRACIÓN]"
       ],
@@ -615,7 +867,7 @@
       "act_number": 2,
       "scene_number": 6,
       "title": "FFT de Cooley–Tukey (DIT/DIF) y Complejidad $\\mathcal{O}(N\\log_2 N)$",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 32,
       "epistemic_tags": [
         "[DEMOSTRACIÓN]"
       ],
@@ -637,7 +889,7 @@
       "act_number": 2,
       "scene_number": 6,
       "title": "Fuga Espectral Exacta vs. Asintótica, Ventanas y *Zero-Padding* vs. Rayleigh",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 38,
       "epistemic_tags": [
         "[REPRODUCCIÓN DE ARTÍCULO]",
         "[SIMULACIÓN SINTÉTICA]"
@@ -660,7 +912,7 @@
       "act_number": 2,
       "scene_number": 6,
       "title": "Convolución Circular vs. Lineal (OLA/OLS) y Slepian / DPSS / *Multitaper*",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 42,
       "epistemic_tags": [
         "[REPRODUCCIÓN DE ARTÍCULO]"
       ],
@@ -682,7 +934,7 @@
       "act_number": 3,
       "scene_number": 7,
       "title": "La Fotografía Real y la Frontera Epistémica del Modelo 2D",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 32,
       "epistemic_tags": [
         "[DATO DEL USUARIO]"
       ],
@@ -704,7 +956,7 @@
       "act_number": 3,
       "scene_number": 7,
       "title": "Atlas Descriptivo 2D: Centroide de Frontera vs. Área y Tensores",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 45,
       "epistemic_tags": [
         "[DATO DEL USUARIO]"
       ],
@@ -726,7 +978,7 @@
       "act_number": 3,
       "scene_number": 7,
       "title": "Extracción del Contorno Cerrado ($5.985$ Vértices) y Escala de Píxeles",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 28,
       "epistemic_tags": [
         "[DATO DEL USUARIO]"
       ],
@@ -748,7 +1000,7 @@
       "act_number": 3,
       "scene_number": 7,
       "title": "Parametrización por Longitud de Arco y Muestreo Uniforme ($N = 4.096$ en $\\mathbb{C}$)",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 28,
       "epistemic_tags": [
         "[DATO DEL USUARIO]"
       ],
@@ -770,7 +1022,7 @@
       "act_number": 3,
       "scene_number": 7,
       "title": "Duelo Paramétrico: Polar $r(\\theta)$ vs. Longitud de Arco $z(s)$",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 50,
       "epistemic_tags": [
         "[DATO DEL USUARIO]"
       ],
@@ -792,7 +1044,7 @@
       "act_number": 3,
       "scene_number": 7,
       "title": "Marco de Frenet, Regularización de Curvatura y Círculo Osculador",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 55,
       "epistemic_tags": [
         "[DATO DEL USUARIO]"
       ],
@@ -814,7 +1066,7 @@
       "act_number": 3,
       "scene_number": 7,
       "title": "Descomposición Espectral FFT ($N = 4.096$) y Coeficientes Reales Medidos",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 35,
       "epistemic_tags": [
         "[DATO DEL USUARIO]"
       ],
@@ -836,7 +1088,7 @@
       "act_number": 3,
       "scene_number": 7,
       "title": "Descomposición Elíptica $(+k, -k)$ del Contorno Real",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 45,
       "epistemic_tags": [
         "[DATO DEL USUARIO]"
       ],
@@ -858,7 +1110,7 @@
       "act_number": 3,
       "scene_number": 7,
       "title": "Epiciclos Multicapa, Halo de Error y Reconstrucción Progresiva",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 65,
       "epistemic_tags": [
         "[DATO DEL USUARIO]"
       ],
@@ -880,7 +1132,7 @@
       "act_number": 3,
       "scene_number": 7,
       "title": "Pausa Contemplativa de Ciclo Completo y Cierre Epistémico",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 30,
       "epistemic_tags": [
         "[DATO DEL USUARIO]"
       ],
@@ -902,7 +1154,7 @@
       "act_number": 4,
       "scene_number": 8,
       "title": "Mapeo Conforme $z = e^{sT_s}$, Transformada Z y Lagunas",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 30,
       "epistemic_tags": [
         "[LAGUNA DOCUMENTAL]",
         "[DEMOSTRACIÓN]"
@@ -925,7 +1177,7 @@
       "act_number": 4,
       "scene_number": 8,
       "title": "Región de Convergencia (ROC), Causalidad y Estabilidad BIBO",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 32,
       "epistemic_tags": [
         "[SIMULACIÓN SINTÉTICA]",
         "[LAGUNA DOCUMENTAL]"
@@ -948,7 +1200,7 @@
       "act_number": 4,
       "scene_number": 8,
       "title": "Geometría Polar de Bode, Filtros FIR vs. IIR y Transformada Bilineal",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 32,
       "epistemic_tags": [
         "[LAGUNA DOCUMENTAL]",
         "[SIMULACIÓN SINTÉTICA]"
@@ -971,7 +1223,7 @@
       "act_number": 4,
       "scene_number": 8,
       "title": "Caso Verificado del Corpus: FIR MAF en Cascada (Terriche et al., 2022)",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 38,
       "epistemic_tags": [
         "[REPRODUCCIÓN DE ARTÍCULO]"
       ],
@@ -993,7 +1245,7 @@
       "act_number": 5,
       "scene_number": 9,
       "title": "Calidad de Energía en Micro-Redes Navales (Terriche et al., 2022)",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 45,
       "epistemic_tags": [
         "[DATO EXPERIMENTAL]"
       ],
@@ -1015,7 +1267,7 @@
       "act_number": 5,
       "scene_number": 9,
       "title": "Fusión Nuclear: Polarimetría MSE en el Tokamak DIII-D (Makowski & Victor, 2021)",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 45,
       "epistemic_tags": [
         "[DATO EXPERIMENTAL]"
       ],
@@ -1037,7 +1289,7 @@
       "act_number": 5,
       "scene_number": 9,
       "title": "QFT en Cojinetes, Órbita de Concordia y Esfera de Stokes (Egole Rikam et al., 2022)",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 45,
       "epistemic_tags": [
         "[REPRODUCCIÓN DE ARTÍCULO]"
       ],
@@ -1059,7 +1311,7 @@
       "act_number": 5,
       "scene_number": 9,
       "title": "Generador Sincrónico de 370 MVA con Sensores Ópticos FBG (Dureck et al., 2025)",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 40,
       "epistemic_tags": [
         "[DATO EXPERIMENTAL]"
       ],
@@ -1081,7 +1333,7 @@
       "act_number": 5,
       "scene_number": 9,
       "title": "Identificación Frecuencial No Lineal de Accionamiento Directo PMSM (Łuczak, 2021)",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 42,
       "epistemic_tags": [
         "[DATO EXPERIMENTAL]"
       ],
@@ -1103,7 +1355,7 @@
       "act_number": 5,
       "scene_number": 10,
       "title": "Neurotecnología BCI: ZPFDCNN para SSVEP y *Zero-Padding* (Gao et al., 2022)",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 42,
       "epistemic_tags": [
         "[DATO EXPERIMENTAL]"
       ],
@@ -1125,7 +1377,7 @@
       "act_number": 5,
       "scene_number": 10,
       "title": "Hardware Mínimo: Periodogramas de 1 Bit (Yakimov, 2021)",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 35,
       "epistemic_tags": [
         "[REPRODUCCIÓN DE ARTÍCULO]"
       ],
@@ -1147,7 +1399,7 @@
       "act_number": 5,
       "scene_number": 10,
       "title": "Dinámica Vehicular: Carretera IFFT y Suspensiones MR (Qiu & Jettanasen, 2026; Wang et al., 2026)",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 40,
       "epistemic_tags": [
         "[DATO EXPERIMENTAL]"
       ],
@@ -1169,7 +1421,7 @@
       "act_number": 5,
       "scene_number": 10,
       "title": "Espacio-$k$ Complejo en fMRI BGRAPPA, MIMO-SAR 3D y Tomografía FBP",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 55,
       "epistemic_tags": [
         "[DATO EXPERIMENTAL]",
         "[REPRODUCCIÓN DE ARTÍCULO]"
@@ -1192,7 +1444,7 @@
       "act_number": 5,
       "scene_number": 10,
       "title": "CDI *Beamstop*, Difracción Escalar RASM y Ecosistema del Cuaderno",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 48,
       "epistemic_tags": [
         "[REPRODUCCIÓN DE ARTÍCULO]"
       ],
@@ -1214,7 +1466,7 @@
       "act_number": 5,
       "scene_number": 11,
       "title": "Dinámica Dispersiva y Cuántica: NLSE 1D y TDSE Masa Variable",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 42,
       "epistemic_tags": [
         "[REPRODUCCIÓN DE ARTÍCULO]"
       ],
@@ -1236,7 +1488,7 @@
       "act_number": 5,
       "scene_number": 11,
       "title": "Metamateriales de Drude y Estabilidad de von Neumann vs. Transformada Z",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 42,
       "epistemic_tags": [
         "[REPRODUCCIÓN DE ARTÍCULO]"
       ],
@@ -1258,7 +1510,7 @@
       "act_number": 5,
       "scene_number": 11,
       "title": "Grafos Dirigidos, Cubierta de Ciclos y Fase en Midtown Manhattan (Chan, Cionca & Van De Ville)",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 45,
       "epistemic_tags": [
         "[REPRODUCCIÓN DE ARTÍCULO]"
       ],
@@ -1280,7 +1532,7 @@
       "act_number": 6,
       "scene_number": 12,
       "title": "Gabor–Heisenberg y Mal Condicionamiento Exponencial",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 32,
       "epistemic_tags": [
         "[LAGUNA DOCUMENTAL]"
       ],
@@ -1302,7 +1554,7 @@
       "act_number": 6,
       "scene_number": 12,
       "title": "Inventario Explícito de Lagunas y Transparencia",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 28,
       "epistemic_tags": [
         "[DATO DEL USUARIO]",
         "[LAGUNA DOCUMENTAL]"
@@ -1325,7 +1577,7 @@
       "act_number": 6,
       "scene_number": 12,
       "title": "Cierre Orbital Unificado",
-      "timing_estimate_seconds": null,
+      "timing_estimate_seconds": 40,
       "epistemic_tags": [
         "[SIMULACIÓN SINTÉTICA]"
       ],
