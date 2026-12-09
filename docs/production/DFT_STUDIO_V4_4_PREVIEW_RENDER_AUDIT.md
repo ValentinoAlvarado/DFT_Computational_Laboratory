@@ -11,7 +11,7 @@
 
 ## Follow-up fix prepared
 
-The audit branch changes the null-delimited loop to use an explicit empty `IFS` and makes a missing MP4 or contact sheet fail the step. The coverage validator now checks the contact-sheet set as well as the rendered MP4 set. That change is committed in this branch but still requires a new Actions execution; it is not yet a validated repair.
+The audit branch replaces the fragile shell loop with Python `pathlib` traversal and `subprocess.run`, checks every MP4 before processing, and requires every generated contact sheet to be non-empty. The coverage validator checks both rendered MP4s and contact sheets. This repair is committed in this branch but still requires a new Actions execution; it is not yet validated.
 
 ## Review boundary
 
