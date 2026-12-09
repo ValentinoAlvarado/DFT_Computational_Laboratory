@@ -79,6 +79,7 @@ jobs:
             src/dft_studio/cinema/transitions.py \
             src/dft_studio/experiments/spectral_leakage.py \
             tests/unit/test_gpu_cinema_models.py \
+            tests/unit/test_eversion_convergence.py \
             scripts/cinema/verify_cuda_acceleration.py \
             scripts/cinema/export_eversion_sweep.py \
             scripts/cinema/export_eversion_convergence.py \
@@ -122,6 +123,7 @@ jobs:
             src/dft_studio/visualization/fourier_movie.py \
             tests/unit/test_gpu_backend.py \
             tests/unit/test_gpu_cinema_models.py \
+            tests/unit/test_eversion_convergence.py \
             scripts/cinema/verify_cuda_acceleration.py \
             scripts/cinema/export_eversion_sweep.py \
             scripts/cinema/export_eversion_convergence.py \
