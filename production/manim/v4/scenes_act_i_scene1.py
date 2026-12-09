@@ -190,7 +190,7 @@ class V4_M1_2_ConjugateHarmonics(Scene):
         minus = always_redraw(lambda: Arrow(origin, plane.n2p(pair()[1]), buff=0, color=ORANGE))
         endpoint = always_redraw(lambda: Dot(plane.n2p(pair()[2]), color=YELLOW, radius=0.07))
         formula = MathTex(
-            r"c_{-k}=\overline{c_k}", r"\qquad"
+            r"c_{-k}=\overline{c_k}\qquad "
             r"c_ke^{ik\omega_0t}+c_{-k}e^{-ik\omega_0t}\in\mathbb R"
         ).scale(0.67).to_edge(np.array([0, -1, 0]))
         self.play(
