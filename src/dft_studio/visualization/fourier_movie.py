@@ -76,9 +76,7 @@ def evaluate_fourier(
     device = get_device()
     harmonics, values = _coefficient_tensors(coefficients)
     time = torch.as_tensor(t, dtype=torch.float64, device=device)
-    phase = torch.exp(
-        2j * torch.pi * harmonics.reshape((-1,) + (1,) * t.ndim) * time.unsqueeze(0)
-    )
+    phase = torch.exp(2j * torch.pi * harmonics.reshape((-1,) + (1,) * t.ndim) * time.unsqueeze(0))
     result = torch.sum(values.reshape((-1,) + (1,) * t.ndim) * phase, dim=0)
     return np.asarray(to_numpy(result), dtype=np.complex128)
 
@@ -220,10 +218,7 @@ def smooth_order_weights(
     harmonic = torch.as_tensor(keys, dtype=torch.float64, device=device).abs()
     weights = torch.clamp(order + 1.0 - harmonic, 0.0, 1.0)
     weighted = values * weights
-    return {
-        int(key): complex(value)
-        for key, value in zip(keys, to_numpy(weighted), strict=True)
-    }
+    return {int(key): complex(value) for key, value in zip(keys, to_numpy(weighted), strict=True)}
 
 
 def smooth_order_rmse(coefficients: Mapping[int, complex], order: float) -> float:
