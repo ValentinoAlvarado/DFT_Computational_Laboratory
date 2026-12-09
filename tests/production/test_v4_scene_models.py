@@ -12,14 +12,14 @@ from production.manim.v4.models import (
     causal_exponential_inner_product,
     causal_exponential_norms,
     conjugate_harmonic_pair,
+    fourier_phasor_chain_points,
     heat_modal_amplitudes,
     heat_solution,
-    fourier_phasor_chain_points,
+    sinc_squared_integral,
     square_wave_gibbs_peak,
     square_wave_l2_error_mean,
     square_wave_linf_error_lower_bound,
     square_wave_partial_sum,
-    sinc_squared_integral,
 )
 from production.manim.v4.render_shot import IMPLEMENTED_SHOTS, validate_coverage
 
