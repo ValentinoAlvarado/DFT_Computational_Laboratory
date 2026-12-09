@@ -26,9 +26,17 @@ def make_window(window: Window | ArrayLike, size: int) -> NDArray[np.float64]:
         if window in {"boxcar", "rectangular"}:
             values = torch.ones(size, dtype=torch.float64, device=device)
         elif window == "hann":
-            values = torch.hann_window(size, periodic=False, dtype=torch.float64, device=device) if size > 1 else torch.ones(1, dtype=torch.float64, device=device)
+            values = (
+                torch.hann_window(size, periodic=False, dtype=torch.float64, device=device)
+                if size > 1
+                else torch.ones(1, dtype=torch.float64, device=device)
+            )
         elif window == "hamming":
-            values = torch.hamming_window(size, periodic=False, dtype=torch.float64, device=device) if size > 1 else torch.ones(1, dtype=torch.float64, device=device)
+            values = (
+                torch.hamming_window(size, periodic=False, dtype=torch.float64, device=device)
+                if size > 1
+                else torch.ones(1, dtype=torch.float64, device=device)
+            )
         else:
             raise ValueError(f"unsupported window: {window}")
     else:
@@ -121,7 +129,11 @@ def periodogram(
     device = get_device()
     dtype = torch.float64 if real_input else torch.complex128
     values = torch.as_tensor(original, dtype=dtype, device=device)
-    weights = torch.as_tensor(make_window(window, original.size), dtype=torch.float64, device=device)
+    weights = torch.as_tensor(
+        make_window(window, original.size),
+        dtype=torch.float64,
+        device=device,
+    )
     frequencies, power = _torch_periodogram(
         values,
         weights,
