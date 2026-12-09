@@ -57,11 +57,7 @@ def complex_residues(
         raise TypeError("expression must be a SymPy expression.")
     if not isinstance(variable, sp.Symbol):
         raise TypeError("variable must be a SymPy Symbol.")
-    if (
-        isinstance(precision, bool)
-        or int(precision) != precision
-        or precision < 16
-    ):
+    if isinstance(precision, bool) or int(precision) != precision or precision < 16:
         raise ValueError("precision must be an integer of at least 16 digits.")
 
     results: list[complex] = []
