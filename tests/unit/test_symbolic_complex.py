@@ -38,6 +38,7 @@ def test_sympy_residue_precision_must_be_an_integer_at_least_16() -> None:
     with pytest.raises(ValueError, match="precision"):
         complex_residues(1 / z, z, (0,), precision=16.5)
 
+
 def test_torch_lambdify_compiles_elementary_complex_functions() -> None:
     z = sp.symbols("z")
     compiled = lambdify_complex_expression(sp.Abs(z) + sp.exp(z), z)
