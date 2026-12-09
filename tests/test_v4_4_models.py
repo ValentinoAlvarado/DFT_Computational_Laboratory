@@ -200,3 +200,44 @@ def test_moving_average_has_dc_unity_gain_and_unit_circle_zeros() -> None:
     zeros = moving_average_zeros(n_taps)
     np.testing.assert_allclose(np.abs(zeros), 1.0, atol=1e-14)
     assert not np.any(np.isclose(zeros, 1.0))
+
+
+def test_uniform_quantizer_step_and_error_bound() -> None:
+    signal = np.array([-1.0, -0.91, -0.10, 0.0, 0.10, 0.91, 1.0])
+    quantized, step = uniform_quantize(signal, bits=4)
+    assert step == pytest.approx(0.125)
+    assert np.max(np.abs(signal - quantized)) <= step / 2.0 + 1e-12
+    assert quantized.min() >= -1.0
+    assert quantized.max() <= 1.0 - step
+
+
+def test_ideal_full_scale_sine_sqnr_formula() -> None:
+    assert theoretical_sine_sqnr_db(4) == pytest.approx(25.84)
+    assert theoretical_sine_sqnr_db(8) == pytest.approx(49.92)
+
+
+def test_hann_window_reduces_off_bin_spectral_sidelobes() -> None:
+    n_samples = 64
+    n = np.arange(n_samples, dtype=float)
+    frequency = 5.3 / n_samples
+    signal = np.cos(2.0 * np.pi * frequency * n)
+    rectangular = np.ones(n_samples)
+    hann = 0.5 - 0.5 * np.cos(2.0 * np.pi * n / (n_samples - 1))
+
+    rect_frequency, rect_db = windowed_spectrum_db(signal, rectangular, 4096)
+    hann_frequency, hann_db = windowed_spectrum_db(signal, hann, 4096)
+    assert rect_frequency.shape == hann_frequency.shape
+    leakage_mask = (np.abs(rect_frequency - frequency) > 3.0 / n_samples) & (
+        rect_frequency < 0.45
+    )
+    assert np.max(hann_db[leakage_mask]) < np.max(rect_db[leakage_mask]) - 15.0
+
+
+def test_zero_padding_densifies_frequency_grid_without_new_signal_samples() -> None:
+    signal = np.cos(2.0 * np.pi * 0.13 * np.arange(64))
+    window = np.ones(64)
+    coarse_frequency, _ = windowed_spectrum_db(signal, window, 64)
+    dense_frequency, _ = windowed_spectrum_db(signal, window, 4096)
+    assert len(dense_frequency) > len(coarse_frequency)
+    assert coarse_frequency[-1] == pytest.approx(0.5)
+    assert dense_frequency[-1] == pytest.approx(0.5)
