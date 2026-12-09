@@ -3849,8 +3849,8 @@ class M121GaborHeisenberg2DConcentration(MovingCameraScene):
             color=SIGNAL,
         ).scale(0.68).move_to([0.0, -1.05, 0])
         equality = MathTex(
-            rf"\\sigma_t={sigma_t:.3f},\\quad\\sigma_\\omega={sigma_w:.3f},\\quad"
-            rf"\\sigma_t\\sigma_\\omega={sigma_t*sigma_w:.3f}",
+            rf"\sigma_t={sigma_t:.3f},\quad\sigma_\omega={sigma_w:.3f},\quad"
+            rf"\sigma_t\sigma_\omega={sigma_t*sigma_w:.3f}",
             color=GEM_COLOR,
         ).scale(0.55).move_to([0.0, -1.85, 0])
         concentration = MathTex(
