@@ -15,7 +15,7 @@
 
 - Source-of-truth manifest: six acts, 12 scenes and 52 shots, transcribed from the 24-page V4.4 PDF.
 - Runtime table is encoded and validated: 55:06 at 130 wpm, 51:36 at 140 wpm and 48:34 at 150 wpm, including 4:00 of active demonstrations and 2:00 of transitions.
-- The V4.4 validator checks unique IDs, act/scene/shot associations, nested and flat shot indexes, and aggregate runtime arithmetic. Seven unit tests cover the validator and canonical manifest.
+- The V4.4 validator checks unique IDs, act/scene/shot associations, nested and flat shot indexes, and aggregate runtime arithmetic. Fourteen unit tests cover manifest integrity and the numerical heat/Gibbs kernels.
 - The previous 49:00 / 10-scene / 41-plane manifest remains the V3 historical baseline; it is not the V4.4 timeline.
 - Evidence classes [A]/[B]/[C] remain distinct from S1/R2 computational reproduction status. No R1 reproduction is claimed.
 
