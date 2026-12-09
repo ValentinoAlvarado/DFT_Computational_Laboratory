@@ -17,7 +17,6 @@ from scipy.stats import qmc
 
 from dft_studio.mathematics.complex_domain import ComplexPlaneGrid
 
-
 ComplexArray = NDArray[np.complex128]
 FloatArray = NDArray[np.float64]
 RGBAArray = NDArray[np.float32]
