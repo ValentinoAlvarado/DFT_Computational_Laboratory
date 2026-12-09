@@ -2064,7 +2064,7 @@ class M32PlancherelAndDistributions(MovingCameraScene):
         signal = gaussian_time_signal(time, sigma)
         spectrum = gaussian_fourier_transform(omega, sigma)
         time_energy = np.sqrt(np.pi) * sigma
-        frequency_energy = np.sqrt(np.pi) / sigma
+        frequency_energy = 2.0 * np.pi * time_energy
         normalized_frequency_energy = frequency_energy / (2.0 * np.pi)
         title = Text(
             "M3.2  |  PLANCHEREL Y DISTRIBUCIONES TEMPERADAS",
