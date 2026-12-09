@@ -57,11 +57,11 @@
 
 **Dictamen:** correcto con matiz.
 
-**Visualización:** conservar elipse tiempo–frecuencia y dominios compactos no convexos E,F⊂ℝᵈ. Mostrar que las cotas de Marceca et al. requieren d≥2 y fronteras máximimamente Ahlfors regulares; no generalizar a dominios arbitrarios con cualquier frontera. Marcar Gabor–Heisenberg como [LAGUNA DEL CORPUS]/teoría externa.
+**Visualización:** conservar elipse tiempo–frecuencia y dominios compactos no convexos E,F⊂ℝᵈ. Mostrar que las cotas de Marceca et al. requieren d≥2 y fronteras máximamente Ahlfors regulares; no generalizar a dominios arbitrarios con cualquier frontera. Marcar Gabor–Heisenberg como [LAGUNA DEL CORPUS]/teoría externa.
 
 **Ecuaciones:** σ_t σ_ω≥1/2, σ_t σ_f≥1/(4π). Para Marceca, Romero & Speckbacher (2024), ARMA 248:35, citar Teoremas 1.1–1.3 y la dependencia de la cota en |∂E|·|∂F| con factores polilogarítmicos, bajo las condiciones regulares indicadas.
 
-**Locución propuesta:** «El principio de incertidumbre de Gabor–Heisenberg establece que el producto de las desviaciones estándar temporal y angular no puede ser menor que un medio; la igualdad corresponde a pulsos gaussianos. Esta desigualdad clásica se incorpora como marco externo al corpus. En una dirección distinta, Marceca, Romero y Speckbacher obtienen cotas no asintóticas de concentración para dominios compactos, incluso no convexos, bajo condiciones geométricas precisas: dimensión al menos dos y fronteras máximimamente Ahlfors regulares. Por tanto, el resultado no se extiende sin hipótesis a cualquier frontera arbitraria.»
+**Locución propuesta:** «El principio de incertidumbre de Gabor–Heisenberg establece que el producto de las desviaciones estándar temporal y angular no puede ser menor que un medio; la igualdad corresponde a pulsos gaussianos. Esta desigualdad clásica se incorpora como marco externo al corpus. En una dirección distinta, Marceca, Romero y Speckbacher obtienen cotas no asintóticas de concentración para dominios compactos, incluso no convexos, bajo condiciones geométricas precisas: dimensión al menos dos y fronteras máximamente Ahlfors regulares. Por tanto, el resultado no se extiende sin hipótesis a cualquier frontera arbitraria.»
 
 ## M12.2 — Transparencia científica y lagunas del corpus
 
