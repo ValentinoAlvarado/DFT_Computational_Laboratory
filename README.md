@@ -33,31 +33,22 @@ pytest tests/production/test_v4_production_manifest.py -q
 
 ### First Manim implementation
 
-The V4.3 Manim package currently implements **20 of 52 shots**: M1.1–M1.4, M2.1–M2.5, M5.1–M5.3 and M6.1–M6.4/M6.6. The other 32 shots remain pending. Source code is not equivalent to rendered or scientifically approved footage. Run an individual low-quality preview from the repository root with:
+The V4.3 source transcription currently has **26 Manim shot sources**: M1.1–M1.4, M2.1–M2.5, M5.1–M5.3, M6.1–M6.6, M8.3–M8.4 and M9.1–M9.6. The other 26 shots remain pending. M9.1–M9.6 are rendered from a separate V4.4 working-correction layer; the original V4.3 narration remains unchanged in the source manifest.
+
+Source code, preview render, visual QA and scientific approval are separate states. Render one low-quality preview from the repository root:
 
 ```powershell
 python production/manim/v4/render_shot.py --list
 python production/manim/v4/render_shot.py --validate-only
-python production/manim/v4/render_shot.py --shot M1.1 --quality l
-python production/manim/v4/render_shot.py --shot M2.1 --quality l
-python production/manim/v4/render_shot.py --shot M2.2 --quality l
-python production/manim/v4/render_shot.py --shot M2.3 --quality l
-python production/manim/v4/render_shot.py --shot M2.4 --quality l
-python production/manim/v4/render_shot.py --shot M2.5 --quality l
-python production/manim/v4/render_shot.py --shot M5.1 --quality l
-python production/manim/v4/render_shot.py --shot M5.2 --quality l
-python production/manim/v4/render_shot.py --shot M5.3 --quality l
-python production/manim/v4/render_shot.py --shot M6.1 --quality l
-python production/manim/v4/render_shot.py --shot M6.2 --quality l
-python production/manim/v4/render_shot.py --shot M6.3 --quality l
-python production/manim/v4/render_shot.py --shot M6.4 --quality l
-python production/manim/v4/render_shot.py --shot M6.5 --quality l
-python production/manim/v4/render_shot.py --shot M6.6 --quality l
-python production/manim/v4/render_shot.py --shot M8.3 --quality l
-python production/manim/v4/render_shot.py --shot M8.4 --quality l
+python production/manim/v4/render_shot.py --shot M9.1 --quality l
+python production/manim/v4/render_shot.py --shot M9.2 --quality l
+python production/manim/v4/render_shot.py --shot M9.3 --quality l
+python production/manim/v4/render_shot.py --shot M9.4 --quality l
+python production/manim/v4/render_shot.py --shot M9.5 --quality l
+python production/manim/v4/render_shot.py --shot M9.6 --quality l
 ```
 
-These are the first two scene implementations, not a complete film render or scientific approval.
+The corrected M9 working shot cards are documented in `docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M9_1_M9_6.md`. This is not a V4.4 PDF release or approval of the full film.
 ## Legacy: Fourier/Z discovery v1
 
 The following twelve-scene discovery cut is retained for reproducibility only. It is
