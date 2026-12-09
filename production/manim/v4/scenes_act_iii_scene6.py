@@ -1,4 +1,4 @@
-"""Manim scenes for V4.2 shots M6.1-M6.4: DFT, FFT and spectral leakage."""
+"""Manim scenes for V4.3 shots M6.1-M6.4: DFT, FFT and spectral leakage."""
 
 from __future__ import annotations
 
