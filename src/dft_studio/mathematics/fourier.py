@@ -107,8 +107,10 @@ class FiniteFourierSeries:
         device = get_device()
         time = torch.as_tensor(time_array, dtype=torch.float64, device=device)
         result = torch.full(
-            time.shape, self.constant_coefficient / 2.0,
-            dtype=torch.complex128, device=device,
+            time.shape,
+            self.constant_coefficient / 2.0,
+            dtype=torch.complex128,
+            device=device,
         )
         if self.pairs:
             harmonics = torch.tensor(
