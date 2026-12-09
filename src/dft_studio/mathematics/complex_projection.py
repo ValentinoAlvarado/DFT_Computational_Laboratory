@@ -113,7 +113,12 @@ def _complex_residue_evaluator():
     return lambdify_complex_expression(expression, q_symbol)
 
 
-def _family_signal(family: str, progress: float, count: int = _SIGNAL_COUNT) -> ComplexArray:
+def _family_signal(
+    family: str,
+    progress: float,
+    count: int = _SIGNAL_COUNT,
+    contour_samples: ComplexArray | None = None,
+) -> ComplexArray:
     """Generate a deterministic, time-dependent sequence for a screenplay family."""
     if not 0.0 <= progress <= 1.0:
         raise ValueError("progress must lie in [0, 1].")
@@ -164,12 +169,21 @@ def _family_signal(family: str, progress: float, count: int = _SIGNAL_COUNT) -> 
     elif family == "complex_residues":
         signal = np.exp(-0.14 * n) * np.exp(1j * (0.31 * n + 0.02 * n**2 * t))
     elif family in {"epicycle_reconstruction", "nautilus_epicycles", "nautilus_full_cycle"}:
-        signal = (
-            0.78 * np.exp(1j * phase)
-            + 0.29 * np.exp(-2j * phase)
-            + 0.13 * np.exp(4j * phase)
-            + 0.07 * np.exp(-7j * phase)
-        )
+        if contour_samples is not None:
+            contour = np.asarray(contour_samples, dtype=np.complex128)
+            if contour.ndim != 1 or contour.size < count:
+                raise ValueError("Nautilus contour samples must be a 1D complex vector.")
+            indices = np.linspace(0, contour.size - 1, count, endpoint=False, dtype=int)
+            signal = contour[indices]
+            signal = signal - np.mean(signal)
+            signal = signal / max(float(np.max(np.abs(signal))), 1e-12)
+        else:
+            signal = (
+                0.78 * np.exp(1j * phase)
+                + 0.29 * np.exp(-2j * phase)
+                + 0.13 * np.exp(4j * phase)
+                + 0.07 * np.exp(-7j * phase)
+            )
         signal *= np.exp(1j * 2.0 * np.pi * t)
     elif family in {"dtft_dft_roots", "fourier_matrix", "fft_butterflies"}:
         signal = (
@@ -298,10 +312,12 @@ def complex_projection_frame(
     family: str,
     grid: ComplexPlaneGrid,
     progress: float,
+    *,
+    contour_samples: ComplexArray | None = None,
 ) -> ComplexProjectionFrame:
     """Calculate the 4D complex graph, its DFT/Z transforms and orthogonal views."""
     coordinates = grid.coordinates()
-    sequence = _family_signal(family, float(progress))
+    sequence = _family_signal(family, float(progress), contour_samples=contour_samples)
     dft = discrete_fourier_transform(sequence)
     recovered_sequence = inverse_discrete_fourier_transform(dft)
     q = np.exp(coordinates)
