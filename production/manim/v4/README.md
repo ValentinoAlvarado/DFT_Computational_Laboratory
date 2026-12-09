@@ -15,6 +15,7 @@ Implementación parcial de Acto I (Escenas 1 y 2) y Acto III (Escena 5), basada 
 | M2.5 | Elipse armónica no degenerada, segmento rotado y simetría hermítica real |
 | M5.1 | Muestreo ideal con peine temporal y réplicas espectrales periódicas |
 | M5.2 | Alias 7 kHz → 3 kHz a 10 kHz; reconstrucción sinc ideal no causal |
+| M5.3 | Cuantización uniforme, SQNR y DTFT: ℓ¹ continua frente a clase L² periódica |
 | M6.1 | DFT de secuencia finita, raíces de la unidad y simetría conjugada |
 | M6.2 | Matriz Fourier no normalizada, unitariedad de U_N y Parseval discreto |
 | M6.3 | Mariposas DIT/DIF y complejidad O(N log₂ N) |
@@ -34,6 +35,7 @@ Implementación parcial de Acto I (Escenas 1 y 2) y Acto III (Escena 5), basada 
     python production/manim/v4/render_shot.py --shot M2.5 --quality l
     python production/manim/v4/render_shot.py --shot M5.1 --quality l
     python production/manim/v4/render_shot.py --shot M5.2 --quality l
+    python production/manim/v4/render_shot.py --shot M5.3 --quality l
     python production/manim/v4/render_shot.py --shot M6.1 --quality l
     python production/manim/v4/render_shot.py --shot M6.2 --quality l
     python production/manim/v4/render_shot.py --shot M6.3 --quality l
@@ -54,4 +56,4 @@ La calidad `l` genera previews de baja resolución. No equivale al render final.
 
 ## Estado y límites
 
-Quince de 52 planos tienen fuente Manim implementada: M1.1–M1.4, M2.1–M2.5, M5.1–M5.2 y M6.1–M6.4. Los otros 37 permanecen pendientes. Los estados de preview, QA visual y aprobación científica son independientes: el código fuente no equivale a aprobación. M2.3 y M2.5 cuentan con dictamen matemático V4.3, pero sus escenas Manim todavía están pendientes. Timecodes, demostraciones, sonido y locución grabada siguen pendientes.
+Dieciséis de 52 planos tienen fuente Manim implementada: M1.1–M1.4, M2.1–M2.5, M5.1–M5.3 y M6.1–M6.4. Los otros 36 permanecen pendientes. Los estados de preview, QA visual y aprobación científica son independientes: el código fuente no equivale a aprobación. M2.3 y M2.5 cuentan con dictamen matemático V4.3, pero sus escenas Manim todavía están pendientes. Timecodes, demostraciones, sonido y locución grabada siguen pendientes.
