@@ -1,4 +1,4 @@
-"""Critical V4.4 Manim prototypes: M1.1, M1.4 and M4.3.
+"""Critical V4.4 Manim prototypes: M1.1, M1.4, M4.3, M5.2, M6.3 and M6.6.
 
 M1.1 and M1.4 are deterministic mathematical demonstrations.
 M4.3 is deliberately a qualitative S1 storyboard: the V4.4 script gives
@@ -12,6 +12,7 @@ import numpy as np
 
 from dft_studio.production.v4_4_models import (
     alias_frequency_hz,
+    dpss_eigensystem,
     heat_equation_profile,
     radix2_nontrivial_complex_multiplications,
     square_wave_fourier,
@@ -531,6 +532,120 @@ class M63CooleyTukeyButterfly(MovingCameraScene):
         ).arrange(DOWN, buff=0.18).move_to([0.0, -2.55, 0])
         self.play(FadeIn(complexity), run_time=0.8)
         self.wait(0.6)
+
+
+class M66DPSSMultitaper(MovingCameraScene):
+    """M6.6 — compute the prolate matrix eigensystem and expose the 2NW transition."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        n_samples = 64
+        time_bandwidth = 4.0
+        eigenvalues, eigenvectors = dpss_eigensystem(n_samples, time_bandwidth)
+        half_bandwidth = time_bandwidth / n_samples
+        sample_index = np.arange(n_samples, dtype=float)
+
+        title = Text(
+            "M6.6  |  DPSS: CONCENTRACIÓN ÓPTIMA EN BANDA",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.22)
+        eigen_axes = Axes(
+            x_range=[0, n_samples, 8],
+            y_range=[0, 1.05, 0.25],
+            x_length=10.0,
+            y_length=1.55,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([0.0, 1.0, 0])
+        bars = VGroup()
+        for index, value in enumerate(eigenvalues):
+            x0 = float(index)
+            x1 = x0 + 0.72
+            color = GEM_COLOR if index < int(2 * time_bandwidth) else AXIS
+            bars.add(
+                Polygon(
+                    eigen_axes.c2p(x0, 0.0),
+                    eigen_axes.c2p(x1, 0.0),
+                    eigen_axes.c2p(x1, float(value)),
+                    eigen_axes.c2p(x0, float(value)),
+                    stroke_width=0.25,
+                    stroke_color=BG,
+                    fill_color=color,
+                    fill_opacity=0.9,
+                )
+            )
+
+        transition = DashedLine(
+            eigen_axes.c2p(2.0 * time_bandwidth, 0.0),
+            eigen_axes.c2p(2.0 * time_bandwidth, 1.0),
+            color=THERMAL,
+            dash_length=0.08,
+            stroke_width=1.5,
+        )
+        transition_label = MathTex(
+            r"2NW=8",
+            color=THERMAL,
+        ).scale(0.50).next_to(transition, UP, buff=0.04)
+        concentration_formula = MathTex(
+            r"B[n,n]=2W,\\quad W=\\frac{NW}{N}=0.0625",
+            color=SIGNAL,
+        ).scale(0.57).move_to([0.0, 2.02, 0])
+
+        taper_axes = Axes(
+            x_range=[0, n_samples - 1, 16],
+            y_range=[-0.45, 0.45, 0.15],
+            x_length=10.0,
+            y_length=1.45,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([0.0, -1.35, 0])
+        taper_curves = VGroup()
+        taper_offsets = (0.20, 0.0, -0.20)
+        taper_labels = VGroup()
+        for index, offset in enumerate(taper_offsets):
+            values = 1.7 * eigenvectors[:, index] + offset
+            taper_curves.add(
+                _curve(
+                    taper_axes,
+                    sample_index,
+                    values,
+                    MODE_COLORS[index],
+                    2.2,
+                )
+            )
+            taper_labels.add(
+                MathTex(
+                    rf"v^{{({index})}}:\\lambda={eigenvalues[index]:.6f}",
+                    color=MODE_COLORS[index],
+                ).scale(0.42).move_to([3.3, -2.35 - index * 0.26, 0])
+            )
+
+        parameters = MathTex(
+            rf"N={n_samples},\\quad NW={time_bandwidth:g},\\quad "
+            rf"\\#\\{{\\lambda_k>0.9\\}}={int(np.sum(eigenvalues > 0.9))}",
+            color=AXIS,
+        ).scale(0.52).move_to([-3.0, -2.48, 0])
+        note = Text(
+            "Autovectores calculados de B; no son una curva ilustrativa dibujada a mano.",
+            font_size=14,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.13)
+
+        self.add(title, eigen_axes, concentration_formula, taper_axes)
+        self.play(
+            *[FadeIn(bar) for bar in bars],
+            run_time=1.3,
+        )
+        self.play(Create(transition), FadeIn(transition_label), run_time=0.6)
+        self.play(
+            *[Create(curve) for curve in taper_curves],
+            FadeIn(taper_labels),
+            FadeIn(parameters),
+            FadeIn(note),
+            run_time=1.5,
+        )
+        self.wait(0.7)
 
 
 class M43SEMGEMStoryboard(MovingCameraScene):
