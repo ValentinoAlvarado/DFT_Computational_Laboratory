@@ -81,10 +81,7 @@ class BesselProjectionModel:
         f_values = np.asarray(f, dtype=np.complex128)
         g_values = np.asarray(g, dtype=np.complex128)
         time = np.asarray(t, dtype=np.float64)
-        if (
-            f_values.shape != g_values.shape
-            or f_values.shape != time.shape
-        ):
+        if f_values.shape != g_values.shape or f_values.shape != time.shape:
             raise ValueError("f, g and t must have identical shapes.")
         torch = get_torch()
         device = get_device()
