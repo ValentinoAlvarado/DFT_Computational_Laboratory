@@ -2505,6 +2505,349 @@ class M74NautilusBilateralFourierReconstruction(MovingCameraScene):
         self.wait(0.6)
 
 
+class M51DiracCombSpectralReplication(MovingCameraScene):
+    """M5.1 — sampling by a Dirac comb creates periodic spectral replicas."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        sample_period = 1.0
+        omega_s = 2.0 * np.pi / sample_period
+        time = np.linspace(-4.5, 4.5, 900)
+        omega = np.linspace(-13.0, 13.0, 1600)
+        sigma = 0.35
+        pulse = np.exp(-0.5 * (time / sigma) ** 2)
+        original_spectrum = gaussian_fourier_transform(omega, sigma)
+        sampled_spectrum = sampled_spectrum_replicas(
+            omega,
+            omega_s,
+            replicas=2,
+            sigma=sigma,
+        )
+
+        title = Text(
+            "M5.1  |  PEINE DE DIRAC Y REPLICACIÓN ESPECTRAL",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        time_axes = Axes(
+            x_range=[-4.5, 4.5, 1.5],
+            y_range=[0, 1.2, 0.5],
+            x_length=4.7,
+            y_length=2.65,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-2.8, 0.25, 0])
+        spectrum_axes = Axes(
+            x_range=[-13, 13, 6.28],
+            y_range=[0, 3.0, 0.5],
+            x_length=5.4,
+            y_length=2.65,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([3.0, 0.25, 0])
+        pulse_curve = _curve(time_axes, time, pulse, THERMAL, 2.4)
+        time_stems = VGroup()
+        for n in range(-4, 5):
+            location = n * sample_period
+            time_stems.add(
+                Line(
+                    time_axes.c2p(location, 0.0),
+                    time_axes.c2p(location, 0.92),
+                    color=GEM_COLOR,
+                    stroke_width=2.0,
+                )
+            )
+            time_stems.add(
+                Dot(time_axes.c2p(location, 0.92), radius=0.045, color=WHITE)
+            )
+        original_curve = _curve(
+            spectrum_axes,
+            omega,
+            original_spectrum,
+            AXIS,
+            1.6,
+        )
+        sampled_curve = _curve(
+            spectrum_axes,
+            omega,
+            sampled_spectrum,
+            GEM_COLOR,
+            2.5,
+        )
+        replicas = VGroup()
+        for integer in range(-2, 3):
+            location = integer * omega_s
+            if -13.0 <= location <= 13.0:
+                replicas.add(
+                    DashedLine(
+                        spectrum_axes.c2p(location, 0.0),
+                        spectrum_axes.c2p(location, 2.8),
+                        color=THERMAL,
+                        dash_length=0.07,
+                        stroke_width=0.8,
+                    )
+                )
+        comb_formula = MathTex(
+            r"s(t)=\\sum_{n\\in\\mathbb Z}\\delta(t-nT_s)",
+            color=GEM_COLOR,
+        ).scale(0.52).move_to([-2.8, 1.95, 0])
+        spectrum_formula = MathTex(
+            r"X_s(\\omega)=\\frac1{T_s}"
+            r"\\sum_{k\\in\\mathbb Z}X(\\omega-k\\omega_s)",
+            color=SIGNAL,
+        ).scale(0.5).move_to([3.0, 1.95, 0])
+        sampling_label = MathTex(
+            r"T_s=1,\\quad\\omega_s=2\\pi",
+            color=THERMAL,
+        ).scale(0.52).move_to([0.0, -2.0, 0])
+        note = Text(
+            "Las réplicas están separadas por ωs; la superposición produce aliasing.",
+            font_size=14,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.12)
+        self.add(
+            title,
+            time_axes,
+            spectrum_axes,
+            pulse_curve,
+            original_curve,
+            time_stems,
+            replicas,
+            comb_formula,
+            spectrum_formula,
+        )
+        self.play(Create(sampled_curve), FadeIn(sampling_label), FadeIn(note), run_time=1.2)
+        self.wait(0.6)
+
+
+class M65OverlapAddStft(MovingCameraScene):
+    """M6.5 — linear convolution by blocks and short-time spectral analysis."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        signal = np.array(
+            [0.0, 0.4, 1.0, 0.4, -0.2, -0.8, -0.2, 0.5, 1.0, 0.2, -0.4, -0.7, 0.0, 0.4, 0.8, 0.1],
+            dtype=np.float64,
+        )
+        impulse = np.array([0.2, 0.5, 0.2, -0.1, 0.05], dtype=np.float64)
+        block_length = 8
+        n_fft = 12
+        direct = np.convolve(signal, impulse)
+        blocked = overlap_add_convolution(signal, impulse, block_length)
+        window = np.hanning(8)
+        stft = short_time_fourier_transform(
+            signal,
+            window,
+            hop_length=4,
+            n_fft=16,
+        )
+        magnitude = np.abs(stft)
+        title = Text(
+            "M6.5  |  CONVOLUCIÓN POR BLOQUES Y STFT",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        direct_axes = Axes(
+            x_range=[0, len(direct) - 1, 4],
+            y_range=[-1.2, 1.5, 0.5],
+            x_length=5.3,
+            y_length=1.8,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-2.8, 1.2, 0])
+        block_axes = Axes(
+            x_range=[0, len(blocked) - 1, 4],
+            y_range=[-1.2, 1.5, 0.5],
+            x_length=5.3,
+            y_length=1.8,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([2.8, 1.2, 0])
+        direct_curve = _curve(
+            direct_axes,
+            np.arange(len(direct), dtype=float),
+            direct,
+            THERMAL,
+            2.2,
+        )
+        block_curve = _curve(
+            block_axes,
+            np.arange(len(blocked), dtype=float),
+            blocked,
+            GEM_COLOR,
+            2.2,
+        )
+        direct_label = Text("CONVOLUCIÓN LINEAL DIRECTA", font_size=14, color=THERMAL).move_to([-2.8, 2.35, 0])
+        block_label = Text("OVERLAP-ADD", font_size=14, color=GEM_COLOR).move_to([2.8, 2.35, 0])
+        stft_origin = np.array([-3.8, -1.5, 0.0])
+        stft_cells = VGroup()
+        max_magnitude = float(np.max(magnitude))
+        for row in range(magnitude.shape[0]):
+            for column in range(magnitude.shape[1]):
+                level = float(magnitude[row, column] / max_magnitude)
+                cell = Polygon(
+                    stft_origin + np.array([column * 0.23, row * 0.25, 0.0]),
+                    stft_origin + np.array([(column + 1) * 0.23, row * 0.25, 0.0]),
+                    stft_origin + np.array([(column + 1) * 0.23, (row + 1) * 0.25, 0.0]),
+                    stft_origin + np.array([column * 0.23, (row + 1) * 0.25, 0.0]),
+                    stroke_width=0.2,
+                    stroke_color=BG,
+                    fill_color=GEM_COLOR,
+                    fill_opacity=0.08 + 0.9 * level,
+                )
+                stft_cells.add(cell)
+        stft_label = Text("STFT / ESPECTROGRAMA", font_size=14, color=SIGNAL).move_to([2.5, -1.7, 0])
+        formulas = VGroup(
+            MathTex(r"N_{FFT}\\geq L+M-1", color=THERMAL).scale(0.56),
+            MathTex(r"X[m,k]=\\sum_{n=0}^{L-1}x[n+mR]w[n]e^{-i2\\pi kn/N}", color=SIGNAL).scale(0.43),
+        ).arrange(DOWN, buff=0.18).move_to([2.6, -2.45, 0])
+        note = Text(
+            f"L={len(window)}, R=4, NFFT=16 · OLA block length={block_length} · NFFT={n_fft} ≥ L+M−1",
+            font_size=12,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.12)
+        self.add(title, direct_axes, block_axes, direct_curve, block_curve, direct_label, block_label)
+        self.play(*[FadeIn(cell) for cell in stft_cells], run_time=0.8)
+        self.play(FadeIn(stft_label), FadeIn(formulas), FadeIn(note), run_time=0.8)
+        self.wait(0.6)
+
+
+class M81SPlaneToZPlane(MovingCameraScene):
+    """M8.1 — conformal exponential and bilinear maps from the stable s half-plane."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        sample_period = 0.2
+        sigma_values = np.linspace(-8.0, 0.0, 9)
+        omega_values = np.linspace(-np.pi / sample_period, np.pi / sample_period, 700)
+        title = Text(
+            "M8.1  |  DEL SEMIPLANO s AL PLANO Z",
+            font_size=24,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        s_axes = Axes(
+            x_range=[-8.0, 0.5, 2.0],
+            y_range=[-16.0, 16.0, 8.0],
+            x_length=4.3,
+            y_length=4.9,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-4.1, -0.05, 0])
+        z_axes = Axes(
+            x_range=[-1.4, 1.4, 0.5],
+            y_range=[-1.4, 1.4, 0.5],
+            x_length=4.8,
+            y_length=4.8,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([3.0, -0.05, 0])
+        s_boundary = Line(
+            s_axes.c2p(0.0, -np.pi / sample_period),
+            s_axes.c2p(0.0, np.pi / sample_period),
+            color=THERMAL,
+            stroke_width=2.1,
+        )
+        unit_circle = Circle(radius=1.68, color=THERMAL, stroke_width=1.8).move_to([3.0, -0.05, 0])
+        grid_s = VGroup()
+        grid_z_exp = VGroup()
+        grid_z_bilinear = VGroup()
+        for sigma in sigma_values[:-1]:
+            s_values = sigma + 1j * omega_values
+            z_exp = exponential_s_to_z(s_values, sample_period)
+            z_bilinear = bilinear_s_to_z(s_values, sample_period)
+            s_points = np.column_stack([np.full_like(omega_values, sigma), omega_values])
+            grid_s.add(
+                _curve(
+                    s_axes,
+                    s_points[:, 0],
+                    s_points[:, 1],
+                    GRID,
+                    0.7,
+                )
+            )
+            grid_z_exp.add(
+                _curve(
+                    z_axes,
+                    z_exp.real,
+                    z_exp.imag,
+                    GEM_COLOR,
+                    1.0,
+                )
+            )
+            grid_z_bilinear.add(
+                _curve(
+                    z_axes,
+                    z_bilinear.real,
+                    z_bilinear.imag,
+                    MODE_COLORS[2],
+                    0.9,
+                )
+            )
+        for omega_value in np.linspace(-np.pi / sample_period, np.pi / sample_period, 9):
+            s_values = np.linspace(-8.0, 0.0, 500) + 1j * omega_value
+            z_exp = exponential_s_to_z(s_values, sample_period)
+            z_bilinear = bilinear_s_to_z(s_values, sample_period)
+            grid_s.add(
+                _curve(
+                    s_axes,
+                    s_values.real,
+                    s_values.imag,
+                    GRID,
+                    0.7,
+                )
+            )
+            grid_z_exp.add(
+                _curve(
+                    z_axes,
+                    z_exp.real,
+                    z_exp.imag,
+                    GEM_COLOR,
+                    1.0,
+                )
+            )
+            grid_z_bilinear.add(
+                _curve(
+                    z_axes,
+                    z_bilinear.real,
+                    z_bilinear.imag,
+                    MODE_COLORS[2],
+                    0.9,
+                )
+            )
+        stable_region = Polygon(
+            s_axes.c2p(-8.0, -np.pi / sample_period),
+            s_axes.c2p(0.0, -np.pi / sample_period),
+            s_axes.c2p(0.0, np.pi / sample_period),
+            s_axes.c2p(-8.0, np.pi / sample_period),
+            stroke_width=0,
+            fill_color=GEM_COLOR,
+            fill_opacity=0.08,
+        )
+        labels = VGroup(
+            Text("SEMIPLANO ESTABLE", font_size=14, color=GEM_COLOR).move_to([-4.1, 2.75, 0]),
+            Text("DISCO UNITARIO", font_size=14, color=THERMAL).move_to([3.0, 2.65, 0]),
+            MathTex(r"z=e^{sT_s}", color=GEM_COLOR).scale(0.6).move_to([3.0, -2.75, 0]),
+            MathTex(r"s=\\frac{2}{T_s}\\frac{z-1}{z+1}", color=MODE_COLORS[2]).scale(0.55).move_to([3.0, -3.25, 0]),
+        )
+        legend = VGroup(
+            MathTex(r"e^{sT_s}", color=GEM_COLOR).scale(0.45),
+            MathTex(r"\\mathrm{Möbius}", color=MODE_COLORS[2]).scale(0.45),
+        ).arrange(RIGHT, buff=0.35).move_to([0.0, -3.45, 0])
+        note = Text(
+            "Re(s)<0 → |z|<1; el eje imaginario se mapea al círculo unidad.",
+            font_size=13,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.08)
+        self.add(title, s_axes, z_axes, stable_region, s_boundary, unit_circle, grid_s)
+        self.play(
+            *[Create(curve) for curve in grid_z_exp],
+            *[Create(curve) for curve in grid_z_bilinear],
+            run_time=1.8,
+        )
+        self.add(labels, legend, note)
+        self.wait(0.6)
+
+
 class M43SEMGEMStoryboard(MovingCameraScene):
     """M4.3 — causal comparison storyboard; not a numerical reproduction of Fig. 5."""
 
