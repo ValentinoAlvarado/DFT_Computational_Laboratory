@@ -83,7 +83,7 @@ def validate_manifest() -> dict:
     if "[LAGUNA DEL CORPUS]" not in m14["epistemic_categories"]:
         raise ValueError("M1.4 must retain its corpus-gap label.")
 
-    implemented_ids = {"M1.1", "M1.2", "M1.3", "M1.4", "M2.1", "M2.2", "M2.4"}
+    implemented_ids = {"M1.1", "M1.2", "M1.3", "M1.4", "M2.1", "M2.2", "M2.4", "M5.1", "M5.2"}
     for plan in plans:
         is_implemented = plan["shot_id"] in implemented_ids
         implemented_marker = "MANIM_SOURCE_IMPLEMENTED" in plan["production_status"]
