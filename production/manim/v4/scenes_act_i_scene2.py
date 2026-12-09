@@ -22,8 +22,8 @@ from manim import (
     Scene,
     Text,
     ValueTracker,
-    VMobject,
     VGroup,
+    VMobject,
     Write,
     always_redraw,
     linear,
@@ -76,9 +76,19 @@ class V4_M2_1_L1_L2Spaces(Scene):
             magnitude = _curve(axes, xs, np.abs(signal), BLUE)
             magnitude_squared = _curve(axes, xs, np.abs(signal) ** 2, GREEN)
             heading_legend = VGroup(
-                Line(np.array([x_pos - 1.35, -0.32, 0]), np.array([x_pos - 0.95, -0.32, 0]), color=BLUE, stroke_width=3),
+                Line(
+                    np.array([x_pos - 1.35, -0.32, 0]),
+                    np.array([x_pos - 0.95, -0.32, 0]),
+                    color=BLUE,
+                    stroke_width=3,
+                ),
                 Text("|x(t)|", font_size=13).move_to(np.array([x_pos - 0.62, -0.32, 0])),
-                Line(np.array([x_pos + 0.12, -0.32, 0]), np.array([x_pos + 0.52, -0.32, 0]), color=GREEN, stroke_width=3),
+                Line(
+                    np.array([x_pos + 0.12, -0.32, 0]),
+                    np.array([x_pos + 0.52, -0.32, 0]),
+                    color=GREEN,
+                    stroke_width=3,
+                ),
                 Text("|x(t)|²", font_size=13).move_to(np.array([x_pos + 0.88, -0.32, 0])),
             )
             panel_labels.add(heading)
@@ -94,8 +104,12 @@ class V4_M2_1_L1_L2Spaces(Scene):
                 rf"\|e^{{-t}}u(t)\|_1={exp_l1:.1f},"
                 rf"\quad\|e^{{-t}}u(t)\|_2^2={exp_l2_squared:.1f}"
             ).scale(0.49).move_to(np.array([-4.25, -1.18, 0])),
-            MathTex(r"\mathrm{sinc}\in L^2,\quad\mathrm{sinc}\notin L^1").scale(0.48).move_to(np.array([0, -1.18, 0])),
-            MathTex(r"\cos(\omega_0t)\notin L^1,\quad\cos(\omega_0t)\notin L^2").scale(0.44).move_to(np.array([4.25, -1.18, 0])),
+            MathTex(
+                r"\mathrm{sinc}\in L^2,\quad\mathrm{sinc}\notin L^1"
+            ).scale(0.48).move_to(np.array([0, -1.18, 0])),
+            MathTex(
+                r"\cos(\omega_0t)\notin L^1,\quad\cos(\omega_0t)\notin L^2"
+            ).scale(0.44).move_to(np.array([4.25, -1.18, 0])),
         )
         hilbert = MathTex(
             r"\langle x,y\rangle=\int_{\mathbb R}x(t)\overline{y(t)}\,dt,"
@@ -139,7 +153,12 @@ class V4_M2_2_OrthogonalProjection(Scene):
         origin = np.array([-2.7, -1.15, 0])
         foot = np.array([1.1, -1.15, 0])
         signal_point = np.array([1.1, 1.35, 0])
-        subspace = Line(np.array([-3.7, -1.15, 0]), np.array([3.7, -1.15, 0]), color=TEAL, stroke_width=5)
+        subspace = Line(
+            np.array([-3.7, -1.15, 0]),
+            np.array([3.7, -1.15, 0]),
+            color=TEAL,
+            stroke_width=5,
+        )
         x_vector = Arrow(origin, signal_point, buff=0, color=BLUE, stroke_width=5)
         projection = Arrow(origin, foot, buff=0, color=GREEN, stroke_width=5)
         residual = Arrow(foot, signal_point, buff=0, color=ORANGE, stroke_width=5)
@@ -147,8 +166,18 @@ class V4_M2_2_OrthogonalProjection(Scene):
         foot_dot = Dot(foot, color=GREEN, radius=0.08)
         origin_dot = Dot(origin, color=WHITE, radius=0.06)
         corner = VGroup(
-            Line(foot + np.array([-0.22, 0, 0]), foot + np.array([-0.22, 0.22, 0]), color=ORANGE, stroke_width=2),
-            Line(foot + np.array([-0.22, 0.22, 0]), foot + np.array([0, 0.22, 0]), color=ORANGE, stroke_width=2),
+            Line(
+                foot + np.array([-0.22, 0, 0]),
+                foot + np.array([-0.22, 0.22, 0]),
+                color=ORANGE,
+                stroke_width=2,
+            ),
+            Line(
+                foot + np.array([-0.22, 0.22, 0]),
+                foot + np.array([0, 0.22, 0]),
+                color=ORANGE,
+                stroke_width=2,
+            ),
         )
 
         tracker = ValueTracker(-1.2)
