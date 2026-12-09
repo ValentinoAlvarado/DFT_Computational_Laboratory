@@ -28,6 +28,7 @@ IMPLEMENTED_SHOTS = {
     "M2.5": ("scene2_parseval", "V4_M2_5_ComplexEllipsePairs"),
     "M5.1": ("scene5", "V4_M5_1_DiracSamplingComb"),
     "M5.2": ("scene5", "V4_M5_2_AliasingAndReconstruction"),
+    "M5.3": ("scene5", "V4_M5_3_QuantizationSQNRAndDTFTL2"),
     "M6.1": ("scene6", "V4_M6_1_DFTRootsAndHermitianSymmetry"),
     "M6.2": ("scene6", "V4_M6_2_UnitaryFourierMatrix"),
     "M6.3": ("scene6", "V4_M6_3_CooleyTukeyButterfly"),
