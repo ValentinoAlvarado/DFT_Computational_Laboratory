@@ -50,6 +50,8 @@ from dft_studio.production.v4_4_models import (
     iir_frequency_response,
     moving_average_zeros,
     radix2_nontrivial_complex_multiplications,
+    real_trigonometric_to_complex,
+    complex_fourier_partial_sum,
     square_wave_fourier,
     theoretical_sine_sqnr_db,
     uniform_quantize,
@@ -1372,6 +1374,322 @@ class M62UnitaryFourierMatrix(MovingCameraScene):
             run_time=1.0,
         )
         self.wait(0.6)
+
+
+class M12RealAndComplexFourier(MovingCameraScene):
+    """M1.2 — real sine/cosine terms and conjugate complex phasors are equivalent."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        a_coefficients = {1: 0.8, 2: -0.2}
+        b_coefficients = {1: 0.0, 2: 0.35}
+        coefficients = real_trigonometric_to_complex(
+            a_coefficients,
+            b_coefficients,
+            a0=0.4,
+        )
+        phase = ValueTracker(0.0)
+        title = Text(
+            "M1.2  |  REPRESENTACIÓN TRIGONOMÉTRICA Y COMPLEJA",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        plane = Axes(
+            x_range=[-1.6, 1.6, 0.5],
+            y_range=[-1.6, 1.6, 0.5],
+            x_length=5.4,
+            y_length=5.4,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-2.6, -0.05, 0])
+        unit_circle = Circle(radius=1.35, color=GRID, stroke_width=1.3)
+        ordered = [-2, -1, 1, 2]
+        arrows = VGroup()
+        for index, harmonic in enumerate(ordered):
+            coeff = coefficients[harmonic]
+
+            def start_point(k: int = harmonic) -> np.ndarray:
+                total = sum(
+                    coefficients[j] * np.exp(1j * j * phase.get_value())
+                    for j in ordered
+                    if ordered.index(j) < ordered.index(k)
+                )
+                return plane.c2p(float(total.real), float(total.imag))
+
+            def end_point(k: int = harmonic) -> np.ndarray:
+                total = sum(
+                    coefficients[j] * np.exp(1j * j * phase.get_value())
+                    for j in ordered
+                    if ordered.index(j) <= ordered.index(k)
+                )
+                return plane.c2p(float(total.real), float(total.imag))
+
+            arrows.add(
+                always_redraw(
+                    lambda s=start_point, e=end_point, idx=index: Arrow(
+                        s(),
+                        e(),
+                        buff=0,
+                        color=MODE_COLORS[idx],
+                        stroke_width=3.0,
+                        max_tip_length_to_length_ratio=0.16,
+                    )
+                )
+            )
+
+        final_point = always_redraw(
+            lambda: Dot(
+                plane.c2p(
+                    float(complex_fourier_partial_sum(
+                        coefficients,
+                        np.array([phase.get_value()]),
+                    )[0].real),
+                    0.0,
+                ),
+                radius=0.07,
+                color=WHITE,
+            )
+        )
+        real_projection = always_redraw(
+            lambda: DashedLine(
+                plane.c2p(
+                    float(complex_fourier_partial_sum(
+                        coefficients,
+                        np.array([phase.get_value()]),
+                    )[0].real),
+                    0.0,
+                ),
+                plane.c2p(
+                    float(complex_fourier_partial_sum(
+                        coefficients,
+                        np.array([phase.get_value()]),
+                    )[0].real),
+                    float(complex_fourier_partial_sum(
+                        coefficients,
+                        np.array([phase.get_value()]),
+                    )[0].imag),
+                ),
+                color=AXIS,
+                dash_length=0.04,
+            )
+        )
+        trig_formula = MathTex(
+            r"x(t)=\\frac{a_0}{2}+\\sum_{n=1}^{2}"
+            r"(a_n\\cos nt+b_n\\sin nt)",
+            color=THERMAL,
+        ).scale(0.52).move_to([2.7, 1.55, 0])
+        complex_formula = MathTex(
+            r"x(t)=\\sum_{k=-2}^{2}c_ke^{ikt}",
+            color=SIGNAL,
+        ).scale(0.62).move_to([2.7, 0.78, 0])
+        symmetry = MathTex(
+            r"c_{-k}=\\overline{c_k}",
+            color=GEM_COLOR,
+        ).scale(0.72).move_to([2.7, -0.05, 0])
+        coefficients_text = MathTex(
+            r"c_1=0.4,\\quad c_{-1}=0.4",
+            r"\\quad c_2=-0.1-0.175i",
+            color=AXIS,
+        ).scale(0.43).move_to([2.8, -1.0, 0])
+        note = Text(
+            "Los pares conjugados cancelan la parte imaginaria de una señal real.",
+            font_size=14,
+            color=AXIS,
+        ).move_to([2.8, -1.75, 0])
+        real_value = always_redraw(
+            lambda: MathTex(
+                rf"x(t)={complex_fourier_partial_sum(coefficients, np.array([phase.get_value()]))[0].real:.3f}",
+                color=THERMAL,
+            ).scale(0.62).move_to([2.8, -2.55, 0])
+        )
+        self.add(
+            title,
+            plane,
+            unit_circle,
+            arrows,
+            final_point,
+            real_projection,
+            trig_formula,
+            complex_formula,
+            symmetry,
+            coefficients_text,
+            note,
+            real_value,
+        )
+        self.play(phase.animate.set_value(2.0 * np.pi), run_time=6.0, rate_func=linear)
+        self.wait(0.5)
+
+
+class M13DirichletAndGibbs(MovingCameraScene):
+    """M1.3 — partial sums converge at continuity points and to the midpoint at a jump."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        x = np.linspace(-np.pi, np.pi, 3601)
+        title = Text(
+            "M1.3  |  DIRICHLET Y FENÓMENO DE GIBBS",
+            font_size=24,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        axes = Axes(
+            x_range=[-np.pi, np.pi, np.pi / 2],
+            y_range=[-1.35, 1.35, 1],
+            x_length=10.3,
+            y_length=4.4,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.1, "include_numbers": False},
+        ).move_to([0.0, -0.05, 0])
+        left_step = Line(axes.c2p(-np.pi, -1), axes.c2p(0, -1), color=AXIS, stroke_width=1.6)
+        right_step = Line(axes.c2p(0, 1), axes.c2p(np.pi, 1), color=AXIS, stroke_width=1.6)
+        midpoint = DashedLine(
+            axes.c2p(-np.pi, 0),
+            axes.c2p(np.pi, 0),
+            color=THERMAL,
+            dash_length=0.07,
+            stroke_width=1.2,
+        )
+        midpoint_label = MathTex(
+            r"S_N(0)\\to\\frac{x(0^-)+x(0^+)}2=0",
+            color=THERMAL,
+        ).scale(0.58).move_to([0.0, -2.45, 0])
+        partials = VGroup()
+        for n_max, color in ((5, MODE_COLORS[0]), (25, MODE_COLORS[1]), (125, GEM_COLOR)):
+            values = square_wave_fourier(x, n_max)
+            partials.add(_curve(axes, x, values, color, 1.9))
+        formula = MathTex(
+            r"S_N(t)=\\frac4\\pi\\sum_{m=0}^{N}\\frac{\\sin((2m+1)t)}{2m+1}",
+            color=SIGNAL,
+        ).scale(0.59).move_to([0.0, 2.05, 0])
+        criterion = Text(
+            "Dirichlet: integrabilidad absoluta · variación acotada · finitos extremos y saltos",
+            font_size=14,
+            color=AXIS,
+        ).move_to([0.0, 2.70, 0])
+        overshoot = MathTex(
+            r"\\text{sobrepico límite}\\approx0.08949|\\Delta|\\;(8.95\\%)",
+            color=RED_C,
+        ).scale(0.62).move_to([0.0, -3.15, 0])
+        legend = VGroup(
+            MathTex(r"N=5", color=MODE_COLORS[0]).scale(0.45),
+            MathTex(r"N=25", color=MODE_COLORS[1]).scale(0.45),
+            MathTex(r"N=125", color=GEM_COLOR).scale(0.45),
+        ).arrange(RIGHT, buff=0.35).move_to([0, 1.55, 0])
+        self.add(title, axes, left_step, right_step, midpoint, formula, criterion)
+        self.play(*[Create(curve) for curve in partials], run_time=2.0)
+        self.play(FadeIn(legend), FadeIn(midpoint_label), FadeIn(overshoot), run_time=0.8)
+        self.wait(0.6)
+
+
+class M24ComplexFasorChain(MovingCameraScene):
+    """M2.4 — a finite complex spectrum becomes a head-to-tail epicycle chain."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        coefficients = {
+            -3: 0.13 * np.exp(1j * 0.8),
+            -2: 0.22 * np.exp(-1j * 0.5),
+            -1: 0.48 * np.exp(1j * 0.2),
+            1: 0.72 * np.exp(1j * 0.45),
+            2: 0.31 * np.exp(-1j * 0.9),
+            3: 0.16 * np.exp(1j * 1.2),
+        }
+        harmonics = sorted(coefficients, key=lambda k: (abs(k), k < 0))
+        parameter = ValueTracker(0.0)
+        title = Text(
+            "M2.4  |  ANATOMÍA DEL FASOR Y CADENA ARTICULADA",
+            font_size=22,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        axes = Axes(
+            x_range=[-1.8, 1.8, 0.5],
+            y_range=[-1.8, 1.8, 0.5],
+            x_length=6.0,
+            y_length=6.0,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-2.4, -0.05, 0])
+        origin = axes.c2p(0.0, 0.0)
+        vectors = VGroup()
+        radii = VGroup()
+        for index, harmonic in enumerate(harmonics):
+            def cumulative(k: int, include: bool) -> complex:
+                limit = harmonics.index(k)
+                selected = harmonics[: limit + 1] if include else harmonics[:limit]
+                return sum(
+                    coefficients[j] * np.exp(1j * j * parameter.get_value())
+                    for j in selected
+                )
+
+            def start(k: int = harmonic) -> np.ndarray:
+                z = cumulative(k, False)
+                return axes.c2p(float(z.real), float(z.imag))
+
+            def end(k: int = harmonic) -> np.ndarray:
+                z = cumulative(k, True)
+                return axes.c2p(float(z.real), float(z.imag))
+
+            def center(k: int = harmonic) -> np.ndarray:
+                z = cumulative(k, False)
+                return axes.c2p(float(z.real), float(z.imag))
+
+            color = MODE_COLORS[index % len(MODE_COLORS)]
+            vectors.add(
+                always_redraw(
+                    lambda s=start, e=end, col=color: Arrow(
+                        s(),
+                        e(),
+                        buff=0,
+                        color=col,
+                        stroke_width=2.7,
+                        max_tip_length_to_length_ratio=0.2,
+                    )
+                )
+            )
+            radii.add(
+                always_redraw(
+                    lambda ctr=center, k=harmonic, col=color: DashedVMobject(
+                        Circle(
+                            radius=abs(coefficients[k]) * axes.x_length / 3.6,
+                            color=col,
+                            stroke_width=0.75,
+                        ).move_to(ctr()),
+                        num_dashes=32,
+                    )
+                )
+            )
+        endpoint = always_redraw(
+            lambda: Dot(
+                axes.c2p(
+                    float(complex_fourier_partial_sum(
+                        coefficients,
+                        np.array([parameter.get_value()]),
+                    )[0].real),
+                    float(complex_fourier_partial_sum(
+                        coefficients,
+                        np.array([parameter.get_value()]),
+                    )[0].imag),
+                ),
+                radius=0.07,
+                color=WHITE,
+            )
+        )
+        formula = MathTex(
+            r"z_K(t)=\\sum_{k=-K}^{K}c_ke^{ik\\omega_0t}",
+            color=SIGNAL,
+        ).scale(0.58).move_to([2.8, 1.45, 0])
+        interpretation = VGroup(
+            MathTex(r"|c_k|\\;\\text{radio}", color=THERMAL).scale(0.52),
+            MathTex(r"\\arg(c_k)\\;\\text{fase inicial}", color=GEM_COLOR).scale(0.52),
+            MathTex(r"k\\omega_0\\;\\text{velocidad angular}", color=MODE_COLORS[2]).scale(0.52),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.8, 0.0, 0])
+        note = Text(
+            "S1 · coeficientes finitos elegidos para visualizar la cadena de fasores",
+            font_size=12,
+            color=AXIS,
+        ).move_to([2.8, -2.1, 0])
+        self.add(title, axes, radii, vectors, endpoint, formula, interpretation, note)
+        self.play(parameter.animate.set_value(2.0 * np.pi), run_time=7.0, rate_func=linear)
+        self.wait(0.5)
 
 
 class M43SEMGEMStoryboard(MovingCameraScene):
