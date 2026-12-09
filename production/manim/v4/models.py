@@ -945,7 +945,6 @@ def bistatic_vertical_wavenumber(
     return np.asarray(np.sqrt(tx_radicand) + np.sqrt(rx_radicand), dtype=float)
 
 
-
 def von_neumann_sigma_threshold(gamma: float) -> float:
     """Return sigma >= 1/4 - 1/(4 gamma) for the cited (2,2) scheme."""
     if not np.isfinite(gamma) or gamma <= 0:
