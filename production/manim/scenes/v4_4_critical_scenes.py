@@ -9,6 +9,11 @@ needed to reproduce Wilks et al.'s numerical Fig. 5.
 from __future__ import annotations
 
 import numpy as np
+
+from dft_studio.production.v4_4_models import (
+    heat_equation_profile,
+    square_wave_fourier,
+)
 from manim import (
     BLUE_C,
     DOWN,
@@ -55,21 +60,21 @@ def _curve(axes: Axes, x_values: np.ndarray, y_values: np.ndarray, color: str, w
     return result
 
 
-def _heat_coefficients(length: float, n_max: int) -> tuple[np.ndarray, np.ndarray]:
-    n = np.arange(1, n_max + 1, dtype=float)
-    # Initial plateau: u(x,0)=1 for L/3 < x < 2L/3; zero elsewhere.
-    coefficients = 2.0 / (n * np.pi) * (
-        np.cos(n * np.pi / 3.0) - np.cos(2.0 * n * np.pi / 3.0)
+def _heat_solution(
+    x: np.ndarray,
+    time: float,
+    *,
+    length: float,
+    diffusivity: float,
+    n_max: int = 36,
+) -> np.ndarray:
+    return heat_equation_profile(
+        x,
+        time,
+        length=length,
+        diffusivity=diffusivity,
+        n_modes=n_max,
     )
-    return n, coefficients
-
-
-def _heat_solution(x: np.ndarray, time: float, *, length: float, diffusivity: float, n_max: int = 36) -> np.ndarray:
-    n, coefficients = _heat_coefficients(length, n_max)
-    spatial = np.sin(np.outer(n * np.pi / length, x))
-    decay = np.exp(-diffusivity * (n * np.pi / length) ** 2 * time)
-    return (coefficients * decay) @ spatial
-
 
 class M11HeatEquation(MovingCameraScene):
     """M1.1 — thermal eigenmodes decay first; periodic complex harmonics follow."""
@@ -219,11 +224,7 @@ class M11HeatEquation(MovingCameraScene):
 
 
 def _square_partial(x_values: np.ndarray, n_max: int) -> np.ndarray:
-    odd = np.arange(1, n_max + 1, 2, dtype=float)
-    return (4.0 / np.pi) * (
-        np.sin(np.outer(odd, x_values)) / odd[:, None]
-    ).sum(axis=0)
-
+    return square_wave_fourier(x_values, max_harmonic=n_max)
 
 def _error_area(axes: Axes, x_values: np.ndarray, error: np.ndarray) -> Polygon:
     stride = max(1, len(x_values) // 700)
@@ -320,7 +321,7 @@ class M14GibbsL2LInf(MovingCameraScene):
         left_curve, area, error_energy = left_data(initial_n)
         right_curve, local_peak = right_data(initial_n)
         metric = MathTex(
-            rf"N={initial_n}\qquad \int_{{-\pi}}^{{\pi}}|x-S_N|^2dt={error_energy:.3f}",
+            rf"N={initial_n}\qquad \int_{{-\pi}}^{{\pi}}|x-S_N|^2dx={error_energy:.3f}",
             color=BLUE_C,
         ).scale(0.52).move_to([-3.25, -2.45, 0])
         peak_metric = MathTex(rf"\max S_N={local_peak:.3f}", color=RED_C).scale(0.50).move_to([3.25, -2.45, 0])
