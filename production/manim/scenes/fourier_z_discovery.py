@@ -885,7 +885,12 @@ class S06DFTButterflies(DiscoveryScene):
             MathTex(r"\mathrm{PARSEVAL}", color=AMBER, font_size=24),
             MathTex(r"\|\mathbf U_Nx\|_2^2=\|x\|_2^2", color=INK, font_size=22),
             MathTex(r"\mathrm{CORRIMIENTO}", color=AMBER, font_size=24),
-            MathTex(r"\mathbf U_NT_mx=\mathbf D_m\mathbf U_Nx", color=INK, font_size=21),
+            MathTex(
+                r"\mathcal F_N\{x[(n-m)_N]\}[k]="
+                r"e^{-j2\pi km/N}X[k]",
+                color=INK,
+                font_size=19,
+            ),
             MathTex(r"\mathrm{CONVOLUCI\acute ON\ CIRCULAR}", color=AMBER, font_size=21),
             MathTex(
                 r"\mathbf U_N(x\circledast_Ny)="
