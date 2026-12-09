@@ -1051,7 +1051,7 @@ class M84MovingAverageCascade(MovingCameraScene):
         ).scale(0.66).move_to([1.0, 1.55, 0])
         performance = VGroup(
             MathTex(r"\mathrm{muescas}<-190\,\mathrm{dB}", color=GEM_COLOR).scale(0.55),
-            MathTex(r"\mathrm{lóbulos\ laterales}<-150\,\mathrm{dB}", color=THERMAL).scale(0.55),
+            MathTex(r"\mathrm{lobulos\ laterales}<-150\,\mathrm{dB}", color=THERMAL).scale(0.55),
         ).arrange(DOWN, buff=0.18).move_to([1.0, -1.65, 0])
         architecture = Text(
             "ST-DFT + True-RMS · SIN PLL / FLL",
@@ -2200,7 +2200,7 @@ class M34LtiComplexEigenfunction(MovingCameraScene):
             color=SIGNAL,
         ).scale(0.66).move_to([0.0, 2.05, 0])
         eigen_relation = MathTex(
-            r"x(t)=e^{st}\quad\Longrightarrow\quad"
+            r"x(t)=e^{st}\quad\Longrightarrow\quad{}"
             rf"y(t)={abs(eigenvalue):.3f}e^{{-0.2t}}\cos(2t{np.angle(eigenvalue):+.3f})",
             color=GEM_COLOR,
         ).scale(0.54).move_to([0.0, -1.55, 0])
@@ -2289,7 +2289,7 @@ class M71NautilusMaskBoundary(MovingCameraScene):
         labels = VGroup(
             MathTex(r"W\times H=1500\times1024\ \mathrm{px}", color=SIGNAL).scale(0.55),
             MathTex(r"A=492381\ \mathrm{px}^2", color=THERMAL).scale(0.55),
-            MathTex(r"M_{orig}=5985\ \mathrm{vértices}", color=GEM_COLOR).scale(0.55),
+            MathTex(r"M_{orig}=5985\ \mathrm{vertices}", color=GEM_COLOR).scale(0.55),
             MathTex(r"L=7028.40\ \mathrm{px}", color=SIGNAL).scale(0.55),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.24).move_to([3.0, 1.35, 0])
         epistemic = VGroup(
@@ -2350,7 +2350,7 @@ class M72NautilusCentroidsArcLength(MovingCameraScene):
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.20).move_to([3.15, 0.45, 0])
         marker_legend = VGroup(
             MathTex(r"c_0:\ \mathrm{centroide\ de\ arco}", color=THERMAL).scale(0.42),
-            MathTex(r"\bar z_A:\ \mathrm{centroide\ de\ área}", color=GEM_COLOR).scale(0.42),
+            MathTex(r"\bar z_A:\ \mathrm{centroide\ de\ area}", color=GEM_COLOR).scale(0.42),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.12).move_to([3.15, -2.0, 0])
         note = Text(
             "Métricas transcritas de la máscara original; el contorno visible es su SVG simplificado.",
@@ -3082,8 +3082,8 @@ class M93QuaternionStokesBearingDiagnosis(MovingCameraScene):
             MathTex(r"S_3=2\Im(P_{uv})", color=MODE_COLORS[2]).scale(0.55),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.7, 1.1, 0])
         values = MathTex(
-            rf"S_0={s0[1]:.1f},\quad S_1={s1[1]:.1f},\quad"
-            rf"S_2={s2[1]:.1f},\quad S_3={s3[1]:.1f}",
+            rf"S_0={s0[1]:.1f},\quad{{}}S_1={s1[1]:.1f},\quad{{}}"
+            rf"S_2={s2[1]:.1f},\quad{{}}S_3={s3[1]:.1f}",
             color=WHITE,
         ).scale(0.45).move_to([2.7, -0.65, 0])
         meta = VGroup(
@@ -3475,7 +3475,7 @@ class M104ComplexKSpaceBayesianReconstruction(MovingCameraScene):
         )
         params = VGroup(
             MathTex(r"TR=1\,\mathrm{s},\quad n_{TR}=510", color=SIGNAL).scale(0.57),
-            MathTex(r"490\ \mathrm{imágenes\ analizadas}", color=GEM_COLOR).scale(0.52),
+            MathTex(r"490\ \mathrm{imagenes\ analizadas}", color=GEM_COLOR).scale(0.52),
             MathTex(r"\mathrm{BGRAPPA\ bayesiano}", color=THERMAL).scale(0.56),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.95, 1.05, 0])
         photoacoustic = MathTex(
@@ -3794,7 +3794,7 @@ class M114DirectedGraphFourierPhase(MovingCameraScene):
         ).scale(0.58).move_to([2.7, -0.05, 0])
         counts = VGroup(
             MathTex(r"1970\ \mathrm{aristas}", color=AXIS).scale(0.52),
-            MathTex(r"+252\ \mathrm{aristas\ añadidas}", color=GEM_COLOR).scale(0.52),
+            MathTex(r"+252\ \mathrm{aristas\ anadidas}", color=GEM_COLOR).scale(0.52),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.7, -1.0, 0])
         note = Text(
             "Grafo de roseta esquemático; los conteos corresponden a la red Midtown Manhattan del corpus.",
@@ -3879,7 +3879,7 @@ class M122ScientificTransparencyInventory(MovingCameraScene):
         ).to_edge(UP, buff=0.24)
         totals = VGroup(
             MathTex(r"61\ \mathrm{fuentes}", color=SIGNAL).scale(0.82),
-            MathTex(r"57\ \mathrm{PDFs}+4\ \mathrm{imágenes}", color=GEM_COLOR).scale(0.56),
+            MathTex(r"57\ \mathrm{PDFs}+4\ \mathrm{imagenes}", color=GEM_COLOR).scale(0.56),
         ).arrange(DOWN, buff=0.12).move_to([0.0, 2.0, 0])
         columns = [
             ("FUENTE PRIMARIA", GEM_COLOR, [
@@ -3980,9 +3980,9 @@ class M123UnifiedRepresentationOrbit(MovingCameraScene):
             stroke_width=1.7,
         )
         core = MathTex(
-            r"L^2(\mathbb R)\xleftrightarrow{\mathcal F}"
-            r"\ell^2(\mathbb Z)\xleftrightarrow{U_N,\ FFT}"
-            r"X(z),\quad |z|=1\subset ROC",
+            r"\mathcal F:\ L^2(\mathbb R)\leftrightarrow\ell^2(\mathbb Z),\quad"
+            r"U_N:\ \ell^2(\mathbb Z)\leftrightarrow X(z),\quad"
+            r"|z|=1\subset\mathrm{ROC}",
             color=SIGNAL,
         ).scale(0.53).move_to([0.0, -2.55, 0])
         heat = MathTex(
