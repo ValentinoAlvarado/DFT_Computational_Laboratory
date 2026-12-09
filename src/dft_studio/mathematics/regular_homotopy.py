@@ -69,10 +69,7 @@ def turning_number(
         raise ValueError("the sampled curve has a zero or unresolved tangent.")
     unit_tangent = tangent / tangent_norm[:, None]
     following = np.roll(unit_tangent, -1, axis=0)
-    cross = (
-        unit_tangent[:, 0] * following[:, 1]
-        - unit_tangent[:, 1] * following[:, 0]
-    )
+    cross = unit_tangent[:, 0] * following[:, 1] - unit_tangent[:, 1] * following[:, 0]
     dot = np.einsum("ij,ij->i", unit_tangent, following)
     rotation = float(np.sum(np.arctan2(cross, dot)) / (2.0 * np.pi))
     nearest_integer = int(np.rint(rotation))
