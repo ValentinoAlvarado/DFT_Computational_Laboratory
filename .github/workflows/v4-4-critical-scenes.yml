@@ -82,6 +82,11 @@ jobs:
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M63CooleyTukeyButterfly
 
+      - name: Render M6.6 — DPSS concentration and multitaper
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M66DPSSMultitaper
+
       - name: Generate frame contact sheets
         shell: bash
         run: |
