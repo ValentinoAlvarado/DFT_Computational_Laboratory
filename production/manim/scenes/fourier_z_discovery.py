@@ -1043,7 +1043,7 @@ class S06AuxiliaryCamera(MovingCameraScene):
             stroke_width=2.0,
         ).move_to(phase_image.get_center())
         title = MathTex(
-            r"\arg X(t,f)\quad\text{— camera de fase}",
+            r"\arg X(t,f)",
             color=INK,
             font_size=30,
         ).to_edge(UP, buff=0.22)
