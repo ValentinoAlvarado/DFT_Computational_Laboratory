@@ -96,7 +96,10 @@ class OutsideInEversion(ThreeDScene):
     ) -> VGroup:
         """Arrange a multi-line conclusion without shrinking it to fit one line."""
         lines = VGroup(
-            *(MathTex(expression, font_size=font_size, color=WHITE) for expression in expressions)
+            *(
+                MathTex(expression, font_size=font_size, color=WHITE)
+                for expression in expressions
+            )
         )
         for line in lines:
             if line.width > 12.2:
