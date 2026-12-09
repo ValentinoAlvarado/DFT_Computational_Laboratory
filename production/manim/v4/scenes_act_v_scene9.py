@@ -27,6 +27,14 @@ from manim import (
     Write,
 )
 
+from production.manim.v4.models import (
+    block_response_frequency,
+    cross_spectral_stokes_terms,
+    kolmogorov_power_law,
+    sampling_frequency_from_period,
+    symmetric_sideband_frequencies,
+)
+
 
 def _curve(axes: Axes, xs: np.ndarray, ys: np.ndarray, color=BLUE) -> VMobject:
     points = [axes.c2p(float(x), float(y)) for x, y in zip(xs, ys, strict=True)]
@@ -136,14 +144,18 @@ class V4_M9_2_MSEFivePeakSincCorrection(Scene):
                     buff=0.08,
                 )
             )
+        response_frequency = block_response_frequency(500_000.0, 100)
         sample_info = MathTex(
-            r"f_s=500\;\mathrm{kHz},\quad M=100,"
-            r"\quad f_r=\frac{f_s}{M}=5\;\mathrm{kHz}"
+            rf"f_s=500\;\mathrm{{kHz}},\quad M=100,"
+            rf"\quad f_r=\frac{{f_s}}{{M}}={response_frequency / 1000:.0f}\;\mathrm{{kHz}}"
         ).scale(0.58).move_to(np.array([0, -0.8, 0]))
         cutoff = MathTex(
             r"f_c=500\;\mathrm{Hz}\;(\text{lock-in analógico}),"
             r"\quad I_\pi=0"
         ).scale(0.55).move_to(np.array([0, -1.45, 0]))
+        gamma = MathTex(
+            r"\gamma=\frac12\arctan\!\left(\frac{A_{2f_1}}{A_{2f_2}}\right)-\frac{\pi}{8}"
+        ).scale(0.47).move_to(np.array([0, -2.05, 0]))
 
         kernel_axes = Axes(
             x_range=[-4, 4, 2],
@@ -163,7 +175,7 @@ class V4_M9_2_MSEFivePeakSincCorrection(Scene):
         ).next_to(kernel_axes, np.array([0, -1, 0]), buff=0.05)
 
         self.play(Write(title), Create(axes), Create(stems), FadeIn(dots), FadeIn(annotations))
-        self.play(Write(sample_info), Write(cutoff))
+        self.play(Write(sample_info), Write(cutoff), Write(gamma))
         self.play(Create(kernel_axes), Create(kernel), FadeIn(kernel_label))
         self.wait(0.7)
 
@@ -196,20 +208,24 @@ class V4_M9_3_ConcordiaStokesBearingDiagnosis(Scene):
             MathTex(r"\Phi(f)=\frac{\sqrt{S_1^2+S_2^2+S_3^2}}{S_0}").scale(0.52),
         ).arrange(np.array([0, -1, 0]), aligned_edge=np.array([-1, 0, 0]), buff=0.23)
         stokes.move_to(np.array([2.35, 0.75, 0]))
+        sideband_low, sideband_high = symmetric_sideband_frequencies(50.0, 3.45)
+        s2, s3 = cross_spectral_stokes_terms(0.25 + 0.12j)
         sidebands = MathTex(
-            r"f_0\pm f_b=50\pm3.45"
-            r"\Rightarrow46.55,\;53.45\;\mathrm{Hz}"
+            rf"f_0\pm f_b=50\pm3.45\Rightarrow"
+            rf"{sideband_low:.2f},\;{sideband_high:.2f}\;\mathrm{{Hz}}"
         ).scale(0.56).move_to(np.array([2.1, -1.35, 0]))
         acquisition = MathTex(
             r"f_s=4\;\mathrm{kHz},\quad T=60\;\mathrm{s},"
             r"\quad\mathrm{accuracy}=94.2\%"
         ).scale(0.52).move_to(np.array([2.1, -2.12, 0]))
+        stokes_check = MathTex(rf"S_2={s2:.2f},\quad S_3={s3:.2f}").scale(0.48)
+        stokes_check.move_to(np.array([2.1, -2.50, 0]))
         note = Text("AUC retirada: no localizada en la fuente primaria", font_size=13, color=ORANGE)
         note.move_to(np.array([2.1, -2.75, 0]))
 
         self.play(Write(title), Create(axes), Create(orbit), FadeIn(point), Write(orbit_label))
         self.play(*[Write(item) for item in stokes], run_time=1.4)
-        self.play(Write(sidebands), Write(acquisition), FadeIn(note))
+        self.play(Write(sidebands), Write(acquisition), Write(stokes_check), FadeIn(note))
         self.wait(0.7)
 
 
@@ -245,7 +261,10 @@ class V4_M9_4_FBGGeneratorMonitoring(Scene):
 
         info = VGroup(
             MathTex(r"370\;\mathrm{MVA},\quad f_s=1000\;\mathrm{Hz}"),
-            MathTex(r"f_{\mathrm{red}}=60\;\mathrm{Hz},\quad T_{\mathrm{segmento}}=1\;\mathrm{min}"),
+            MathTex(
+                r"f_{\mathrm{red}}=60\;\mathrm{Hz},"
+                r"\quad T_{\mathrm{segmento}}=1\;\mathrm{min}"
+            ),
             MathTex(r"2\text{–}500\;\mathrm{Hz}:\;50\;\mathrm{Hz/sub-banda}"),
             MathTex(r"2\text{–}21\;\mathrm{Hz}:\;2\;\mathrm{Hz/sub-banda}"),
         ).arrange(np.array([0, -1, 0]), aligned_edge=np.array([-1, 0, 0]), buff=0.32)
@@ -284,18 +303,32 @@ class V4_M9_5_PMSMChirpFrequencyIdentification(Scene):
             + 0.5 * ((f_stop - f_start) / duration) * times**2
         )
         chirp = _curve(axes, times, np.sin(phase), BLUE)
-        sample_times = np.arange(0, duration, 0.0001)
-        sample_indices = np.linspace(0, len(times) - 1, len(sample_times)).astype(int)
+        sampling_frequency = sampling_frequency_from_period(100e-6)
+        sample_times = np.arange(0, duration, 1.0 / sampling_frequency)[::128]
+        sample_phase = 2 * np.pi * (
+            f_start * sample_times
+            + 0.5 * ((f_stop - f_start) / duration) * sample_times**2
+        )
         markers = VGroup(
             *[
-                Dot(axes.c2p(float(times[index]), float(np.sin(phase[index]))), color=YELLOW, radius=0.018)
-                for index in sample_indices[::16]
+                Dot(
+                    axes.c2p(float(t), float(np.sin(angle))),
+                    color=YELLOW,
+                    radius=0.025,
+                )
+                for t, angle in zip(sample_times, sample_phase, strict=True)
             ]
         )
         parameters = VGroup(
-            MathTex(r"\Delta t=100\;\mu s\Rightarrow f_s=10\;\mathrm{kHz}"),
+            MathTex(
+                rf"\Delta t=100\;\mu s\Rightarrow"
+                rf"f_s={sampling_frequency / 1000:.0f}\;\mathrm{{kHz}}"
+            ),
             MathTex(r"f_{\mathrm{chirp}}=50\text{–}500\;\mathrm{Hz}"),
-            MathTex(r"T_{\mathrm{bloque}}=819.2\;\mathrm{ms},\quad f_{\mathrm{PWM}}=10\;\mathrm{kHz}"),
+            MathTex(
+                r"T_{\mathrm{bloque}}=819.2\;\mathrm{ms},"
+                r"\quad f_{\mathrm{PWM}}=10\;\mathrm{kHz}"
+            ),
             MathTex(r"f_c=500\;\mathrm{Hz}\quad(\text{filtro digital})"),
         ).arrange(np.array([0, -1, 0]), aligned_edge=np.array([-1, 0, 0]), buff=0.26)
         parameters.scale(0.58).move_to(np.array([0, -1.72, 0]))
@@ -326,7 +359,7 @@ class V4_M9_6_WindSpectrumAndRFCavityPoles(Scene):
             axis_config={"include_numbers": False},
         ).move_to(np.array([-3.0, 0.2, 0]))
         frequency = np.linspace(0.12, 1.8, 250)
-        spectrum = -5 / 3 * np.log10(frequency) - 1.5
+        spectrum = np.log10(kolmogorov_power_law(frequency)) - 1.5
         wind_curve = _curve(wind_axes, frequency, spectrum, GREEN)
         slope = MathTex(r"\Phi_P(f)\propto f^{-5/3}").scale(0.62)
         slope.move_to(np.array([-3.0, -1.65, 0]))
@@ -361,7 +394,13 @@ class V4_M9_6_WindSpectrumAndRFCavityPoles(Scene):
         params = MathTex(r"g=10\;\mathrm{cm},\ Q=500,\ R_s=50\;\mathrm{k}\Omega")
         params.scale(0.43).move_to(np.array([3.0, -3.15, 0]))
 
-        self.play(Write(title), Create(wind_axes), Create(wind_curve), Write(slope), FadeIn(wind_label))
-        self.play(Create(real_axis), Create(imag_axis), FadeIn(pole_plus), FadeIn(pole_minus), FadeIn(pole_labels))
+        self.play(
+            Write(title), Create(wind_axes), Create(wind_curve),
+            Write(slope), FadeIn(wind_label),
+        )
+        self.play(
+            Create(real_axis), Create(imag_axis), FadeIn(pole_plus),
+            FadeIn(pole_minus), FadeIn(pole_labels),
+        )
         self.play(Write(poles_formula), FadeIn(rf_note), Write(params))
         self.wait(0.7)
