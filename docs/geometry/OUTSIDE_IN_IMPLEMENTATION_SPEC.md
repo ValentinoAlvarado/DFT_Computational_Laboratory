@@ -96,7 +96,7 @@ F:S^2\times[0,1]\to\mathbb R^3,\qquad F_t(p)=F(p,t),
 \]
 
 such that the pointwise immersion condition is
-`rank(dF_t|_p)=2` for every (pin S^2) and every (tin[0,1]):
+`rank(dF_t|_p)=2` at every domain point and every time in the closed interval [0, 1]:
 
 \[
 \operatorname{rank}(dF_t|_p)=2
