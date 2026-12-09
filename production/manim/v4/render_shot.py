@@ -1,4 +1,4 @@
-"""Render one implemented V4.2 shot; never mark the complete film as ready."""
+"""Render one implemented V4.3 shot; never mark the complete film as ready."""
 from __future__ import annotations
 
 import argparse
@@ -13,6 +13,7 @@ SCENE_FILES = {
     "scene1": Path(__file__).with_name("scenes_act_i_scene1.py"),
     "scene2": Path(__file__).with_name("scenes_act_i_scene2.py"),
     "scene5": Path(__file__).with_name("scenes_act_iii_scene5.py"),
+    "scene6": Path(__file__).with_name("scenes_act_iii_scene6.py"),
 }
 IMPLEMENTED_SHOTS = {
     "M1.1": ("scene1", "V4_M1_1_HeatEquation"),
@@ -24,9 +25,13 @@ IMPLEMENTED_SHOTS = {
     "M2.4": ("scene2", "V4_M2_4_PhasorChain"),
     "M5.1": ("scene5", "V4_M5_1_DiracSamplingComb"),
     "M5.2": ("scene5", "V4_M5_2_AliasingAndReconstruction"),
+    "M6.1": ("scene6", "V4_M6_1_DFTRootsAndHermitianSymmetry"),
+    "M6.2": ("scene6", "V4_M6_2_UnitaryFourierMatrix"),
+    "M6.3": ("scene6", "V4_M6_3_CooleyTukeyButterfly"),
+    "M6.4": ("scene6", "V4_M6_4_LeakageWindowsRayleigh"),
 }
-EXPECTED_SOURCE = "DFT-STUDIO_Guion_Definitivo_v4_2.pdf"
-EXPECTED_SHA256 = "1f36dea37896a54569d54fe614458651c8f5b74455fb33a020ee26e19233d7f6"
+EXPECTED_SOURCE = "DFT-STUDIO_Guion_Definitivo_v4_3.pdf"
+EXPECTED_SHA256 = "5c5309756ed7163ab9dddb68f54a6fbfe872df9b660226ad00c9e992dc7e3f93"
 
 
 def load_manifest() -> dict:
@@ -41,9 +46,9 @@ def validate_coverage() -> dict:
         manifest.get("source_pdf") != EXPECTED_SOURCE
         or manifest.get("source_pdf_sha256") != EXPECTED_SHA256
     ):
-        raise ValueError("The Manim shot registry must target the verified V4.2 source PDF.")
+        raise ValueError("The Manim shot registry must target the verified V4.3 source PDF.")
     if len(plans) != 52 or len(set(plan_ids)) != 52:
-        raise ValueError("The V4.2 source manifest must contain 52 unique shot IDs.")
+        raise ValueError("The V4.3 source manifest must contain 52 unique shot IDs.")
     missing = sorted(set(IMPLEMENTED_SHOTS) - set(plan_ids))
     if missing:
         raise ValueError(f"Implemented shot IDs absent from the V4.2 manifest: {missing}")
