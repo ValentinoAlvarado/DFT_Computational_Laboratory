@@ -2,7 +2,7 @@
 
 The module implements verifiable ingredients: planar turning number, guide
 corrugations, sphere/ribbon parameterizations, rank-two immersion diagnostics,
-and the degree of a discretized Gauss map. It does not claim a full eversion.
+and the degree of a discretized Gauss map. This module does NOT claim to implement a complete sphere eversion.
 """
 
 from __future__ import annotations
