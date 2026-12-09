@@ -28,7 +28,10 @@ def validate_coverage() -> dict:
     manifest = load_manifest()
     plans = manifest.get("plans", [])
     plan_ids = [plan.get("shot_id") for plan in plans]
-    if manifest.get("source_pdf") != EXPECTED_SOURCE or manifest.get("source_pdf_sha256") != EXPECTED_SHA256:
+    if (
+        manifest.get("source_pdf") != EXPECTED_SOURCE
+        or manifest.get("source_pdf_sha256") != EXPECTED_SHA256
+    ):
         raise ValueError("The Manim shot registry must target the verified V4.2 source PDF.")
     if len(plans) != 52 or len(set(plan_ids)) != 52:
         raise ValueError("The V4.2 source manifest must contain 52 unique shot IDs.")
