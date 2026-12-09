@@ -31,6 +31,7 @@ from production.cinematic_qa.video_retention import (  # noqa: E402
     cleanup_video_artifacts,
     register_obsolete_video,
 )
+from dft_studio.mathematics.complex_projection import validate_projection_suite  # noqa: E402
 CATALOG = ROOT / "production" / "manim" / "film_v3_shot_catalog.json"
 SCENE = ROOT / "production" / "manim" / "scenes" / "full_film_v3.py"
 OUTPUT = ROOT / "outputs" / "DFT_STUDIO_V3_FULL_FILM"
@@ -85,6 +86,40 @@ def load_catalog() -> dict:
     if any(not shot.get("narration_es") for shot in shots):
         raise ValueError("Every shot must have a narration block or an explicit approved pause.")
     return data
+
+
+_MATH_PROJECTION_REPORT: tuple[Path, dict] | None = None
+
+
+def validate_complex_math_models() -> tuple[Path, dict]:
+    """Run DFT/Z-transform, SO(4) and orthogonal-projection checks before rendering."""
+    global _MATH_PROJECTION_REPORT
+    if _MATH_PROJECTION_REPORT is not None:
+        report_path, report = _MATH_PROJECTION_REPORT
+        if report_path.is_file() and report.get("status") == "PASS":
+            return report_path, report
+
+    catalog = load_catalog()
+    report = validate_projection_suite(catalog["shots"])
+    report_dir = OUTPUT / "qa" / "math_geometry"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    report_path = report_dir / "COMPLEX_4D_PROJECTION_VALIDATION.json"
+    report_path.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    if report.get("status") != "PASS":
+        raise RuntimeError(
+            "Complex 4D mathematical preflight failed; no act will be rendered. "
+            f"Inspect {report_path}."
+        )
+    _MATH_PROJECTION_REPORT = (report_path, report)
+    print(
+        f"[MATH QA PASS] {report['shots_checked']} shots × "
+        f"{report['evaluations'] // max(report['shots_checked'], 1)} time samples; "
+        "SO(4), DFT, Z-transform and orthogonal projection invariants verified."
+    )
+    return report_path, report
 
 
 def probe(path: Path) -> dict:
@@ -146,6 +181,10 @@ def render_input_fingerprint(preview: bool) -> str:
         SCENE,
         ROOT / "src" / "dft_studio" / "mathematics" / "phasors.py",
         ROOT / "src" / "dft_studio" / "mathematics" / "fourier_contour.py",
+        ROOT / "src" / "dft_studio" / "mathematics" / "complex_domain.py",
+        ROOT / "src" / "dft_studio" / "mathematics" / "complex_visualization.py",
+        ROOT / "src" / "dft_studio" / "mathematics" / "complex_projection.py",
+        ROOT / "src" / "dft_studio" / "mathematics" / "symbolic_complex.py",
         CATALOG,
         ROOT / "production" / "manim" / "shot_math_v3.json",
         ROOT / "production" / "manim" / "tex_text.py",
@@ -174,6 +213,7 @@ def render_input_fingerprint(preview: bool) -> str:
 
 def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[Path, dict]:
     """Render to a candidate; never replace a canonical act before QA passes."""
+    math_report_path, math_report = validate_complex_math_models()
     act_name = ACT_CLASSES[act_number]
     act_shots = [shot for shot in CATALOG_DATA["shots"] if shot["act_number"] == act_number]
     expected = (
@@ -260,6 +300,10 @@ def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[
                 "candidate": True,
                 "source_fingerprint": source_fingerprint,
                 "video_sha256": sha256(candidate_path),
+                "math_validation_status": math_report["status"],
+                "math_validation_report": str(math_report_path.relative_to(ROOT)),
+                "math_validation_sha256": sha256(math_report_path),
+                "math_validation_evaluations": math_report["evaluations"],
                 "media": metadata,
             },
             indent=2,
@@ -357,6 +401,13 @@ def evaluate_act(
             )
         if render_data.get("candidate") is not True:
             raise RuntimeError("Render sidecar does not identify a QA candidate.")
+        math_report_path = ROOT / str(render_data.get("math_validation_report", ""))
+        if render_data.get("math_validation_status") != "PASS":
+            raise RuntimeError("Candidate render has no passing complex-math preflight.")
+        if not math_report_path.is_file() or sha256(math_report_path) != render_data.get(
+            "math_validation_sha256"
+        ):
+            raise RuntimeError("Complex-math validation report is missing or changed.")
         previous_archive = None
         if canonical_path.is_file():
             previous_hash = sha256(canonical_path)
