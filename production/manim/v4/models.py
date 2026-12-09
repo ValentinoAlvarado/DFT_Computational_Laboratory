@@ -559,7 +559,11 @@ def overlap_add_convolution(
     if not np.all(np.isfinite(x)) or not np.all(np.isfinite(h)):
         raise ValueError("signal and kernel must contain finite values.")
     minimum_fft = length + h.size - 1
-    nfft = _next_power_of_two(minimum_fft) if fft_length is None else _positive_integer(fft_length, "fft_length")
+    nfft = (
+        _next_power_of_two(minimum_fft)
+        if fft_length is None
+        else _positive_integer(fft_length, "fft_length")
+    )
     if nfft < minimum_fft:
         raise ValueError("fft_length must satisfy Nfft >= block_length + kernel_length - 1.")
     kernel_spectrum = np.fft.rfft(h, n=nfft)
@@ -587,7 +591,11 @@ def overlap_save_convolution(
     if not np.all(np.isfinite(x)) or not np.all(np.isfinite(h)):
         raise ValueError("signal and kernel must contain finite values.")
     minimum_fft = length + h.size - 1
-    nfft = _next_power_of_two(minimum_fft) if fft_length is None else _positive_integer(fft_length, "fft_length")
+    nfft = (
+        _next_power_of_two(minimum_fft)
+        if fft_length is None
+        else _positive_integer(fft_length, "fft_length")
+    )
     if nfft < minimum_fft:
         raise ValueError("fft_length must satisfy Nfft >= block_length + kernel_length - 1.")
     output_length = x.size + h.size - 1
