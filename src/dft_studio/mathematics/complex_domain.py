@@ -33,8 +33,20 @@ class ComplexPlaneGrid:
         """Return a complex mesh Z=X+iY, generated on the configured accelerator."""
         torch = get_torch()
         device = get_device()
-        real = torch.linspace(self.real_min, self.real_max, self.columns, dtype=torch.float64, device=device)
-        imag = torch.linspace(self.imag_min, self.imag_max, self.rows, dtype=torch.float64, device=device)
+        real = torch.linspace(
+            self.real_min,
+            self.real_max,
+            self.columns,
+            dtype=torch.float64,
+            device=device,
+        )
+        imag = torch.linspace(
+            self.imag_min,
+            self.imag_max,
+            self.rows,
+            dtype=torch.float64,
+            device=device,
+        )
         x, y = torch.meshgrid(real, imag, indexing="xy")
         return np.asarray(to_numpy(torch.complex(x, y)), dtype=np.complex128)
 
