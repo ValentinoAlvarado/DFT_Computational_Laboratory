@@ -330,3 +330,53 @@ def unitary_dft_matrix(size: int) -> NDArray[np.complex128]:
     indices = np.arange(size, dtype=np.float64)
     kernel = np.exp(-2j * np.pi * np.outer(indices, indices) / size)
     return (kernel / np.sqrt(size)).astype(np.complex128)
+
+
+
+def real_trigonometric_to_complex(
+    a_coefficients: dict[int, float],
+    b_coefficients: dict[int, float],
+    *,
+    a0: float = 0.0,
+) -> dict[int, complex]:
+    """Convert a real trigonometric Fourier series into signed complex coefficients."""
+    if not np.isfinite(a0):
+        raise ValueError("a0 must be finite.")
+    if set(a_coefficients) != set(b_coefficients):
+        raise ValueError("a and b coefficient maps must have identical positive indices.")
+    result: dict[int, complex] = {0: complex(a0 / 2.0, 0.0)}
+    for harmonic in a_coefficients:
+        if isinstance(harmonic, bool) or not isinstance(harmonic, int) or harmonic <= 0:
+            raise ValueError("harmonic indices must be positive integers.")
+        a_n = float(a_coefficients[harmonic])
+        b_n = float(b_coefficients[harmonic])
+        if not np.isfinite(a_n) or not np.isfinite(b_n):
+            raise ValueError("trigonometric coefficients must be finite.")
+        result[harmonic] = complex(a_n / 2.0, -b_n / 2.0)
+        result[-harmonic] = complex(a_n / 2.0, b_n / 2.0)
+    return result
+
+
+def complex_fourier_partial_sum(
+    coefficients: dict[int, complex],
+    parameter: NDArray[np.floating],
+    fundamental_frequency: float = 1.0,
+) -> NDArray[np.complex128]:
+    """Evaluate a finite bilateral complex Fourier series."""
+    values = np.asarray(parameter, dtype=np.float64)
+    if values.ndim != 1 or not np.all(np.isfinite(values)):
+        raise ValueError("parameter must be a finite one-dimensional vector.")
+    if not np.isfinite(fundamental_frequency):
+        raise ValueError("fundamental_frequency must be finite.")
+    if not coefficients:
+        return np.zeros(values.shape, dtype=np.complex128)
+    result = np.zeros(values.shape, dtype=np.complex128)
+    for harmonic, coefficient in coefficients.items():
+        if isinstance(harmonic, bool) or not isinstance(harmonic, int):
+            raise TypeError("harmonic indices must be integers.")
+        if not np.isfinite(coefficient.real) or not np.isfinite(coefficient.imag):
+            raise ValueError("Fourier coefficients must be finite.")
+        result += coefficient * np.exp(
+            1j * harmonic * fundamental_frequency * values
+        )
+    return result
