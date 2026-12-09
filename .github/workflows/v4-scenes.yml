@@ -51,13 +51,13 @@ jobs:
           python production/manim/v4/render_shot.py --validate-only
       - name: Render low-quality Act I scene previews
         run: |
-          for shot in M1.1 M1.2 M1.3 M1.4; do
+          for shot in M1.1 M1.2 M1.3 M1.4 M2.1 M2.2; do
             python production/manim/v4/render_shot.py --shot "$shot" --quality l
           done
       - name: Upload preview renders
         uses: actions/upload-artifact@v4
         with:
-          name: dft-studio-v4_2-act-i-scene-1-previews
+          name: dft-studio-v4_2-act-i-scenes-1-2-previews
           path: media/videos/**/*.mp4
           if-no-files-found: error
           retention-days: 14
