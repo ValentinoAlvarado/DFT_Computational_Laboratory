@@ -176,16 +176,30 @@ These are verified building blocks. **They do not yet define a complete sphere-e
 
 ## 5. Rendering and compute architecture
 
-Use the numerical CPU path as the reference implementation:
+The source-derived guide-strip evaluator is vectorized in PyTorch and runs on
+the configured device:
 
-- NumPy: vectorized geometry, derivatives and tangent maps.
-- SciPy: interpolation and mesh/grid utilities.
-- ContourPy: isolines on scalar fields.
-- Manim: equation overlays, camera choreography and animation timing.
+- PyTorch CUDA: phase interpolation, guide-strip deformation, 16-fold surface
+  mapping, finite-difference derivatives, normals, sampled immersion tests,
+  Gauss-map degree and endpoint-error checks.
+- CPU metadata: triangle connectivity and conversion of vertices/normals to
+  NumPy arrays for Manim.
+- Manim OpenGL: surface tessellation, materials, guide/ribbon curves and camera
+  rasterization. CUDA is a numerical compute backend, not a graphics API.
+- NumPy/SciPy: independent array interfaces, interpolation and reference
+  tests; ContourPy remains available for scalar-field isolines.
 
-Use OpenGL for GPU rasterization when the selected Manim version and scene support are benchmarked. CUDA is only justified for measured bottlenecks such as large batches of deformation fields, normals, curvature or frame-wise simulation arrays. CUDA does not replace OpenGL as a graphics renderer.
+The configured device is strict: CUDA is the production default and a missing
+CUDA runtime is an error, not an automatic CPU fallback. CPU is explicit
+reference mode through DFT_STUDIO_DEVICE=cpu. The Windows runner sets the
+device before importing numerical modules and records the device report in
+outputs/OUTSIDE_IN_EVERSION/logs/environment_probe.log.
 
-Before enabling CUDA in the production environment, benchmark the same deterministic workload on CPU and GPU and record wall time, peak VRAM, numerical error and warm-up cost. The CPU result remains the numerical reference.
+CI runs the geometry tests in explicit CPU reference mode; the Windows
+production launcher defaults to CUDA. A stronger independent CUDA-vs-CPU
+parity suite and an adaptive / interval-based continuous immersion certificate
+remain desirable. The current finite-grid gate is numerical evidence, not a
+formal proof between sampled points.
 
 ## 6. Acceptance gates for the eventual eversion scene
 
@@ -223,13 +237,9 @@ Full reference-quality render:
 
 The launcher defaults to CUDA compute, Manim OpenGL rasterization and the
 Weierstrass time law. Use `-ComputeDevice cpu` only for an explicit CPU
-reference run. Use `-Renderer cairo` only as a diagnostic fallback. The
-source-derived eversion mesh itself currently uses NumPy on the CPU as the
-reference geometry implementation; PyTorch CUDA accelerates the DFT / complex
-field kernels elsewhere in DFT-STUDIO, and OpenGL rasterizes this scene. CUDA
-has not yet been ported into the Thurston surface evaluator because the
-current guide-strip mesh is comparatively small; optimize it only after
-measuring that computation as a real frame-time bottleneck.
+reference run. Use `-Renderer cairo` only as a diagnostic fallback. The Thurston surface evaluator now uses PyTorch on the configured CUDA
+compute device; Manim OpenGL performs rasterization. CPU mode remains available
+as an explicit reference path, and the runner records the selected device.
 
 All outputs are written under `outputs/OUTSIDE_IN_EVERSION`. The preview must
 be visually reviewed before the full render is treated as accepted.
