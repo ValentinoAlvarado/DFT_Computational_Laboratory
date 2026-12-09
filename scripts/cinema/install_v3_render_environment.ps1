@@ -132,6 +132,18 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'pip could not install project extras [dev,cinema].' }
     }
 
+    # Install/refresh the pinned CUDA-enabled PyTorch runtime in the existing .venv.
+    # The requirements file selects the official cu128 wheel index; no new venv is created.
+    $GpuRequirements = Join-Path $RepoRoot 'requirements\gpu-cu128.txt'
+    if (-not (Test-Path $GpuRequirements)) {
+        throw "CUDA runtime requirements are missing: $GpuRequirements"
+    }
+    Write-Host 'Installing the pinned CUDA 12.8 PyTorch runtime...' -ForegroundColor Cyan
+    & $Python -m pip install -r $GpuRequirements
+    if ($LASTEXITCODE -ne 0) {
+        throw 'PyTorch CUDA runtime installation failed; inspect the pip output.'
+    }
+
     $ProbeScript = Join-Path $RepoRoot 'scripts\cinema\probe_render_environment.py'
     $ProbeLog = Join-Path $LogDir 'render_environment_probe.log'
     $ProbeExitCode = Invoke-RenderPythonProbe -PythonPath $Python -ProbeScript $ProbeScript -LogPath $ProbeLog
