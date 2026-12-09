@@ -41,7 +41,11 @@ class V4_M12_1_GaborHeisenbergAndNonconvexConcentration(Scene):
     """Separate the external uncertainty principle from the Ahlfors-regular result."""
 
     def construct(self) -> None:
-        title = Text("M12.1 | INCERTIDUMBRE Y CONCENTRACIÓN ESPECTRAL 2D", font_size=23, weight="BOLD")
+        title = Text(
+            "M12.1 | INCERTIDUMBRE Y CONCENTRACIÓN ESPECTRAL 2D",
+            font_size=23,
+            weight="BOLD",
+        )
         title.to_edge(np.array([0, 1, 0]))
         ellipse = Ellipse(width=4.2, height=1.65, color=BLUE)
         ellipse.rotate(-0.35)
@@ -52,8 +56,9 @@ class V4_M12_1_GaborHeisenbergAndNonconvexConcentration(Scene):
         )
         gaussian_label = MathTex(r"\sigma_t\sigma_\omega\geq\frac12")
         gaussian_label.scale(0.67).move_to(np.array([-2.8, -1.5, 0]))
+        equality_gap = gaussian_uncertainty_lower_bound(1.0, 0.5)
         external = Text(
-            "[LAGUNA DEL CORPUS] · igualdad para gaussiana",
+            f"[LAGUNA DEL CORPUS] · ejemplo gaussiano: exceso={equality_gap:.1f}",
             font_size=14,
             color=ORANGE,
         ).move_to(np.array([-2.8, -2.2, 0]))
@@ -77,14 +82,17 @@ class V4_M12_1_GaborHeisenbergAndNonconvexConcentration(Scene):
         domain_label = MathTex(r"E,F\subset\mathbb R^d,\quad d\geq2")
         domain_label.scale(0.54).move_to(np.array([3.0, 1.65, 0]))
         regularity = Text(
-            "Fronteras máximimamente Ahlfors regulares",
+            "Fronteras máximamente Ahlfors-regulares",
             font_size=14,
             color=YELLOW,
         ).move_to(np.array([3.0, -1.35, 0]))
         boundary_bound = MathTex(r"\text{cota depende de }|\partial E|\,|\partial F|")
         boundary_bound.scale(0.48).move_to(np.array([3.0, -2.05, 0]))
 
-        self.play(Write(title), Create(axes), Create(ellipse), Write(gaussian_label), FadeIn(external))
+        self.play(
+            Write(title), Create(axes), Create(ellipse),
+            Write(gaussian_label), FadeIn(external),
+        )
         self.play(Create(polygon), Write(domain_label), FadeIn(regularity), Write(boundary_bound))
         self.wait(0.7)
 
@@ -179,10 +187,26 @@ class V4_M12_3_ConditionalRepresentationMap(Scene):
             nodes.add(VGroup(box, text_label))
 
         arrows = VGroup(
-            Arrow(positions["periodic"] + np.array([1.1, 0, 0]), positions["continuous"] - np.array([1.1, 0, 0]), color=WHITE, buff=0.05),
-            Arrow(positions["continuous"] + np.array([1.1, 0, 0]), positions["dtft"] - np.array([1.1, 0, 0]), color=WHITE, buff=0.05),
-            Arrow(positions["dtft"] + np.array([1.1, 0, 0]), positions["dft"] - np.array([1.1, 0, 0]), color=WHITE, buff=0.05),
-            Arrow(positions["dft"] + np.array([0, -0.5, 0]), positions["z"] + np.array([0, 0.5, 0]), color=YELLOW, buff=0.05),
+            Arrow(
+                positions["periodic"] + np.array([1.1, 0, 0]),
+                positions["continuous"] - np.array([1.1, 0, 0]),
+                color=WHITE, buff=0.05,
+            ),
+            Arrow(
+                positions["continuous"] + np.array([1.1, 0, 0]),
+                positions["dtft"] - np.array([1.1, 0, 0]),
+                color=WHITE, buff=0.05,
+            ),
+            Arrow(
+                positions["dtft"] + np.array([1.1, 0, 0]),
+                positions["dft"] - np.array([1.1, 0, 0]),
+                color=WHITE, buff=0.05,
+            ),
+            Arrow(
+                positions["dft"] + np.array([0, -0.5, 0]),
+                positions["z"] + np.array([0, 0.5, 0]),
+                color=YELLOW, buff=0.05,
+            ),
         )
         conditions = VGroup(
             Text("Extensión aperiodica: límite T₀→∞ bajo hipótesis", font_size=12, color=YELLOW),
