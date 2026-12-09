@@ -100,3 +100,21 @@ def square_wave_fourier(
     return (4.0 / np.pi) * (
         np.sin(np.outer(odd_harmonics, values)) / odd_harmonics[:, None]
     ).sum(axis=0)
+
+
+
+def alias_frequency_hz(frequency_hz: float, sampling_hz: float) -> float:
+    """Fold a real sinusoidal frequency into the first Nyquist zone."""
+    if not np.isfinite(frequency_hz) or frequency_hz < 0.0:
+        raise ValueError("frequency_hz must be non-negative and finite.")
+    if not np.isfinite(sampling_hz) or sampling_hz <= 0.0:
+        raise ValueError("sampling_hz must be positive and finite.")
+    return float(abs((frequency_hz + sampling_hz / 2.0) % sampling_hz - sampling_hz / 2.0))
+
+
+def radix2_nontrivial_complex_multiplications(size: int) -> int:
+    """Return (N/2) log2(N) for a radix-2 Cooley–Tukey FFT."""
+    _positive_integer(size, "size")
+    if size & (size - 1):
+        raise ValueError("size must be a power of two.")
+    return (size // 2) * (size.bit_length() - 1)
