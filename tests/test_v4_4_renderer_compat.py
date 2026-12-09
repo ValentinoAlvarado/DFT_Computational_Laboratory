@@ -4,10 +4,10 @@ import importlib.util
 from pathlib import Path
 from types import ModuleType
 
-import numpy as np
-import pytest
 from manim import Axes, tempconfig
 from manim.mobject.utils import get_vectorized_mobject_class
+import numpy as np
+import pytest
 
 
 SCENE_SOURCE = (
