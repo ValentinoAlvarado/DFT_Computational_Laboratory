@@ -43,7 +43,9 @@ def validate_manifest() -> dict:
             raise ValueError(f"Invalid scene number in {plan['id']}.")
         fields = plan.get("fields", {})
         if set(fields) != EXPECTED_FIELDS:
-            raise ValueError(f"{plan['id']} is missing or has extra production fields: {set(fields)}")
+            raise ValueError(
+                f"{plan['id']} is missing or has extra production fields: {set(fields)}"
+            )
         if not all(str(value).strip() for value in fields.values()):
             raise ValueError(f"{plan['id']} contains an empty production field.")
     timing = data["timing_audit"]["per_shot_table"]
@@ -59,7 +61,10 @@ def validate_manifest() -> dict:
     discrepancy = computed_sum - act_sum
     if discrepancy != 25 or data["timing_audit"]["discrepancy_seconds"] != discrepancy:
         raise ValueError("The known 25-second duration discrepancy must remain explicit.")
-    if data["status"] != "source_transcribed_manifest_pending_mathematical_source_verification_and_render_integration":
+    expected_status = (
+        "source_transcribed_manifest_pending_mathematical_source_verification_and_render_integration"
+    )
+    if data["status"] != expected_status:
         raise ValueError("Do not promote the source-transcribed manifest to approved status.")
     return {
         "status": "PASS",
