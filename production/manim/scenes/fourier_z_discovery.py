@@ -272,9 +272,32 @@ class S01NautilusContour(DiscoveryScene):
         self.add_fixed_in_frame_mobjects(residual)
         self.play(FadeIn(residual), run_time=_rt(1.0))
         self.pause(4.0)
-        self.pause(182.55)
+
+        arclength_parameter = ValueTracker(0.0)
+        contour_marker = Dot(
+            reconstructed.point_from_proportion(0.0),
+            color=GREEN,
+            radius=0.075,
+        )
+        contour_marker.add_updater(
+            lambda marker: marker.move_to(
+                reconstructed.point_from_proportion(arclength_parameter.get_value())
+            )
+        )
+        self.add(contour_marker)
+        sweep_seconds = 182.55 / 4.0
+        for endpoint in (1.0, 0.0, 1.0, 0.0):
+            self.play(
+                arclength_parameter.animate.set_value(endpoint),
+                run_time=_rt(sweep_seconds),
+                rate_func=linear,
+            )
+        contour_marker.clear_updaters()
         self.remove_formula(formula)
-        self.play(FadeOut(Group(source, reconstructed, residual)), run_time=_rt(2.0))
+        self.play(
+            FadeOut(Group(source, reconstructed, residual, contour_marker)),
+            run_time=_rt(2.0),
+        )
 
 
 class S02GibbsProjection(DiscoveryScene):
@@ -322,7 +345,22 @@ class S02GibbsProjection(DiscoveryScene):
         )
         self.play(Write(formula), run_time=_rt(3.0))
         self.pause(7.0)
-        self.pause(119.05)
+
+        refinement_seconds = 119.05 / 4.0
+        for cutoff in (201, 301, 401, 101):
+            refined_samples = phenomenon.partial_sum(x_values, cutoff)
+            refined_graph = axes.plot_line_graph(
+                x_values=x_values,
+                y_values=refined_samples,
+                add_vertex_dots=False,
+                line_color=VIOLET if cutoff != 101 else CYAN,
+                stroke_width=2.8,
+            )
+            self.play(
+                Transform(current, refined_graph),
+                run_time=_rt(refinement_seconds),
+                rate_func=smooth,
+            )
         self.remove_formula(formula)
         self.play(FadeOut(Group(axes, upper, lower, current)), run_time=_rt(1.5))
 
@@ -419,10 +457,40 @@ class S03CauchyLaurentResidues(DiscoveryScene):
             rate_func=smooth,
         )
         self.pause(5.0)
-        self.pause(178.55)
+
+        contour_parameter = ValueTracker(0.0)
+        contour_marker = Dot(
+            contour.point_from_proportion(0.0),
+            color=GREEN,
+            radius=0.085,
+        )
+        contour_marker.add_updater(
+            lambda marker: marker.move_to(
+                contour.point_from_proportion(contour_parameter.get_value())
+            )
+        )
+        self.add(contour_marker)
+        sweep_seconds = 178.55 / 4.0
+        for endpoint in (1.0, 0.0, 1.0, 0.0):
+            self.play(
+                contour_parameter.animate.set_value(endpoint),
+                run_time=_rt(sweep_seconds),
+                rate_func=linear,
+            )
+        contour_marker.clear_updaters()
         self.remove_formula(formula)
         self.play(
-            FadeOut(Group(phase_image, projection_surface, plane, poles, loops, contour)),
+            FadeOut(
+                Group(
+                    phase_image,
+                    projection_surface,
+                    plane,
+                    poles,
+                    loops,
+                    contour,
+                    contour_marker,
+                )
+            ),
             run_time=_rt(2.0),
         )
 
