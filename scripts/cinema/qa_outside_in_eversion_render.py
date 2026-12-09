@@ -18,7 +18,6 @@ import subprocess
 import numpy as np
 from PIL import Image, ImageDraw
 
-
 FIELDNAMES = (
     "record_type",
     "sample_index",
