@@ -480,7 +480,8 @@ def evaluate_eversion_mesh(
     u_samples: int = 41,
     azimuth_samples: int = 96,
 ) -> EversionMesh:
-    """Construct a closed oriented triangle mesh and compute geometric QA."""
+    """Construct a closed triangle mesh; geometric arrays and QA run on CUDA."""
+    torch = get_torch()
     phase = phase_state(time, parameters)
     if isinstance(u_samples, bool) or int(u_samples) != u_samples or u_samples < 7:
         raise ValueError("u_samples must be an integer >= 7.")
@@ -495,40 +496,59 @@ def evaluate_eversion_mesh(
     if azimuth_samples % parameters.num_strips != 0:
         raise ValueError("azimuth_samples must be divisible by num_strips.")
 
-    u_grid = np.linspace(0.0, 2.0, int(u_samples), dtype=np.float64)
-    s_grid = np.arange(int(azimuth_samples), dtype=np.float64) / azimuth_samples
-    U, S = np.meshgrid(u_grid[1:-1], s_grid, indexing="ij")
-    mid = evaluate_surface(U, S, time, parameters=parameters).reshape(-1, 3)
-    north_pole = evaluate_surface(
-        np.asarray([0.0]), np.asarray([0.0]), time, parameters=parameters
-    )[0]
-    south_pole = evaluate_surface(
-        np.asarray([2.0]), np.asarray([0.0]), time, parameters=parameters
-    )[0]
-    vertices = np.vstack((north_pole, mid, south_pole))
+    device = get_device()
+    u_grid = torch.linspace(
+        0.0,
+        2.0,
+        int(u_samples),
+        dtype=torch.float64,
+        device=device,
+    )
+    s_grid = torch.arange(
+        int(azimuth_samples),
+        dtype=torch.float64,
+        device=device,
+    ) / azimuth_samples
+    U, S = torch.meshgrid(u_grid[1:-1], s_grid, indexing="ij")
 
-    eps = parameters.derivative_step
-    u_plus = np.minimum(2.0, U + eps)
-    u_minus = np.maximum(0.0, U - eps)
+    middle = _evaluate_surface_tensor(U, S, time, parameters).reshape(-1, 3)
+    north_pole = _evaluate_surface_tensor(
+        torch.zeros(1, dtype=torch.float64, device=device),
+        torch.zeros(1, dtype=torch.float64, device=device),
+        time,
+        parameters,
+    )[0]
+    south_pole = _evaluate_surface_tensor(
+        torch.full((1,), 2.0, dtype=torch.float64, device=device),
+        torch.zeros(1, dtype=torch.float64, device=device),
+        time,
+        parameters,
+    )[0]
+    vertices = torch.cat((north_pole[None, :], middle, south_pole[None, :]), dim=0)
+
+    epsilon = parameters.derivative_step
+    u_plus = torch.clamp(U + epsilon, max=2.0)
+    u_minus = torch.clamp(U - epsilon, min=0.0)
     partial_u = (
-        evaluate_surface(u_plus, S, time, parameters=parameters)
-        - evaluate_surface(u_minus, S, time, parameters=parameters)
-    ) / np.maximum((u_plus - u_minus)[..., None], 1e-14)
+        _evaluate_surface_tensor(u_plus, S, time, parameters)
+        - _evaluate_surface_tensor(u_minus, S, time, parameters)
+    ) / torch.clamp((u_plus - u_minus)[..., None], min=1e-14)
     partial_s = (
-        evaluate_surface(U, (S + eps) % 1.0, time, parameters=parameters)
-        - evaluate_surface(U, (S - eps) % 1.0, time, parameters=parameters)
-    ) / (2.0 * eps)
+        _evaluate_surface_tensor(U, torch.remainder(S + epsilon, 1.0), time, parameters)
+        - _evaluate_surface_tensor(U, torch.remainder(S - epsilon, 1.0), time, parameters)
+    ) / (2.0 * epsilon)
 
-    raw_normals = -np.cross(partial_u, partial_s)
-    lengths = np.linalg.norm(raw_normals, axis=-1, keepdims=True)
-    middle_normals = raw_normals / np.maximum(lengths, 1e-14)
-    normals = np.zeros_like(vertices)
+    raw_normals = -torch.linalg.cross(partial_u, partial_s, dim=-1)
+    lengths = torch.linalg.vector_norm(raw_normals, dim=-1, keepdim=True)
+    middle_normals = raw_normals / torch.clamp(lengths, min=1e-14)
+    normals = torch.zeros_like(vertices)
     normals[1:-1] = middle_normals.reshape(-1, 3)
-    normals[0] = np.mean(middle_normals[0], axis=0)
-    normals[-1] = np.mean(middle_normals[-1], axis=0)
-    normals[0] /= max(np.linalg.norm(normals[0]), 1e-14)
-    normals[-1] /= max(np.linalg.norm(normals[-1]), 1e-14)
+    normals[0] = middle_normals[0].mean(dim=0)
+    normals[-1] = middle_normals[-1].mean(dim=0)
+    normals[0] = normals[0] / torch.clamp(torch.linalg.vector_norm(normals[0]), min=1e-14)
+    normals[-1] = normals[-1] / torch.clamp(torch.linalg.vector_norm(normals[-1]), min=1e-14)
 
+    # Face connectivity is discrete mesh topology, not a numeric tensor kernel.
     faces: list[tuple[int, int, int]] = []
     ring_count = int(u_samples) - 2
     ring_start = 1
@@ -546,23 +566,29 @@ def evaluate_eversion_mesh(
             c = current_start + following
             d = next_start + following
             faces.extend(((a, c, b), (c, d, b)))
-    south_index = len(vertices) - 1
+    south_index = vertices.shape[0] - 1
     last_start = ring_start + (ring_count - 1) * n_azimuth
     for column in range(n_azimuth):
         following = (column + 1) % n_azimuth
         faces.append((south_index, last_start + column, last_start + following))
     face_array = np.asarray(faces, dtype=np.int64)
 
-    immersion = immersion_diagnostics(partial_u, partial_s)
-    degree = gauss_map_degree(normals, face_array)
+    partial_u_host = np.asarray(to_numpy(partial_u), dtype=np.float64)
+    partial_s_host = np.asarray(to_numpy(partial_s), dtype=np.float64)
+    vertices_host = np.asarray(to_numpy(vertices), dtype=np.float64)
+    normals_host = np.asarray(to_numpy(normals), dtype=np.float64)
+    u_grid_host = np.asarray(to_numpy(u_grid), dtype=np.float64)
+    s_grid_host = np.asarray(to_numpy(s_grid), dtype=np.float64)
+    immersion = immersion_diagnostics(partial_u_host, partial_s_host)
+    degree = gauss_map_degree(normals_host, face_array)
     return EversionMesh(
         time=float(time),
         phase=phase,
-        vertices=vertices,
-        normals=normals,
+        vertices=vertices_host,
+        normals=normals_host,
         faces=face_array,
-        u_grid=u_grid,
-        azimuth_grid=s_grid,
+        u_grid=u_grid_host,
+        azimuth_grid=s_grid_host,
         immersion=immersion,
         gauss_map=degree,
     )
