@@ -33,7 +33,7 @@ pytest tests/production/test_v4_production_manifest.py -q
 
 ### First Manim implementation
 
-The V4.3 Manim package currently implements **13 of 52 shots**: M1.1–M1.4, M2.1, M2.2, M2.4, M5.1–M5.2 and M6.1–M6.4. The other 39 shots remain pending. Source code is not equivalent to rendered or scientifically approved footage. Run an individual low-quality preview from the repository root with:
+The V4.3 Manim package currently implements **15 of 52 shots**: M1.1–M1.4, M2.1–M2.5, M5.1–M5.2 and M6.1–M6.4. The other 37 shots remain pending. Source code is not equivalent to rendered or scientifically approved footage. Run an individual low-quality preview from the repository root with:
 
 ```powershell
 python production/manim/v4/render_shot.py --list
@@ -41,7 +41,9 @@ python production/manim/v4/render_shot.py --validate-only
 python production/manim/v4/render_shot.py --shot M1.1 --quality l
 python production/manim/v4/render_shot.py --shot M2.1 --quality l
 python production/manim/v4/render_shot.py --shot M2.2 --quality l
+python production/manim/v4/render_shot.py --shot M2.3 --quality l
 python production/manim/v4/render_shot.py --shot M2.4 --quality l
+python production/manim/v4/render_shot.py --shot M2.5 --quality l
 python production/manim/v4/render_shot.py --shot M5.1 --quality l
 python production/manim/v4/render_shot.py --shot M5.2 --quality l
 python production/manim/v4/render_shot.py --shot M6.1 --quality l
