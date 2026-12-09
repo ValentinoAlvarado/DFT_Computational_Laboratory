@@ -379,17 +379,46 @@ def evaluate_patch(
     return np.asarray(to_numpy(points), dtype=np.float64)
 
 
-def _rotate_z_external(points: FloatArray, cycles: FloatArray) -> FloatArray:
-    angle = 2.0 * np.pi * cycles
-    c, s = np.cos(angle), np.sin(angle)
-    return np.stack(
+def _rotate_z_external(points, cycles):
+    torch = get_torch()
+    angle = 2.0 * torch.pi * cycles
+    c, sine = torch.cos(angle), torch.sin(angle)
+    return torch.stack(
         (
-            points[..., 0] * c - points[..., 1] * s,
-            points[..., 0] * s + points[..., 1] * c,
+            points[..., 0] * c - points[..., 1] * sine,
+            points[..., 0] * sine + points[..., 1] * c,
             points[..., 2],
         ),
-        axis=-1,
+        dim=-1,
     )
+
+
+def _evaluate_surface_tensor(u_global, azimuth_fraction, time, parameters):
+    torch = get_torch()
+    uu, ss = torch.broadcast_tensors(u_global, azimuth_fraction)
+    wrapped = torch.remainder(ss, 1.0)
+    strip_count = parameters.num_strips
+    strip_coordinate = wrapped * strip_count
+    sector = torch.floor(strip_coordinate).to(torch.int64).clamp(0, strip_count - 1)
+    local_v = strip_coordinate - sector.to(torch.float64)
+    north = uu <= 1.0
+    local_u = torch.where(north, uu, 2.0 - uu)
+    patch_v = torch.where(north, local_v, 1.0 - local_v)
+    patch = _evaluate_patch_tensor(local_u, patch_v, time, parameters)
+
+    north_result = _rotate_z_external(
+        patch,
+        -sector.to(torch.float64) / float(strip_count),
+    )
+    south_result = _rotate_z_external(
+        patch,
+        (sector.to(torch.float64) + 1.0) / float(strip_count),
+    )
+    south_result = torch.stack(
+        (-south_result[..., 0], south_result[..., 1], -south_result[..., 2]),
+        dim=-1,
+    )
+    return torch.where(north[..., None], north_result, south_result)
 
 
 def evaluate_surface(
@@ -399,7 +428,7 @@ def evaluate_surface(
     *,
     parameters: ThurstonEversionParameters = ThurstonEversionParameters(),
 ) -> FloatArray:
-    """Evaluate all 16 rotated strips over the complete sphere."""
+    """Evaluate all rotated guide strips over the complete sphere on CUDA."""
     uu, ss = np.broadcast_arrays(
         np.asarray(u_global, dtype=np.float64),
         np.asarray(azimuth_fraction, dtype=np.float64),
@@ -408,24 +437,27 @@ def evaluate_surface(
         raise ValueError("surface parameters must be finite.")
     if np.any((uu < 0.0) | (uu > 2.0)):
         raise ValueError("global u must lie in [0, 2].")
-
-    wrapped = np.mod(ss, 1.0)
-    n = parameters.num_strips
-    strip_coordinate = wrapped * n
-    sector = np.minimum(np.floor(strip_coordinate).astype(np.int64), n - 1)
-    local_v = strip_coordinate - sector
-    north = uu <= 1.0
-    local_u = np.where(north, uu, 2.0 - uu)
-    patch_v = np.where(north, local_v, 1.0 - local_v)
-    patch = evaluate_patch(local_u, patch_v, time, parameters=parameters)
-
-    north_result = _rotate_z_external(patch, -sector.astype(np.float64) / float(n))
-    south_result = _rotate_z_external(patch, (sector.astype(np.float64) + 1.0) / float(n))
-    south_result = np.stack(
-        (-south_result[..., 0], south_result[..., 1], -south_result[..., 2]),
-        axis=-1,
+    points = _evaluate_surface_tensor(
+        _tensor(uu),
+        _tensor(ss),
+        time,
+        parameters,
     )
-    return np.where(north[..., None], north_result, south_result)
+    return np.asarray(to_numpy(points), dtype=np.float64)
+
+
+def _sphere_reference_tensor(u_global, azimuth_fraction, radius):
+    torch = get_torch()
+    theta = torch.pi * u_global / 2.0
+    phi = 2.0 * torch.pi * azimuth_fraction
+    return float(radius) * torch.stack(
+        (
+            torch.sin(theta) * torch.sin(phi),
+            torch.sin(theta) * torch.cos(phi),
+            torch.cos(theta),
+        ),
+        dim=-1,
+    )
 
 
 def _sphere_reference(
@@ -433,16 +465,12 @@ def _sphere_reference(
     azimuth_fraction: FloatArray,
     radius: float,
 ) -> FloatArray:
-    theta = np.pi * u_global / 2.0
-    phi = 2.0 * np.pi * azimuth_fraction
-    return radius * np.stack(
-        (
-            np.sin(theta) * np.sin(phi),
-            np.sin(theta) * np.cos(phi),
-            np.cos(theta),
-        ),
-        axis=-1,
+    uu, ss = np.broadcast_arrays(
+        np.asarray(u_global, dtype=np.float64),
+        np.asarray(azimuth_fraction, dtype=np.float64),
     )
+    points = _sphere_reference_tensor(_tensor(uu), _tensor(ss), radius)
+    return np.asarray(to_numpy(points), dtype=np.float64)
 
 
 def evaluate_eversion_mesh(
