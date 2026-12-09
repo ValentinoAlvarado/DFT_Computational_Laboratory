@@ -51,7 +51,9 @@ def conjugate_harmonic_pair(
     if not np.isfinite(time) or not np.isfinite(fundamental_angular_frequency):
         raise ValueError("time and fundamental_angular_frequency must be finite.")
     positive = complex(coefficient) * np.exp(1j * harmonic * fundamental_angular_frequency * time)
-    negative = np.conjugate(complex(coefficient)) * np.exp(-1j * harmonic * fundamental_angular_frequency * time)
+    negative = np.conjugate(complex(coefficient)) * np.exp(
+        -1j * harmonic * fundamental_angular_frequency * time
+    )
     return positive, negative, positive + negative
 
 
