@@ -46,7 +46,7 @@ $MissingNative = @(
         Where-Object { $null -eq (Get-Command $_ -ErrorAction SilentlyContinue) }
 )
 $EnvironmentReady = $false
-& $Python -c "import manim, scipy, matplotlib, sympy; print('Manim', manim.__version__, '| SciPy', scipy.__version__, '| Matplotlib', matplotlib.__version__, '| SymPy', sympy.__version__)" 2>$null
+& $Python -c "import manim, scipy, matplotlib, sympy, contourpy; print('Manim', manim.__version__, '| SciPy', scipy.__version__, '| Matplotlib', matplotlib.__version__, '| SymPy', sympy.__version__, '| ContourPy', contourpy.__version__)" 2>$null
 if ($LASTEXITCODE -eq 0) { $EnvironmentReady = $true }
 
 if (($MissingNative.Count -gt 0) -or (-not $EnvironmentReady)) {
@@ -66,7 +66,7 @@ foreach ($Tool in @("ffmpeg", "ffprobe", "latex", "dvisvgm")) {
         throw "Required command '$Tool' is still missing. Reopen PyCharm after the system installer and rerun."
     }
 }
-& $Python -c "import manim, scipy, matplotlib, sympy"
+& $Python -c "import manim, scipy, matplotlib, sympy, contourpy"
 if ($LASTEXITCODE -ne 0) { throw "Manim, SciPy or Matplotlib is unavailable in $Python." }
 
 Write-Host "[1/5] Compiling the Manim and scientific-computing modules..." -ForegroundColor Cyan
