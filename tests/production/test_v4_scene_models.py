@@ -9,13 +9,18 @@ import pytest
 
 from production.manim.v4 import render_shot
 from production.manim.v4.models import (
+    alias_frequency,
     causal_exponential_inner_product,
     causal_exponential_norms,
     conjugate_harmonic_pair,
     fourier_phasor_chain_points,
     heat_modal_amplitudes,
     heat_solution,
+    sampled_cosine,
+    sampling_period,
+    sinc_reconstruction,
     sinc_squared_integral,
+    spectral_replica_frequencies,
     square_wave_gibbs_peak,
     square_wave_l2_error_mean,
     square_wave_linf_error_lower_bound,
@@ -123,3 +128,30 @@ def test_m2_4_phasor_chain_closes_after_one_period() -> None:
     assert start[0] == pytest.approx(0.0j)
     assert start[-1] == pytest.approx(sum(coefficients.values()))
     assert end == pytest.approx(start)
+
+
+
+def test_m5_1_sampling_comb_and_spectral_replicas() -> None:
+    assert sampling_period(10_000.0) == pytest.approx(0.0001)
+    base = np.array([-1_200.0, -700.0, 700.0, 1_200.0])
+    rows = spectral_replica_frequencies(base, 10_000.0, np.array([-1, 0, 1]))
+    assert np.allclose(rows[1], base)
+    assert np.allclose(rows[2] - rows[1], 10_000.0)
+    assert np.allclose(rows[1] - rows[0], 10_000.0)
+
+
+def test_m5_2_seven_kilohertz_aliases_to_three_at_ten_kilohertz() -> None:
+    fs = 10_000.0
+    n = np.arange(0, 21)
+    assert alias_frequency(7_000.0, fs) == pytest.approx(3_000.0)
+    samples_7k = sampled_cosine(n, 7_000.0, fs)
+    samples_3k = sampled_cosine(n, 3_000.0, fs)
+    assert np.allclose(samples_7k, samples_3k, atol=1e-12)
+
+
+def test_m5_2_finite_sinc_interpolator_reproduces_sample_values() -> None:
+    fs = 10_000.0
+    n = np.arange(-5, 6)
+    values = sampled_cosine(n, 3_000.0, fs)
+    reconstructed = sinc_reconstruction(n / fs, values, n, fs)
+    assert np.allclose(reconstructed, values, atol=1e-12)
