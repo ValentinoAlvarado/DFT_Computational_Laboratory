@@ -60,7 +60,7 @@ def test_heat_equation_energy_decreases_with_time() -> None:
             diffusivity=0.55,
         )
         energies.append(float(np.sum(profile**2) * dx))
-    assert all(later < earlier for earlier, later in zip(energies, energies[1:]))
+    assert all(later < earlier for earlier, later in zip(energies, energies[1:], strict=False))
 
 
 def test_heat_profile_rejects_nonphysical_inputs() -> None:
@@ -89,7 +89,7 @@ def test_square_wave_fourier_partial_sums_reduce_integrated_error() -> None:
     for max_harmonic in (5, 25, 125, 500):
         approximation = square_wave_fourier(positions, max_harmonic)
         errors.append(float(np.sum((ideal - approximation) ** 2) * dx))
-    assert all(later < earlier for earlier, later in zip(errors, errors[1:]))
+    assert all(later < earlier for earlier, later in zip(errors, errors[1:], strict=False))
 
 
 def test_square_wave_gibbs_excess_matches_source_limit() -> None:
