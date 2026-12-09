@@ -23,14 +23,14 @@
 
 ## Estado Manim
 
-Diecisiete de 52 planos tienen fuente de escena registrada:
+Dieciocho de 52 planos tienen fuente de escena registrada:
 
 - M1.1–M1.4
 - M2.1–M2.5
 - M5.1–M5.3
-- M6.1–M6.4 y M6.6
+- M6.1–M6.6
 
-Los otros 35 planos siguen pendientes de implementación. Para los diecisiete planos implementados, preview, QA visual y aprobación científica siguen pendientes por separado. La presencia de una clase Manim no equivale a un MP4 inspeccionado ni a una aceptación científica.
+Los otros 34 planos siguen pendientes de implementación. Para los dieciocho planos implementados, preview, QA visual y aprobación científica siguen pendientes por separado. La presencia de una clase Manim no equivale a un MP4 inspeccionado ni a una aceptación científica.
 
 ## Puertas abiertas antes de V4.4
 
