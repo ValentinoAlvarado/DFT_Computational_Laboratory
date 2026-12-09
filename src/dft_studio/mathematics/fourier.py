@@ -64,7 +64,11 @@ class ConjugateFourierPair:
     def evaluate(self, time_seconds: NDArray[np.float64] | float) -> PhasorSnapshot:
         torch = get_torch()
         device = get_device()
-        time = torch.as_tensor(np.asarray(time_seconds, dtype=np.float64), dtype=torch.float64, device=device)
+        time = torch.as_tensor(
+            np.asarray(time_seconds, dtype=np.float64),
+            dtype=torch.float64,
+            device=device,
+        )
         phase = self.harmonic * self.omega0_rad_s * time
         positive = self.coefficient_positive * torch.exp(1j * phase)
         negative = self.coefficient_negative * torch.exp(-1j * phase)
@@ -107,10 +111,22 @@ class FiniteFourierSeries:
             dtype=torch.complex128, device=device,
         )
         if self.pairs:
-            harmonics = torch.tensor([pair.harmonic for pair in self.pairs], dtype=torch.float64, device=device)
+            harmonics = torch.tensor(
+                [pair.harmonic for pair in self.pairs],
+                dtype=torch.float64,
+                device=device,
+            )
             omega0 = self.pairs[0].omega0_rad_s
-            positive = torch.tensor([pair.coefficient_positive for pair in self.pairs], dtype=torch.complex128, device=device)
-            negative = torch.tensor([pair.coefficient_negative for pair in self.pairs], dtype=torch.complex128, device=device)
+            positive = torch.tensor(
+                [pair.coefficient_positive for pair in self.pairs],
+                dtype=torch.complex128,
+                device=device,
+            )
+            negative = torch.tensor(
+                [pair.coefficient_negative for pair in self.pairs],
+                dtype=torch.complex128,
+                device=device,
+            )
             phase = harmonics.reshape((-1,) + (1,) * time.ndim) * omega0 * time.unsqueeze(0)
             result = result + torch.sum(
                 positive.reshape((-1,) + (1,) * time.ndim) * torch.exp(1j * phase)
