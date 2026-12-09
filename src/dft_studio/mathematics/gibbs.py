@@ -7,7 +7,7 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
-from dft_studio.accelerators.gpu import get_device, get_torch, to_numpy
+from dft_studio.accelerators.gpu import get_device, get_torch
 from dft_studio.mathematics.dirichlet import DirichletSquareWave
 
 
