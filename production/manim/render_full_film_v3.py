@@ -182,7 +182,12 @@ def validate_video(path: Path, expected_duration: float | None = None) -> dict:
     return meta
 
 
-def render_input_fingerprint(preview: bool, renderer: str) -> str:
+def render_input_fingerprint(preview: bool) -> str:
+    """Return the default-renderer fingerprint for compatibility and validation."""
+    return _render_input_fingerprint(preview, DEFAULT_RENDERER)
+
+
+def _render_input_fingerprint(preview: bool, renderer: str) -> str:
     """Hash all source inputs that can change a shot's pixels or timing."""
     inputs = [
         SCENE,
@@ -241,7 +246,7 @@ def render_act(
     suffix = "_PREVIEW" if preview else ""
     destination = act_dir / f"DFT_STUDIO_V3_ACT_{act_number:02d}{suffix}_1080p60.mp4"
     cache_manifest = destination.with_suffix(".render.json")
-    source_fingerprint = render_input_fingerprint(preview, renderer)
+    source_fingerprint = _render_input_fingerprint(preview, renderer)
     media_suffix = "_preview" if preview else ""
     media_dir = (
         OUTPUT / "manim_media"

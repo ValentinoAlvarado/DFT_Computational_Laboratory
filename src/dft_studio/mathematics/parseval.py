@@ -82,7 +82,17 @@ class ParsevalEnergyModel:
 
     @staticmethod
     def _evaluate_tensor(time, modes, coefficients):
-        return torch_sum_modes(time, modes, coefficients)
+        """Normalize all Fourier-sum operands to the active accelerator."""
+        torch = get_torch()
+        device = get_device()
+        time_tensor = torch.as_tensor(time, dtype=torch.float64, device=device)
+        modes_tensor = torch.as_tensor(modes, dtype=torch.float64, device=device)
+        coefficients_tensor = torch.as_tensor(
+            coefficients,
+            dtype=torch.complex128,
+            device=device,
+        )
+        return torch_sum_modes(time_tensor, modes_tensor, coefficients_tensor)
 
     def signal(self, time: NDArray[np.float64] | float) -> NDArray[np.complex128]:
         raw = np.asarray(time, dtype=np.float64)

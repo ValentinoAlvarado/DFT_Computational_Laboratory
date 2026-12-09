@@ -13,6 +13,7 @@ are transferred to NumPy only at the Manim/ContourPy interface boundary.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -323,13 +324,13 @@ def _family_signal_tensor(
                 4.0
                 / (harmonic * torch.pi)
                 * torch.sin(harmonic * phase)
-                * torch.exp(-0.28 * harmonic**2 * t)
+                * math.exp(-0.28 * harmonic**2 * t)
             )
     elif family == "eigenmodes":
         signal = torch.zeros(count, dtype=torch.float64, device=device)
         for mode in range(1, 8):
             signal = signal + (
-                torch.sin(mode * phase + 0.13 * mode) * torch.exp(-0.15 * mode**2 * t) / mode
+                torch.sin(mode * phase + 0.13 * mode) * math.exp(-0.15 * mode**2 * t) / mode
             )
     elif family in {"fourier_series", "gibbs_convergence"}:
         harmonic_count = 2 + int(26 * t) if family == "gibbs_convergence" else 1 + int(10 * t)
@@ -395,7 +396,7 @@ def _family_signal_tensor(
                 + 0.13 * torch.exp(4j * phase)
                 + 0.07 * torch.exp(-7j * phase)
             )
-        signal = signal * torch.exp(1j * 2.0 * torch.pi * t)
+        signal = signal * np.exp(1j * 2.0 * np.pi * t)
     elif family in {"dtft_dft_roots", "fourier_matrix", "fft_butterflies"}:
         signal = (
             torch.exp(1j * (2.0 * phase + 0.4 * t))
@@ -485,9 +486,9 @@ def _family_signal_tensor(
             torch.exp(1j * phase) - 0.75 * torch.exp(-2j * phase) + 0.25 * torch.exp(5j * phase)
         )
     elif family == "orbital_synthesis":
-        eccentricity = 0.22 + 0.07 * torch.sin(2.0 * torch.pi * t)
+        eccentricity = 0.22 + 0.07 * math.sin(2.0 * math.pi * t)
         mean_anomaly = phase + 2.0 * torch.pi * t
-        precession = 0.12 * torch.sin(2.0 * torch.pi * np.sqrt(2.0) * t)
+        precession = 0.12 * math.sin(2.0 * math.pi * np.sqrt(2.0) * t)
         orders = np.arange(-12, 13, dtype=np.float64)
         coefficients = torch.as_tensor(
             jv(orders, float(eccentricity.item())),
@@ -500,7 +501,7 @@ def _family_signal_tensor(
             * torch.exp(1j * (order_tensor[:, None] + 1.0) * mean_anomaly[None, :]),
             dim=0,
         )
-        signal = signal * torch.exp(1j * precession)
+        signal = signal * np.exp(1j * precession)
     else:
         signal = (
             torch.exp(1j * phase)

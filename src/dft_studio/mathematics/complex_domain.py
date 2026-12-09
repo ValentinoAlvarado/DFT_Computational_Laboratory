@@ -29,6 +29,16 @@ class ComplexPlaneGrid:
         if self.columns < 2 or self.rows < 2:
             raise ValueError("A complex grid requires at least two samples per axis.")
 
+    @staticmethod
+    def _snap_exact_zero(axis, lower: float, upper: float) -> None:
+        """Set zero exactly when it belongs to the mathematically uniform grid."""
+        if lower <= 0.0 <= upper:
+            location = (-lower / (upper - lower)) * (axis.numel() - 1)
+            index = int(np.rint(location))
+            tolerance = 8.0 * np.finfo(np.float64).eps * max(1.0, abs(location))
+            if 0 <= index < axis.numel() and abs(location - index) <= tolerance:
+                axis[index] = 0.0
+
     def coordinates(self) -> NDArray[np.complex128]:
         """Return a complex mesh Z=X+iY, generated on the configured accelerator."""
         torch = get_torch()
@@ -47,6 +57,8 @@ class ComplexPlaneGrid:
             dtype=torch.float64,
             device=device,
         )
+        self._snap_exact_zero(real, self.real_min, self.real_max)
+        self._snap_exact_zero(imag, self.imag_min, self.imag_max)
         x, y = torch.meshgrid(real, imag, indexing="xy")
         return np.asarray(to_numpy(torch.complex(x, y)), dtype=np.complex128)
 
@@ -68,6 +80,8 @@ class ComplexPlaneGrid:
             dtype=torch.float64,
             device=device,
         )
+        self._snap_exact_zero(real, self.real_min, self.real_max)
+        self._snap_exact_zero(imag, self.imag_min, self.imag_max)
         return (
             np.asarray(to_numpy(real), dtype=np.float64),
             np.asarray(to_numpy(imag), dtype=np.float64),

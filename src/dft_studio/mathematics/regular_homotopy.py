@@ -262,7 +262,7 @@ def gauss_map_degree(
 ) -> GaussMapDiagnostics:
     """Estimate the degree of a triangulated Gauss map by GPU spherical areas."""
     normal_values = np.asarray(normals, dtype=np.float64)
-    triangles = np.asarray(faces, dtype=np.int64)
+    triangles = np.ascontiguousarray(faces, dtype=np.int64)
     if normal_values.ndim != 2 or normal_values.shape[1] != 3 or normal_values.shape[0] < 4:
         raise ValueError("normals must have shape (N, 3), N >= 4.")
     if triangles.ndim != 2 or triangles.shape[1] != 3 or triangles.shape[0] < 4:
