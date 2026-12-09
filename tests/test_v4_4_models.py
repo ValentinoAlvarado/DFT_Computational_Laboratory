@@ -17,6 +17,8 @@ from dft_studio.production.v4_4_models import (
     moving_average_frequency_response,
     moving_average_zeros,
     radix2_nontrivial_complex_multiplications,
+    real_trigonometric_to_complex,
+    complex_fourier_partial_sum,
     square_wave_fourier,
     theoretical_sine_sqnr_db,
     uniform_quantize,
@@ -283,3 +285,40 @@ def test_unitary_dft_matrix_preserves_energy_and_is_orthonormal() -> None:
         np.linalg.norm(vector),
         atol=2e-14,
     )
+
+
+def test_real_trigonometric_coefficients_have_hermitian_symmetry() -> None:
+    coefficients = real_trigonometric_to_complex(
+        {1: 0.8, 2: -0.2},
+        {1: 0.0, 2: 0.35},
+        a0=0.4,
+    )
+    for harmonic in (1, 2):
+        assert coefficients[-harmonic] == pytest.approx(
+            np.conjugate(coefficients[harmonic])
+        )
+    assert coefficients[0] == pytest.approx(0.2 + 0j)
+
+
+def test_complex_fourier_sum_matches_real_trigonometric_form() -> None:
+    a_coefficients = {1: 0.8, 2: -0.2}
+    b_coefficients = {1: 0.0, 2: 0.35}
+    coefficients = real_trigonometric_to_complex(
+        a_coefficients,
+        b_coefficients,
+        a0=0.4,
+    )
+    time = np.linspace(0.0, 2.0 * np.pi, 401)
+    real_form = 0.2 + sum(
+        a_coefficients[k] * np.cos(k * time)
+        + b_coefficients[k] * np.sin(k * time)
+        for k in a_coefficients
+    )
+    complex_form = complex_fourier_partial_sum(coefficients, time)
+    np.testing.assert_allclose(complex_form.real, real_form, atol=2e-14)
+    np.testing.assert_allclose(complex_form.imag, 0.0, atol=2e-14)
+
+
+def test_fourier_coefficient_conversion_rejects_inconsistent_indices() -> None:
+    with pytest.raises(ValueError, match="identical positive indices"):
+        real_trigonometric_to_complex({1: 0.5}, {2: 0.25})
