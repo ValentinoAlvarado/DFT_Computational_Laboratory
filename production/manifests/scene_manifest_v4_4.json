@@ -38,9 +38,9 @@
     "screen_policy": "mathematical_objects_only",
     "narration_policy": "independent_voiceover_track",
     "timing_policy": "The PDF specifies aggregate runtimes and aggregate demo/transition budgets only. Per-shot timing remains unassigned until the production shot list is approved.",
-    "production_state": "V4.4 specification ingested; 8 prototype classes implemented; render and visual review pending; 44 shots not implemented.",
-    "implemented_prototype_count": 8,
-    "not_implemented_count": 44,
+    "production_state": "V4.4 specification ingested; 10 prototype scenes implemented; render and visual review pending; 42 shots not implemented.",
+    "implemented_prototype_count": 10,
+    "not_implemented_count": 42,
     "rendered_count": 0
   },
   "acts": [
@@ -399,18 +399,18 @@
         {
           "id": "M8.3",
           "title": "Geometría Polar de Bode, Filtros FIR vs. IIR y Espacios de Estado",
-          "implementation_status": "not_implemented",
-          "prototype_class": null,
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_computational_demonstration",
           "render_status": "not_rendered",
-          "visual_review_status": "not_started"
+          "visual_review_status": "pending"
         },
         {
           "id": "M8.4",
           "title": "Caso Verificado del Corpus: Cancelación Polo-Cero y Cascada FIR MAF",
-          "implementation_status": "not_implemented",
-          "prototype_class": null,
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_qualitative",
           "render_status": "not_rendered",
-          "visual_review_status": "not_started"
+          "visual_review_status": "pending"
         }
       ]
     },
@@ -911,20 +911,20 @@
       "scene_id": "SC08",
       "act_id": "ACT-4",
       "title": "Geometría Polar de Bode, Filtros FIR vs. IIR y Espacios de Estado",
-      "implementation_status": "not_implemented",
-      "prototype_class": null,
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_computational_demonstration",
       "render_status": "not_rendered",
-      "visual_review_status": "not_started"
+      "visual_review_status": "pending"
     },
     {
       "id": "M8.4",
       "scene_id": "SC08",
       "act_id": "ACT-4",
       "title": "Caso Verificado del Corpus: Cancelación Polo-Cero y Cascada FIR MAF",
-      "implementation_status": "not_implemented",
-      "prototype_class": null,
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_qualitative",
       "render_status": "not_rendered",
-      "visual_review_status": "not_started"
+      "visual_review_status": "pending"
     },
     {
       "id": "M9.1",
