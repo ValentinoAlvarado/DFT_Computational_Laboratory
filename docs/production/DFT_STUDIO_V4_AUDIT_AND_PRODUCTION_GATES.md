@@ -75,3 +75,15 @@ No recomiendo aplicar ese recorte antes de grabar una lectura cronometrada y asi
 - Páginas 4–20: fichas de los 52 planos.
 - Página 21: duración y resumen de fuentes/activos; la lista abreviada no constituye un registro bibliográfico completo de todas las afirmaciones.
 - Se inspeccionaron páginas 1–3 y 4–5, además de extraer el texto completo para inventario y recuento. La inspección visual integral página por página queda como control pendiente.
+
+## Estado de implementación Manim V4.2 — 9 de 52 planos
+
+Con fuente de escena implementada (estado de manifiesto `MANIM_SOURCE_IMPLEMENTED`, no equivalente a render aprobado):
+
+- M1.1–M1.4: ecuación del calor, fasores conjugados, Gibbs y normas funcionales.
+- M2.1, M2.2 y M2.4: espacios L¹/L², proyección ortogonal y cadena de fasores.
+- M5.1 y M5.2: muestreo ideal/replicación espectral y aliasing/reconstrucción sinc.
+
+Los otros 43 planos permanecen pendientes de implementación. El workflow `.github/workflows/v4-scenes.yml` ejecuta Ruff, pruebas numéricas, validación del manifiesto y previews de baja calidad para estos nueve IDs. Un preview no sustituye QA visual; cada plano conserva `PREVIEW_RENDER_PENDING`, `VISUAL_QA_PENDING` y `SCIENTIFIC_APPROVAL_PENDING` hasta completar esas etapas.
+
+M5.1 usa un ejemplo finito para visualizar las réplicas, mientras que las ecuaciones de la ficha describen el peine ideal en sentido distribucional. M5.2 ilustra la indistinguibilidad de 7 kHz y 3 kHz a 10 kHz: el filtrado anti-alias debe ocurrir antes del muestreo y la interpolación sinc posterior no recupera información ya plegada.
