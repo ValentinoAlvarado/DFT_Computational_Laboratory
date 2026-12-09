@@ -166,6 +166,11 @@ class M11HeatEquation(MovingCameraScene):
             mode_curves.add(curve)
             mode_formulas.add(formula)
 
+        epistemic_note = Text(
+            "S1 · perfil inicial y parámetros de difusión ilustrativos",
+            font_size=13,
+            color=AXIS,
+        ).move_to([0.0, -3.35, 0])
         heat_group = VGroup(
             heading,
             heat_axes,
@@ -176,6 +181,7 @@ class M11HeatEquation(MovingCameraScene):
             mode_axes,
             mode_curves,
             mode_formulas,
+            epistemic_note,
         )
         self.add(heat_group)
         self.play(time.animate.set_value(2.4), run_time=5.0, rate_func=linear)
@@ -542,7 +548,6 @@ class M66DPSSMultitaper(MovingCameraScene):
         n_samples = 64
         time_bandwidth = 4.0
         eigenvalues, eigenvectors = dpss_eigensystem(n_samples, time_bandwidth)
-        half_bandwidth = time_bandwidth / n_samples
         sample_index = np.arange(n_samples, dtype=float)
 
         title = Text(
@@ -627,10 +632,15 @@ class M66DPSSMultitaper(MovingCameraScene):
             color=AXIS,
         ).scale(0.52).move_to([-3.0, -2.48, 0])
         note = Text(
-            "Autovectores calculados de B; no son una curva ilustrativa dibujada a mano.",
+            "Multitaper: ancho de banda 2W controlado ↔ menor varianza espectral",
             font_size=14,
+            color=SIGNAL,
+        ).move_to([0.0, -3.22, 0])
+        source_note = Text(
+            "Autovectores calculados numéricamente a partir de B.",
+            font_size=12,
             color=AXIS,
-        ).to_edge(DOWN, buff=0.13)
+        ).to_edge(DOWN, buff=0.10)
 
         self.add(title, eigen_axes, concentration_formula, taper_axes)
         self.play(
@@ -643,6 +653,7 @@ class M66DPSSMultitaper(MovingCameraScene):
             FadeIn(taper_labels),
             FadeIn(parameters),
             FadeIn(note),
+            FadeIn(source_note),
             run_time=1.5,
         )
         self.wait(0.7)
