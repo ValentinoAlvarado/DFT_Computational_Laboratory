@@ -13,6 +13,13 @@ from dft_studio.mathematics.complex_projection import (
     validate_complex_projection,
     validate_projection_suite,
     z_transform,
+    julia_escape_texture,
+)
+from dft_studio.mathematics.temporal_functions import (
+    LAW_NAMES,
+    temporal_coordinate,
+    temporal_law_for_family,
+    temporal_state,
 )
 
 
@@ -126,3 +133,49 @@ def test_all_screenplay_shots_pass_numerical_projection_preflight() -> None:
     assert report["status"] == "PASS", report
     assert report["shots_checked"] == 3
     assert report["evaluations"] == 9
+
+
+
+def test_temporal_laws_are_monotone_normalized_and_have_distinct_profiles() -> None:
+    progress = np.linspace(0.0, 1.0, 1001)
+    clocks = {
+        law: np.asarray([temporal_coordinate(float(t), law) for t in progress])
+        for law in LAW_NAMES
+    }
+    for law, values in clocks.items():
+        assert values[0] == pytest.approx(0.0)
+        assert values[-1] == pytest.approx(1.0)
+        assert np.all(np.diff(values) > 0.0), law
+    signatures = [np.round(clocks[law][::100], 5).tobytes() for law in LAW_NAMES]
+    assert len(set(signatures)) == len(LAW_NAMES)
+
+
+def test_screenplay_families_have_assigned_time_laws_and_report_time_state() -> None:
+    families = ("thermal_diffusion", "gibbs_convergence", "nautilus_contour", "nlse_tdse")
+    states = [temporal_state(0.43, family) for family in families]
+    assert len({state["law"] for state in states}) == len(families)
+    for family, state in zip(families, states, strict=True):
+        assert state["law"] == temporal_law_for_family(family)
+        assert 0.0 < state["coordinate"] < 1.0
+        assert state["velocity"] > 0.0
+
+
+def test_julia_fractal_texture_is_finite_bounded_and_time_dependent() -> None:
+    grid = _grid()
+    coordinates = grid.coordinates()
+    first = julia_escape_texture(coordinates, 0.0, iterations=64)
+    second = julia_escape_texture(coordinates, 0.5, iterations=64)
+    assert first.shape == coordinates.shape
+    assert np.isfinite(first).all()
+    assert np.all((first >= 0.0) & (first <= 1.0))
+    assert np.std(first) > 0.02
+    assert not np.allclose(first, second)
+
+
+def test_projection_frame_retains_phase_hue_and_reports_temporal_law() -> None:
+    frame = complex_projection_frame("nautilus_contour", _grid(), 0.47)
+    assert frame.temporal_law == "weierstrass"
+    assert 0.0 < frame.effective_time < 1.0
+    assert frame.fractal_texture.shape == frame.coordinates.shape
+    assert frame.rgba.shape == (*frame.coordinates.shape, 4)
+    assert np.isfinite(frame.rgba).all()
