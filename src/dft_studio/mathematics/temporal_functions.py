@@ -147,12 +147,18 @@ def temporal_coordinate(progress: float, law: str) -> float:
 
 
 def inverse_temporal_coordinate(coordinate: float, law: str) -> float:
-    """Invert the normalized monotone time law by interpolation on its CDF table."""
+    """Invert the normalized monotone time law using CUDA interpolation."""
     value = float(coordinate)
     if not np.isfinite(value) or not 0.0 <= value <= 1.0:
         raise ValueError("coordinate must be finite and in [0, 1].")
+    torch = get_torch()
     samples, clock = _clock_table(law)
-    return float(np.interp(value, clock, samples))
+    query = torch.tensor(value, dtype=torch.float64, device=clock.device)
+    upper = torch.searchsorted(clock, query).clamp(1, clock.numel() - 1)
+    lower = upper - 1
+    fraction = (query - clock[lower]) / (clock[upper] - clock[lower])
+    progress = samples[lower] + fraction * (samples[upper] - samples[lower])
+    return float(progress.item())
 
 
 def temporal_velocity(progress: float, law: str) -> float:
@@ -160,7 +166,6 @@ def temporal_velocity(progress: float, law: str) -> float:
     value = float(progress)
     if not np.isfinite(value) or not 0.0 <= value <= 1.0:
         raise ValueError("progress must be finite and in [0, 1].")
-    torch = get_torch()
     samples, clock = _clock_table(law)
     index = int(round(value * (samples.numel() - 1)))
     index = max(1, min(index, samples.numel() - 2))
