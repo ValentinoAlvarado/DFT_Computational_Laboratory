@@ -519,6 +519,12 @@ class V4_M6_5_OLAOLSAndSTFT(Scene):
             2 * np.pi * 20.0 * times
         )
         signal[64:] *= 0.55
+        short_kernel = np.array([0.2, -0.1, 0.4, 0.1, -0.05])
+        direct = np.convolve(signal, short_kernel)
+        ola = overlap_add_convolution(signal, short_kernel, block_length=16)
+        ols = overlap_save_convolution(signal, short_kernel, block_length=16)
+        ola_error = float(np.max(np.abs(ola - direct)))
+        ols_error = float(np.max(np.abs(ols - direct)))
         window = np.hanning(32)
         stft = stft_complex(signal, window, hop_length=8, fft_length=64)
         magnitude = np.abs(stft[:, :32])
@@ -571,6 +577,7 @@ class V4_M6_5_OLAOLSAndSTFT(Scene):
         self.play(
             FadeIn(ola_heading), FadeIn(ola_rows), FadeIn(overlap_note),
             FadeIn(ols_heading), FadeIn(ols_row), Write(block_formula),
+            FadeIn(implementation_note),
             run_time=1.5,
         )
         self.play(
