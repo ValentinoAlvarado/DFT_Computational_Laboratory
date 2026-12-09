@@ -325,7 +325,7 @@ class FullFilmAct(MovingCameraScene):
         direction = (shot.get("camera_and_sound_direction") or "").lower()
         if "pull-back" in direction or "pull back" in direction or "plano general" in direction:
             return art.animate.scale(0.95)
-        if "macro" in direction or "zoom-in" in direction or "zoom in" in direction or "dolly-in" in direction or "dolly in" in direction:
+        if "macro" in direction or "zoom-in" in direction or "zoom in" in direction or "dolly-in" in direction or "dolly in" in direction or "acercamiento" in direction:
             return art.animate.scale(1.065)
         if "orbit" in direction or "órbita" in direction or "orbita" in direction:
             return art.animate.rotate(0.018).scale(1.025)
