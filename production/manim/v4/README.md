@@ -1,6 +1,6 @@
 # DFT-STUDIO V4.3 source / V4.4 working corrections — Manim
 
-Implementación parcial de Acto I (Escenas 1 y 2), Acto III (Escenas 5 y 6), Acto IV (Escena 8) y Acto V (Escenas 9 y 10), basada en `DFT-STUDIO_Guion_Definitivo_v4_3.pdf`.
+Implementación parcial de Acto I (Escenas 1 y 2), Acto III (Escenas 5 y 6), Acto IV (Escena 8) y Acto V (Escenas 9 y 10) y Acto VI (Escena 12), basada en `DFT-STUDIO_Guion_Definitivo_v4_3.pdf`.
 
 | Plano | Implementación |
 |---|---|
@@ -36,6 +36,13 @@ Implementación parcial de Acto I (Escenas 1 y 2), Acto III (Escenas 5 y 6), Act
 | M10.4 | BGRAPPA en espacio-k: 510 TR de 1 s, 490 imágenes analizadas y fase estacionaria |
 | M10.5 | Geometría MIMO-SAR bistática, expansión de Taylor, l1-magic e IFD |
 | M10.6 | Mal condicionamiento CDI, lente plana OAM EDOF y parámetros de nanolitografía |
+| M11.1 | NLSE sin restricción parabólica CFL, TDSE con PML y difusión fraccionaria en ℓᵖ(ℤ) |
+| M11.2 | Interfaz crítica Drude y umbral de estabilidad de von Neumann |
+| M11.3 | Cuatro cápsulas: onda subacuática, cascarón Flügge, viga Pasternak y SLIM |
+| M11.4 | GFT/GHT, cubierta de ciclos y filtro de Hilbert con convención −j |
+| M12.1 | Incertidumbre Gabor–Heisenberg externa y concentración 2D con regularidad Ahlfors |
+| M12.2 | Inventario 57 PDFs + 4 imágenes y lagunas parciales M8.2–M8.3 |
+| M12.3 | Mapa de representaciones con hipótesis de banda, soporte y ROC |
 ## Ejecutar desde la raíz
 
     python production/manim/v4/render_shot.py --list
@@ -85,16 +92,25 @@ La calidad `l` genera previews de baja resolución. No equivale al render final.
 - M5.1 usa un ejemplo de dos tonos por debajo de Nyquist para mostrar el peine de muestreo y las réplicas separadas por `f_s`.
 - M5.2 muestra que `cos(2π·7000t)` y `cos(2π·3000t)` tienen las mismas muestras a `f_s=10 kHz`. La sinc ideal recupera la representación de banda base compatible con las muestras, no el tono analógico de 7 kHz ya plegado. El interpolador ideal tiene soporte infinito y es no causal.
 
+- M11.1: «sin CFL» excluye la restricción parabólica τ~h², no las exigencias de precisión; TDSE de masa variable con PML.
+- M11.2: umbral de von Neumann; estabilidad espacial en ξ distinta de polos temporales en z.
+- M11.3: cuatro aplicaciones físicas independientes; faltan registros bibliográficos completos de Tan, Shi y Lv antes de aceptación científica.
+- M11.4: unidad imaginaria j y 252 aristas como resultado heurístico, no óptimo global certificado.
+- M12.1: cotas de concentración no convexa bajo fronteras máximamente Ahlfors-regulares; Gabor–Heisenberg es puente externo.
+- M12.2: 61 recursos y lagunas parciales M8.2–M8.3.
+- M12.3: flechas entre espacios condicionadas por banda limitada, soporte y ROC.
+
 ## Estado y límites
 
-Treinta y dos de 52 planos tienen fuente Manim implementada; los otros 20 permanecen pendientes. M9.1–M10.6 corresponden a fichas de corrección de trabajo V4.4, mientras los campos de transcripción original conservan V4.3. Los estados de preview, QA visual y aprobación científica son independientes: el código fuente no equivale a aprobación. M2.3 y M2.5 cuentan con escenas Manim y pruebas numéricas; QA visual y aprobación científica siguen pendientes. Timecodes, demostraciones, sonido y locución grabada siguen pendientes.
+Treinta y nueve de 52 planos tienen fuente Manim implementada; los otros 13 permanecen pendientes. M9.1–M12.3 corresponden a fichas de corrección de trabajo V4.4, mientras los campos de transcripción original conservan V4.3. Los estados de preview, QA visual y aprobación científica son independientes: el código fuente no equivale a aprobación. M2.3 y M2.5 cuentan con escenas Manim y pruebas numéricas; QA visual y aprobación científica siguen pendientes. Timecodes, demostraciones, sonido y locución grabada siguen pendientes.
 
 ## Correcciones de trabajo V4.4 (Acto V)
 
-La transcripción V4.3 se conserva en los campos fuente del manifiesto. Para M9.1–M10.6, las propuestas de corrección y las locuciones de trabajo se registran por separado en `working_v44_*` y en:
+La transcripción V4.3 se conserva en los campos fuente del manifiesto. Para M9.1–M12.3, las propuestas de corrección y las locuciones de trabajo se registran por separado en `working_v44_*` y en:
 
 - `docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M9_1_M9_6.md`
 - `docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M10_1_M10_6.md`
+- `docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M11_1_M12_3.md`
 
 M10.1 distingue espaciado de estímulos de resolución de Rayleigh; M10.2 presenta periodogramas por eventos de cruce por cero; M10.3 usa la relación dimensional con (v^3); M10.4 corrige el TR de fMRI; M10.5 emplea la geometría bistática y los métodos Taylor/l1-magic/IFD citados; M10.6 describe propagación OAM casi invariante a difracción en una región EDOF, no eliminación total de difracción.
 
