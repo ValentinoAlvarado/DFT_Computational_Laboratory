@@ -1,5 +1,3 @@
-# Optional image/geometry/layout toolchain; install into the existing project environment.
+# Optional image-processing and video-QA toolchain.
 Pillow>=12.3,<14
-Shapely>=2.1,<3
-kiwisolver>=1.5,<2
 opencv-python-headless>=4.13,<6
