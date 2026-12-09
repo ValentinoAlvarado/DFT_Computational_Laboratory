@@ -11,7 +11,6 @@ from manim import (
     TEAL,
     WHITE,
     YELLOW,
-    Arrow,
     Axes,
     Circle,
     Create,
@@ -20,8 +19,6 @@ from manim import (
     FadeIn,
     Line,
     MathTex,
-    ParametricFunction,
-    Rectangle,
     Scene,
     Square,
     Text,
@@ -35,8 +32,6 @@ from production.manim.v4.models import (
     dft_matrix,
     dft_operation_counts,
     dft_transform,
-    dirichlet_kernel,
-    radix2_fft,
     rayleigh_resolution,
     window_spectrum_db,
 )
@@ -73,9 +68,9 @@ class V4_M6_1_DFTRootsAndHermitianSymmetry(Scene):
             point = plane_center + 1.65 * np.array([np.cos(angle), np.sin(angle), 0.0])
             root_dots.add(Dot(point, radius=0.055, color=YELLOW if k in (3, 5, 11, 13) else BLUE))
             if k in (0, 3, 5, 8, 11, 13):
-                root_labels.add(
-                    MathTex(fr"\Omega_{{{k}}}").scale(0.34).move_to(1.95 * (point - plane_center) + plane_center)
-                )
+                root_label = MathTex(fr"\Omega_{{{k}}}").scale(0.34)
+                root_label.move_to(1.95 * (point - plane_center) + plane_center)
+                root_labels.add(root_label)
         unit_circle_formula = MathTex(
             r"\Omega_k=\frac{2\pi k}{N},\quad k=0,\ldots,N-1"
         ).scale(0.52).move_to(np.array([-3.0, -2.05, 0]))
@@ -111,7 +106,10 @@ class V4_M6_1_DFTRootsAndHermitianSymmetry(Scene):
 
         self.play(Write(title), Create(circle), run_time=0.9)
         self.play(FadeIn(root_dots), FadeIn(root_labels), Write(unit_circle_formula), run_time=1.0)
-        self.play(Create(spectrum_axes), Create(stems), FadeIn(dots), Write(spectrum_formula), run_time=1.5)
+        self.play(
+            Create(spectrum_axes), Create(stems), FadeIn(dots),
+            Write(spectrum_formula), run_time=1.5,
+        )
         self.play(Write(symmetry_formula), run_time=0.8)
         self.wait(0.8)
 
@@ -140,7 +138,11 @@ class V4_M6_2_UnitaryFourierMatrix(Scene):
                     fill_color=color,
                     fill_opacity=0.95,
                 )
-                square.move_to(np.array([left + (column + 0.5) * cell, top - (row + 0.5) * cell, 0]))
+                square.move_to(
+                    np.array(
+                        [left + (column + 0.5) * cell, top - (row + 0.5) * cell, 0]
+                    )
+                )
                 grid.add(square)
         matrix_label = MathTex(r"W_N=[e^{-i2\pi kn/N}]_{k,n=0}^{N-1}").scale(0.63)
         matrix_label.move_to(np.array([-2.55, -2.05, 0]))
@@ -158,7 +160,8 @@ class V4_M6_2_UnitaryFourierMatrix(Scene):
             color=YELLOW,
         ).move_to(np.array([2.45, -1.35, 0]))
         root = MathTex(r"W_N=e^{-i2\pi/N}").scale(0.65).move_to(np.array([2.45, -2.3, 0]))
-        legend = Text("Fase compleja de cada entrada", font_size=16).move_to(np.array([-2.55, -2.75, 0]))
+        legend = Text("Fase compleja de cada entrada", font_size=16)
+        legend.move_to(np.array([-2.55, -2.75, 0]))
 
         self.play(Write(title), FadeIn(grid), run_time=1.5)
         self.play(Write(matrix_label), FadeIn(legend), run_time=0.8)
@@ -245,7 +248,7 @@ class V4_M6_4_LeakageWindowsRayleigh(Scene):
             axis_config={"include_numbers": False},
         ).move_to(np.array([-3.1, -0.1, 0]))
         right = Axes(
-            x_range=[9, 16, 1],
+            x_range=[11, 13.5, 0.5],
             y_range=[0, 2.1, 0.5],
             x_length=5.5,
             y_length=2.7,
@@ -274,7 +277,7 @@ class V4_M6_4_LeakageWindowsRayleigh(Scene):
         sampling_frequency = 64.0
         indices = np.arange(sample_count)
         first_tone = 12.0
-        second_tone = 12.75
+        second_tone = 12.25
         samples = np.cos(2 * np.pi * first_tone * indices / sampling_frequency)
         samples += np.cos(2 * np.pi * second_tone * indices / sampling_frequency)
         spectrum_native = np.abs(np.fft.fft(samples))[: sample_count // 2 + 1]
@@ -286,13 +289,13 @@ class V4_M6_4_LeakageWindowsRayleigh(Scene):
         native_curve = _curve(
             right,
             frequencies_native[visible_native],
-            spectrum_native[visible_native] / spectrum_native.max(),
+            spectrum_native[visible_native] / max(spectrum_native.max(), spectrum_padded.max()),
             WHITE,
         )
         padded_curve = _curve(
             right,
             frequencies_padded[visible_padded],
-            spectrum_padded[visible_padded] / spectrum_padded.max(),
+            spectrum_padded[visible_padded] / max(spectrum_native.max(), spectrum_padded.max()),
             YELLOW,
         )
         rayleigh = rayleigh_resolution(sampling_frequency, sample_count)
@@ -321,5 +324,8 @@ class V4_M6_4_LeakageWindowsRayleigh(Scene):
             run_time=1.8,
         )
         self.play(Create(native_curve), Create(padded_curve), Create(rayleigh_line), run_time=1.5)
-        self.play(Write(separation_note), FadeIn(zero_padding_note), Write(windows_note), run_time=1.0)
+        self.play(
+            Write(separation_note), FadeIn(zero_padding_note),
+            Write(windows_note), run_time=1.0,
+        )
         self.wait(0.8)
