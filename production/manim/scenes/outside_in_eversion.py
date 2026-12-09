@@ -14,7 +14,6 @@ from manim import (
     ORIGIN,
     PURPLE,
     RIGHT,
-    UP,
     WHITE,
     Arrow,
     Circle,
