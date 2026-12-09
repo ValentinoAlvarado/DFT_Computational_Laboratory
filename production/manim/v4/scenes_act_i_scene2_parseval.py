@@ -26,7 +26,6 @@ from manim import (
 from production.manim.v4.models import (
     complex_harmonic_ellipse_parameters,
     complex_harmonic_pair,
-    fourier_parseval_period_energy,
     resistor_period_energy_and_mean_power,
 )
 
