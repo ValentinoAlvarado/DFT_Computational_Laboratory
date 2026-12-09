@@ -62,7 +62,6 @@ from dft_studio.production.v4_4_models import (
     dpss_eigensystem,
     exponential_s_to_z,
     fir_frequency_response,
-    gaussian_derivative_fourier_transform,
     gaussian_fourier_transform,
     gaussian_time_signal,
     heat_equation_profile,
@@ -2111,9 +2110,6 @@ class M33FourierOperationalProperties(MovingCameraScene):
 
     def construct(self) -> None:
         self.camera.background_color = BG
-        time = np.linspace(-4.0, 4.0, 800)
-        omega = np.linspace(-4.0, 4.0, 800)
-        sigma = 0.85
         title = Text(
             "M3.3  |  PROPIEDADES OPERACIONALES DE FOURIER",
             font_size=24,
