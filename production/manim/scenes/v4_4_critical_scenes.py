@@ -50,6 +50,9 @@ from dft_studio.production.v4_4_models import (
     moving_average_zeros,
     radix2_nontrivial_complex_multiplications,
     square_wave_fourier,
+    theoretical_sine_sqnr_db,
+    uniform_quantize,
+    windowed_spectrum_db,
 )
 
 BG = "#07111D"
@@ -1033,6 +1036,196 @@ class M84MovingAverageCascade(MovingCameraScene):
         )
         self.play(FadeIn(performance), FadeIn(architecture), FadeIn(note), run_time=0.8)
         self.wait(0.7)
+
+
+class M53QuantizationSqnrDtft(MovingCameraScene):
+    """M5.3 — uniform quantization, quantization noise and the discrete-time domain."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        n_samples = 48
+        bits = 4
+        sample_index = np.arange(n_samples, dtype=float)
+        signal = np.cos(2.0 * np.pi * 5.0 * sample_index / n_samples)
+        quantized, step = uniform_quantize(signal, bits=bits, full_scale=1.0)
+        sqnr = theoretical_sine_sqnr_db(bits)
+
+        title = Text(
+            "M5.3  |  CUANTIZACIÓN UNIFORME Y SQNR",
+            font_size=24,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        axes = Axes(
+            x_range=[0, n_samples - 1, 8],
+            y_range=[-1.2, 1.2, 0.5],
+            x_length=10.2,
+            y_length=3.25,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.2, "include_numbers": False},
+        ).move_to([0.0, 0.15, 0])
+        original_curve = _curve(axes, sample_index, signal, THERMAL, 2.3)
+        quantized_dots = VGroup(
+            *[
+                Dot(axes.c2p(float(n), float(value)), radius=0.045, color=WHITE)
+                for n, value in zip(sample_index, quantized, strict=True)
+            ]
+        )
+        quantized_stairs = VGroup()
+        quantization_error = VGroup()
+        for index in range(n_samples - 1):
+            quantized_stairs.add(
+                Line(
+                    axes.c2p(float(index), float(quantized[index])),
+                    axes.c2p(float(index + 1), float(quantized[index])),
+                    color=GEM_COLOR,
+                    stroke_width=2.0,
+                )
+            )
+            quantized_stairs.add(
+                Line(
+                    axes.c2p(float(index + 1), float(quantized[index])),
+                    axes.c2p(float(index + 1), float(quantized[index + 1])),
+                    color=GEM_COLOR,
+                    stroke_width=1.3,
+                )
+            )
+            quantization_error.add(
+                Line(
+                    axes.c2p(float(index), float(signal[index])),
+                    axes.c2p(float(index), float(quantized[index])),
+                    color=RED_C,
+                    stroke_width=1.0,
+                    stroke_opacity=0.65,
+                )
+            )
+        formulas = VGroup(
+            MathTex(r"\\Delta=\\frac{2V_{FS}}{2^B}", color=SIGNAL).scale(0.55),
+            MathTex(r"P_e=\\frac{\\Delta^2}{12}", color=THERMAL).scale(0.55),
+            MathTex(
+                rf"\\mathrm{{SQNR}}\\approx6.02B+1.76={sqnr:.2f}\\,\\mathrm{{dB}}",
+                color=GEM_COLOR,
+            ).scale(0.55),
+        ).arrange(RIGHT, buff=0.35).move_to([0.0, -2.10, 0])
+        data = Text(
+            f"B = {bits} bits   ·   Δ = {step:.3f}   ·   cuantificador uniforme mid-rise",
+            font_size=16,
+            color=AXIS,
+        ).move_to([0.0, -2.70, 0])
+        dtft = MathTex(
+            r"X(e^{i\\Omega})=\\sum_{n\\in\\mathbb Z}x[n]e^{-i\\Omega n}",
+            color=SIGNAL,
+        ).scale(0.55).move_to([0.0, -3.28, 0])
+        self.add(title, axes, original_curve)
+        self.play(
+            Create(quantized_stairs),
+            FadeIn(quantized_dots),
+            run_time=1.3,
+        )
+        self.play(
+            FadeIn(quantization_error),
+            FadeIn(formulas),
+            FadeIn(data),
+            FadeIn(dtft),
+            run_time=0.9,
+        )
+        self.wait(0.5)
+
+
+class M64SpectralLeakageWindows(MovingCameraScene):
+    """M6.4 — compare exact off-bin leakage for rectangular and Hann windows."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        n_samples = 64
+        n = np.arange(n_samples, dtype=float)
+        tone_bin = 5.3
+        tone_frequency = tone_bin / n_samples
+        signal = np.cos(2.0 * np.pi * tone_frequency * n)
+        rectangular = np.ones(n_samples)
+        hann = 0.5 - 0.5 * np.cos(2.0 * np.pi * n / (n_samples - 1))
+        frequency, rectangular_db = windowed_spectrum_db(
+            signal,
+            rectangular,
+            4096,
+        )
+        _, hann_db = windowed_spectrum_db(signal, hann, 4096)
+
+        title = Text(
+            "M6.4  |  FUGA ESPECTRAL Y VENTANAS",
+            font_size=24,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        rect_axes = Axes(
+            x_range=[0, 0.5, 0.1],
+            y_range=[-60, 5, 20],
+            x_length=4.8,
+            y_length=2.85,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-2.85, -0.15, 0])
+        hann_axes = Axes(
+            x_range=[0, 0.5, 0.1],
+            y_range=[-60, 5, 20],
+            x_length=4.8,
+            y_length=2.85,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([2.85, -0.15, 0])
+        rect_curve = _curve(rect_axes, frequency, rectangular_db, THERMAL, 2.3)
+        hann_curve = _curve(hann_axes, frequency, hann_db, GEM_COLOR, 2.3)
+        tone_rect = DashedLine(
+            rect_axes.c2p(tone_frequency, -60),
+            rect_axes.c2p(tone_frequency, 0),
+            color=WHITE,
+            dash_length=0.07,
+            stroke_width=1.0,
+        )
+        tone_hann = DashedLine(
+            hann_axes.c2p(tone_frequency, -60),
+            hann_axes.c2p(tone_frequency, 0),
+            color=WHITE,
+            dash_length=0.07,
+            stroke_width=1.0,
+        )
+        rect_label = Text(
+            "RECTANGULAR · primer lóbulo ≈ −13.3 dB",
+            font_size=14,
+            color=THERMAL,
+        ).move_to([-2.85, 1.55, 0])
+        hann_label = Text(
+            "HANN · primer lóbulo ≈ −31.5 dB",
+            font_size=14,
+            color=GEM_COLOR,
+        ).move_to([2.85, 1.55, 0])
+        rayleigh = MathTex(
+            r"\\Delta f_{Rayleigh}=\\frac{f_s}{N}",
+            color=SIGNAL,
+        ).scale(0.60).move_to([0.0, -2.20, 0])
+        zero_padding = Text(
+            "Zero-padding densifica la rejilla DTFT; no añade resolución física.",
+            font_size=15,
+            color=AXIS,
+        ).move_to([0.0, -2.85, 0])
+        note = Text(
+            "Tono no coherente: k₀ = 5.3 bins · N = 64 · ventana Hann frente a rectangular",
+            font_size=13,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.12)
+
+        self.add(title)
+        self.play(
+            Create(rect_axes),
+            Create(hann_axes),
+            Create(rect_curve),
+            Create(hann_curve),
+            Create(tone_rect),
+            Create(tone_hann),
+            FadeIn(rect_label),
+            FadeIn(hann_label),
+            run_time=1.8,
+        )
+        self.play(FadeIn(rayleigh), FadeIn(zero_padding), FadeIn(note), run_time=0.8)
+        self.wait(0.6)
 
 
 class M43SEMGEMStoryboard(MovingCameraScene):
