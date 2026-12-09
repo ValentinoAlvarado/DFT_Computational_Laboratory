@@ -13,7 +13,6 @@ import numpy as np
 import sympy as sp
 from numpy.typing import NDArray
 
-
 ComplexArray = NDArray[np.complex128]
 ComplexFunction = Callable[[ComplexArray], ComplexArray]
 
