@@ -58,6 +58,7 @@ $manimArgs = @(
     "--disable_caching",
     "--resolution=1280,720",
     "--fps=24",
+    "--format=mp4",
     "--media_dir",
     $mediaDirectory,
     "production/manim/scenes/outside_in_eversion.py",
