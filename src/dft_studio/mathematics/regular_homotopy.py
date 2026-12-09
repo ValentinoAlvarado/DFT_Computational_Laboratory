@@ -1,12 +1,8 @@
-"""Differential-geometric primitives for the Outside In sphere-eversion study.
+"""GPU-backed differential-geometric primitives for sphere-eversion diagnostics.
 
-This module implements verifiable ingredients: planar turning number,
-guide corrugations, sphere/ribbon parameterizations, rank-two immersion
-diagnostics, and the degree of a discretized Gauss map.
-
-It deliberately does NOT claim to implement a complete sphere eversion.
-A valid eversion needs an explicit smooth family f_t : S^2 -> R^3 whose
-differential has rank two at every domain point and every time.
+The module implements verifiable ingredients: planar turning number, guide
+corrugations, sphere/ribbon parameterizations, rank-two immersion diagnostics,
+and the degree of a discretized Gauss map. It does not claim a full eversion.
 """
 
 from __future__ import annotations
@@ -15,6 +11,8 @@ from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
+
+from dft_studio.accelerators.gpu import get_device, get_torch, to_numpy
 
 FloatArray = NDArray[np.float64]
 
@@ -36,19 +34,18 @@ class GaussMapDiagnostics:
     is_integer_degree: bool
 
 
+def _tensor(values):
+    torch = get_torch()
+    return torch.as_tensor(values, dtype=torch.float64, device=get_device())
+
+
 def turning_number(
     points: FloatArray,
     *,
     integer_tolerance: float = 5e-2,
     tangent_tolerance: float = 1e-10,
 ) -> int:
-    """Compute the rotation number from the winding of the unit tangent map.
-
-    Samples must follow one regular closed planar curve. The closing endpoint
-    may be omitted or repeated once as the final row. Central periodic
-    differences approximate the tangent, and signed tangent increments are
-    accumulated around the full circuit.
-    """
+    """Compute the rotation number from the winding of the unit tangent map."""
     curve = np.asarray(points, dtype=np.float64)
     if curve.ndim != 2 or curve.shape[1] != 2 or curve.shape[0] < 8:
         raise ValueError("points must have shape (N, 2) with N >= 8.")
@@ -58,20 +55,21 @@ def turning_number(
         raise ValueError("integer_tolerance must lie in (0, 0.5).")
     if tangent_tolerance <= 0.0:
         raise ValueError("tangent_tolerance must be positive.")
-    if np.linalg.norm(curve[0] - curve[-1]) <= tangent_tolerance:
-        curve = curve[:-1]
-    if curve.shape[0] < 8:
+    torch = get_torch()
+    values = _tensor(curve)
+    if torch.linalg.vector_norm(values[0] - values[-1]) <= tangent_tolerance:
+        values = values[:-1]
+    if values.shape[0] < 8:
         raise ValueError("at least eight unique periodic samples are required.")
-
-    tangent = np.roll(curve, -1, axis=0) - np.roll(curve, 1, axis=0)
-    tangent_norm = np.linalg.norm(tangent, axis=1)
-    if np.any(tangent_norm <= tangent_tolerance):
+    tangent = torch.roll(values, -1, dims=0) - torch.roll(values, 1, dims=0)
+    tangent_norm = torch.linalg.vector_norm(tangent, dim=1)
+    if bool(torch.any(tangent_norm <= tangent_tolerance)):
         raise ValueError("the sampled curve has a zero or unresolved tangent.")
-    unit_tangent = tangent / tangent_norm[:, None]
-    following = np.roll(unit_tangent, -1, axis=0)
-    cross = unit_tangent[:, 0] * following[:, 1] - unit_tangent[:, 1] * following[:, 0]
-    dot = np.einsum("ij,ij->i", unit_tangent, following)
-    rotation = float(np.sum(np.arctan2(cross, dot)) / (2.0 * np.pi))
+    unit = tangent / tangent_norm[:, None]
+    following = torch.roll(unit, -1, dims=0)
+    cross = unit[:, 0] * following[:, 1] - unit[:, 1] * following[:, 0]
+    dot = torch.sum(unit * following, dim=1)
+    rotation = float((torch.atan2(cross, dot).sum() / (2.0 * torch.pi)).item())
     nearest_integer = int(np.rint(rotation))
     if abs(rotation - nearest_integer) > integer_tolerance:
         raise ValueError(
@@ -88,28 +86,25 @@ def guide_corrugation_displacement(
     waves: int,
     direction_angle: float | FloatArray = 0.0,
 ) -> FloatArray:
-    """Return the complex eight-shaped corrugation used between guide segments.
-
-    In complex notation:
-        h exp(i alpha(s)) [-sin(4 pi n s) + 2 i sin(2 pi n s)].
-
-    It vanishes at integer endpoints. This primitive alone does not prove
-    regularity of a complete curve or global surface homotopy.
-    """
-    s = np.asarray(parameter, dtype=np.float64)
-    angle = np.asarray(direction_angle, dtype=np.float64)
-    if not np.isfinite(s).all() or not np.isfinite(angle).all():
+    """Return the complex eight-shaped corrugation using GPU elementwise kernels."""
+    s = _tensor(np.asarray(parameter, dtype=np.float64))
+    angle = _tensor(np.asarray(direction_angle, dtype=np.float64))
+    torch = get_torch()
+    if not bool(torch.isfinite(s).all()) or not bool(torch.isfinite(angle).all()):
         raise ValueError("parameter and direction_angle must be finite.")
-    if np.any((s < 0.0) | (s > 1.0)):
+    if bool(torch.any((s < 0.0) | (s > 1.0))):
         raise ValueError("parameter must lie in [0, 1].")
     if not np.isfinite(amplitude) or amplitude < 0.0:
         raise ValueError("amplitude must be finite and non-negative.")
     if isinstance(waves, bool) or int(waves) != waves or waves < 1:
         raise ValueError("waves must be a positive integer.")
-    phase = 2.0 * np.pi * int(waves) * s
-    profile = -np.sin(2.0 * phase) + 2.0j * np.sin(phase)
-    displacement = float(amplitude) * np.exp(1j * angle) * profile
-    return np.stack((displacement.real, displacement.imag), axis=-1)
+    phase = 2.0 * torch.pi * int(waves) * s
+    real_profile = -torch.sin(2.0 * phase)
+    imaginary_profile = 2.0 * torch.sin(phase)
+    cosine, sine = torch.cos(angle), torch.sin(angle)
+    x = amplitude * (cosine * real_profile - sine * imaginary_profile)
+    y = amplitude * (sine * real_profile + cosine * imaginary_profile)
+    return np.asarray(to_numpy(torch.stack((x, y), dim=-1)), dtype=np.float64)
 
 
 def corrugate_planar_curve(
@@ -141,22 +136,22 @@ def sphere_parameterization(
     *,
     radius: float = 1.0,
 ) -> FloatArray:
-    """Parametrize S^2 by colatitude theta and azimuth phi."""
+    """Parametrize S^2 by colatitude theta and azimuth phi on CUDA."""
     if not np.isfinite(radius) or radius <= 0.0:
         raise ValueError("radius must be finite and positive.")
     theta, phi = np.broadcast_arrays(
         np.asarray(polar_angle, dtype=np.float64),
         np.asarray(azimuth, dtype=np.float64),
     )
-    if not np.isfinite(theta).all() or not np.isfinite(phi).all():
+    torch = get_torch()
+    t, p = _tensor(theta), _tensor(phi)
+    if not bool(torch.isfinite(t).all()) or not bool(torch.isfinite(p).all()):
         raise ValueError("sphere parameters must be finite.")
-    if np.any((theta < 0.0) | (theta > np.pi)):
+    if bool(torch.any((t < 0.0) | (t > torch.pi))):
         raise ValueError("polar_angle must lie in [0, pi].")
-    sine = np.sin(theta)
-    return float(radius) * np.stack(
-        (sine * np.cos(phi), sine * np.sin(phi), np.cos(theta)),
-        axis=-1,
-    )
+    sine = torch.sin(t)
+    result = float(radius) * torch.stack((sine * torch.cos(p), sine * torch.sin(p), torch.cos(t)), dim=-1)
+    return np.asarray(to_numpy(result), dtype=np.float64)
 
 
 def sphere_parameter_partials(
@@ -165,36 +160,27 @@ def sphere_parameter_partials(
     *,
     radius: float = 1.0,
 ) -> tuple[FloatArray, FloatArray]:
-    """Analytic partial derivatives of the standard sphere parameterization."""
+    """Analytic partial derivatives of the standard sphere parameterization on CUDA."""
     if not np.isfinite(radius) or radius <= 0.0:
         raise ValueError("radius must be finite and positive.")
     theta, phi = np.broadcast_arrays(
         np.asarray(polar_angle, dtype=np.float64),
         np.asarray(azimuth, dtype=np.float64),
     )
-    if not np.isfinite(theta).all() or not np.isfinite(phi).all():
+    torch = get_torch()
+    t, p = _tensor(theta), _tensor(phi)
+    if not bool(torch.isfinite(t).all()) or not bool(torch.isfinite(p).all()):
         raise ValueError("sphere parameters must be finite.")
-    if np.any((theta < 0.0) | (theta > np.pi)):
+    if bool(torch.any((t < 0.0) | (t > torch.pi))):
         raise ValueError("polar_angle must lie in [0, pi].")
-    sine_theta, cosine_theta = np.sin(theta), np.cos(theta)
-    sine_phi, cosine_phi = np.sin(phi), np.cos(phi)
-    partial_theta = float(radius) * np.stack(
-        (
-            cosine_theta * cosine_phi,
-            cosine_theta * sine_phi,
-            -sine_theta,
-        ),
-        axis=-1,
+    st, ct = torch.sin(t), torch.cos(t)
+    sp, cp = torch.sin(p), torch.cos(p)
+    partial_theta = float(radius) * torch.stack((ct * cp, ct * sp, -st), dim=-1)
+    partial_phi = float(radius) * torch.stack((-st * sp, st * cp, torch.zeros_like(t)), dim=-1)
+    return (
+        np.asarray(to_numpy(partial_theta), dtype=np.float64),
+        np.asarray(to_numpy(partial_phi), dtype=np.float64),
     )
-    partial_phi = float(radius) * np.stack(
-        (
-            -sine_theta * sine_phi,
-            sine_theta * cosine_phi,
-            np.zeros_like(theta),
-        ),
-        axis=-1,
-    )
-    return partial_theta, partial_phi
 
 
 def latitude_ribbon(
@@ -203,20 +189,19 @@ def latitude_ribbon(
     *,
     radius: float = 1.0,
 ) -> FloatArray:
-    """Return a latitude-circle centerline; latitude is measured from equator."""
+    """Return a latitude-circle centerline computed on CUDA."""
     if not np.isfinite(latitude) or not -np.pi / 2.0 <= latitude <= np.pi / 2.0:
         raise ValueError("latitude must lie in [-pi/2, pi/2].")
     if not np.isfinite(radius) or radius <= 0.0:
         raise ValueError("radius must be finite and positive.")
-    psi = np.asarray(azimuth, dtype=np.float64)
-    if not np.isfinite(psi).all():
+    torch = get_torch()
+    psi = _tensor(np.asarray(azimuth, dtype=np.float64))
+    if not bool(torch.isfinite(psi).all()):
         raise ValueError("azimuth must be finite.")
     radial = float(radius) * np.cos(latitude)
     height = float(radius) * np.sin(latitude)
-    return np.stack(
-        (radial * np.cos(psi), radial * np.sin(psi), np.full_like(psi, height)),
-        axis=-1,
-    )
+    result = torch.stack((radial * torch.cos(psi), radial * torch.sin(psi), torch.full_like(psi, height)), dim=-1)
+    return np.asarray(to_numpy(result), dtype=np.float64)
 
 
 def immersion_diagnostics(
@@ -225,32 +210,29 @@ def immersion_diagnostics(
     *,
     tolerance: float = 1e-8,
 ) -> ImmersionDiagnostics:
-    """Check the rank-two condition from the normalized cross product."""
-    du = np.asarray(partial_u, dtype=np.float64)
-    dv = np.asarray(partial_v, dtype=np.float64)
-    if du.shape != dv.shape or du.ndim < 1 or du.shape[-1] != 3:
+    """Check the rank-two condition from normalized cross products on CUDA."""
+    du_raw = np.asarray(partial_u, dtype=np.float64)
+    dv_raw = np.asarray(partial_v, dtype=np.float64)
+    if du_raw.shape != dv_raw.shape or du_raw.ndim < 1 or du_raw.shape[-1] != 3:
         raise ValueError("partial derivatives must have equal shapes ending in 3.")
-    if not np.isfinite(du).all() or not np.isfinite(dv).all():
+    if not np.isfinite(du_raw).all() or not np.isfinite(dv_raw).all():
         raise ValueError("partial derivatives must be finite.")
     if not np.isfinite(tolerance) or tolerance <= 0.0:
         raise ValueError("tolerance must be finite and positive.")
-    norm_u = np.linalg.norm(du, axis=-1)
-    norm_v = np.linalg.norm(dv, axis=-1)
-    cross_norm = np.linalg.norm(np.cross(du, dv), axis=-1)
+    torch = get_torch()
+    du, dv = _tensor(du_raw), _tensor(dv_raw)
+    norm_u = torch.linalg.vector_norm(du, dim=-1)
+    norm_v = torch.linalg.vector_norm(dv, dim=-1)
+    cross_norm = torch.linalg.vector_norm(torch.linalg.cross(du, dv, dim=-1), dim=-1)
     denominator = norm_u * norm_v
-    sine_angle = np.divide(
-        cross_norm,
-        denominator,
-        out=np.zeros_like(cross_norm),
-        where=denominator > 0.0,
-    )
+    sine_angle = torch.where(denominator > 0.0, cross_norm / torch.clamp(denominator, min=1e-300), 0.0)
     valid = (norm_u > tolerance) & (norm_v > tolerance) & (sine_angle > tolerance)
     return ImmersionDiagnostics(
-        is_immersion_on_sample=bool(np.all(valid)),
-        minimum_sine_angle=float(np.min(sine_angle)),
-        minimum_area_jacobian=float(np.min(cross_norm)),
-        maximum_area_jacobian=float(np.max(cross_norm)),
-        violating_fraction=float(1.0 - np.mean(valid)),
+        is_immersion_on_sample=bool(torch.all(valid).item()),
+        minimum_sine_angle=float(sine_angle.min().item()),
+        minimum_area_jacobian=float(cross_norm.min().item()),
+        maximum_area_jacobian=float(cross_norm.max().item()),
+        violating_fraction=float((1.0 - valid.to(torch.float64).mean()).item()),
     )
 
 
@@ -260,11 +242,7 @@ def gauss_map_degree(
     *,
     integer_tolerance: float = 5e-2,
 ) -> GaussMapDiagnostics:
-    """Estimate degree of a triangulated Gauss map by signed spherical areas.
-
-    normals are oriented, nonzero normal samples at domain vertices. faces
-    must be consistently oriented triangles of a closed oriented domain mesh.
-    """
+    """Estimate the degree of a triangulated Gauss map by GPU spherical areas."""
     normal_values = np.asarray(normals, dtype=np.float64)
     triangles = np.asarray(faces, dtype=np.int64)
     if normal_values.ndim != 2 or normal_values.shape[1] != 3 or normal_values.shape[0] < 4:
@@ -275,24 +253,23 @@ def gauss_map_degree(
         raise ValueError("normal samples must be finite.")
     if np.any(triangles < 0) or np.any(triangles >= normal_values.shape[0]):
         raise ValueError("face indices are outside the normals array.")
-    lengths = np.linalg.norm(normal_values, axis=1)
-    if np.any(lengths <= np.finfo(np.float64).eps):
-        raise ValueError("Gauss map contains a zero normal.")
     if not 0.0 < integer_tolerance < 0.5:
         raise ValueError("integer_tolerance must lie in (0, 0.5).")
-    unit = normal_values / lengths[:, None]
-    a = unit[triangles[:, 0]]
-    b = unit[triangles[:, 1]]
-    c = unit[triangles[:, 2]]
-    determinant = np.einsum("ij,ij->i", a, np.cross(b, c))
+    torch = get_torch()
+    device = get_device()
+    vectors = torch.as_tensor(normal_values, dtype=torch.float64, device=device)
+    faces_tensor = torch.as_tensor(triangles, dtype=torch.int64, device=device)
+    lengths = torch.linalg.vector_norm(vectors, dim=1)
+    if bool(torch.any(lengths <= torch.finfo(torch.float64).eps)):
+        raise ValueError("Gauss map contains a zero normal.")
+    unit = vectors / lengths[:, None]
+    a, b, c = unit[faces_tensor[:, 0]], unit[faces_tensor[:, 1]], unit[faces_tensor[:, 2]]
+    determinant = torch.sum(a * torch.linalg.cross(b, c, dim=1), dim=1)
     denominator = (
-        1.0
-        + np.einsum("ij,ij->i", a, b)
-        + np.einsum("ij,ij->i", b, c)
-        + np.einsum("ij,ij->i", c, a)
+        1.0 + torch.sum(a * b, dim=1) + torch.sum(b * c, dim=1) + torch.sum(c * a, dim=1)
     )
-    solid_angles = 2.0 * np.arctan2(determinant, denominator)
-    degree = float(np.sum(solid_angles) / (4.0 * np.pi))
+    solid_angles = 2.0 * torch.atan2(determinant, denominator)
+    degree = float((solid_angles.sum() / (4.0 * torch.pi)).item())
     nearest_integer = int(np.rint(degree))
     residual = abs(degree - nearest_integer)
     return GaussMapDiagnostics(
