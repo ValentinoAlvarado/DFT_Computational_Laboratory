@@ -31,6 +31,9 @@ from production.manim.v4.models import (
     dft_matrix,
     dft_operation_counts,
     dft_transform,
+    dpss_concentration_matrix,
+    dpss_eigenpairs,
+    dpss_nominal_degrees_of_freedom,
     rayleigh_resolution,
     window_spectrum_db,
 )
@@ -327,5 +330,129 @@ class V4_M6_4_LeakageWindowsRayleigh(Scene):
         self.play(
             Write(separation_note), FadeIn(zero_padding_note),
             Write(windows_note), run_time=1.0,
+        )
+        self.wait(0.8)
+
+
+
+class V4_M6_6_DpssMultitaper(Scene):
+    """Show the prolate concentration matrix, eigenvalue transition and bandwidth trade-off."""
+
+    def construct(self) -> None:
+        title = Text("M6.6 | DPSS Y CONCENTRACIÓN ESPECTRAL", font_size=25, weight="BOLD")
+        title.to_edge(np.array([0, 1, 0]))
+
+        sample_count = 64
+        half_bandwidth = 0.08
+        matrix = dpss_concentration_matrix(sample_count, half_bandwidth)
+        eigenvalues, _ = dpss_eigenpairs(sample_count, half_bandwidth)
+        shannon_number = dpss_nominal_degrees_of_freedom(
+            sample_count, half_bandwidth
+        )
+
+        grid = VGroup()
+        stride = 4
+        visible_indices = np.arange(0, sample_count, stride)
+        cell_size = 0.17
+        left = -5.65
+        top = 1.25
+        max_abs = float(np.max(np.abs(matrix)))
+        for row_index, row in enumerate(visible_indices):
+            for column_index, column in enumerate(visible_indices):
+                value = float(matrix[row, column])
+                fraction = np.clip((value + max_abs) / (2 * max_abs), 0.0, 1.0)
+                square = Square(
+                    side_length=cell_size,
+                    stroke_color=WHITE,
+                    stroke_width=0.3,
+                    fill_color=interpolate_color(BLUE, ORANGE, float(fraction)),
+                    fill_opacity=0.95,
+                )
+                square.move_to(
+                    np.array(
+                        [
+                            left + (column_index + 0.5) * cell_size,
+                            top - (row_index + 0.5) * cell_size,
+                            0,
+                        ]
+                    )
+                )
+                grid.add(square)
+
+        matrix_title = Text("B[m,n] (submatriz 16×16)", font_size=16)
+        matrix_title.move_to(np.array([-4.3, 1.65, 0]))
+        matrix_formula = MathTex(
+            r"B[m,n]=\frac{\sin(2\pi W(m-n))}{\pi(m-n)},"
+            r"\quad B[n,n]=2W"
+        ).scale(0.48).move_to(np.array([-3.8, -1.75, 0]))
+        eigen_formula = MathTex(
+            r"Bv^{(k)}=\lambda_k v^{(k)}"
+        ).scale(0.56).move_to(np.array([-3.8, -2.30, 0]))
+
+        axes = Axes(
+            x_range=[0, 31, 5],
+            y_range=[0, 1.05, 0.25],
+            x_length=5.7,
+            y_length=2.65,
+            tips=False,
+            axis_config={"include_numbers": True, "font_size": 13},
+        ).move_to(np.array([3.1, 0.0, 0]))
+        stems = VGroup()
+        points = VGroup()
+        for index, value in enumerate(eigenvalues[:32]):
+            color = TEAL if index < int(np.floor(shannon_number)) else YELLOW
+            stems.add(
+                Line(
+                    axes.c2p(index, 0),
+                    axes.c2p(index, float(value)),
+                    color=color,
+                    stroke_width=3,
+                )
+            )
+            points.add(
+                Dot(
+                    axes.c2p(index, float(value)),
+                    color=color,
+                    radius=0.035,
+                )
+            )
+        threshold_upper = DashedLine(
+            axes.c2p(0, 0.99), axes.c2p(31, 0.99), color=GREEN, dash_length=0.08
+        )
+        threshold_lower = DashedLine(
+            axes.c2p(0, 0.01), axes.c2p(31, 0.01), color=ORANGE, dash_length=0.08
+        )
+        eigen_title = Text("Autovalores λₖ ordenados", font_size=16)
+        eigen_title.move_to(np.array([3.1, 1.65, 0]))
+        transition_formula = MathTex(
+            r"\#\{k:\epsilon<\lambda_k<1-\epsilon\}"
+            r"=O(\log(NW)\log(1/\epsilon))"
+        ).scale(0.48).move_to(np.array([3.1, -1.78, 0]))
+        shannon_note = MathTex(
+            rf"N=64,\ W={half_bandwidth:.2f},\quad 2NW={shannon_number:.2f}"
+        ).scale(0.52).move_to(np.array([3.1, -2.30, 0]))
+        tradeoff = Text(
+            "Multitaper: menor varianza y fuga; ancho total 2W=0.16 ciclos/muestra",
+            font_size=14,
+            color=YELLOW,
+        ).move_to(np.array([0, -3.12, 0]))
+        resolution = Text(
+            "El ancho de banda 2W limita la resolución efectiva: no es una mejora gratuita",
+            font_size=14,
+            color=WHITE,
+        ).move_to(np.array([0, -3.62, 0]))
+
+        self.play(Write(title), FadeIn(matrix_title), FadeIn(eigen_title), run_time=0.8)
+        self.play(FadeIn(grid), Create(axes), run_time=1.5)
+        self.play(
+            Create(stems), FadeIn(points),
+            Create(threshold_upper), Create(threshold_lower),
+            run_time=1.3,
+        )
+        self.play(
+            Write(matrix_formula), Write(eigen_formula),
+            Write(transition_formula), Write(shannon_note),
+            FadeIn(tradeoff), FadeIn(resolution),
+            run_time=1.4,
         )
         self.wait(0.8)
