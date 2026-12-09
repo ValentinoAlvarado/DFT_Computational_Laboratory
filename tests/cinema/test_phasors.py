@@ -39,8 +39,8 @@ def test_positive_and_negative_frequency_vectors_rotate_in_opposite_directions()
     positive_1, negative_1, _ = complex_phasor_vectors(
         0.7 + step, positive_coefficient=a, negative_coefficient=b
     )
-    positive_cross = np.cross(positive_0[:2], positive_1[:2])
-    negative_cross = np.cross(negative_0[:2], negative_1[:2])
+    positive_cross = positive_0[0] * positive_1[1] - positive_0[1] * positive_1[0]
+    negative_cross = negative_0[0] * negative_1[1] - negative_0[1] * negative_1[0]
     assert positive_cross > 0.0
     assert negative_cross < 0.0
 
@@ -90,7 +90,7 @@ def test_smooth_coefficient_transition_is_continuous_and_respects_endpoints() ->
     a = 1.48 * np.exp(0.35j)
     start = np.conjugate(a)
     end = 1.02 * np.exp(1.10j)
-    progresses = np.linspace(0.0, 1.0, 501)
+    progresses = np.linspace(0.0, 1.0, 1001)
     coefficients = [
         interpolate_phasor_coefficients(
             float(progress),
