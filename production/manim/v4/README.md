@@ -20,6 +20,7 @@ Implementación parcial de Acto I (Escenas 1 y 2) y Acto III (Escena 5), basada 
 | M6.2 | Matriz Fourier no normalizada, unitariedad de U_N y Parseval discreto |
 | M6.3 | Mariposas DIT/DIF y complejidad O(N log₂ N) |
 | M6.4 | Fuga espectral, ventanas, Rayleigh y zero-padding |
+| M6.5 | Convolución OLA/OLS por bloques y STFT compleja: magnitud, potencia y fase |
 | M6.6 | Matriz prolata, autovalores DPSS y compromiso de ancho de banda multitaper |
 ## Ejecutar desde la raíz
 
@@ -41,6 +42,7 @@ Implementación parcial de Acto I (Escenas 1 y 2) y Acto III (Escena 5), basada 
     python production/manim/v4/render_shot.py --shot M6.2 --quality l
     python production/manim/v4/render_shot.py --shot M6.3 --quality l
     python production/manim/v4/render_shot.py --shot M6.4 --quality l
+    python production/manim/v4/render_shot.py --shot M6.5 --quality l
     python production/manim/v4/render_shot.py --shot M6.6 --quality l
 
 La calidad `l` genera previews de baja resolución. No equivale al render final. Los MP4 se guardan bajo `media/videos/`.
@@ -58,4 +60,4 @@ La calidad `l` genera previews de baja resolución. No equivale al render final.
 
 ## Estado y límites
 
-Diecisiete de 52 planos tienen fuente Manim implementada: M1.1–M1.4, M2.1–M2.5, M5.1–M5.3 y M6.1–M6.4/M6.6. Los otros 35 permanecen pendientes. Los estados de preview, QA visual y aprobación científica son independientes: el código fuente no equivale a aprobación. M2.3 y M2.5 cuentan con dictamen matemático V4.3, pero sus escenas Manim todavía están pendientes. Timecodes, demostraciones, sonido y locución grabada siguen pendientes.
+Dieciocho de 52 planos tienen fuente Manim implementada: M1.1–M1.4, M2.1–M2.5, M5.1–M5.3 y M6.1–M6.4/M6.6. Los otros 34 permanecen pendientes. Los estados de preview, QA visual y aprobación científica son independientes: el código fuente no equivale a aprobación. M2.3 y M2.5 cuentan con dictamen matemático V4.3, pero sus escenas Manim todavía están pendientes. Timecodes, demostraciones, sonido y locución grabada siguen pendientes.
