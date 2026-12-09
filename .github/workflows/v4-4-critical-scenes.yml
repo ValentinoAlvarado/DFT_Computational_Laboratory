@@ -1,0 +1,91 @@
+name: dft-studio-v4-4-critical-scenes
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/v4-4-critical-scenes.yml"
+      - "production/manifests/scene_manifest_v4_4.json"
+      - "production/manim/scenes/v4_4_critical_scenes.py"
+      - "src/dft_studio/production/**"
+      - "tests/test_v4_4_manifest.py"
+      - "pyproject.toml"
+      - "uv.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dft-studio-v4-4-critical-scenes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-render:
+    name: Validate V4.4 and render critical Manim prototypes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install native Manim dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg pkg-config libcairo2-dev libpango1.0-dev \
+            dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
+
+      - name: Install locked project and cinema dependencies
+        run: uv sync --locked --extra dev --extra cinema
+
+      - name: Lint, format, test and validate V4.4
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run pytest
+          uv run python -m dft_studio.production.v4_4_manifest
+          uv run python -m compileall -q src/dft_studio production/manim
+
+      - name: Render M1.1 — heat equation and Fourier framework
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M11HeatEquation
+
+      - name: Render M1.4 — Gibbs in L2 and L-infinity
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M14GibbsL2LInf
+
+      - name: Render M4.3 — qualitative SEM/GEM storyboard
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M43SEMGEMStoryboard
+
+      - name: Generate frame contact sheets
+        shell: bash
+        run: |
+          mkdir -p outputs/v4_4_media/contact_sheets
+          while IFS= read -r video; do
+            name="$(basename "$video" .mp4)"
+            ffmpeg -hide_banner -loglevel error -y -i "$video" \
+              -vf "fps=2,scale=480:-1:flags=lanczos,tile=4x3:padding=12:margin=12" \
+              -frames:v 1 "outputs/v4_4_media/contact_sheets/${name}.png"
+          done < <(find outputs/v4_4_media/videos -type f -name "*.mp4" | sort)
+
+      - name: Upload V4.4 preview renders and contact sheets
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFT-STUDIO-V4.4-CRITICAL-SCENES-LOW-QUALITY
+          path: outputs/v4_4_media
+          if-no-files-found: error
+          retention-days: 30
