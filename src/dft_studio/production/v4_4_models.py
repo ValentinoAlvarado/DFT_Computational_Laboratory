@@ -1,0 +1,102 @@
+from __future__ import annotations
+
+import numpy as np
+from numpy.typing import NDArray
+
+FloatArray = NDArray[np.float64]
+
+
+def _positive_integer(value: int, name: str) -> None:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise ValueError(f"{name} must be a positive integer.")
+
+
+def heat_sine_series_coefficients(
+    n_modes: int,
+    length: float,
+    *,
+    amplitude: float = 1.0,
+    left_fraction: float = 1.0 / 3.0,
+    right_fraction: float = 2.0 / 3.0,
+) -> FloatArray:
+    """Fourier-sine coefficients for a rectangular initial heat profile.
+
+    The initial condition is amplitude on
+    left_fraction * length < x < right_fraction * length and zero elsewhere.
+    """
+    _positive_integer(n_modes, "n_modes")
+    if not np.isfinite(length) or length <= 0.0:
+        raise ValueError("length must be positive and finite.")
+    if not np.isfinite(amplitude):
+        raise ValueError("amplitude must be finite.")
+    if (
+        not np.isfinite(left_fraction)
+        or not np.isfinite(right_fraction)
+        or not 0.0 <= left_fraction < right_fraction <= 1.0
+    ):
+        raise ValueError("fractions must satisfy 0 <= left < right <= 1.")
+
+    n = np.arange(1, n_modes + 1, dtype=np.float64)
+    return (
+        2.0
+        * amplitude
+        / (n * np.pi)
+        * (
+            np.cos(n * np.pi * left_fraction)
+            - np.cos(n * np.pi * right_fraction)
+        )
+    )
+
+
+def heat_equation_profile(
+    x: NDArray[np.floating],
+    time: float,
+    *,
+    length: float,
+    diffusivity: float,
+    n_modes: int = 36,
+    amplitude: float = 1.0,
+) -> FloatArray:
+    """Evaluate the truncated Dirichlet heat-equation sine series."""
+    _positive_integer(n_modes, "n_modes")
+    positions = np.asarray(x, dtype=np.float64)
+    if positions.ndim != 1 or positions.size < 2:
+        raise ValueError("x must be a one-dimensional array with at least two points.")
+    if not np.all(np.isfinite(positions)):
+        raise ValueError("x must contain only finite values.")
+    if not np.isfinite(length) or length <= 0.0:
+        raise ValueError("length must be positive and finite.")
+    if np.any((positions < 0.0) | (positions > length)):
+        raise ValueError("x values must lie in [0, length].")
+    if not np.isfinite(time) or time < 0.0:
+        raise ValueError("time must be non-negative and finite.")
+    if not np.isfinite(diffusivity) or diffusivity < 0.0:
+        raise ValueError("diffusivity must be non-negative and finite.")
+
+    n = np.arange(1, n_modes + 1, dtype=np.float64)
+    coefficients = heat_sine_series_coefficients(
+        n_modes,
+        length,
+        amplitude=amplitude,
+    )
+    spatial_modes = np.sin(np.outer(n * np.pi / length, positions))
+    decay = np.exp(-diffusivity * (n * np.pi / length) ** 2 * time)
+    return (coefficients * decay) @ spatial_modes
+
+
+def square_wave_fourier(
+    x: NDArray[np.floating],
+    max_harmonic: int,
+) -> FloatArray:
+    """Evaluate the odd-harmonic Fourier partial sum for sign(sin(x))."""
+    _positive_integer(max_harmonic, "max_harmonic")
+    values = np.asarray(x, dtype=np.float64)
+    if values.ndim != 1 or values.size < 1:
+        raise ValueError("x must be a one-dimensional array.")
+    if not np.all(np.isfinite(values)):
+        raise ValueError("x must contain only finite values.")
+
+    odd_harmonics = np.arange(1, max_harmonic + 1, 2, dtype=np.float64)
+    return (4.0 / np.pi) * (
+        np.sin(np.outer(odd_harmonics, values)) / odd_harmonics[:, None]
+    ).sum(axis=0)
