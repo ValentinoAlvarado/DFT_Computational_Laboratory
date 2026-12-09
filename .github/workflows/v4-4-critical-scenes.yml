@@ -97,6 +97,16 @@ jobs:
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M82RocBiboCrossing
 
+      - name: Render M8.3 — FIR/IIR Bode and state-space model
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M83BodeFirIirStateSpace
+
+      - name: Render M8.4 — three-stage moving-average cascade
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M84MovingAverageCascade
+
       - name: Generate frame contact sheets
         shell: bash
         run: |
