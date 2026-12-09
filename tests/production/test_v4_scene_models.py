@@ -9,9 +9,6 @@ import pytest
 
 from production.manim.v4 import render_shot
 from production.manim.v4.models import (
-    von_neumann_sigma_threshold,
-    graph_hilbert_multiplier,
-    gaussian_uncertainty_lower_bound,
     alias_frequency,
     bistatic_vertical_wavenumber,
     block_response_frequency,
@@ -32,6 +29,8 @@ from production.manim.v4.models import (
     fourier_parseval_period_energy,
     fourier_phasor_chain_points,
     full_scale_sinusoid_sqnr_db,
+    gaussian_uncertainty_lower_bound,
+    graph_hilbert_multiplier,
     heat_modal_amplitudes,
     heat_solution,
     ideal_uniform_quantization_noise_power,
@@ -60,6 +59,7 @@ from production.manim.v4.models import (
     stft_complex,
     symmetric_sideband_frequencies,
     uniform_midrise_quantize,
+    von_neumann_sigma_threshold,
     window_spectrum_db,
 )
 from production.manim.v4.render_shot import IMPLEMENTED_SHOTS, validate_coverage
