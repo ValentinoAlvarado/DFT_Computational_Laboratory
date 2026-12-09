@@ -19,6 +19,7 @@ from manim import (
     FadeIn,
     Line,
     MathTex,
+    Polygon,
     Scene,
     Text,
     ValueTracker,
@@ -42,6 +43,15 @@ def _curve(axes: Axes, xs: np.ndarray, ys: np.ndarray, color=BLUE) -> VMobject:
     curve.set_points_as_corners(points)
     curve.set_stroke(color=color, width=2.6)
     return curve
+
+
+def _area(axes: Axes, xs: np.ndarray, ys: np.ndarray, color) -> Polygon:
+    points = [axes.c2p(float(xs[0]), 0.0)]
+    points.extend(
+        axes.c2p(float(x), float(y)) for x, y in zip(xs, ys, strict=True)
+    )
+    points.append(axes.c2p(float(xs[-1]), 0.0))
+    return Polygon(*points, stroke_opacity=0, fill_color=color, fill_opacity=0.13)
 
 
 class V4_M2_1_L1_L2Spaces(Scene):
@@ -73,8 +83,12 @@ class V4_M2_1_L1_L2Spaces(Scene):
                 tips=False,
                 axis_config={"include_numbers": False, "stroke_width": 1.4},
             ).move_to(np.array([x_pos, 0.72, 0]))
-            magnitude = _curve(axes, xs, np.abs(signal), BLUE)
-            magnitude_squared = _curve(axes, xs, np.abs(signal) ** 2, GREEN)
+            absolute_signal = np.abs(signal)
+            squared_signal = absolute_signal**2
+            magnitude_area = _area(axes, xs, absolute_signal, BLUE)
+            squared_area = _area(axes, xs, squared_signal, GREEN)
+            magnitude = _curve(axes, xs, absolute_signal, BLUE)
+            magnitude_squared = _curve(axes, xs, squared_signal, GREEN)
             heading_legend = VGroup(
                 Line(
                     np.array([x_pos - 1.35, -0.32, 0]),
@@ -93,7 +107,12 @@ class V4_M2_1_L1_L2Spaces(Scene):
             )
             panel_labels.add(heading)
             axes_group.add(axes)
-            curves_group.add(VGroup(magnitude, magnitude_squared, heading_legend))
+            curves_group.add(
+                VGroup(
+                    magnitude_area, squared_area, magnitude,
+                    magnitude_squared, heading_legend,
+                )
+            )
 
         exp_l1, exp_l2_squared = causal_exponential_norms(1.0)
         inner_product = causal_exponential_inner_product(1.0, 2.0)
@@ -128,9 +147,11 @@ class V4_M2_1_L1_L2Spaces(Scene):
         self.play(Write(title), run_time=0.6)
         self.play(FadeIn(panel_labels), Create(axes_group), run_time=1.1)
         self.play(
-            *[Create(group[0]) for group in curves_group],
-            *[Create(group[1]) for group in curves_group],
-            *[FadeIn(group[2]) for group in curves_group],
+            *[FadeIn(group[0]) for group in curves_group],
+            *[FadeIn(group[1]) for group in curves_group],
+            *[Create(group[2]) for group in curves_group],
+            *[Create(group[3]) for group in curves_group],
+            *[FadeIn(group[4]) for group in curves_group],
             run_time=2.2,
         )
         self.play(
