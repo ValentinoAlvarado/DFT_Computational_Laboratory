@@ -1,6 +1,6 @@
 # Outside In — Mathematical specification and implementation audit
 
-**Status:** geometric primitives implemented; complete sphere-eversion homotopy not yet implemented.
+**Status:** source-derived Thurston guide-strip eversion model implemented; finite-grid immersion and Gauss-map checks are available. The numerical grid gate is not a formal proof between samples.
 
 This specification is based on the supplied shot breakdown and the Geometry Center's 1995–1996 script for *Outside In*. The script describes the construction as guide strips, corrugated connector strips, polar caps, twisting and horizontal ribbons rather than merely showing the final surface.
 
@@ -138,7 +138,25 @@ A generic non-degenerate saddle is not a zero-Gaussian-curvature point. The labe
 
 The standard sphere's normal is radial everywhere, including its equator. Azimuthal normal components arise only after the surface has been deformed.
 
-## 3. Implemented mathematical primitives
+## 3. Source-derived Thurston model implemented
+
+New module: src/dft_studio/mathematics/thurston_eversion.py
+
+The implementation now encodes the five source stages using vectorized NumPy:
+
+- corrugate: round spherical patch with corrugation amplitude increasing from zero;
+- push-through: interpolation from Stage 1 to the two-lobed Stage 2 guide geometry;
+- twist: opposed Z/Y rotations in the central construction;
+- unpush: interpolation from the twisted Stage 3 configuration to the antipodal guide geometry;
+- uncorrugate: fade the guide-wave amplitude to zero.
+
+The default source timing is 0.00 / 0.10 / 0.23 / 0.60 / 0.93 / 1.00. The default number of longitudinal strips is eight per hemisphere (16 rotated copies across the sphere). A monotone time warp can be selected through the existing temporal-function library; the default remains the source's linear phase clock.
+
+The model assembles a closed triangle mesh, estimates surface derivatives by centered finite differences, computes oriented normals, checks the rank-two immersion condition away from coordinate poles, and evaluates the Gauss-map degree by signed spherical triangle areas.
+
+The code is a vectorized mathematical re-expression of the public source construction, not a verbatim source-code copy. It deliberately reports a finite-grid numerical pass rather than a proof of global immersion.
+
+## 4. Implemented differential-geometric primitives
 
 New module: src/dft_studio/mathematics/regular_homotopy.py
 
@@ -156,7 +174,7 @@ It contains:
 
 These are verified building blocks. **They do not yet define a complete sphere-eversion family.** The global guide-strip/cap schedule and its derivative-rank proof remain a separate implementation task.
 
-## 4. Rendering and compute architecture
+## 5. Rendering and compute architecture
 
 Use the numerical CPU path as the reference implementation:
 
@@ -169,7 +187,7 @@ Use OpenGL for GPU rasterization when the selected Manim version and scene suppo
 
 Before enabling CUDA in the production environment, benchmark the same deterministic workload on CPU and GPU and record wall time, peak VRAM, numerical error and warm-up cost. The CPU result remains the numerical reference.
 
-## 5. Acceptance gates for the eventual eversion scene
+## 6. Acceptance gates for the eventual eversion scene
 
 A full scene is not accepted until all of the following are true:
 
@@ -183,4 +201,4 @@ A full scene is not accepted until all of the following are true:
 8. Frame-to-frame surface displacement, normal variation and camera motion are continuous.
 9. The render is inspected as video; mathematical tests alone are not artistic approval.
 
-Until a specific regular-homotopy construction is encoded and passes these gates, the work must be labelled “sphere-eversion study / construction in progress”, not “sphere eversion implemented”.
+The source-derived model is implemented and its default finite-grid sweep is covered by tests. A final high-resolution render, visual review, and a stronger adaptive / interval-based immersion certificate remain pending. Do not describe the sampled test as a formal proof of rank two over the continuous domain.
