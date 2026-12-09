@@ -154,9 +154,7 @@ def fit_fourier_contour(path: ContourPath, *, sample_count: int = 1024) -> Fouri
     values = torch.as_tensor(residual, dtype=torch.complex128, device=device)
     coefficients = torch.fft.fft(values) / sample_count
     frequencies = torch.round(
-        torch.fft.fftfreq(
-            sample_count, d=1.0 / sample_count, dtype=torch.float64, device=device
-        )
+        torch.fft.fftfreq(sample_count, d=1.0 / sample_count, dtype=torch.float64, device=device)
     ).to(torch.int64)
     return FourierContour(
         path.path_id,
@@ -183,9 +181,7 @@ def point_to_polyline_distance(
             "polyline must be a one-dimensional complex array with at least two points."
         )
     if not np.isfinite(raw_vertices.real).all() or not np.isfinite(raw_vertices.imag).all():
-        raise ValueError(
-            "polyline must contain finite complex points."
-        )
+        raise ValueError("polyline must contain finite complex points.")
     if not np.isfinite(raw_query.real).all() or not np.isfinite(raw_query.imag).all():
         raise ValueError("query points must be finite.")
     torch = get_torch()
