@@ -49,6 +49,8 @@ from dft_studio.production.v4_4_models import (
     heat_equation_profile,
     iir_frequency_response,
     moving_average_zeros,
+    orthogonal_projection,
+    parseval_periodic_energy,
     radix2_nontrivial_complex_multiplications,
     real_trigonometric_to_complex,
     complex_fourier_partial_sum,
@@ -1690,6 +1692,250 @@ class M24ComplexFasorChain(MovingCameraScene):
         self.add(title, axes, radii, vectors, endpoint, formula, interpretation, note)
         self.play(parameter.animate.set_value(2.0 * np.pi), run_time=7.0, rate_func=linear)
         self.wait(0.5)
+
+
+class M21HilbertL1L2(MovingCameraScene):
+    """M2.1 — compare L1 and L2 accumulation for integrable, energy and power signals."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        time = np.linspace(0.0, 100.0, 30001)
+        dt = time[1] - time[0]
+        exponential = np.exp(-0.7 * time)
+        sinc = np.sinc(time)
+        cosine = np.cos(2.0 * np.pi * 0.25 * time)
+
+        windows = np.array([1.0, 2.0, 5.0, 10.0, 25.0, 50.0, 100.0])
+        l1_sinc = []
+        l2_sinc = []
+        l1_cosine = []
+        l2_cosine = []
+        for limit in windows:
+            mask = time <= limit
+            l1_sinc.append(float(np.sum(np.abs(sinc[mask])) * dt))
+            l2_sinc.append(float(np.sum(np.abs(sinc[mask]) ** 2) * dt))
+            l1_cosine.append(float(np.sum(np.abs(cosine[mask])) * dt))
+            l2_cosine.append(float(np.sum(np.abs(cosine[mask]) ** 2) * dt))
+
+        title = Text(
+            "M2.1  |  ESPACIOS L¹ Y L²",
+            font_size=25,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        axes = Axes(
+            x_range=[0, 100, 20],
+            y_range=[0, 1.1, 0.2],
+            x_length=4.7,
+            y_length=2.6,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-2.8, 0.1, 0])
+        exponential_curve = _curve(axes, time, exponential, THERMAL, 2.5)
+        sinc_curve = _curve(axes, time, sinc, GEM_COLOR, 2.0)
+        axes_label = MathTex(
+            r"e^{-at}\\in L^1\\cap L^2,\\quad \\mathrm{sinc}\\in L^2\\setminus L^1",
+            color=SIGNAL,
+        ).scale(0.48).move_to([-2.6, -1.75, 0])
+        accumulation_axes = Axes(
+            x_range=[0, 100, 20],
+            y_range=[0, 100, 20],
+            x_length=4.7,
+            y_length=2.6,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([2.8, 0.1, 0])
+        l1_curve = _curve(accumulation_axes, windows, np.array(l1_cosine), RED_C, 2.2)
+        l2_curve = _curve(accumulation_axes, windows, np.array(l2_cosine), THERMAL, 2.2)
+        l1_sinc_curve = _curve(accumulation_axes, windows, np.array(l1_sinc), GEM_COLOR, 2.0)
+        accumulation_label = MathTex(
+            r"\\int_{-T}^{T}|\\cos t|dt\\uparrow\\infty,\\quad"
+            r"\\int_{-T}^{T}|\\cos t|^2dt\\uparrow\\infty",
+            color=SIGNAL,
+        ).scale(0.43).move_to([2.8, -1.85, 0])
+        legend = VGroup(
+            MathTex(r"\\mathrm{L}^1:\\ \\int|x|", color=RED_C).scale(0.42),
+            MathTex(r"\\mathrm{L}^2:\\ \\int|x|^2", color=THERMAL).scale(0.42),
+            MathTex(r"\\mathrm{sinc}:\\ \\int|x|", color=GEM_COLOR).scale(0.42),
+        ).arrange(RIGHT, buff=0.25).move_to([0.0, -2.55, 0])
+        inner_product = MathTex(
+            r"\\langle x,y\\rangle=\\int_{-\\infty}^{\\infty}x(t)\\overline{y(t)}dt",
+            color=SIGNAL,
+        ).scale(0.52).move_to([0.0, -3.20, 0])
+        self.add(title, axes, accumulation_axes, exponential_curve, sinc_curve)
+        self.play(
+            Create(l1_curve),
+            Create(l2_curve),
+            Create(l1_sinc_curve),
+            run_time=1.4,
+        )
+        self.play(
+            FadeIn(axes_label),
+            FadeIn(accumulation_label),
+            FadeIn(legend),
+            FadeIn(inner_product),
+            run_time=0.8,
+        )
+        self.wait(0.6)
+
+
+class M22OrthogonalProjection(MovingCameraScene):
+    """M2.2 — projection minimizes error and leaves an orthogonal residual."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        basis = np.array([[1.0], [0.45]], dtype=np.complex128)
+        vector = np.array([2.2, 1.6], dtype=np.complex128)
+        projection, residual, coefficients = orthogonal_projection(vector, basis)
+        title = Text(
+            "M2.2  |  PROYECCIÓN ORTOGONAL ÓPTIMA",
+            font_size=24,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        axes = Axes(
+            x_range=[-0.5, 3.0, 0.5],
+            y_range=[-0.5, 2.5, 0.5],
+            x_length=6.2,
+            y_length=5.0,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-1.2, -0.1, 0])
+        line = DashedLine(
+            axes.c2p(-0.35, -0.1575),
+            axes.c2p(2.7, 1.215),
+            color=GRID,
+            dash_length=0.09,
+            stroke_width=1.4,
+        )
+        origin = axes.c2p(0.0, 0.0)
+        projected = axes.c2p(float(projection[0].real), float(projection[1].real))
+        actual = axes.c2p(float(vector[0].real), float(vector[1].real))
+        projection_arrow = Arrow(origin, projected, buff=0, color=GEM_COLOR, stroke_width=3.3)
+        residual_arrow = Arrow(projected, actual, buff=0, color=THERMAL, stroke_width=3.3)
+        vector_arrow = Arrow(origin, actual, buff=0, color=WHITE, stroke_width=2.8)
+        right_angle = MathTex(r"\\perp", color=THERMAL).scale(0.55).move_to([0.4, 1.25, 0])
+        labels = VGroup(
+            MathTex(r"x", color=WHITE).scale(0.65).next_to(vector_arrow.get_end(), UR, buff=0.07),
+            MathTex(r"P_Vx", color=GEM_COLOR).scale(0.58).next_to(projection_arrow.get_end(), DOWN, buff=0.08),
+            MathTex(r"r=x-P_Vx", color=THERMAL).scale(0.52).next_to(residual_arrow.get_end(), RIGHT, buff=0.08),
+        )
+        formula = MathTex(
+            r"\\min_{v\\in V}\\|x-v\\|_2"
+            r"\\quad\\Longleftrightarrow\\quad"
+            r"\\langle x-P_Vx,\\phi_m\\rangle=0",
+            color=SIGNAL,
+        ).scale(0.46).move_to([2.75, 1.55, 0])
+        coefficients_text = MathTex(
+            rf"c={coefficients[0].real:.3f}",
+            rf"\\quad \\|r\\|_2={np.linalg.norm(residual):.3f}",
+            color=GEM_COLOR,
+        ).scale(0.55).move_to([2.8, 0.55, 0])
+        orthogonality = MathTex(
+            rf"\\langle r,\\phi\\rangle={discrete_inner_product(residual, basis[:, 0]):.1e}",
+            color=THERMAL,
+        ).scale(0.52).move_to([2.8, -0.35, 0])
+        note = Text(
+            "S1 · vector y subespacio de dimensión 1; analogía geométrica de Hilbert",
+            font_size=13,
+            color=AXIS,
+        ).move_to([2.8, -1.35, 0])
+        self.add(title, axes, line)
+        self.play(Create(vector_arrow), Create(projection_arrow), Create(residual_arrow), run_time=1.3)
+        self.play(
+            FadeIn(right_angle),
+            FadeIn(labels),
+            FadeIn(formula),
+            FadeIn(coefficients_text),
+            FadeIn(orthogonality),
+            FadeIn(note),
+            run_time=0.9,
+        )
+        self.wait(0.6)
+
+
+class M23BesselParseval(MovingCameraScene):
+    """M2.3 — cumulative Fourier coefficient energy obeys Bessel and Parseval."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        period = 2.0 * np.pi
+        coefficients = np.array(
+            [0.2, 0.4, 0.4, -0.1 - 0.175j, -0.1 + 0.175j],
+            dtype=np.complex128,
+        )
+        partial_energies = [
+            bessel_partial_energy(coefficients[:count])
+            for count in range(1, len(coefficients) + 1)
+        ]
+        total_energy = parseval_periodic_energy(coefficients, period)
+        time = np.linspace(0.0, period, 800)
+        signal = complex_fourier_partial_sum(
+            {0: coefficients[0], 1: coefficients[1], -1: coefficients[2], 2: coefficients[3], -2: coefficients[4]},
+            time,
+        ).real
+
+        title = Text(
+            "M2.3  |  DESIGUALDAD DE BESSEL Y PARSEVAL",
+            font_size=24,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        signal_axes = Axes(
+            x_range=[0, period, np.pi / 2],
+            y_range=[-0.7, 1.2, 0.5],
+            x_length=5.2,
+            y_length=2.7,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-3.0, 0.1, 0])
+        signal_curve = _curve(signal_axes, time, signal, THERMAL, 2.4)
+        bars_axes = Axes(
+            x_range=[0, len(coefficients), 1],
+            y_range=[0, 0.65, 0.1],
+            x_length=5.1,
+            y_length=2.7,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([3.0, 0.1, 0])
+        bars = VGroup()
+        for index, value in enumerate(np.abs(coefficients) ** 2):
+            color = GEM_COLOR if index < 3 else MODE_COLORS[1]
+            x0 = float(index)
+            x1 = x0 + 0.72
+            bars.add(
+                Polygon(
+                    bars_axes.c2p(x0, 0),
+                    bars_axes.c2p(x1, 0),
+                    bars_axes.c2p(x1, float(value)),
+                    bars_axes.c2p(x0, float(value)),
+                    fill_color=color,
+                    fill_opacity=0.9,
+                    stroke_color=BG,
+                )
+            )
+        energy_line = DashedLine(
+            bars_axes.c2p(0, partial_energies[-1]),
+            bars_axes.c2p(len(coefficients), partial_energies[-1]),
+            color=THERMAL,
+            dash_length=0.08,
+            stroke_width=1.2,
+        )
+        energy_formula = MathTex(
+            rf"E_{{T_0}}=T_0\\sum_k|c_k|^2={total_energy:.3f}",
+            color=SIGNAL,
+        ).scale(0.56).move_to([0.0, -2.10, 0])
+        bessel_formula = MathTex(
+            r"\\sum_{k=-N}^{N}|c_k|^2"
+            r"\\leq\\frac1{T_0}\\int_0^{T_0}|x(t)|^2dt",
+            color=GEM_COLOR,
+        ).scale(0.52).move_to([0.0, -2.85, 0])
+        note = Text(
+            "La base completa convierte Bessel en igualdad: identidad de Parseval.",
+            font_size=14,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.12)
+        self.add(title, signal_axes, bars_axes, signal_curve, energy_line)
+        self.play(*[FadeIn(bar) for bar in bars], run_time=1.1)
+        self.play(FadeIn(energy_formula), FadeIn(bessel_formula), FadeIn(note), run_time=0.8)
+        self.wait(0.6)
 
 
 class M43SEMGEMStoryboard(MovingCameraScene):
