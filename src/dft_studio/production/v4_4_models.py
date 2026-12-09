@@ -665,3 +665,25 @@ def complex_contour_fourier_coefficients(
         int(harmonic): complex(coefficient)
         for harmonic, coefficient in zip(frequencies, coefficients, strict=True)
     }
+
+
+
+def circular_gaussian_smooth(
+    samples: NDArray[np.floating],
+    sigma_samples: float,
+) -> FloatArray:
+    """Apply a periodic Gaussian low-pass filter to equally spaced contour samples."""
+    values = np.asarray(samples, dtype=np.float64)
+    if values.ndim != 2 or values.shape[0] < 3 or values.shape[1] != 2:
+        raise ValueError("samples must be an Nx2 array with N >= 3.")
+    if not np.all(np.isfinite(values)):
+        raise ValueError("samples must contain only finite values.")
+    if not np.isfinite(sigma_samples) or sigma_samples < 0.0:
+        raise ValueError("sigma_samples must be non-negative and finite.")
+    if sigma_samples == 0.0:
+        return values.copy()
+    frequencies = np.fft.fftfreq(values.shape[0])
+    transfer = np.exp(-2.0 * (np.pi * sigma_samples * frequencies) ** 2)
+    spectrum = np.fft.fft(values, axis=0)
+    smoothed = np.fft.ifft(spectrum * transfer[:, None], axis=0).real
+    return smoothed.astype(np.float64)
