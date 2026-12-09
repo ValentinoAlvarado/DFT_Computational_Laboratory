@@ -3,7 +3,7 @@
   "production_id": "DFT-Z-DISCOVERY-01",
   "specification": "NotebookLM technical screenplay supplied by the user; twelve-scene discovery architecture",
   "branch": "production/dft-z-discovery-v1",
-  "status": "twelve_scene_picture_build_awaiting_full_render_and_human_scientific_visual_review",
+  "status": "twelve_scene_picture_build_with_audio_and_auxiliary_camera_awaiting_full_preview_render_and_human_scientific_visual_review",
   "language": "symbolic_visual_mathematics",
   "typography_policy": "equations and operators only; no prose cards or explanatory paragraphs",
   "color_encoding": {
@@ -173,10 +173,14 @@
       "duration_seconds": 232,
       "model": "CUDA-generated unitary DFT matrix U8 and Frobenius orthogonality residual",
       "visuals": [
-        "8x8 complex phase matrix",
-        "roots of unity",
-        "radix-2 butterfly network",
-        "complexity and frequency-grid equations"
+        "8-point unitary DFT matrix and roots of unity on the complex plane",
+        "Cooley-Tukey radix-2 butterfly factorization",
+        "Parseval, circular-convolution and circular-shift theorems",
+        "linear and logarithmic frequency coordinates",
+        "sample-rate scaling and bin-spacing transformation",
+        "2-D STFT phase map lifted to a 3-D magnitude surface",
+        "R4 complex-STFT coordinates projected to R3 magnitude geometry with phase retained in the auxiliary view",
+        "synchronized independent camera insert during the frequency-scale cut"
       ],
       "source_pages": [
         "Fourier.pdf §§35–38,85–95,99–101",
@@ -186,7 +190,7 @@
       "limitations": [
         "The butterfly is a structural radix-2 diagram; DIII-D and SSVEP source datasets are not bundled as raw arrays. Zero-padding is not presented as improving physical Rayleigh resolution."
       ],
-      "motion_sequence": "Eight pulses traverse the three radix-2 butterfly stages using bit-index XOR transitions; four forward/reverse passes expose the data-flow topology."
+      "motion_sequence": "The radix-2 network is swept in both directions, then a synthetic chirp is analyzed with SciPy STFT. Its complex time-frequency field is shown as a 2-D phase map, lifted to a 3-D magnitude surface, transformed from linear to logarithmic frequency coordinates, rescaled when fs doubles from 64 Hz to 128 Hz, and projected back to a 2-D magnitude map. A separate phase camera moves only during the linear-to-log cut while the main camera pushes in concurrently."
     },
     {
       "id": "S07",
@@ -208,7 +212,7 @@
       "limitations": [
         "The general ROC statement is kept distinct from the specific causal rational-filter pole criterion. The naval MAF response is modeled analytically; no ship telemetry is included."
       ],
-      "motion_sequence": "A frequency cursor sweeps 0↔π on the unit circle while a linked marker follows the MAF magnitude response on the Bode plot."
+      "motion_sequence": "A frequency cursor sweeps 0↔π on the unit circle while a linked marker follows the MAF magnitude response on the Bode plot. The frequency cursor traverses the unit circle and the Bode response on the same angular-frequency parameter, exposing the moving-average notches."
     },
     {
       "id": "S08",
@@ -344,5 +348,37 @@
     "static_pause_total_seconds": 100,
     "animated_long_sequence_scene_count": 12,
     "description": "All scene-length allocations beyond short contemplative beats are implemented as scene-specific animation sequences. The six-percent preview compresses nominal timeline duration but preserves animation order and motion laws."
+  },
+  "audio": {
+    "soundtrack": "original synthetic stereo sonification, AAC in the assembled picture master",
+    "sample_rate_hz": 48000,
+    "interpretation": "audible mapping of mathematical frequency structures; not a direct reproduction of ultrasonic, optical or otherwise inaudible physical frequencies",
+    "voiceover": "not included; narration remains a separate editorial track",
+    "motifs": {
+      "S01": "Fourier harmonic reconstruction",
+      "S02": "odd-harmonic partial sums and Gibbs convergence",
+      "S03": "paired complex poles and beat frequencies",
+      "S04": "electric/magnetic resonance convergence",
+      "S05": "narrow-band spectral concentration",
+      "S06": "orthogonal DFT frequency bins",
+      "S07": "moving-average frequency response and notches",
+      "S08": "quadrature stereo phase pair",
+      "S09": "discrete graph spectral modes",
+      "S10": "dispersive wave chirp",
+      "S11": "radial k-space spectral components",
+      "S12": "Gaussian-windowed time-frequency chirp"
+    }
+  },
+  "cinematic_policy": {
+    "composition": "equations are kept in dedicated negative-space panels; they do not cross the geometric object or its projection",
+    "frequency_scale": "frequency representations explicitly distinguish linear, logarithmic, angular and normalized coordinates where used",
+    "dimensional_projection": "complex time-frequency data (t,f,Re X,Im X) are reduced to a 3-D magnitude surface (t,f,|X|), with phase retained in a synchronized 2-D phase view",
+    "auxiliary_camera": {
+      "scene": "S06DFTButterflies",
+      "class": "S06AuxiliaryCamera",
+      "start_seconds": 159.45,
+      "duration_seconds": 17,
+      "behavior": "independent phase-map camera pushes into the dominant time-frequency ridge during the main camera's linear-to-logarithmic frequency cut; picture-in-picture fades out with the cut"
+    }
   }
 }
