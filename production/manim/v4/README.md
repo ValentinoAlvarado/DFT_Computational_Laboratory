@@ -1,6 +1,6 @@
 # DFT-STUDIO V4.2 — Manim
 
-Implementación parcial de Acto I, Escenas 1 y 2, y Acto III, Escena 5, basada en `DFT-STUDIO_Guion_Definitivo_v4_2.pdf`.
+Implementación parcial de Acto I (Escenas 1 y 2) y Acto III (Escena 5), basada en `DFT-STUDIO_Guion_Definitivo_v4_2.pdf`.
 
 | Plano | Implementación |
 |---|---|
@@ -39,8 +39,8 @@ La calidad `l` genera previews de baja resolución. No equivale al render final.
 - M2.2 presenta el teorema de proyección en un subespacio finito V_N. El residual es ortogonal a V_N y la desigualdad de Pitágoras demuestra la aproximación óptima.
 - M2.4 ordena los modos de `k=-3` a `k=3`; cada brazo representa `c_k exp(ikω₀t)`, con radio constante `|c_k|`, fase inicial `arg(c_k)` y velocidad angular `kω₀`.
 - M5.1 usa un ejemplo de dos tonos por debajo de Nyquist para mostrar el peine de muestreo y las réplicas separadas por `f_s`.
-- M5.2 muestra que `cos(2π·7000t)` y `cos(2π·3000t)` tienen las mismas muestras a `f_s=10 kHz`. La reconstrucción sinc recupera la representación de banda base compatible con esas muestras; no recupera el tono analógico de 7 kHz que ya se plegó.
+- M5.2 muestra que `cos(2π·7000t)` y `cos(2π·3000t)` tienen las mismas muestras a `f_s=10 kHz`. La sinc recupera la representación de banda base compatible con las muestras, no el tono analógico de 7 kHz que ya se plegó.
 
 ## Estado y límites
 
-Nueve de 52 planos tienen fuente Manim implementada: M1.1–M1.4, M2.1, M2.2, M2.4, M5.1 y M5.2. Los otros 43 permanecen pendientes. Los estados de render de preview, QA visual y aprobación científica son independientes: ninguna fuente Manim se etiqueta automáticamente como aprobada. M2.3 y M2.5 no se incluyen todavía, a la espera de cerrar la normalización energética y las condiciones geométricas del par armónico. Timecodes, asignación de demostraciones, sonido y locución grabada siguen pendientes.
+Nueve de 52 planos tienen fuente Manim implementada; los otros 43 permanecen pendientes. Los estados de preview, QA visual y aprobación científica son independientes: el código fuente no equivale a aprobación. M2.3 y M2.5 esperan cerrar la normalización energética y las condiciones geométricas del par armónico. Timecodes, demostraciones, sonido y locución grabada siguen pendientes.
