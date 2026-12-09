@@ -9,8 +9,8 @@ from dft_studio.mathematics.complex_visualization import (
     domain_coloring,
     phase_gradient,
     sample_complex_field,
-    sobol_complex_integral,
     scalar_contour_lines,
+    sobol_complex_integral,
 )
 
 
