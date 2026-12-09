@@ -139,3 +139,76 @@ def fourier_phasor_chain_points(
         )
         points[index + 1] = points[index] + phasor
     return points
+
+
+
+def sampling_period(sampling_frequency: float) -> float:
+    """Return Ts=1/fs for a finite positive sampling frequency in hertz."""
+    if not np.isfinite(sampling_frequency) or sampling_frequency <= 0:
+        raise ValueError("sampling_frequency must be finite and positive.")
+    return 1.0 / sampling_frequency
+
+
+def alias_frequency(frequency: float, sampling_frequency: float) -> float:
+    """Fold a real tone frequency into the Nyquist interval [0, fs/2]."""
+    if not np.isfinite(frequency) or not np.isfinite(sampling_frequency):
+        raise ValueError("Frequencies must be finite.")
+    if sampling_frequency <= 0:
+        raise ValueError("sampling_frequency must be positive.")
+    folded = abs((frequency + sampling_frequency / 2.0) % sampling_frequency - sampling_frequency / 2.0)
+    return float(folded)
+
+
+def sampled_cosine(
+    sample_indices: ArrayLike,
+    frequency: float,
+    sampling_frequency: float,
+    amplitude: float = 1.0,
+    phase: float = 0.0,
+) -> FloatArray:
+    """Evaluate a cosine at integer sample indices n for a chosen fs."""
+    indices = np.asarray(sample_indices, dtype=float)
+    if not np.all(np.isfinite(indices)):
+        raise ValueError("sample_indices must be finite.")
+    if not np.isfinite(frequency) or not np.isfinite(amplitude) or not np.isfinite(phase):
+        raise ValueError("frequency, amplitude and phase must be finite.")
+    period = sampling_period(sampling_frequency)
+    times = indices * period
+    return np.asarray(amplitude * np.cos(2.0 * np.pi * frequency * times + phase), dtype=float)
+
+
+def sinc_reconstruction(
+    times: ArrayLike,
+    sample_values: ArrayLike,
+    sample_indices: ArrayLike,
+    sampling_frequency: float,
+) -> FloatArray:
+    """Finite Whittaker-Shannon interpolation using sinc(u)=sin(pi*u)/(pi*u)."""
+    target_times = np.asarray(times, dtype=float)
+    values = np.asarray(sample_values, dtype=float)
+    indices = np.asarray(sample_indices, dtype=float)
+    if values.ndim != 1 or indices.ndim != 1 or values.size != indices.size:
+        raise ValueError("sample_values and sample_indices must be equally sized 1D arrays.")
+    if not np.all(np.isfinite(target_times)) or not np.all(np.isfinite(values)) or not np.all(np.isfinite(indices)):
+        raise ValueError("Times and sample arrays must be finite.")
+    period = sampling_period(sampling_frequency)
+    kernel = np.sinc(np.multiply.outer(target_times.reshape(-1) / period, np.ones_like(indices)) - indices)
+    return np.asarray(kernel @ values, dtype=float).reshape(target_times.shape)
+
+
+def spectral_replica_frequencies(
+    baseband_frequencies: ArrayLike,
+    sampling_frequency: float,
+    replica_indices: ArrayLike,
+) -> FloatArray:
+    """Return f+k*fs for each supplied baseband frequency and integer replica."""
+    frequencies = np.asarray(baseband_frequencies, dtype=float)
+    replicas = np.asarray(replica_indices, dtype=int)
+    if frequencies.ndim != 1 or replicas.ndim != 1:
+        raise ValueError("Frequency and replica inputs must be 1D arrays.")
+    if not np.all(np.isfinite(frequencies)):
+        raise ValueError("baseband_frequencies must be finite.")
+    fs = float(sampling_frequency)
+    if not np.isfinite(fs) or fs <= 0:
+        raise ValueError("sampling_frequency must be finite and positive.")
+    return (replicas.reshape(-1, 1) * fs + frequencies.reshape(1, -1)).astype(float)
