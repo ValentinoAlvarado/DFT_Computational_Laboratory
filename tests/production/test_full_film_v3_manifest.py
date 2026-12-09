@@ -456,3 +456,45 @@ def test_thurston_eversion_model_and_numerical_gate_are_integrated() -> None:
     assert "gauss_map_degree(" in model
     assert "immersion_diagnostics(" in model
     assert "test_complete_default_sweep_passes_sampled_geometric_gate" in test_file
+
+
+
+def test_outside_in_scene_uses_the_source_derived_model_and_mathematical_overlay_only() -> None:
+    scene_path = ROOT / "production" / "manim" / "scenes" / "outside_in_eversion.py"
+    source = scene_path.read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    scene_class = next(
+        node for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "OutsideInEversion"
+    )
+    call_names = {
+        node.func.id
+        for node in ast.walk(scene_class)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    }
+    assert "ThreeDScene" in {
+        node.id for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.Name)
+    }
+    assert {"Surface", "MathTex", "ThreeDAxes"} & call_names
+    assert "Tex" not in call_names
+    assert "Text" not in call_names
+    assert "evaluate_surface(" in source
+    assert "turning_number(points)" in source
+    assert "rotation}" in source
+    assert "phase_moves = (" in source
+    assert "temporal_coordinate(" in source
+    assert "self.move_camera(" in source
+
+
+def test_outside_in_launcher_separates_compute_renderer_and_time_law() -> None:
+    runner = (
+        ROOT / "production" / "scripts" / "run_outside_in_eversion.ps1"
+    ).read_text(encoding="utf-8")
+    assert '[string]$ComputeDevice = "cuda"' in runner
+    assert '[string]$Renderer = "opengl"' in runner
+    assert '[string]$TimeLaw = "weierstrass"' in runner
+    assert "validate_eversion_sweep()" in runner
+    assert "test_thurston_eversion.py" in runner
+    assert "OutsideInEversion" in runner
+    assert "run_full_film_v3.ps1" not in runner
