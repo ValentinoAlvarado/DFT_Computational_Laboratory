@@ -1,0 +1,85 @@
+"""Regression tests for the V4.2 Act I reference models and partial shot registry."""
+from __future__ import annotations
+
+import json
+
+import numpy as np
+import pytest
+
+from production.manim.v4 import render_shot
+from production.manim.v4.models import (
+    conjugate_harmonic_pair,
+    heat_modal_amplitudes,
+    heat_solution,
+    square_wave_gibbs_peak,
+    square_wave_l2_error_mean,
+    square_wave_linf_error_lower_bound,
+    square_wave_partial_sum,
+)
+from production.manim.v4.render_shot import IMPLEMENTED_SHOTS, validate_coverage
+
+
+def test_heat_solution_satisfies_dirichlet_boundaries() -> None:
+    assert np.allclose(heat_solution(np.array([0.0, 1.0]), 0.05), 0.0, atol=1e-12)
+
+
+def test_heat_solution_smooths_and_high_modes_decay_faster() -> None:
+    x = np.linspace(0.0, 1.0, 1001)
+    early = heat_solution(x, 0.0005)
+    late = heat_solution(x, 0.08)
+    assert np.max(late) < np.max(early)
+    ratios = np.exp(-(np.pi**2) * np.arange(1, 8, dtype=float) ** 2 * 0.04)
+    assert ratios[-1] < ratios[0]
+    assert np.max(np.abs(heat_modal_amplitudes(0.04, 7))) < np.max(np.abs(heat_modal_amplitudes(0.0, 7)))
+
+
+def test_conjugate_pair_is_real_for_all_sampled_times() -> None:
+    coefficient = 0.7 * np.exp(0.31j)
+    for time in np.linspace(0, 4 * np.pi, 31):
+        positive, negative, total = conjugate_harmonic_pair(coefficient, 3, float(time), 2.0)
+        assert negative == pytest.approx(np.conjugate(positive))
+        assert total.imag == pytest.approx(0.0, abs=1e-12)
+
+
+def test_square_wave_partial_sum_uses_midpoint_at_jump() -> None:
+    assert square_wave_partial_sum(np.array([0.0]), 125)[0] == pytest.approx(0.0, abs=1e-12)
+
+
+def test_l2_squared_error_decreases_and_has_inverse_n_tail_order() -> None:
+    ns = np.array([25, 50, 100, 200], dtype=float)
+    errors = np.array([square_wave_l2_error_mean(int(n)) for n in ns])
+    assert np.all(np.diff(errors) < 0)
+    assert errors[-1] < 0.01
+    assert 0.25 < errors[-1] * ns[-1] < 0.65
+
+
+def test_gibbs_excess_is_about_8_949_percent_of_full_jump() -> None:
+    _, peak = square_wave_gibbs_peak(125, samples=30_000)
+    assert (peak - 1.0) / 2.0 == pytest.approx(0.0895, abs=0.0003)
+
+
+def test_linf_jump_bound_is_not_the_gibbs_overshoot() -> None:
+    assert square_wave_linf_error_lower_bound() == pytest.approx(1.0)
+    _, peak = square_wave_gibbs_peak(125, samples=30_000)
+    assert 0.17 < peak - 1.0 < 0.19
+
+
+def test_v4_2_shot_registry_is_manifest_backed_and_partial(tmp_path, monkeypatch) -> None:
+    ids = list(IMPLEMENTED_SHOTS) + [f"PENDING-{i:02d}" for i in range(48)]
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text(
+        json.dumps({
+            "source_pdf": render_shot.EXPECTED_SOURCE,
+            "source_pdf_sha256": render_shot.EXPECTED_SHA256,
+            "plans": [{"shot_id": shot_id} for shot_id in ids],
+        }),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(render_shot, "MANIFEST_PATH", manifest_path)
+    report = validate_coverage()
+    assert report["status"] == "PASS"
+    assert report["manifest_plans"] == 52
+    assert report["implemented_count"] == 4
+    assert report["not_implemented_count"] == 48
+    assert report["full_film_rendered"] is False
+    assert report["scientific_approval"] == "PENDING"
