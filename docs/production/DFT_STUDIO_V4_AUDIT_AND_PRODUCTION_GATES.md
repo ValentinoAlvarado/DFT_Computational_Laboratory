@@ -23,10 +23,10 @@
 
 ## Estado Manim
 
-Trece de 52 planos tienen fuente de escena registrada:
+Quince de 52 planos tienen fuente de escena registrada:
 
 - M1.1–M1.4
-- M2.1, M2.2 y M2.4
+- M2.1–M2.5
 - M5.1–M5.2
 - M6.1–M6.4
 
