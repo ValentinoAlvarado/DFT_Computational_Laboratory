@@ -477,11 +477,12 @@ class FullFilmAct(MovingCameraScene):
             anchor = LEFT * 2.25 + UP * 0.58
 
             def to_scene_points(values: np.ndarray) -> np.ndarray:
-                return np.column_stack((
+                points = np.column_stack((
                     anchor[0] + values.real * model_scale,
                     anchor[1] + values.imag * model_scale,
                     np.zeros(len(values)),
                 ))
+                return np.vstack((points, points[0]))
 
             target_trace = _polyline(
                 to_scene_points(samples[::display_stride]),
@@ -568,23 +569,23 @@ class FullFilmAct(MovingCameraScene):
                         endpoint.imag * model_scale,
                         0.0,
                     ])
-                    if abs(vector) * model_scale > 0.025:
-                        objects.add(
-                            Circle(
-                                radius=float(abs(vector) * model_scale),
-                                color=MUTED,
-                                stroke_width=0.55,
-                            ).move_to(start_xy)
-                        )
-                        semantic_color = POS if int(mode) >= 0 else NEG
-                        objects.add(
-                            Line(
-                                start_xy,
-                                end_xy,
-                                color=semantic_color,
-                                stroke_width=1.05,
-                            )
-                        )
+                    vector_length = float(abs(vector) * model_scale)
+                    visibility = float(np.clip((vector_length - 0.004) / 0.026, 0.0, 1.0))
+                    semantic_color = POS if int(mode) >= 0 else NEG
+                    circle = Circle(
+                        radius=max(vector_length, 0.001),
+                        color=MUTED,
+                        stroke_width=0.55,
+                    ).move_to(start_xy)
+                    circle.set_stroke(opacity=visibility)
+                    line_end = end_xy if vector_length > 0.001 else start_xy + RIGHT * 0.001
+                    vector_line = Line(
+                        start_xy,
+                        line_end,
+                        color=semantic_color,
+                        stroke_width=1.05,
+                    ).set_stroke(opacity=visibility)
+                    objects.add(circle, vector_line)
                     point = endpoint
                 tip = anchor + np.array([
                     point.real * model_scale,
@@ -740,10 +741,10 @@ class FullFilmAct(MovingCameraScene):
             )
 
             def make_vector(vector: np.ndarray, color: str, width: float) -> VGroup:
-                endpoint = center + vector
-                if float(np.linalg.norm(vector)) < 0.035:
-                    return VGroup(Dot(center, color=color, radius=0.035))
-                return VGroup(Arrow(
+                length = float(np.linalg.norm(vector))
+                visible_arrow = length >= 0.035
+                endpoint = center + vector if visible_arrow else center + RIGHT * 0.035
+                arrow = Arrow(
                     center,
                     endpoint,
                     buff=0,
@@ -751,7 +752,13 @@ class FullFilmAct(MovingCameraScene):
                     stroke_width=width,
                     max_tip_length_to_length_ratio=0.075,
                     max_stroke_width_to_length_ratio=7,
-                ))
+                ).set_opacity(1.0 if visible_arrow else 0.0)
+                zero_vector_marker = Dot(
+                    center if not visible_arrow else endpoint,
+                    color=color,
+                    radius=0.035,
+                ).set_opacity(0.0 if visible_arrow else 1.0)
+                return VGroup(arrow, zero_vector_marker)
 
             positive = always_redraw(lambda: make_vector(vectors()[0], POS, 2.6))
             negative = always_redraw(lambda: make_vector(vectors()[1], NEG, 2.25))
