@@ -32,11 +32,12 @@
 - **M1.1 — `M11HeatEquation`:** 1D heat equation with analytically derived sine-series coefficients for a rectangular initial profile; each spatial eigenmode decays as \(e^{-\alpha(n\pi/L)^2t}\), then transitions to periodic complex harmonics in \(L^2([0,T_0])\).
 - **M1.4 — `M14GibbsL2LInf`:** synchronized square-wave partial sums for `N=5,25,125,500`, integrated squared error over one period, essential-supremum lower bound \(|\Delta|/2\), and the local Gibbs excess.
 - **M4.3 — `M43SEMGEMStoryboard`:** qualitative S1 GEM/SEM storyboard using the source physical parameters, the 18-pole truncation and requested time snapshots. The source does not provide the complex pole/residue table; this is not a numerical reproduction of Fig. 5.
+- **M5.2 — `M52SamplingAliasing`:** 7 kHz sampled at 10 kHz; the 11 samples are identical to a 3 kHz cosine, with the noncausal/infinite-support sinc interpolator labelled.
+- **M6.3 — `M63CooleyTukeyButterfly`:** three radix-2 butterfly stages and the direct-versus-FFT operation-count comparison at `N=2²⁰`.
 - A dedicated GitHub Actions workflow installs Manim, runs lint/tests/manifest validation, renders low-quality previews and uploads MP4s/contact sheets. Render success is not visual approval.
 
 ## Not yet implemented or approved
 
-- FFT butterfly pilot.
 - Exact Dirichlet kernel versus asymptotic sinc pilot.
 - DPSS eigenvectors/eigenvalues and multitaper pilot.
 - Z-plane ROC / poles / zeros / BIBO pilot.
