@@ -532,9 +532,9 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_2_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_2_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING.",
+      "scientific_review_flags": "Muestreo ideal como multiplicación por peine de Dirac; la réplica del espectro se representa con una suma finita de líneas para un ejemplo de dos tonos. Diferenciar frecuencia f en Hz en el gráfico y ω en rad/s en las ecuaciones."
     },
     {
       "shot_id": "M5.2",
@@ -560,9 +560,9 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_2_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_2_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING.",
+      "scientific_review_flags": "El tono de 7 kHz muestreado a 10 kHz comparte muestras con el tono alias de 3 kHz. La sinc reconstruye la señal de banda base compatible con las muestras; no recupera el tono de 7 kHz perdido. El filtro anti-alias debe actuar antes del ADC."
     },
     {
       "shot_id": "M5.3",
