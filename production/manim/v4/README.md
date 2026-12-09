@@ -10,7 +10,9 @@ Implementación parcial de Acto I (Escenas 1 y 2) y Acto III (Escena 5), basada 
 | M1.4 | Error cuadrático, cota esencial `L∞ ≥ |Δ|/2` y exceso local `0.08949|Δ|` |
 | M2.1 | Comparación de `|x(t)|` y `|x(t)|²` para exponencial causal, sinc y coseno; normas L¹/L² y Cauchy–Schwarz |
 | M2.2 | Proyección ortogonal sobre `V_N`, residual perpendicular y minimización de distancia |
+| M2.3 | Desigualdad de Bessel, Parseval, energía por período y potencia media en resistencia |
 | M2.4 | Cadena de siete fasores complejos y trayectoria periódica de la suma parcial |
+| M2.5 | Elipse armónica no degenerada, segmento rotado y simetría hermítica real |
 | M5.1 | Muestreo ideal con peine temporal y réplicas espectrales periódicas |
 | M5.2 | Alias 7 kHz → 3 kHz a 10 kHz; reconstrucción sinc ideal no causal |
 | M6.1 | DFT de secuencia finita, raíces de la unidad y simetría conjugada |
@@ -27,7 +29,9 @@ Implementación parcial de Acto I (Escenas 1 y 2) y Acto III (Escena 5), basada 
     python production/manim/v4/render_shot.py --shot M1.4 --quality l
     python production/manim/v4/render_shot.py --shot M2.1 --quality l
     python production/manim/v4/render_shot.py --shot M2.2 --quality l
+    python production/manim/v4/render_shot.py --shot M2.3 --quality l
     python production/manim/v4/render_shot.py --shot M2.4 --quality l
+    python production/manim/v4/render_shot.py --shot M2.5 --quality l
     python production/manim/v4/render_shot.py --shot M5.1 --quality l
     python production/manim/v4/render_shot.py --shot M5.2 --quality l
     python production/manim/v4/render_shot.py --shot M6.1 --quality l
@@ -50,4 +54,4 @@ La calidad `l` genera previews de baja resolución. No equivale al render final.
 
 ## Estado y límites
 
-Trece de 52 planos tienen fuente Manim implementada: M1.1–M1.4, M2.1, M2.2, M2.4, M5.1–M5.2 y M6.1–M6.4. Los otros 39 permanecen pendientes. Los estados de preview, QA visual y aprobación científica son independientes: el código fuente no equivale a aprobación. M2.3 y M2.5 cuentan con dictamen matemático V4.3, pero sus escenas Manim todavía están pendientes. Timecodes, demostraciones, sonido y locución grabada siguen pendientes.
+Quince de 52 planos tienen fuente Manim implementada: M1.1–M1.4, M2.1–M2.5, M5.1–M5.2 y M6.1–M6.4. Los otros 37 permanecen pendientes. Los estados de preview, QA visual y aprobación científica son independientes: el código fuente no equivale a aprobación. M2.3 y M2.5 cuentan con dictamen matemático V4.3, pero sus escenas Manim todavía están pendientes. Timecodes, demostraciones, sonido y locución grabada siguen pendientes.
