@@ -2,23 +2,27 @@
 
 Scientific Computing · Engineering · Scientific Cinema
 
-## Active production source — Definitive Script V4
+## Active production source — Definitive Script V4.2
 
 The current editorial authority is the user-supplied **`DFT-STUDIO_Guion_Definitivo_v4.pdf`** (24 pages; SHA-256 `706d46548845751f73c1420550f5122536f3e6c4d74052ed297fe42870741902`).
 
 - **Structure:** six acts, twelve scenes, **52 unique shot IDs**.
-- **Narration:** **5,915 words**, reproduced by counting whitespace-separated tokens in the 52 `Locución:` blocks.
+- **Narration:** **6,012 words**, reproduced by counting whitespace-separated tokens in the 52 `Locución:` blocks.
 - **Nautilus:** four plans (M7.1–M7.4; 7.7% of the shot count), used only as a 2D example for Fourier epicycles, never as the film protagonist.
-- **Timing claim:** 51:30 at 130 wpm, 48:15 at 140 wpm, and 45:26 at 150 wpm, each including the script's declared six minutes for demonstrations and transitions. Those six minutes are not yet allocated by shot, and timecodes are not locked.
+- **Timing claim:** 52:15 at 130 wpm, 48:57 at 140 wpm, and 46:05 at 150 wpm, each including the script's declared six minutes for demonstrations and transitions. Those six minutes are not yet allocated by shot, and timecodes are not locked.
 - **Production status:** source transcription and preliminary audit only. No V4 52-shot Manim render, final sound mix, recorded narration or approved full-length master is claimed.
+
+### Scientific review state in V4.2
+
+M1.1 now distinguishes Dirichlet heat modes from temporal Fourier harmonics and includes period-normalized Parseval/energy relations. M1.4 separates the essential-supremum lower bound from the local Gibbs excess. Scientific review remains open for M2.1–M4.3 and later flagged shots; see the audit document before production approval.
 
 ### V4 production artifacts
 
-- `production/manifests/dft_studio_v4_52shot.csv`: 52-row technical shot list with complete narration, visual instructions, equation/data fields, traceability, provisional speech timings and scientific-review flags.
-- `production/manifests/dft_studio_v4_52shot.json`: machine-readable equivalent.
+- `production/manifests/dft_studio_v4_52shot.csv` (V4.2 transcription): 52-row technical shot list with complete narration, visual instructions, equation/data fields, traceability, provisional speech timings and scientific-review flags.
+- `production/manifests/dft_studio_v4_52shot.json` (V4.2 transcription): machine-readable equivalent.
 - `docs/production/DFT_STUDIO_V4_AUDIT_AND_PRODUCTION_GATES.md`: inventory, timing calculations, source gaps and release gates.
 
-The V2 49-plan manifest and the recovery-decision record are retained for provenance;
+The V2 49-plan manifest and the recovery-decision record are retained for provenance. V4.2 supersedes V4 as the active script source;
 Validate the V4 shot list and timing metadata with:\n\n```powershell\npython production/manim/validate_v4_production_manifest.py\npytest tests/production/test_v4_production_manifest.py -q\n```\n they are no longer the active editorial source. The V4 shot list deliberately leaves timecodes, demonstration allocations, sound design and render classes unresolved where the PDF provides no per-shot specification.
 
 ## Legacy: Fourier/Z discovery v1
