@@ -139,8 +139,7 @@ def test_all_screenplay_shots_pass_numerical_projection_preflight() -> None:
 def test_temporal_laws_are_monotone_normalized_and_have_distinct_profiles() -> None:
     progress = np.linspace(0.0, 1.0, 1001)
     clocks = {
-        law: np.asarray([temporal_coordinate(float(t), law) for t in progress])
-        for law in LAW_NAMES
+        law: np.asarray([temporal_coordinate(float(t), law) for t in progress]) for law in LAW_NAMES
     }
     for law, values in clocks.items():
         assert values[0] == pytest.approx(0.0)
