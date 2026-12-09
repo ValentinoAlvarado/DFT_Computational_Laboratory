@@ -64,6 +64,7 @@ from dft_studio.mathematics.phasors import (
     complex_phasor_vectors,
     interpolate_phasor_coefficients,
 )
+from production.manim.layout import fit_to_safe_region
 from production.manim.tex_text import escape_tex_text as _escape_tex_text
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -264,11 +265,15 @@ class FullFilmAct(MovingCameraScene):
         art = self._build_visual(shot, tracker)
         if not isinstance(art, VGroup):
             art = VGroup(art)
-        if art.height > 4.45:
-            art.scale_to_fit_height(4.45)
-        if art.width > 12.35:
-            art.scale_to_fit_width(12.35)
-        art.move_to(UP * 0.34)
+        fit_to_safe_region(
+            art,
+            frame_width=float(self.camera.frame.width),
+            frame_height=float(self.camera.frame.height),
+            top_reserved=1.15,
+            bottom_reserved=1.85,
+            side_margin=0.92,
+            allow_enlarge=False,
+        )
 
         # Fail early rather than exporting a frame where art collides with maths.
         if art.get_bottom()[1] <= equation.get_top()[1] + 0.12:
@@ -290,11 +295,11 @@ class FullFilmAct(MovingCameraScene):
         entrance = [
             FadeIn(shot_mark),
             FadeIn(page_label),
-            FadeIn(art, scale=0.98),
+            FadeIn(art),
             Write(equation),
         ]
         if title is not None:
-            entrance.append(FadeIn(title, shift=UP * 0.08))
+            entrance.append(FadeIn(title))
         if evidence_label is not None:
             entrance.append(FadeIn(evidence_label))
 
@@ -305,39 +310,16 @@ class FullFilmAct(MovingCameraScene):
         motion_duration = max(1.0, duration - intro_duration - exit_duration)
 
         self.play(*entrance, run_time=intro_duration)
-        subject_animation = self._camera_move(shot, art)
+        # Keep the camera and mathematical coordinate frame fixed. All
+        # visible motion comes from the parameterized model, not decorative
+        # per-shot shifts, rotations or scale animations.
         self.play(
             tracker.animate.set_value(1.0),
-            subject_animation,
             run_time=motion_duration,
             rate_func=linear,
         )
         self.play(FadeOut(visual_bundle), run_time=exit_duration)
         self.camera.frame.set(width=14.222).move_to(ORIGIN)
-
-    def _camera_move(self, shot: dict, art: VGroup):
-        """Translate camera direction into a bounded subject move, not a frame zoom.
-
-        Keeping the camera frame fixed preserves equation/title margins. The
-        artwork carries a restrained scale/translation/rotation so typography
-        cannot be magnified out of the picture.
-        """
-        direction = (shot.get("camera_and_sound_direction") or "").lower()
-        if "pull-back" in direction or "pull back" in direction or "plano general" in direction:
-            return art.animate.scale(0.95)
-        if "macro" in direction or "zoom-in" in direction or "zoom in" in direction or "dolly-in" in direction or "dolly in" in direction or "acercamiento" in direction:
-            return art.animate.scale(1.065)
-        if "orbit" in direction or "órbita" in direction or "orbita" in direction:
-            return art.animate.rotate(0.018).scale(1.025)
-        if "tracking" in direction or "travelling" in direction or "travelling" in direction:
-            return art.animate.shift(RIGHT * 0.24)
-        if "pan" in direction or "paneo" in direction:
-            return art.animate.shift(RIGHT * 0.30)
-        if "tilt" in direction or "inclin" in direction:
-            return art.animate.rotate(0.014).shift(UP * 0.08)
-        if "rack focus" in direction or "rack-focus" in direction or "enfoque" in direction:
-            return art.animate.scale(1.035)
-        return art.animate.scale(1.015)
 
     def _build_visual(self, shot: dict, tracker: ValueTracker) -> VGroup:
         family = shot["visual_family"]
