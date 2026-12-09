@@ -238,7 +238,19 @@ def render_act(act_number: int, *, force: bool, preview: bool = False) -> tuple[
     )
     candidate_manifest = candidate_path.with_suffix(".render.json")
     shutil.copy2(candidates[0], candidate_path)
-    metadata = validate_video(candidate_path, expected)
+    try:
+        metadata = validate_video(candidate_path, expected)
+    except Exception:
+        register_obsolete_video(
+            OUTPUT,
+            candidate_path,
+            reason=(
+                f"Act {act_number} candidate failed media validation; "
+                "preserved for inspection, deletion not approved."
+            ),
+            approved_for_deletion=False,
+        )
+        raise
     candidate_manifest.write_text(
         json.dumps(
             {
@@ -274,6 +286,15 @@ def evaluate_act(
     qa_profile = ROOT / "production" / "cinematic_qa" / "profiles" / qa_profile_name
     qa_dir = OUTPUT / "qa" / "act_reviews" / f"act_{act_number:02d}_{qa_mode}"
     qa_dir.mkdir(parents=True, exist_ok=True)
+    def preserve_candidate(reason: str) -> None:
+        if video_path.is_file() and ".candidate_" in video_path.name:
+            register_obsolete_video(
+                OUTPUT,
+                video_path,
+                reason=reason,
+                approved_for_deletion=False,
+            )
+
     qa_command = [
         sys.executable, "-m", "production.cinematic_qa.cli", "evaluate",
         "--video", str(video_path),
@@ -289,20 +310,25 @@ def evaluate_act(
             log_path=OUTPUT / "logs" / f"act_{act_number:02d}_{qa_mode}_cinematic_qa.log",
         )
     except subprocess.CalledProcessError:
-        if video_path.is_file() and ".candidate_" in video_path.name:
-            register_obsolete_video(
-                OUTPUT,
-                video_path,
-                reason=(
-                    f"Act {act_number} candidate did not pass the {qa_mode} cinematic QA gate; "
-                    "preserved for inspection, deletion not approved."
-                ),
-                approved_for_deletion=False,
-            )
+        preserve_candidate(
+            f"Act {act_number} candidate did not pass the {qa_mode} cinematic QA gate; "
+            "preserved for inspection, deletion not approved."
+        )
         raise
     qa_report_path = qa_dir / "CINEMATIC_QA_REPORT.json"
-    qa_report = json.loads(qa_report_path.read_text(encoding="utf-8"))
+    try:
+        qa_report = json.loads(qa_report_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        preserve_candidate(
+            f"Act {act_number} candidate has no readable {qa_mode} QA report; "
+            "preserved for inspection, deletion not approved."
+        )
+        raise
     if qa_report.get("gate", {}).get("status") != "PASS":
+        preserve_candidate(
+            f"Act {act_number} candidate failed the {qa_mode} cinematic QA gate; "
+            "preserved for inspection, deletion not approved."
+        )
         raise RuntimeError(
             f"Act {act_number} failed the cinematic QA gate; the candidate was not promoted. "
             f"Inspect {qa_report_path}."
@@ -316,6 +342,10 @@ def evaluate_act(
     if promoted:
         candidate_manifest = video_path.with_suffix(".render.json")
         if not candidate_manifest.is_file():
+            preserve_candidate(
+                f"Act {act_number} candidate is missing its render manifest; "
+                "preserved for inspection, deletion not approved."
+            )
             raise RuntimeError(
                 f"Candidate render manifest is missing; refusing to promote {video_path}."
             )
