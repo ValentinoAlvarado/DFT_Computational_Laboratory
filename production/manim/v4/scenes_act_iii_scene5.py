@@ -7,6 +7,7 @@ from manim import (
     BLUE,
     GREEN,
     ORANGE,
+    PURPLE,
     TEAL,
     YELLOW,
     Axes,
@@ -287,7 +288,7 @@ class V4_M5_3_QuantizationSQNRAndDTFTL2(Scene):
         sample_indices = np.arange(0, 41)
         sample_times = sample_indices / sampling_frequency
         analogue = 0.5 * full_scale * np.sin(2 * np.pi * 5.0 * sample_times)
-        quantized, errors = uniform_midrise_quantize(
+        quantized, _ = uniform_midrise_quantize(
             analogue, full_scale, bits
         )
 
@@ -330,7 +331,7 @@ class V4_M5_3_QuantizationSQNRAndDTFTL2(Scene):
 
         l1_axes = Axes(
             x_range=[-np.pi, np.pi, np.pi],
-            y_range=[0, 5.5, 1],
+            y_range=[0, 6.0, 1],
             x_length=5.7,
             y_length=1.8,
             tips=False,
@@ -379,10 +380,11 @@ class V4_M5_3_QuantizationSQNRAndDTFTL2(Scene):
             color=ORANGE,
         ).move_to(np.array([3.1, -0.30, 0]))
 
+        noise_power = ideal_uniform_quantization_noise_power(full_scale, bits)
         quantization_formula = MathTex(
-            r"\Delta=\frac{V_{\mathrm{FSR}}}{2^B},"
-            r"\quad \sigma_e^2=\frac{\Delta^2}{12}"
-        ).scale(0.58).move_to(np.array([-3.5, -1.25, 0]))
+            rf"\Delta=\frac{{V_{{\mathrm{{FSR}}}}}}{{2^B}}={step:.3f}\,\mathrm{{V}},"
+            rf"\quad\sigma_e^2=\frac{{\Delta^2}}{{12}}={noise_power:.5f}\,\mathrm{{V}}^2"
+        ).scale(0.48).move_to(np.array([-3.5, -1.25, 0]))
         sqnr_formula = MathTex(
             rf"\mathrm{{SQNR}}\approx6.02B+1.76={sqnr:.2f}\,\mathrm{{dB}}"
         ).scale(0.58).move_to(np.array([-3.5, -1.90, 0]))
