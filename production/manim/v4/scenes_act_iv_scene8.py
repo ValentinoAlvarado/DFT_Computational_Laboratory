@@ -126,7 +126,10 @@ class V4_M8_3_BodeFIRAndStateSpace(Scene):
             r"\quad\text{si la realización es mínima}"
         ).scale(0.47).move_to(np.array([4.2, -2.05, 0]))
 
-        self.play(Write(title), Create(unit_circle), FadeIn(zero), FadeIn(pole_a), FadeIn(pole_b), Write(unit_label), run_time=1.4)
+        self.play(
+            Write(title), Create(unit_circle), FadeIn(zero),
+            FadeIn(pole_a), FadeIn(pole_b), Write(unit_label), run_time=1.4,
+        )
         self.play(Write(pole_zero_formula), FadeIn(geometry_label), run_time=0.8)
         self.play(FadeIn(fir_heading), FadeIn(fir_notes), run_time=1.0)
         self.play(
@@ -158,7 +161,7 @@ class V4_M8_4_MAFCascadeWithoutPLL(Scene):
             ).move_to(np.array([-3.4 + index * 1.55, 1.25, 0]))
             label = Text(f"MAF {index + 1}", font_size=15)
             label.move_to(box.get_center())
-            window_label = Text(f"Tᵥ={duration*1000:.0f} ms", font_size=11)
+            window_label = Text(f"T_w={duration*1000:.0f} ms", font_size=11)
             window_label.next_to(box, np.array([0, -1, 0]), buff=0.07)
             stages.add(VGroup(box, label, window_label))
         output_box = Rectangle(
@@ -179,7 +182,10 @@ class V4_M8_4_MAFCascadeWithoutPLL(Scene):
             font_size=16,
             color=GREEN,
         ).move_to(true_rms.get_center())
-        architecture = VGroup(input_box, input_label, stages, output_box, output_label, arrows, true_rms, rms_label)
+        architecture = VGroup(
+            input_box, input_label, stages, output_box,
+            output_label, arrows, true_rms, rms_label,
+        )
 
         frequencies = np.linspace(0.0, 1000.0, 700)
         durations = np.array([0.005, 0.010, 0.005])
@@ -191,7 +197,7 @@ class V4_M8_4_MAFCascadeWithoutPLL(Scene):
             y_length=2.2,
             tips=False,
             axis_config={"include_numbers": False, "stroke_width": 1.1},
-        ).move_to(np.array([0.0, -1.85, 0]))
+        ).move_to(np.array([0.0, -1.55, 0]))
         response_curve = _response_curve(axes, frequencies, response_db, BLUE)
         notch_line = DashedLine(
             axes.c2p(100, -220), axes.c2p(100, 0), color=YELLOW, dash_length=0.08
@@ -202,7 +208,7 @@ class V4_M8_4_MAFCascadeWithoutPLL(Scene):
         response_title = Text(
             "Respuesta idealizada de las tres ventanas rectangulares",
             font_size=14,
-        ).move_to(np.array([0.0, -0.42, 0]))
+        ).move_to(np.array([0.0, -0.35, 0]))
         architecture_note = Text(
             "Sin PLL/FLL: la cascada opera dentro de ST-DFT y True-RMS",
             font_size=15,
@@ -215,7 +221,7 @@ class V4_M8_4_MAFCascadeWithoutPLL(Scene):
         ).move_to(np.array([0.0, -3.72, 0]))
         maf_formula = MathTex(
             r"H_{\mathrm{MAF}}(z)=\frac{1}{N}\frac{1-z^{-N}}{1-z^{-1}}"
-        ).scale(0.52).move_to(np.array([0.0, -2.95, 0]))
+        ).scale(0.52).move_to(np.array([0.0, -2.72, 0]))
 
         self.play(Write(title), run_time=0.7)
         self.play(
