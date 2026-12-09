@@ -123,7 +123,14 @@ class V4_M10_2_OneBitDitherZeroCrossingPeriodogram(Scene):
         binary = np.where(binary_drive >= 0, 1.0, -1.0)
         input_curve = _curve(axes, times, input_signal, BLUE)
         drive_curve = _curve(axes, times, binary_drive, ORANGE)
-        binary_curve = _curve(axes, times, binary, GREEN)
+        binary_indices = np.linspace(0, len(times) - 1, 120).astype(int)
+        binary_points = []
+        for left, right in zip(binary_indices[:-1], binary_indices[1:], strict=True):
+            binary_points.append(axes.c2p(float(times[left]), float(binary[left])))
+            binary_points.append(axes.c2p(float(times[right]), float(binary[left])))
+            binary_points.append(axes.c2p(float(times[right]), float(binary[right])))
+        binary_curve = VMobject().set_points_as_corners(binary_points)
+        binary_curve.set_stroke(color=GREEN, width=2.5)
         crossing_indices = np.where(binary[1:] != binary[:-1])[0]
         crossing_points = VGroup(
             *[
