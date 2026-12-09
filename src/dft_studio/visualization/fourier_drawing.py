@@ -183,7 +183,9 @@ def point_to_polyline_distance(
             "polyline must be a one-dimensional complex array with at least two points."
         )
     if not np.isfinite(raw_vertices.real).all() or not np.isfinite(raw_vertices.imag).all():
-        raise ValueError("polyline must contain finite complex points.")
+        raise ValueError(
+            "polyline must contain finite complex points."
+        )
     if not np.isfinite(raw_query.real).all() or not np.isfinite(raw_query.imag).all():
         raise ValueError("query points must be finite.")
     torch = get_torch()
