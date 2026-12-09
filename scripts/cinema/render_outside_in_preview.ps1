@@ -25,12 +25,19 @@ if (!(Test-Path $python)) {
 Write-Host "Repository: $repoRoot"
 Write-Host "Compute device: $Device"
 
-# Check the optional Manim/TeX/FFmpeg toolchain before spending time on geometry.
-& $python -m manim checkhealth
+# Non-interactive checks for the Manim/TeX/FFmpeg toolchain.
+& $python -c "import manim; from manim import Surface, ThreeDScene; print('Manim:', manim.__version__); print('Manim 3D API: PASS')"
 if ($LASTEXITCODE -ne 0) {
-    throw "Manim checkhealth failed. Install Manim, MiKTeX/LaTeX and FFmpeg as required."
+    throw "Manim could not be imported from the project environment."
 }
 
+foreach ($tool in @("latex", "dvisvgm", "ffmpeg", "ffprobe")) {
+    if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
+        throw "Required executable '$tool' is not available on PATH."
+    }
+}
+Write-Host "LaTeX, dvisvgm, FFmpeg and ffprobe: available"
+ 
 $env:DFT_STUDIO_DEVICE = $Device
 $env:DFT_STUDIO_OUTSIDE_IN_PREVIEW = "1"
 $env:DFT_STUDIO_OUTSIDE_IN_TIME_LAW = "weierstrass"
