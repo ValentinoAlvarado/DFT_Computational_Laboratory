@@ -292,6 +292,267 @@ def _family_signal(
     return result
 
 
+def _family_signal_tensor(
+    family: str,
+    progress: float,
+    count: int = _SIGNAL_COUNT,
+    contour_samples: ComplexArray | None = None,
+):
+    """Construct the animated family source sequence directly on CUDA.
+
+    SciPy Bessel-J coefficients remain a small scalar CPU input; the signal
+    waveform, modulation, windows, convolution, and phasor sums are CUDA kernels.
+    """
+    if not 0.0 <= progress <= 1.0:
+        raise ValueError("progress must lie in [0, 1].")
+    if count < 8:
+        raise ValueError("At least eight temporal samples are required.")
+
+    torch = get_torch()
+    device = get_device()
+    n = torch.arange(count, dtype=torch.float64, device=device)
+    phase = 2.0 * torch.pi * n / count
+    t = float(progress)
+    family = family.lower()
+
+    if family == "thermal_diffusion":
+        signal = torch.zeros(count, dtype=torch.complex128, device=device)
+        for harmonic in range(1, 12, 2):
+            signal = signal + (
+                4.0
+                / (harmonic * torch.pi)
+                * torch.sin(harmonic * phase)
+                * torch.exp(-0.28 * harmonic**2 * t)
+            )
+    elif family == "eigenmodes":
+        signal = torch.zeros(count, dtype=torch.float64, device=device)
+        for mode in range(1, 8):
+            signal = signal + (
+                torch.sin(mode * phase + 0.13 * mode)
+                * torch.exp(-0.15 * mode**2 * t)
+                / mode
+            )
+    elif family in {"fourier_series", "gibbs_convergence"}:
+        harmonic_count = (
+            2 + int(26 * t)
+            if family == "gibbs_convergence"
+            else 1 + int(10 * t)
+        )
+        signal = torch.zeros(count, dtype=torch.float64, device=device)
+        for harmonic in range(1, 2 * harmonic_count, 2):
+            signal = signal + 4.0 / torch.pi * torch.sin(harmonic * phase) / harmonic
+    elif family in {
+        "functional_spaces",
+        "continuous_fourier_limit",
+        "plancherel_distributions",
+    }:
+        signal = (
+            torch.exp(-(0.15 + t) * torch.abs(torch.sin(phase / 2.0)))
+            * torch.cos(3.0 * phase)
+        )
+    elif family == "orthogonal_projection":
+        signal = torch.exp(1j * phase) + 0.55 * torch.exp(-2j * phase)
+    elif family == "bessel_parseval":
+        modulation = 0.8 + 1.2 * t
+        orders = np.arange(-6, 7, dtype=np.float64)
+        coefficients = torch.as_tensor(
+            jv(orders, modulation),
+            dtype=torch.float64,
+            device=device,
+        )
+        order_tensor = torch.as_tensor(orders, dtype=torch.float64, device=device)
+        signal = torch.sum(
+            coefficients[:, None]
+            * torch.exp(1j * order_tensor[:, None] * phase[None, :]),
+            dim=0,
+        )
+    elif family == "complex_phasors":
+        coefficient_a = 1.48 * np.exp(0.35j)
+        coefficient_b = (
+            1.02 * np.exp(1.10j) * t
+            + np.conjugate(coefficient_a) * (1.0 - t)
+        )
+        signal = (
+            coefficient_a * torch.exp(1j * phase)
+            + coefficient_b * torch.exp(-1j * phase)
+        )
+    elif family == "complex_residues":
+        signal = torch.exp(-0.14 * n) * torch.exp(
+            1j * (0.31 * n + 0.02 * n.square() * t)
+        )
+    elif family in {
+        "epicycle_reconstruction",
+        "nautilus_source_boundary",
+        "nautilus_contour",
+        "nautilus_arclength_sampling",
+        "nautilus_dft",
+        "nautilus_epicycles",
+        "nautilus_full_cycle",
+    }:
+        if contour_samples is not None:
+            contour = torch.as_tensor(
+                np.asarray(contour_samples, dtype=np.complex128),
+                dtype=torch.complex128,
+                device=device,
+            )
+            if contour.ndim != 1 or contour.numel() < count:
+                raise ValueError("Nautilus contour samples must be a 1D complex vector.")
+            indices = torch.linspace(
+                0,
+                contour.numel() - 1,
+                count,
+                dtype=torch.float64,
+                device=device,
+            ).to(torch.int64)
+            signal = contour[indices]
+            signal = signal - signal.mean()
+            signal = signal / torch.clamp(signal.abs().max(), min=1e-12)
+        else:
+            signal = (
+                0.78 * torch.exp(1j * phase)
+                + 0.29 * torch.exp(-2j * phase)
+                + 0.13 * torch.exp(4j * phase)
+                + 0.07 * torch.exp(-7j * phase)
+            )
+        signal = signal * torch.exp(1j * 2.0 * torch.pi * t)
+    elif family in {"dtft_dft_roots", "fourier_matrix", "fft_butterflies"}:
+        signal = (
+            torch.exp(1j * (2.0 * phase + 0.4 * t))
+            + 0.65 * torch.exp(-1j * 5.0 * phase)
+            + 0.28 * torch.exp(1j * 11.0 * phase)
+        )
+    elif family == "spectral_leakage_windows":
+        window = torch.hann_window(
+            count,
+            periodic=False,
+            dtype=torch.float64,
+            device=device,
+        )
+        signal = window * torch.exp(1j * (7.4 + 0.6 * t) * phase)
+    elif family == "convolution_dpss":
+        window = torch.kaiser_window(
+            count,
+            periodic=False,
+            beta=3.5 + 5.0 * t,
+            dtype=torch.float64,
+            device=device,
+        )
+        signal = window * (
+            torch.exp(1j * 4.0 * phase)
+            + 0.45 * torch.exp(-1j * 7.0 * phase)
+        )
+    elif family == "dirac_sampling_comb":
+        signal = torch.zeros(count, dtype=torch.complex128, device=device)
+        impulse_index = int(t * (count - 1)) % count
+        signal[impulse_index] = 1.0
+    elif family == "nyquist_aliasing":
+        signal = torch.exp(
+            1j * (count / 2.0 - 1.0 + 3.0 * t) * phase
+        )
+    elif family in {
+        "laplace_z_mapping",
+        "roc_bibo",
+        "bode_fir_iir",
+        "moving_average_notches",
+    }:
+        pole = 0.25 + 0.68 * t
+        signal = pole**n * torch.exp(1j * 0.34 * n)
+        if family == "moving_average_notches":
+            filtered = torch.zeros_like(signal)
+            for delay in range(5):
+                if delay == 0:
+                    filtered = filtered + signal
+                else:
+                    filtered[delay:] = filtered[delay:] + signal[:-delay]
+            signal = filtered / 5.0
+    elif family == "nlse_tdse":
+        x = torch.linspace(-3.0, 3.0, count, dtype=torch.float64, device=device)
+        width = 0.35 + 0.9 * t
+        envelope = 1.0 / torch.cosh(x / width)
+        signal = envelope * torch.exp(1j * (2.2 * x + t * x.square()))
+    elif family == "gabor_heisenberg_uncertainty":
+        x = torch.linspace(-3.0, 3.0, count, dtype=torch.float64, device=device)
+        sigma = 0.28 + 0.95 * t
+        carrier = 2.5 + 2.0 * t
+        signal = torch.exp(-x.square() / (2.0 * sigma**2)) * torch.exp(
+            1j * carrier * x
+        )
+    elif family == "drude_von_neumann":
+        signal = torch.exp(-(0.08 + 1.8 * t) * n / count) * torch.exp(
+            1j * 0.6 * phase
+        )
+    elif family == "directed_graph_fourier_hilbert":
+        signal = (
+            torch.exp(1j * phase)
+            + 0.72 * torch.exp(-3j * phase)
+            + 0.24 * torch.exp(7j * phase)
+        )
+    elif family == "quaternion_bearings":
+        signal = torch.cos(phase) + 1j * (0.75 * torch.sin(phase + 0.8 * t))
+    elif family in {
+        "naval_microgrid",
+        "tokamak_mse",
+        "pmsm_identification",
+        "fbg_generator",
+    }:
+        signal = (
+            0.9 * torch.exp(1j * 2.0 * phase)
+            + 0.38 * torch.exp(-1j * 5.0 * phase)
+            + 0.15 * torch.exp(1j * (12.0 + 2.0 * t) * phase)
+        )
+    elif family in {"ssvep_bci", "one_bit_psd"}:
+        signal = torch.sign(torch.sin((7.0 + 2.0 * t) * phase)) + (
+            0.2j * torch.sin(2.0 * phase)
+        )
+    elif family in {
+        "vehicle_mr_suspension",
+        "medical_industrial_imaging",
+        "cdi_rasm",
+    }:
+        signal = torch.exp(-0.12 * n / count) * (
+            torch.sin(2.0 * phase)
+            + 1j * torch.cos(4.0 * phase + t)
+        )
+    elif family == "epistemic_gap_inventory":
+        signal = (
+            torch.exp(1j * phase)
+            - 0.75 * torch.exp(-2j * phase)
+            + 0.25 * torch.exp(5j * phase)
+        )
+    elif family == "orbital_synthesis":
+        eccentricity = 0.22 + 0.07 * torch.sin(2.0 * torch.pi * t)
+        mean_anomaly = phase + 2.0 * torch.pi * t
+        precession = 0.12 * torch.sin(2.0 * torch.pi * np.sqrt(2.0) * t)
+        orders = np.arange(-12, 13, dtype=np.float64)
+        coefficients = torch.as_tensor(
+            jv(orders, float(eccentricity.item())),
+            dtype=torch.float64,
+            device=device,
+        )
+        order_tensor = torch.as_tensor(orders, dtype=torch.float64, device=device)
+        signal = torch.sum(
+            coefficients[:, None]
+            * torch.exp(1j * (order_tensor[:, None] + 1.0) * mean_anomaly[None, :]),
+            dim=0,
+        )
+        signal = signal * torch.exp(1j * precession)
+    else:
+        signal = (
+            torch.exp(1j * phase)
+            + 0.52 * torch.exp(-2j * phase)
+            + 0.21 * torch.exp(1j * (5.0 + t) * phase)
+        )
+
+    result = signal.to(torch.complex128)
+    if result.shape != (count,):
+        raise ValueError(f"Family {family!r} returned an invalid sample shape.")
+    if not bool(torch.isfinite(result.real).all()) or not bool(
+        torch.isfinite(result.imag).all()
+    ):
+        raise ValueError(f"Family {family!r} produced a non-finite signal.")
+    return result
+
+
 def _givens_rotation4_tensor(progress: float, device):
     torch = get_torch()
     if not 0.0 <= progress <= 1.0:
@@ -421,9 +682,12 @@ def complex_projection_frame(
     temporal_law = temporal_law_for_family(family)
     effective_time = temporal_coordinate(float(progress), temporal_law)
     coordinates = grid.coordinates()
-    sequence = _family_signal(family, effective_time, contour_samples=contour_samples)
+    sequence_t = _family_signal_tensor(
+        family,
+        effective_time,
+        contour_samples=contour_samples,
+    )
     coordinates_t = torch.as_tensor(coordinates, dtype=torch.complex128, device=device)
-    sequence_t = torch.as_tensor(sequence, dtype=torch.complex128, device=device)
     dft_t = torch.fft.fft(sequence_t) / sequence_t.numel()
     q = torch.exp(coordinates_t)
     if family == "complex_residues":
@@ -482,7 +746,7 @@ def complex_projection_frame(
         effective_time=effective_time,
         temporal_law=temporal_law,
         coordinates=coordinates,
-        signal=sequence,
+        signal=np.asarray(to_numpy(sequence_t), dtype=np.complex128),
         dft_coefficients=np.asarray(to_numpy(dft_t), dtype=np.complex128),
         field=np.asarray(to_numpy(field_t), dtype=np.complex128),
         embedding4d=np.asarray(to_numpy(embedding_t), dtype=np.float64),
