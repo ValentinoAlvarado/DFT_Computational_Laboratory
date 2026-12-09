@@ -12,7 +12,7 @@ dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.11", "Pillow>=10"]
-scientific = ["scipy>=1.14,<2", "matplotlib>=3.8", "sympy>=1.14,<2"]
+scientific = ["scipy>=1.14,<2", "matplotlib>=3.8", "sympy>=1.14,<2", "contourpy>=1.2,<2"]
 cinema = ["manim>=0.22.1"]
 cinematic-ai = ["google-genai>=2.32.0,<3"]
 
