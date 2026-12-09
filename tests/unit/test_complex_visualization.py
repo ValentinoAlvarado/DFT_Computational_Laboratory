@@ -10,6 +10,7 @@ from dft_studio.mathematics.complex_visualization import (
     phase_gradient,
     sample_complex_field,
     sobol_complex_integral,
+    scalar_contour_lines,
 )
 
 
@@ -139,3 +140,32 @@ def test_qmc_rejects_non_integer_controls() -> None:
             replicates=2,
             seed=2.5,
         )
+
+
+
+def test_contourpy_extracts_closed_radial_level_curves() -> None:
+    x = np.linspace(-1.0, 1.0, 201)
+    y = np.linspace(-1.0, 1.0, 201)
+    xx, yy = np.meshgrid(x, y)
+    scalar = xx**2 + yy**2
+    contours = scalar_contour_lines(scalar, x, y, [0.25], minimum_vertices=20)
+    curves = contours[0.25]
+    assert len(curves) == 1
+    curve = curves[0]
+    assert curve.shape[1] == 2
+    np.testing.assert_allclose(curve[0], curve[-1], atol=0.011)
+    radii = np.linalg.norm(curve, axis=1)
+    assert np.mean(np.abs(radii - 0.5)) < 0.006
+
+
+def test_contours_respect_masks_and_reject_invalid_axes() -> None:
+    x = np.linspace(-1.0, 1.0, 41)
+    y = np.linspace(-1.0, 1.0, 31)
+    xx, yy = np.meshgrid(x, y)
+    values = xx**2 + yy**2
+    valid = np.ones_like(values, dtype=bool)
+    valid[:, :8] = False
+    contours = scalar_contour_lines(values, x, y, [0.5], valid=valid)
+    assert all(np.isfinite(curve).all() for curve in contours[0.5])
+    with pytest.raises(ValueError, match="strictly increasing"):
+        scalar_contour_lines(values, x[::-1], y, [0.5])
