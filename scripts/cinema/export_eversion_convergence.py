@@ -18,6 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
+from dft_studio.accelerators.gpu import cuda_report
 from dft_studio.mathematics.thurston_eversion import (
     ThurstonEversionParameters,
     evaluate_eversion_mesh,
@@ -138,6 +139,29 @@ def main() -> int:
     rows: list[dict[str, object]] = []
     resolution_summaries = []
 
+    refinement_deltas = []
+    for previous, current in zip(
+        resolution_summaries[:-1],
+        resolution_summaries[1:],
+        strict=True,
+    ):
+        refinement_deltas.append(
+            {
+                "from_resolution": previous["resolution_id"],
+                "to_resolution": current["resolution_id"],
+                "absolute_delta_minimum_sine_angle": abs(
+                    current["minimum_sine_angle"] - previous["minimum_sine_angle"]
+                ),
+                "absolute_delta_minimum_area_jacobian": abs(
+                    current["minimum_area_jacobian"] - previous["minimum_area_jacobian"]
+                ),
+                "absolute_delta_maximum_gauss_integer_residual": abs(
+                    current["maximum_gauss_integer_residual"]
+                    - previous["maximum_gauss_integer_residual"]
+                ),
+            }
+        )
+
     # Hold temporal locations fixed while refining the spatial mesh.
     for index, (u_samples, azimuth_samples) in enumerate(DEFAULT_RESOLUTIONS, start=1):
         if u_samples % 2 == 0 or azimuth_samples % args.num_strips != 0:
@@ -187,6 +211,7 @@ def main() -> int:
     summary = {
         "created_at_utc": datetime.now(UTC).isoformat(),
         "device_requested": args.device or "environment default",
+        "runtime": cuda_report(),
         "parameters": {
             "radius": parameters.radius,
             "num_strips": parameters.num_strips,
@@ -196,6 +221,7 @@ def main() -> int:
             "temporal_sample_count": args.temporal_samples,
         },
         "spatial_refinement": resolution_summaries,
+        "successive_refinement_deltas": refinement_deltas,
         "temporal_refinement": temporal_summary,
         "status": (
             "PASS"
