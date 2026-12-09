@@ -84,9 +84,9 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_2_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": "La locución mezcla armónicos temporales e^{inω₀t} con decaimiento térmico; separar los modos espaciales de la ecuación del calor y su factor temporal e^{-αλₙt}, fijando condiciones de frontera."
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_2_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING.",
+      "scientific_review_flags": "La ecuación del calor es un puente clásico externo al corpus. La escena fija L=1, alpha=1 y un perfil inicial unitario en [1/4,3/4]; comprobar las ecuaciones numéricas y el encuadre histórico."
     },
     {
       "shot_id": "M1.2",
@@ -112,9 +112,9 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_2_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_2_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING.",
+      "scientific_review_flags": "El par conjugado representa una señal real. No generalizar esta simetría a todas las señales complejas."
     },
     {
       "shot_id": "M1.3",
@@ -140,9 +140,9 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_2_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_2_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING.",
+      "scientific_review_flags": "El 8.95% es exceso local respecto del salto total, no el error L-infinity global."
     },
     {
       "shot_id": "M1.4",
@@ -168,9 +168,9 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_2_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": "La tasa global O(1/N) del error cuadrático requiere hipótesis de regularidad a trozos con saltos; no generalizarla a todo L²."
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_2_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING.",
+      "scientific_review_flags": "La tasa cuadrática O(1/N) requiere regularidad a trozos con saltos; la cota esencial |Delta|/2 y el exceso local de Gibbs son magnitudes distintas."
     },
     {
       "shot_id": "M2.1",
