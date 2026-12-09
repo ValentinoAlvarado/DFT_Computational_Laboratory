@@ -83,6 +83,15 @@ def validate_manifest() -> dict:
     if "[LAGUNA DEL CORPUS]" not in m14["epistemic_categories"]:
         raise ValueError("M1.4 must retain its corpus-gap label.")
 
+    implemented_ids = {"M1.1", "M1.2", "M1.3", "M1.4"}
+    for plan in plans:
+        is_implemented = plan["shot_id"] in implemented_ids
+        implemented_marker = "MANIM_SOURCE_IMPLEMENTED" in plan["production_status"]
+        if is_implemented != implemented_marker:
+            raise ValueError(f"Incorrect Manim implementation status for {plan['shot_id']}.")
+        if is_implemented and plan.get("render_class") != "MANIM_2D_ANALYTICAL":
+            raise ValueError(f"Missing analytical 2D render class for {plan['shot_id']}.")
+
     words = sum(plan["narration_words_whitespace_count"] for plan in plans)
     audit = data["narration_audit"]
     if words != EXPECTED_WORDS:
