@@ -21,6 +21,16 @@ VALID_DECISIONS = {"REJECT", "REVISE", "CONDITIONAL_APPROVAL", "APPROVE"}
 VALID_SEVERITIES = {"BLOCKER", "MAJOR", "MINOR", "INFO"}
 
 
+def require_uploaded_mime(uploaded_file: Any, expected_mime: str) -> str:
+    """Fail closed when the Files API reports an unexpected upload MIME type."""
+    actual_mime = str(getattr(uploaded_file, "mime_type", None) or "").lower()
+    if actual_mime != expected_mime.lower():
+        raise RuntimeError(
+            f"Gemini Files API expected {expected_mime}, "
+            f"but reported {actual_mime or 'no MIME type'}."
+        )
+    return actual_mime
+
 def _result(
     *,
     status: str,
@@ -432,20 +442,9 @@ def run_gemini_video(
             if remote_pdf_file is not None and str(remote_pdf_file.name) == str(current.name):
                 remote_pdf_file = current
 
-        remote_video_mime = str(remote_file.mime_type or "").lower()
-        if remote_video_mime != "video/mp4":
-            raise RuntimeError(
-                "Gemini Files API did not preserve the source video as video/mp4: "
-                f"{remote_video_mime or 'missing MIME type'}"
-            )
-
+        remote_video_mime = require_uploaded_mime(remote_file, "video/mp4")
         if remote_pdf_file is not None:
-            remote_pdf_mime = str(remote_pdf_file.mime_type or "").lower()
-            if remote_pdf_mime != "application/pdf":
-                raise RuntimeError(
-                    "Gemini Files API did not preserve the screenplay as application/pdf: "
-                    f"{remote_pdf_mime}"
-                )
+            remote_pdf_mime = require_uploaded_mime(remote_pdf_file, "application/pdf")
 
         attempt_errors: list[str] = []
         review: dict[str, Any] | None = None
