@@ -138,6 +138,33 @@ foreach ($video in $videos) {
     }
 }
 
+
+if ($Scene -eq "All") {
+    $cameraSceneArgs = @(
+        "--renderer=cairo",
+        "--disable_caching",
+        "--resolution=$width,$height",
+        "--fps=$fps",
+        "--format=mp4",
+        "--media_dir",
+        $mediaDirectory,
+        $sceneFile,
+        "S06AuxiliaryCamera"
+    )
+    & $python -m manim @cameraSceneArgs
+    if ($LASTEXITCODE -ne 0) {
+        throw "The auxiliary DFT phase camera failed to render."
+    }
+    $cameraMatches = @(
+        Get-ChildItem -Path $mediaDirectory -Recurse -Filter "S06AuxiliaryCamera.mp4" |
+            Where-Object { $_.LastWriteTime -ge $renderStarted }
+    )
+    if ($cameraMatches.Count -ne 1) {
+        throw "Expected one S06 auxiliary-camera render, found $($cameraMatches.Count)."
+    }
+    $cameraInsertPath = $cameraMatches[0].FullName
+}
+
 if ($Scene -eq "All") {
     $assemblyScript = Join-Path $repoRoot "scripts\cinema\assemble_fourier_z_discovery.py"
     $videoByName = @{}
@@ -160,6 +187,11 @@ if ($Scene -eq "All") {
         "--expected-fps", "$fps"
     )
     if ($Preview) { $assemblyArgs += "--preview" }
+    $assemblyArgs += @(
+        "--camera-insert", $cameraInsertPath,
+        "--camera-insert-start", "159.45",
+        "--camera-insert-duration", "17.0"
+    )
     foreach ($videoPath in $orderedVideoPaths) {
         $assemblyArgs += @("--video", $videoPath)
     }
