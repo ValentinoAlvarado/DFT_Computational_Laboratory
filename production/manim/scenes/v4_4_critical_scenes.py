@@ -179,8 +179,13 @@ class M25BilateralEllipses(MovingCameraScene):
             MathTex(r"b=\big||c_+|-|c_-|\big|", color=MODE_COLORS[1]).scale(0.55),
             Text("Si |c+| = |c-|, la elipse degenera en un segmento.", font_size=14, color=AXIS),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.15).move_to([3.0, -1.2, 0])
+        epistemic_note = Text(
+            "S1 · coeficientes elegidos para ilustrar la geometría bilateral",
+            font_size=12,
+            color=AXIS,
+        ).move_to([1.8, -3.20, 0])
         self.add(title, axes, ellipse, major_axis, coefficients, geometry, explanation)
-        self.add(first_vector, second_vector, endpoint)
+        self.add(first_vector, second_vector, endpoint, epistemic_note)
         self.play(phase.animate.set_value(2.0 * np.pi), run_time=5.0, rate_func=linear)
         self.wait(0.5)
 
@@ -741,7 +746,7 @@ class M66DPSSMultitaper(MovingCameraScene):
             color=SIGNAL,
         ).move_to([0.0, -3.22, 0])
         source_note = Text(
-            "Autovectores calculados numéricamente a partir de B.",
+            "S1 · N=64 y NW=4 elegidos para demo; autovectores calculados de B.",
             font_size=12,
             color=AXIS,
         ).to_edge(DOWN, buff=0.10)
@@ -837,6 +842,11 @@ class M82RocBiboCrossing(MovingCameraScene):
             color=AXIS,
         ).move_to([2.8, -1.55, 0])
         circle_label = MathTex(r"|z|=1", color=GEM_COLOR).scale(0.5).move_to([-1.75, 3.10, 0])
+        parameter_note = Text(
+            "S1 · radios de polo elegidos para ilustrar el cruce del círculo unitario",
+            font_size=12,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.12)
         self.add(
             title,
             axes,
@@ -849,6 +859,7 @@ class M82RocBiboCrossing(MovingCameraScene):
             roc_formula,
             stable_formula,
             explanatory_note,
+            parameter_note,
         )
         self.play(pole_radius.animate.set_value(1.0), run_time=2.0, rate_func=linear)
         self.wait(0.45)
@@ -1008,7 +1019,7 @@ class M84MovingAverageCascade(MovingCameraScene):
             color=SIGNAL,
         ).move_to([1.0, -2.55, 0])
         note = Text(
-            "Estructura funcional documentada en Terriche et al. (2022).",
+            "S1 · N=12 solo esquematiza las raíces; el valor no está fijado aquí. Arquitectura: Terriche et al. (2022).",
             font_size=13,
             color=AXIS,
         ).to_edge(DOWN, buff=0.12)
