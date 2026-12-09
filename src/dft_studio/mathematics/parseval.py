@@ -55,7 +55,13 @@ class ParsevalEnergyModel:
         self.modes.setflags(write=False)
         self.coefficients.setflags(write=False)
         self.mode_energy.setflags(write=False)
-        grid = torch.linspace(-torch.pi, torch.pi, self.sample_count + 1, dtype=torch.float64, device=device)[:-1]
+        grid = torch.linspace(
+            -torch.pi,
+            torch.pi,
+            self.sample_count + 1,
+            dtype=torch.float64,
+            device=device,
+        )[:-1]
         self._time_grid = np.asarray(to_numpy(grid), dtype=np.float64)
         signal = self._evaluate_tensor(grid, self.modes, coeff)
         self._signal_samples = np.asarray(to_numpy(signal), dtype=np.complex128)
@@ -124,7 +130,11 @@ class ParsevalEnergyModel:
         coeff = torch.as_tensor(self.coefficients, dtype=torch.complex128, device=device)
         selected = modes.abs() <= order
         time_grid = torch.as_tensor(self._time_grid, dtype=torch.float64, device=device)
-        partial = self._evaluate_tensor(time_grid, modes[selected].to(torch.float64), coeff[selected])
+        partial = self._evaluate_tensor(
+            time_grid,
+            modes[selected].to(torch.float64),
+            coeff[selected],
+        )
         projected_time_energy = float(partial.abs().square().mean().item())
         spectral_energy = float(coeff[selected].abs().square().sum().item())
         residual_energy = max(0.0, self._total_spectral_energy - spectral_energy)
