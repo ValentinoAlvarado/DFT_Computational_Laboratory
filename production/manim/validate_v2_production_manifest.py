@@ -35,6 +35,14 @@ def validate_manifest() -> dict:
     counts = {act: sum(plan["act_number"] == act for plan in plans) for act in range(1, 7)}
     if counts != EXPECTED_ACT_COUNTS:
         raise ValueError(f"Act membership mismatch: {counts}")
+    narrative_policy = data["narrative_policy"]
+    if "not the protagonist" not in narrative_policy["nautilus_role"]:
+        raise ValueError("The Nautilus must remain an illustrative case, not the film protagonist.")
+    nautilus_plans = [plan for plan in plans if plan["id"].startswith("7.")]
+    if len(nautilus_plans) != 10 or any(
+        plan.get("narrative_role") != "illustrative_case_study" for plan in nautilus_plans
+    ):
+        raise ValueError("All ten Act III plans must be framed as an illustrative epicycle case study.")
     for plan in plans:
         if plan["scene_number"] not in range(1, 13):
             raise ValueError(f"Invalid scene number in {plan['id']}.")
@@ -70,6 +78,8 @@ def validate_manifest() -> dict:
         "declared_act_subtotal_seconds": act_sum,
         "duration_discrepancy_seconds": discrepancy,
         "open_parameter_gaps": ["1.4B:N"],
+        "nautilus_role": "illustrative_case_study",
+        "nautilus_plan_ids": [plan["id"] for plan in nautilus_plans],
         "rendered": False,
         "visual_approval": "PENDING",
     }
