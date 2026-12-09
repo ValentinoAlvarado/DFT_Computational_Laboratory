@@ -36,7 +36,7 @@ def test_geometry_is_fitted_inside_reserved_region_without_enlargement() -> None
     assert fit.scale < 1.0
     assert art.width <= fit.available_width + 1e-9
     assert art.height <= fit.available_height + 1e-9
-    assert art.center == (0.0, 0.3, 0.0)
+    assert art.center == pytest.approx((0.0, 0.3, 0.0))
 
 
 def test_small_geometry_is_not_arbitrarily_enlarged() -> None:
