@@ -22,7 +22,6 @@ import numpy as np
 from numpy.typing import NDArray
 
 from dft_studio.accelerators.gpu import get_device, get_torch, to_numpy
-
 from dft_studio.mathematics.regular_homotopy import (
     GaussMapDiagnostics,
     ImmersionDiagnostics,
@@ -293,6 +292,7 @@ def _base_stage(u, v, phase: EversionPhaseState):
 
 
 def _base_at_guide(u, phase: EversionPhaseState):
+    torch = get_torch()
     return _base_stage(u, torch.zeros_like(u), phase)
 
 
