@@ -406,3 +406,20 @@ def test_installer_runs_the_numerical_nautilus_validator_before_direction_proof(
     ).read_text(encoding="utf-8")
     assert "& $Python production\\manim\\validate_cinematic_language_v3.py" in installer
     assert "if (-not $SkipDirectionProof)" in installer
+
+
+
+def test_outside_in_geometry_spec_and_validated_model_are_present() -> None:
+    specification = (
+        ROOT / "docs" / "geometry" / "OUTSIDE_IN_IMPLEMENTATION_SPEC.md"
+    ).read_text(encoding="utf-8")
+    model = (
+        ROOT / "src" / "dft_studio" / "mathematics" / "regular_homotopy.py"
+    ).read_text(encoding="utf-8")
+    assert "16 rotated copies" in specification
+    assert "rank(dF_t|_p)=2" in specification
+    assert "Whitney–Graustein" in specification
+    assert "does NOT claim to implement a complete sphere eversion" in model
+    assert "def turning_number(" in model
+    assert "def gauss_map_degree(" in model
+    assert "def immersion_diagnostics(" in model
