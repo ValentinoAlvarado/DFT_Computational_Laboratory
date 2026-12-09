@@ -33,7 +33,7 @@ pytest tests/production/test_v4_production_manifest.py -q
 
 ### First Manim implementation
 
-The V4.2 Manim package currently implements **M1.1–M1.4, M2.1, M2.2 and M2.4** (heat equation, conjugate harmonics, Gibbs convergence, functional norms, L1/L2 classes, orthogonal projection and a complex phasor chain). The other 45 shots remain pending. Run an individual low-quality preview from the repository root with:
+The V4.2 Manim package currently implements **M1.1–M1.4, M2.1, M2.2, M2.4, M5.1 and M5.2** (heat equation, Fourier harmonics, Gibbs, functional norms, projection, phasor chain, ideal sampling and aliasing). The other 43 shots remain pending. Run an individual low-quality preview from the repository root with:
 
 ```powershell
 python production/manim/v4/render_shot.py --list
@@ -42,6 +42,8 @@ python production/manim/v4/render_shot.py --shot M1.1 --quality l
 python production/manim/v4/render_shot.py --shot M2.1 --quality l
 python production/manim/v4/render_shot.py --shot M2.2 --quality l
 python production/manim/v4/render_shot.py --shot M2.4 --quality l
+python production/manim/v4/render_shot.py --shot M5.1 --quality l
+python production/manim/v4/render_shot.py --shot M5.2 --quality l
 ```
 
 These are the first two scene implementations, not a complete film render or scientific approval.
