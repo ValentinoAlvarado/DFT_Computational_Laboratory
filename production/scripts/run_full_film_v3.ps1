@@ -78,8 +78,14 @@ Write-Host "[2/5] Validating the 45-shot screenplay manifest and LaTeX policy...
 if ($LASTEXITCODE -ne 0) { throw "V3 full-film preflight failed." }
 
 Write-Host "[3/5] Running mathematical, layout and screenplay regression tests..." -ForegroundColor Cyan
-& $Python -m pytest "tests\unit\test_complex_visualization.py" "tests\production\test_manim_layout.py" "tests\production\test_full_film_v3_manifest.py" -q
-if ($LASTEXITCODE -ne 0) { throw "Mathematical/layout regression tests failed." }
+& $Python -m pytest `
+    "tests\unit\test_complex_visualization.py" `
+    "tests\unit\test_symbolic_complex.py" `
+    "tests\cinema\test_fourier_contour.py" `
+    "tests\cinema\test_phasors.py" `
+    "tests\production\test_full_film_v3_manifest.py" `
+    "tests\production\test_cinematic_qa.py" -q
+if ($LASTEXITCODE -ne 0) { throw "Scientific mathematics, rendering manifest or cinematic QA tests failed." }
 
 Write-Host "[4/5] Checking Manim and native video tools..." -ForegroundColor Cyan
 & $Python -m manim --version
