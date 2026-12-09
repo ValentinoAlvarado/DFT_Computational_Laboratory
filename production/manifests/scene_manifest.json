@@ -845,5 +845,9 @@
       "reproduction_status": "not_assessed",
       "production_status": "not_started"
     }
-  ]
+  ],
+  "production_recovery": {
+    "status": "LEGACY_49_MINUTE_MANIFEST_NOT_CURRENT_NARRATIVE_AUTHORITY",
+    "note": "This manifest describes a distinct 10-scene / 41-plane / 49:00 revision. Preserve it for provenance; do not use it to render the active v2 12-scene / 45-plane film."
+  }
 }
