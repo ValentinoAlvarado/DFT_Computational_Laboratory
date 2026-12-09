@@ -77,7 +77,7 @@ def test_linf_jump_bound_is_not_the_gibbs_overshoot() -> None:
 
 
 def test_v4_2_shot_registry_is_manifest_backed_and_partial(tmp_path, monkeypatch) -> None:
-    ids = list(IMPLEMENTED_SHOTS) + [f"PENDING-{i:02d}" for i in range(45)]
+    ids = list(IMPLEMENTED_SHOTS) + [f"PENDING-{i:02d}" for i in range(43)]
     manifest_path = tmp_path / "manifest.json"
     manifest_path.write_text(
         json.dumps(
@@ -93,8 +93,8 @@ def test_v4_2_shot_registry_is_manifest_backed_and_partial(tmp_path, monkeypatch
     report = validate_coverage()
     assert report["status"] == "PASS"
     assert report["manifest_plans"] == 52
-    assert report["implemented_count"] == 7
-    assert report["not_implemented_count"] == 45
+    assert report["implemented_count"] == 9
+    assert report["not_implemented_count"] == 43
     assert report["full_film_rendered"] is False
     assert report["scientific_approval"] == "PENDING"
 
