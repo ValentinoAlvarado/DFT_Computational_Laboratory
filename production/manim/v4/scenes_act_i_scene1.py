@@ -214,19 +214,25 @@ class V4_M1_4_FunctionalNorms(Scene):
             area = Polygon(*pts, stroke_opacity=0, fill_color=color, fill_opacity=0.12)
             local_partial = square_wave_partial_sum(xz, n)
             local_graph = _curve(right, xz, local_partial, color)
-            plateau = Line(right.c2p(-0.42, 1), right.c2p(0.42, 1), color=WHITE, stroke_width=2)
-            mid_bound = Line(right.c2p(0, 0), right.c2p(0, 1), color=ORANGE, stroke_width=5)
-            bound_label = MathTex(r"|\Delta|/2=1", color=ORANGE).scale(0.45)
+            plateau = VGroup(
+                Line(right.c2p(-0.42, -1), right.c2p(0, -1), color=WHITE, stroke_width=2),
+                Line(right.c2p(0, 1), right.c2p(0.42, 1), color=WHITE, stroke_width=2),
+            )
+            mid_bound = VGroup(
+                Line(right.c2p(0, 0), right.c2p(0, 1), color=ORANGE, stroke_width=5),
+                Line(right.c2p(0, 0), right.c2p(0, -1), color=ORANGE, stroke_width=5),
+            )
+            bound_label = MathTex(r"|\\Delta|/2=1", color=ORANGE).scale(0.45)
             bound_label.next_to(mid_bound, np.array([1, 0, 0]), buff=0.05)
             peak_x, _ = square_wave_gibbs_peak(n, samples=18_000)
             peak_y = float(square_wave_partial_sum(np.array([peak_x]), n)[0])
             peak_dot = Dot(right.c2p(peak_x, peak_y), color=YELLOW, radius=0.05)
             peak_line = Line(right.c2p(peak_x, 1), right.c2p(peak_x, peak_y), color=YELLOW, stroke_width=4)
             right_group = VGroup(local_graph, plateau, mid_bound, bound_label, peak_dot, peak_line)
-            left_group = VGroup(area, graph, error_metric)
+            left_group = VGroup(area, graph)
             new_label = Text(f"N = {n}", font_size=21, color=color).move_to(n_label.get_center())
             if old_left is None:
-                self.play(FadeIn(area), Create(graph), FadeIn(right_group), FadeIn(error_metric), Write(n_label), run_time=1.1)
+                self.play(FadeIn(area), Create(graph), FadeIn(right_group), Write(n_label), run_time=1.1)
             else:
                 self.play(
                     ReplacementTransform(old_left, left_group),
