@@ -222,7 +222,12 @@ def _family_signal(
             + 0.72 * np.exp(-3j * phase)
             + 0.24 * np.exp(7j * phase)
         )
-    elif family in {"nautilus_source_boundary", "nautilus_contour", "nautilus_arclength_sampling", "nautilus_dft"}:
+    elif family in {
+        "nautilus_source_boundary",
+        "nautilus_contour",
+        "nautilus_arclength_sampling",
+        "nautilus_dft",
+    }:
         signal = (
             np.exp(1j * phase)
             + 0.38 * np.exp(1j * 2.0 * phase)
