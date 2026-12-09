@@ -27,11 +27,8 @@ jobs:
           python -m pip install -e ".[dev,scientific]"
           python -m pip install -r requirements/visual-engineering.txt
 
-      - name: Diagnose canonical Ruff import ordering for time laws
-        run: ruff check --diff src/dft_studio/mathematics/temporal_functions.py || true
-
       - name: Lint
-        run: ruff check src/dft_studio/mathematics/complex_visualization.py src/dft_studio/mathematics/complex_projection.py src/dft_studio/mathematics/symbolic_complex.py tests/unit/test_complex_visualization.py tests/unit/test_complex_projection.py tests/unit/test_symbolic_complex.py
+        run: ruff check src/dft_studio/mathematics/complex_visualization.py src/dft_studio/mathematics/complex_projection.py src/dft_studio/mathematics/symbolic_complex.py src/dft_studio/mathematics/temporal_functions.py tests/unit/test_complex_visualization.py tests/unit/test_complex_projection.py tests/unit/test_symbolic_complex.py
 
       - name: Check formatting
         run: ruff format --check src/dft_studio/mathematics/complex_visualization.py src/dft_studio/mathematics/complex_projection.py src/dft_studio/mathematics/symbolic_complex.py src/dft_studio/mathematics/temporal_functions.py tests/unit/test_complex_visualization.py tests/unit/test_complex_projection.py tests/unit/test_symbolic_complex.py
