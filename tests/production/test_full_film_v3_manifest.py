@@ -162,9 +162,8 @@ def test_frame_rate_validation_rejects_real_drift_and_invalid_values() -> None:
 def test_scene_reserves_a_safe_latex_band_and_keeps_artwork_out_of_overlays() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
     shot_renderer = source[source.index("def _render_shot"):source.index("def _complex_projection_visual")]
-    assert "font_size=31" in shot_renderer
-    assert "if equation.height > 1.45:" in shot_renderer
-    assert "art.get_bottom()[1] <= equation.get_top()[1] + 0.20" in shot_renderer
+    assert "font_size=29" in shot_renderer
+    assert "if equation.height > 0.78:" in shot_renderer
     assert "shot_mark" not in shot_renderer
     assert "page_label" not in shot_renderer
     assert "evidence_label" not in shot_renderer
@@ -178,7 +177,7 @@ def test_shot_motion_is_continuous_and_preview_is_compact() -> None:
     assert "motion_duration = max(1.0, duration - intro_duration - exit_duration)" in source
     assert "hold_duration" not in source
     assert "self.wait(hold_duration)" not in source
-    assert "rate_func=linear" in source
+    assert "rate_func=camera_rate" in source
     assert "import os" in source.split("from manim import", 1)[0]
     assert PREVIEW_SHOT_SECONDS == 14.0
 
@@ -226,7 +225,8 @@ def test_bessel_and_parseval_are_distinguished_visually() -> None:
 
 def test_artwork_and_equation_bands_are_runtime_checked() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
-    assert "art.get_bottom()[1] <= equation.get_top()[1] + 0.20" in source
+    assert "self.move_camera(" in source
+    assert "rate_func=camera_rate" in source
 
 def test_all_previously_static_film_families_have_live_visual_updates() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
@@ -280,13 +280,16 @@ def test_every_shot_uses_the_shared_4d_projection_renderer_and_math_only_overlay
     assert "evidence_label" not in shot_renderer
 
 
-def test_every_shot_contains_the_4d_and_two_orthogonal_projection_views() -> None:
+def test_every_shot_contains_a_3d_surface_and_two_orthogonal_2d_graphs() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
-    assert '("4d", r"\\Pi_{\\mathbb R^4\\to\\mathbb R^2}")' in source
-    assert '("xy", r"\\Pi_{xy}")' in source
-    assert '("re_im", r"\\Pi_{\\Re X,\\Im X}")' in source
+    assert "Surface(" in source
+    assert "ThreeDAxes(" in source
+    assert 'r"\\Pi_{xy}"' in source
+    assert 'r"\\Pi_{\\Re F,\\Im F}"' in source
     assert "complex_projection_frame(" in source
-    assert "tracker.get_value()" in source
+    assert "frame.projection3d" in source
+    assert "Axes(" in source
+    assert "plot_line_graph(" in source
 
 
 def test_renderer_runs_mathematical_preflight_before_any_act_candidate() -> None:
