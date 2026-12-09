@@ -59,6 +59,11 @@ from dft_studio.mathematics.fourier_contour import (
     discrete_fourier_spectrum,
     fourier_partial_sum,
 )
+from dft_studio.mathematics.complex_domain import ComplexPlaneGrid
+from dft_studio.mathematics.complex_visualization import (
+    domain_coloring,
+    sample_complex_field,
+)
 from dft_studio.mathematics.phasors import (
     complex_phasor_locus,
     complex_phasor_vectors,
@@ -781,11 +786,100 @@ class FullFilmAct(MovingCameraScene):
             )
             return VGroup(real_axis, imag_axis, unit, first, second, resultant)
         if family == "complex_residues":
-            pole_a = Dot(center + LEFT * 1.05 + UP * 0.9, color=ERROR, radius=0.075)
-            pole_b = Dot(center + RIGHT * 0.65 + UP * 1.35, color=ERROR, radius=0.075)
-            contour = Circle(radius=2.0, color=COEF, stroke_width=1.8).move_to(center + UP * 0.25)
-            tracer = always_redraw(lambda: Dot(contour.point_from_proportion((3.0 * tracker.get_value()) % 1.0), color=WHITE, radius=0.065))
-            return VGroup(real_axis, imag_axis, contour, pole_a, pole_b, tracer)
+            # A fully specified meromorphic example:
+            # F(z)=1/((z-i)(z-(1+i))), with residues -1 and +1.
+            # Its domain coloring is computed from SciPy/NumPy field samples;
+            # poles, axes and contour all use the same complex-to-scene map.
+            real_bounds = (-2.5, 2.5)
+            imag_bounds = (-0.2, 2.6)
+            field_grid = ComplexPlaneGrid(
+                *real_bounds,
+                *imag_bounds,
+                columns=640,
+                rows=358,
+            )
+            field = sample_complex_field(
+                lambda z: 1.0 / ((z - 1j) * (z - (1.0 + 1.0j))),
+                field_grid,
+            )
+            rgba = domain_coloring(
+                field.values,
+                colormap="twilight",
+                magnitude_quantiles=(0.02, 0.985),
+                contour_bands=0,
+            )
+            field_image = ImageMobject(
+                np.asarray(np.clip(rgba, 0.0, 1.0) * 255.0, dtype=np.uint8)
+            )
+            x_length = 7.5
+            y_length = x_length * (
+                (imag_bounds[1] - imag_bounds[0])
+                / (real_bounds[1] - real_bounds[0])
+            )
+            axes = Axes(
+                x_range=[real_bounds[0], real_bounds[1], 1.0],
+                y_range=[imag_bounds[0], imag_bounds[1], 0.5],
+                x_length=x_length,
+                y_length=y_length,
+                axis_config={"color": INK, "stroke_width": 0.8},
+                tips=False,
+            ).move_to(center)
+            field_image.set_width(x_length)
+            field_image.set_height(y_length)
+            field_image.move_to(
+                axes.c2p(
+                    (real_bounds[0] + real_bounds[1]) / 2.0,
+                    (imag_bounds[0] + imag_bounds[1]) / 2.0,
+                )
+            )
+            contour = ParametricFunction(
+                lambda theta: axes.c2p(
+                    2.0 * math.cos(theta),
+                    2.0 * math.sin(theta),
+                ),
+                t_range=[0.0, math.pi],
+                color=COEF,
+                stroke_width=1.8,
+            )
+            contour_closure = Line(
+                axes.c2p(-2.0, 0.0),
+                axes.c2p(2.0, 0.0),
+                color=COEF,
+                stroke_width=1.8,
+            )
+            pole_a = Dot(axes.c2p(0.0, 1.0), color=ERROR, radius=0.085)
+            pole_b = Dot(axes.c2p(1.0, 1.0), color=ERROR, radius=0.085)
+            pole_labels = VGroup(
+                MathTex(r"z=i", font_size=15, color=INK).next_to(
+                    pole_a, LEFT, buff=0.12
+                ),
+                MathTex(r"z=1+i", font_size=15, color=INK).next_to(
+                    pole_b, RIGHT, buff=0.12
+                ),
+            )
+            function_label = MathTex(
+                r"\widehat f(z)=\frac{1}{(z-i)(z-1-i)}",
+                font_size=18,
+                color=INK,
+            ).move_to(axes.c2p(0.0, 2.34))
+            tracer = always_redraw(
+                lambda: Dot(
+                    contour.point_from_proportion(tracker.get_value()),
+                    color=WHITE,
+                    radius=0.065,
+                )
+            )
+            return VGroup(
+                field_image,
+                axes,
+                contour,
+                contour_closure,
+                pole_a,
+                pole_b,
+                pole_labels,
+                function_label,
+                tracer,
+            )
         if family in {"laplace_z_mapping", "roc_bibo"}:
             stable = Circle(radius=1.55, color=RECON, stroke_width=1.6).move_to(center)
             poles = VGroup(
