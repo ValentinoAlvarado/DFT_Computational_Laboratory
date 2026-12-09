@@ -35,7 +35,11 @@ class FiniteZTransform:
     def roc_contains(self, z: NDArray[np.complexfloating] | complex) -> NDArray[np.bool_]:
         """Return whether each finite z sample belongs to the finite model's ROC."""
         torch = get_torch()
-        values = torch.as_tensor(np.asarray(z, dtype=np.complex128), dtype=torch.complex128, device=get_device())
+        values = torch.as_tensor(
+            np.asarray(z, dtype=np.complex128),
+            dtype=torch.complex128,
+            device=get_device(),
+        )
         finite = torch.isfinite(values.real) & torch.isfinite(values.imag)
         if self.singular_at_zero:
             finite = finite & (values != 0)
