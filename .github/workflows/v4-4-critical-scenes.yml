@@ -381,13 +381,16 @@ jobs:
           while IFS= read -r -d '' video; do
             name="$(basename "$video" .mp4)"
             if [[ ! -s "$video" ]]; then
-              echo "::warning::Skipping missing or empty video: $video"
-              continue
+              echo "::error::Missing or empty rendered video: $video"
+              exit 1
             fi
             ffmpeg -hide_banner -loglevel error -y -i "$video" \
               -vf "fps=2,scale=480:-1:flags=lanczos,tile=4x3:padding=12:margin=12" \
-              -frames:v 1 "outputs/v4_4_media/contact_sheets/${name}.png" || \
-              echo "::warning::Contact sheet generation failed for $video"
+              -frames:v 1 "outputs/v4_4_media/contact_sheets/${name}.png"
+            if [[ ! -s "outputs/v4_4_media/contact_sheets/${name}.png" ]]; then
+              echo "::error::Contact sheet missing or empty for $video"
+              exit 1
+            fi
           done < <(find outputs/v4_4_media/videos -type f -name "*.mp4" ! -path "*/partial_movie_files/*" -print0 | sort -z)
 
       - name: Validate render coverage
@@ -408,10 +411,15 @@ jobs:
           }
           expected_classes = {shot["manim_class"] for shot in manifest["shots"]}
           missing = sorted(expected_classes - rendered)
+          contact_root = Path("outputs/v4_4_media/contact_sheets")
+          contact_sheets = {path.stem for path in contact_root.glob("*.png") if path.is_file() and path.stat().st_size > 0}
+          missing_contact_sheets = sorted(expected_classes - contact_sheets)
           report = {
               "expected": expected,
               "rendered": len(rendered),
               "missing_classes": missing,
+              "contact_sheets": len(contact_sheets),
+              "missing_contact_sheets": missing_contact_sheets,
               "rendered_classes": sorted(rendered),
           }
           output = Path("outputs/v4_4_media/render_coverage.json")
@@ -420,6 +428,8 @@ jobs:
           print(json.dumps(report, indent=2))
           if missing:
               raise SystemExit(f"Render coverage incomplete: {len(missing)} missing scene(s)")
+          if missing_contact_sheets:
+              raise SystemExit(f"Contact sheet coverage incomplete: {len(missing_contact_sheets)} missing sheet(s)")
           PY
 
       - name: Upload V4.4 preview renders and contact sheets
