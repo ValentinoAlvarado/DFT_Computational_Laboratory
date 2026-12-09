@@ -33,6 +33,7 @@ from manim import (
     LaggedStart,
     Line,
     MathTex,
+    MovingCameraScene,
     Rectangle,
     Sphere,
     Surface,
@@ -1000,7 +1001,7 @@ class S06DFTButterflies(DiscoveryScene):
         self.add(cursor)
         self.play(
             frequency_cursor.animate.set_value(1.0),
-            run_time=_rt(5.0),
+            run_time=_rt(7.0),
             rate_func=linear,
         )
         self.remove(cursor)
@@ -1008,6 +1009,96 @@ class S06DFTButterflies(DiscoveryScene):
         self.play(
             FadeOut(magnitude_image),
             run_time=_rt(1.5),
+        )
+
+
+class S06AuxiliaryCamera(MovingCameraScene):
+    """An independent phase-map camera inserted only during the DFT frequency-scale cut."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        self.camera.frame.set(width=14.222).move_to(ORIGIN)
+        sample_rate = 64.0
+        sample_time = np.arange(0.0, 4.0, 1.0 / sample_rate)
+        signal = (
+            np.cos(2.0 * np.pi * (3.0 * sample_time + 0.5 * 5.0 * sample_time**2))
+            + 0.28 * np.cos(2.0 * np.pi * 17.0 * sample_time)
+        )
+        frequencies, time_bins, spectrum = stft(
+            signal,
+            fs=sample_rate,
+            window="hann",
+            nperseg=32,
+            noverlap=28,
+            boundary=None,
+            padded=False,
+        )
+        phase_image = ImageMobject(_phase_rgb(spectrum.T))
+        phase_image.set_resampling_algorithm(RESAMPLING_ALGORITHMS["bilinear"])
+        phase_image.set_width(9.6).move_to(ORIGIN)
+        frame = Rectangle(
+            width=phase_image.width + 0.2,
+            height=phase_image.height + 0.2,
+            stroke_color=CYAN,
+            stroke_width=2.0,
+        ).move_to(phase_image.get_center())
+        title = MathTex(
+            r"\arg X(t,f)\quad\text{— camera de fase}",
+            color=INK,
+            font_size=30,
+        ).to_edge(UP, buff=0.22)
+
+        tracker = ValueTracker(0.0)
+        dominant_bins = np.argmax(np.abs(spectrum), axis=0)
+
+        def ridge_point(parameter: float) -> np.ndarray:
+            position = float(np.clip(parameter, 0.0, 1.0)) * (time_bins.size - 1)
+            lower = min(int(position), time_bins.size - 1)
+            upper = min(lower + 1, time_bins.size - 1)
+            fraction = position - lower
+            frequency_bin = int(round(
+                (1.0 - fraction) * dominant_bins[lower] + fraction * dominant_bins[upper]
+            ))
+            x = phase_image.get_left()[0] + phase_image.width * parameter
+            y_fraction = frequency_bin / max(frequencies.size - 1, 1)
+            y = phase_image.get_bottom()[1] + phase_image.height * y_fraction
+            return np.asarray([x, y, 0.0])
+
+        ridge_marker = always_redraw(
+            lambda: Dot(ridge_point(tracker.get_value()), color=AMBER, radius=0.085)
+        )
+        scan_line = always_redraw(
+            lambda: Line(
+                np.asarray([
+                    ridge_point(tracker.get_value())[0],
+                    phase_image.get_bottom()[1],
+                    0.0,
+                ]),
+                np.asarray([
+                    ridge_point(tracker.get_value())[0],
+                    phase_image.get_top()[1],
+                    0.0,
+                ]),
+                color=AMBER,
+                stroke_width=1.8,
+            )
+        )
+        self.add(phase_image, frame, ridge_marker, scan_line, title)
+        self.play(
+            self.camera.frame.animate.set(width=6.4).move_to(ridge_point(0.5)),
+            run_time=_rt(6.0),
+            rate_func=smooth,
+        )
+        self.play(
+            tracker.animate.set_value(1.0),
+            self.camera.frame.animate.move_to(ridge_point(0.78)),
+            run_time=_rt(8.0),
+            rate_func=linear,
+        )
+        self.play(
+            self.camera.frame.animate.set(width=14.222).move_to(ORIGIN),
+            run_time=_rt(3.0),
+            rate_func=smooth,
         )
 
 
