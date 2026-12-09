@@ -207,8 +207,8 @@ def test_uniform_quantizer_step_and_error_bound() -> None:
     quantized, step = uniform_quantize(signal, bits=4)
     assert step == pytest.approx(0.125)
     assert np.max(np.abs(signal - quantized)) <= step / 2.0 + 1e-12
-    assert quantized.min() >= -1.0
-    assert quantized.max() <= 1.0 - step
+    assert quantized.min() >= -1.0 + step / 2.0
+    assert quantized.max() <= 1.0 - step / 2.0
 
 
 def test_ideal_full_scale_sine_sqnr_formula() -> None:
