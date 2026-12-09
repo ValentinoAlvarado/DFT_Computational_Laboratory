@@ -1,8 +1,10 @@
-"""NumPy re-expression of Thurston's guide-strip sphere eversion.
+"""CUDA re-expression of Thurston's guide-strip sphere eversion.
 
 The staged geometry follows the construction in the Geometry Center's
-evert program and Michael McGuffin's public C++ port. This is an
-independent vectorized re-expression, not a verbatim code translation.
+evert program and Michael McGuffin's public C++ port. This is an independent
+PyTorch tensor implementation, not a verbatim code translation. Surface
+deformation, finite-difference derivatives, normals and endpoint errors run
+on the configured accelerator; triangular connectivity remains CPU metadata.
 
 The default phase schedule is:
     corrugate -> push through -> twist -> unpush -> uncorrugate.
