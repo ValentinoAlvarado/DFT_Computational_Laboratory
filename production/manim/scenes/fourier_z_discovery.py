@@ -758,15 +758,8 @@ class S10PDEVonNeumann(DiscoveryScene):
             scale_z=1.1,
             resolution=(36, 24),
         )
-        surface.set_fill_by_value(
-            axes=surface,
-            colors=[
-                (BLUE, -0.9),
-                (CYAN, 0.0),
-                (AMBER, 0.9),
-            ],
-            axis=2,
-        )
+        surface.set_fill(CYAN, opacity=0.62)
+        surface.set_stroke("#0E1726", opacity=0.32, width=0.08)
         self.set_camera_orientation(phi=66 * DEGREES, theta=-45 * DEGREES, zoom=0.92)
         self.play(Create(surface), run_time=_rt(7.0))
 
@@ -825,7 +818,7 @@ class S11InverseKSpace(DiscoveryScene):
         singular = model.cdi_singular_values
         singular_axes = Axes(
             x_range=[0, singular.size - 1, max(1, singular.size // 5)],
-            y_range=[0, max(float(np.max(singular)) * 1.1, 1e-6), None],
+            y_range=[0, max(float(np.max(singular)) * 1.1, 1e-6), max(float(np.max(singular)) / 4.0, 1e-6)],
             x_length=9.0,
             y_length=1.8,
             tips=False,
