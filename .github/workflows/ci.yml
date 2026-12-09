@@ -12,6 +12,8 @@ permissions:
 jobs:
   python-quality:
     runs-on: ubuntu-latest
+    env:
+      DFT_STUDIO_DEVICE: cpu
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -25,6 +27,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential pkg-config libcairo2-dev libpango1.0-dev ffmpeg
+
+      - name: Install PyTorch CPU runtime for reference-mode CI
+        run: python -m pip install torch==2.9.0 --index-url https://download.pytorch.org/whl/cpu
 
       - name: Install project, development and visual-engineering dependencies
         run: |
