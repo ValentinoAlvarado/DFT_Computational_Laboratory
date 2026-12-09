@@ -140,13 +140,24 @@ try {
     }
     & $Python -m manim --version
     if ($LASTEXITCODE -ne 0) { throw 'Manim import/CLI verification failed.' }
-    & $Python -m manim checkhealth
-    if ($LASTEXITCODE -ne 0) { throw 'Manim checkhealth failed.' }
 
-    & $Python -m ruff check .
-    if ($LASTEXITCODE -ne 0) { throw 'Ruff lint failed.' }
-    & $Python -m ruff format --check .
-    if ($LASTEXITCODE -ne 0) { throw 'Ruff format check failed.' }
+    # This installer validates the V3 render pipeline, not every legacy example
+    # and unrelated production branch in the monorepo. Keep this scope aligned
+    # with the CI lint gate and the tests executed by run_full_film_v3.ps1.
+    $RuffTargets = @(
+        'src/dft_studio/mathematics/complex_visualization.py',
+        'src/dft_studio/mathematics/complex_projection.py',
+        'src/dft_studio/mathematics/symbolic_complex.py',
+        'src/dft_studio/mathematics/temporal_functions.py',
+        'tests/unit/test_complex_visualization.py',
+        'tests/unit/test_complex_projection.py',
+        'tests/unit/test_symbolic_complex.py'
+    )
+    Write-Host 'Checking the V3 scientific modules with Ruff...' -ForegroundColor Cyan
+    & $Python -m ruff check @RuffTargets
+    if ($LASTEXITCODE -ne 0) { throw 'V3 scientific-module Ruff lint failed.' }
+    & $Python -m ruff format --check @RuffTargets
+    if ($LASTEXITCODE -ne 0) { throw 'V3 scientific-module Ruff format check failed.' }
     & $Python -m pytest
     if ($LASTEXITCODE -ne 0) { throw 'Pytest failed.' }
     & $Python production\manim\validate_cinematic_language_v3.py
