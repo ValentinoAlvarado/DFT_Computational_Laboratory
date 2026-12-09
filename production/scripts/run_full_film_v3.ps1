@@ -1,5 +1,7 @@
 [CmdletBinding()]
 param(
+    [ValidateSet("opengl", "cairo")]
+    [string]$Renderer = "opengl",
     [ValidateRange(0, 6)]
     [int]$Act = 0,
     [switch]$Force,
@@ -102,7 +104,7 @@ if ($LASTEXITCODE -ne 0) { throw "FFprobe is unavailable." }
 
 Write-Host "[5/5] Rendering the requested screenplay..." -ForegroundColor Cyan
 $RenderScript = Join-Path $RepoRoot "production\manim\render_full_film_v3.py"
-$RenderArgs = @()
+$RenderArgs = @("--renderer", $Renderer)
 if ($Act -gt 0) { $RenderArgs += @("--act", [string]$Act) } else { $RenderArgs += "--all" }
 if ($Force) { $RenderArgs += "--force" }
 if ($Preview) { $RenderArgs += "--preview" }
