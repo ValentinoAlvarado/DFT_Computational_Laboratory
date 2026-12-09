@@ -2307,7 +2307,7 @@ class M72NautilusCentroidsArcLength(MovingCameraScene):
     def construct(self) -> None:
         self.camera.background_color = BG
         _, contour = _nautilus_assets()
-        sampled = resample_closed_contour_arclength(contour, 4096)
+        _sampled = resample_closed_contour_arclength(contour, 4096)
         title = Text(
             "M7.2  |  CENTROIDES, INERCIA Y LONGITUD DE ARCO",
             font_size=23,
@@ -2379,7 +2379,6 @@ class M73NautilusFrenetCurvature(MovingCameraScene):
             point = smooth[index]
             kappa = float(curvature_smooth[index])
         center_point = point + normal / kappa
-        mapped = _nautilus_map_points(smooth)
         scale = 5.9 / 1500.0
         local_point = _nautilus_map_points(point[None, :])[0]
         tangent_end = local_point + np.array([tangent[0], -tangent[1], 0.0]) * 0.65
@@ -2831,7 +2830,7 @@ class M81SPlaneToZPlane(MovingCameraScene):
         )
         legend = VGroup(
             MathTex(r"e^{sT_s}", color=GEM_COLOR).scale(0.45),
-            MathTex(r"\\mathrm{Möbius}", color=MODE_COLORS[2]).scale(0.45),
+            MathTex(r"\\mathrm{Bilineal}", color=MODE_COLORS[2]).scale(0.45),
         ).arrange(RIGHT, buff=0.35).move_to([0.0, -3.45, 0])
         note = Text(
             "Re(s)<0 → |z|<1; el eje imaginario se mapea al círculo unidad.",
