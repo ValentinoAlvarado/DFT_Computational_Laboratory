@@ -84,15 +84,19 @@ class M11HeatEquation(MovingCameraScene):
         heat_axes = Axes(
             x_range=[0, length, 1],
             y_range=[0, 1.15, 0.5],
-            x_length=6.0,
-            y_length=2.55,
+            x_length=10.0,
+            y_length=2.15,
             tips=False,
             axis_config={"color": AXIS, "stroke_width": 1.5, "include_numbers": False},
-        ).move_to([-3.25, -0.35, 0])
+        ).move_to([0.0, 0.25, 0])
         heat_labels = VGroup(
-            MathTex(r"x\in[0,L]", color=AXIS).scale(0.55).next_to(heat_axes, DOWN, buff=0.12),
-            MathTex(r"\partial_tu=\alpha\,\partial_{xx}u", color=SIGNAL).scale(0.72).move_to([-3.1, 2.35, 0]),
-            MathTex(r"u(0,t)=u(L,t)=0", color=AXIS).scale(0.54).move_to([-3.1, 1.87, 0]),
+            MathTex(r"x\in[0,L]", color=AXIS).scale(0.55).next_to(heat_axes, DOWN, buff=0.08),
+            MathTex(r"\partial_tu=\alpha\,\partial_{xx}u", color=SIGNAL)
+            .scale(0.68)
+            .move_to([0.0, 2.35, 0]),
+            MathTex(r"u(0,t)=u(L,t)=0", color=AXIS)
+            .scale(0.50)
+            .move_to([0.0, 1.90, 0]),
         )
 
         heat_curve = always_redraw(
@@ -111,22 +115,28 @@ class M11HeatEquation(MovingCameraScene):
         )
         timer = always_redraw(
             lambda: MathTex(rf"t={time.get_value():.2f}\ \mathrm{{s}}", color=THERMAL)
-            .scale(0.58)
-            .move_to([-0.45, 1.72, 0])
+            .scale(0.55)
+            .move_to([4.35, 1.52, 0])
         )
 
+        modal_heading = Text(
+            "MODOS ESPACIALES AMORTIGUADOS",
+            font_size=17,
+            color=AXIS,
+        ).move_to([0.0, -1.48, 0])
         mode_axes = VGroup()
         mode_curves = VGroup()
         mode_formulas = VGroup()
+        mode_centers = (-3.45, 0.0, 3.45)
         for index, n_mode in enumerate((1, 2, 3)):
             axes = Axes(
                 x_range=[0, length, 2],
                 y_range=[-1.05, 1.05, 1],
-                x_length=3.1,
-                y_length=0.62,
+                x_length=3.0,
+                y_length=0.58,
                 tips=False,
                 axis_config={"color": GRID, "stroke_width": 0.8, "include_numbers": False},
-            ).move_to([3.25, 1.0 - index * 1.35, 0])
+            ).move_to([mode_centers[index], -2.48, 0])
             color = MODE_COLORS[index]
             curve = always_redraw(
                 lambda a=axes, n=n_mode, c=color: _curve(
@@ -139,15 +149,24 @@ class M11HeatEquation(MovingCameraScene):
                 )
             )
             formula = MathTex(
-                rf"n={n_mode}:\ e^{{-\alpha(n\pi/L)^2t}}",
+                rf"\psi_{n_mode}(x,t)=\sin({n_mode}\pi x/L)e^{{-\alpha({n_mode}\pi/L)^2t}}",
                 color=color,
-            ).scale(0.43).next_to(axes, UP, buff=0.025)
+            ).scale(0.37).next_to(axes, UP, buff=0.025)
             mode_axes.add(axes)
             mode_curves.add(curve)
             mode_formulas.add(formula)
 
-        modal_heading = Text("MODOS ESPACIALES", font_size=17, color=AXIS).move_to([3.25, 2.10, 0])
-        heat_group = VGroup(heading, heat_axes, heat_labels, heat_curve, timer, mode_axes, mode_curves, mode_formulas, modal_heading)
+        heat_group = VGroup(
+            heading,
+            heat_axes,
+            heat_labels,
+            heat_curve,
+            timer,
+            modal_heading,
+            mode_axes,
+            mode_curves,
+            mode_formulas,
+        )
         self.add(heat_group)
         self.play(time.animate.set_value(2.4), run_time=5.0, rate_func=linear)
         self.wait(0.4)
@@ -412,9 +431,15 @@ class M43SEMGEMStoryboard(MovingCameraScene):
         anchor_cap = Line(x_axis.c2p(-5.25, -0.75), x_axis.c2p(-4.75, -0.75), color=WHITE, stroke_width=2.0)
         mass = Circle(radius=0.18, color=THERMAL, stroke_width=2.4).move_to(x_axis.c2p(0.0, 0.0))
         mass_label = MathTex(r"M", color=THERMAL).scale(0.55).next_to(mass, UP, buff=0.08)
+        resolvent_equation = MathTex(
+            r"\begin{bmatrix}u(x,t)\\iv(x,t)\end{bmatrix}"
+            r"=-\frac{i}{2\pi}\int_{\mathbb R}e^{-i\omega t}"
+            r"(P-\omega)^{-1}f(x)\,d\omega",
+            color=SIGNAL,
+        ).scale(0.39).move_to([0.0, -2.82, 0])
         labels = VGroup(
             MathTex(r"\mathrm{GEM}", color=GEM_COLOR).scale(0.55).move_to([-3.2, -1.75, 0]),
-            MathTex(r"\mathrm{SEM:\ 18\ polos}", color=SEM_COLOR).scale(0.55).move_to([3.0, -1.75, 0]),
+            MathTex(r"\mathrm{SEM:\ 18\ polos}\quad(-9\leq j\leq8)", color=SEM_COLOR).scale(0.47).move_to([3.0, -1.75, 0]),
             Text("t = 0, 5, 10, 15 s", font_size=17, color=AXIS).move_to([0, -2.25, 0]),
         )
         time_readout = always_redraw(
@@ -454,6 +479,7 @@ class M43SEMGEMStoryboard(MovingCameraScene):
             anchor_cap,
             mass,
             mass_label,
+            resolvent_equation,
             gem_curve,
             sem_curve,
             labels,
