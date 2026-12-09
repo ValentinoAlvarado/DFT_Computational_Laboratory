@@ -47,12 +47,22 @@ class GibbsNormComparison:
             device=get_device(),
         )
 
-    def partial_sum(self, theta: NDArray[np.float64] | float, cutoff: int) -> NDArray[np.float64]:
+    def partial_sum(
+        self,
+        theta: NDArray[np.float64] | float,
+        cutoff: int,
+    ) -> NDArray[np.float64]:
         """Evaluate the odd-harmonic partial sum on CUDA."""
         last_odd = self.last_odd_harmonic(cutoff)
         torch = get_torch()
         values = self._tensor(theta)
-        odd = torch.arange(1, last_odd + 1, 2, dtype=torch.float64, device=values.device)
+        odd = torch.arange(
+            1,
+            last_odd + 1,
+            2,
+            dtype=torch.float64,
+            device=values.device,
+        )
         shaped = odd.reshape((-1,) + (1,) * values.ndim)
         result = (4.0 * self.amplitude / torch.pi) * torch.sum(
             torch.sin(shaped * values) / shaped,
@@ -72,7 +82,10 @@ class GibbsNormComparison:
             atol=1e-12,
             rtol=0.0,
         ) | torch.isclose(
-            wrapped.abs(), torch.full_like(wrapped, torch.pi), atol=1e-12, rtol=0.0
+            wrapped.abs(),
+            torch.full_like(wrapped, torch.pi),
+            atol=1e-12,
+            rtol=0.0,
         )
         return np.asarray(to_numpy(torch.where(at_jump, 0.0, result)), dtype=np.float64)
 
@@ -122,7 +135,11 @@ class GibbsNormComparison:
             l2_error_norm=float(np.sqrt(error2)),
         )
 
-    def error_profile(self, theta: NDArray[np.float64], cutoff: int) -> NDArray[np.float64]:
+    def error_profile(
+        self,
+        theta: NDArray[np.float64],
+        cutoff: int,
+    ) -> NDArray[np.float64]:
         """Absolute pointwise error |f-S_N| on a supplied angular interval."""
         torch = get_torch()
         device = get_device()
