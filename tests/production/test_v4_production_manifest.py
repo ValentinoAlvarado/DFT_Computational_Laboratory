@@ -78,3 +78,18 @@ def test_v4_2_csv_and_json_manifests_are_row_aligned() -> None:
         assert int(row["narration_words_whitespace_count"]) == (
             plan["narration_words_whitespace_count"]
         )
+
+
+def test_v4_2_marks_only_the_first_four_shots_as_source_implemented() -> None:
+    report = _load_validator().validate_manifest()
+    assert report["status"] == "PASS"
+    import json
+
+    manifest_path = ROOT / "production/manifests/dft_studio_v4_52shot.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    implemented = [
+        plan["shot_id"]
+        for plan in manifest["plans"]
+        if "MANIM_SOURCE_IMPLEMENTED" in plan["production_status"]
+    ]
+    assert implemented == ["M1.1", "M1.2", "M1.3", "M1.4"]
