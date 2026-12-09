@@ -3302,13 +3302,13 @@ class M101BciEegSchrodingerWavelets(MovingCameraScene):
         ).move_to([2.8, 1.35, 0])
         spectrum_curve = _curve(spectrum_axes, frequencies, spectrum, GEM_COLOR, 2.0)
         conditions = VGroup(
-            MathTex(r"f_s=250\\,\\mathrm{Hz},\\quad f_{SSVEP}=12\\,\\mathrm{Hz}", color=SIGNAL).scale(0.48),
-            MathTex(r"\\tau=130\\,\\mathrm{ms},\\quad T_w=0.7-1.0\\,\\mathrm{s}", color=THERMAL).scale(0.45),
-            MathTex(r"\\Delta f_{stim}=0.2\\,\\mathrm{Hz}\\ \\text{vs.}\\ 0.5\\,\\mathrm{Hz}", color=GEM_COLOR).scale(0.43),
-            MathTex(r"\\mathrm{EEG\\ bovino}: f_s=100\\,\\mathrm{Hz}", color=WHITE).scale(0.45),
+            MathTex(r"f_s=250\,\mathrm{Hz},\quad f_{SSVEP}=12\,\mathrm{Hz}", color=SIGNAL).scale(0.48),
+            MathTex(r"\tau=130\,\mathrm{ms},\quad T_w=0.7-1.0\,\mathrm{s}", color=THERMAL).scale(0.45),
+            MathTex(r"\Delta f_{stim}=0.2\,\mathrm{Hz}\ \text{vs.}\ 0.5\,\mathrm{Hz}", color=GEM_COLOR).scale(0.43),
+            MathTex(r"\mathrm{EEG\ bovino}: f_s=100\,\mathrm{Hz}", color=WHITE).scale(0.45),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.8, -0.55, 0])
         schrodinger = MathTex(
-            r"\\partial_tu=\\frac{ih}{2m|a|}\\partial_x^2u",
+            r"\partial_tu=\frac{ih}{2m|a|}\partial_x^2u",
             color=MODE_COLORS[2],
         ).scale(0.59).move_to([2.8, -2.2, 0])
         note = Text(
@@ -3363,13 +3363,13 @@ class M102OneBitDitherCrossings(MovingCameraScene):
             ]
         )
         formulas = VGroup(
-            MathTex(r"y[n]=\\operatorname{sign}(x[n]+d[n])\\in\\{-1,+1\\}", color=SIGNAL).scale(0.55),
-            MathTex(r"d[n]\\sim\\mathcal U[-A,A]", color=THERMAL).scale(0.55),
-            MathTex(r"t_i^Z:\\ \\text{instantes de cambio de signo}", color=GEM_COLOR).scale(0.52),
-            MathTex(r"H_{cos},\\ H_{sin}\\quad\\text{sin autocorrelación previa}", color=WHITE).scale(0.48),
+            MathTex(r"y[n]=\operatorname{sign}(x[n]+d[n])\in\{-1,+1\}", color=SIGNAL).scale(0.55),
+            MathTex(r"d[n]\sim\mathcal U[-A,A]", color=THERMAL).scale(0.55),
+            MathTex(r"t_i^Z:\ \text{instantes de cambio de signo}", color=GEM_COLOR).scale(0.52),
+            MathTex(r"H_{cos},\ H_{sin}\quad\text{sin autocorrelación previa}", color=WHITE).scale(0.48),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.16).move_to([0.0, -2.25, 0])
         count = MathTex(
-            rf"N=128,\\quad N_Z={len(change_indices)}",
+            rf"N=128,\quad N_Z={len(change_indices)}",
             color=RED_C,
         ).scale(0.52).move_to([4.2, 1.6, 0])
         note = Text(
@@ -3408,7 +3408,7 @@ class M103RoadIfftAndMrSuspension(MovingCameraScene):
         curve20 = _curve(axes, spatial, norm20, THERMAL, 2.4)
         curve10 = _curve(axes, spatial, norm10, GEM_COLOR, 2.0)
         road_formula = MathTex(
-            r"f=vn,\\quad P_{aa}(vn)=(2\\pi n)^4v^3G_q(n)",
+            r"f=vn,\quad P_{aa}(vn)=(2\pi n)^4v^3G_q(n)",
             color=SIGNAL,
         ).scale(0.55).move_to([-2.8, 2.1, 0])
         modal_axes = Axes(
@@ -3427,8 +3427,8 @@ class M103RoadIfftAndMrSuspension(MovingCameraScene):
             ]
         )
         modal_labels = VGroup(
-            MathTex(r"f_s=1.64\\,\\mathrm{Hz}", color=THERMAL).scale(0.5),
-            MathTex(r"f_u\\approx10-15\\,\\mathrm{Hz}", color=GEM_COLOR).scale(0.5),
+            MathTex(r"f_s=1.64\,\mathrm{Hz}", color=THERMAL).scale(0.5),
+            MathTex(r"f_u\approx10-15\,\mathrm{Hz}", color=GEM_COLOR).scale(0.5),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.14).move_to([2.8, -1.75, 0])
         note = Text(
             "v³: ley de escala exacta del guion; velocidades y formas espectrales: esquema S1.",
@@ -3466,16 +3466,16 @@ class M104ComplexKSpaceBayesianReconstruction(MovingCameraScene):
             Arrow([0.5, 0.4, 0], [1.4, 0.4, 0], buff=0, color=THERMAL, stroke_width=2.1),
         )
         params = VGroup(
-            MathTex(r"TR=1\\,\\mathrm{s},\\quad n_{TR}=510", color=SIGNAL).scale(0.57),
-            MathTex(r"490\\ \\mathrm{imágenes\\ analizadas}", color=GEM_COLOR).scale(0.52),
-            MathTex(r"\\mathrm{BGRAPPA\\ bayesiano}", color=THERMAL).scale(0.56),
+            MathTex(r"TR=1\,\mathrm{s},\quad n_{TR}=510", color=SIGNAL).scale(0.57),
+            MathTex(r"490\ \mathrm{imágenes\ analizadas}", color=GEM_COLOR).scale(0.52),
+            MathTex(r"\mathrm{BGRAPPA\ bayesiano}", color=THERMAL).scale(0.56),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.95, 1.05, 0])
         photoacoustic = MathTex(
-            r"P=\\frac{k_z''}{k}",
+            r"P=\frac{k_z''}{k}",
             color=SIGNAL,
         ).scale(0.85).move_to([2.95, -1.0, 0])
         hotelling = MathTex(
-            r"\\mathrm{FBP}\\quad+\\quad\\text{observador de Hotelling}",
+            r"\mathrm{FBP}\quad+\quad\text{observador de Hotelling}",
             color=THERMAL,
         ).scale(0.48).move_to([2.95, -1.9, 0])
         note = Text(
@@ -3519,13 +3519,13 @@ class M105MimoSarTerahertzImaging(MovingCameraScene):
             fill_color=GEM_COLOR,
             fill_opacity=0.25,
         )
-        band_label = MathTex(r"75-110\\,\\mathrm{GHz}", color=GEM_COLOR).scale(0.55).move_to([-2.8, 2.2, 0])
+        band_label = MathTex(r"75-110\,\mathrm{GHz}", color=GEM_COLOR).scale(0.55).move_to([-2.8, 2.2, 0])
         formula = MathTex(
-            r"\\hat k_z=\\sqrt{k^2-k_{xt}^2}+\\sqrt{k^2-k_{xr}^2-k_y^2}",
+            r"\hat k_z=\sqrt{k^2-k_{xt}^2}+\sqrt{k^2-k_{xr}^2-k_y^2}",
             color=SIGNAL,
         ).scale(0.52).move_to([2.8, 1.55, 0])
         numeric = MathTex(
-            rf"\\hat k_z={kz[0].real:.2f}{kz[0].imag:+.2e}i\\,\\mathrm{{rad/m}}",
+            rf"\hat k_z={kz[0].real:.2f}{kz[0].imag:+.2e}i\,\mathrm{{rad/m}}",
             color=THERMAL,
         ).scale(0.48).move_to([2.8, 0.65, 0])
         methods = VGroup(
@@ -3564,7 +3564,7 @@ class M106CoherentDiffractionRasmOam(MovingCameraScene):
             axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
         ).move_to([-3.0, 0.55, 0])
         singular_curve = _curve(axes, singular_index, singular_values, RED_C, 2.3)
-        cdi_formula = MathTex(r"\\sigma_k\\sim e^{-c k_0}", color=RED_C).scale(0.57).move_to([-3.0, 2.0, 0])
+        cdi_formula = MathTex(r"\sigma_k\sim e^{-c k_0}", color=RED_C).scale(0.57).move_to([-3.0, 2.0, 0])
         beamstop = Circle(radius=0.27, color=RED_C, fill_color=RED_C, fill_opacity=0.8).move_to([-3.0, -1.0, 0])
         comparison = VGroup(
             Text("RASM", font_size=22, color=GEM_COLOR),
@@ -3573,10 +3573,10 @@ class M106CoherentDiffractionRasmOam(MovingCameraScene):
             Text("paso angular fijo", font_size=12, color=AXIS),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.08).move_to([2.4, 1.25, 0])
         oam = VGroup(
-            MathTex(r"\\mathrm{EDOF}=20\\,\\mathrm{mm}", color=GEM_COLOR).scale(0.55),
-            MathTex(r"\\mathrm{lente\\ plana}:14\\times", color=THERMAL).scale(0.55),
-            MathTex(r"\\mathrm{nano}:300\\times300\\,\\mathrm{mm}", color=SIGNAL).scale(0.5),
-            MathTex(r"f_{min}=0.35\\,\\mathrm{mm}^{-1}", color=WHITE).scale(0.5),
+            MathTex(r"\mathrm{EDOF}=20\,\mathrm{mm}", color=GEM_COLOR).scale(0.55),
+            MathTex(r"\mathrm{lente\ plana}:14\times", color=THERMAL).scale(0.55),
+            MathTex(r"\mathrm{nano}:300\times300\,\mathrm{mm}", color=SIGNAL).scale(0.5),
+            MathTex(r"f_{min}=0.35\,\mathrm{mm}^{-1}", color=WHITE).scale(0.5),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.5, -1.3, 0])
         note = Text(
             "Curva singular ilustrativa; 20 mm, 14× y parámetros nano: valores fuente.",
@@ -3609,11 +3609,11 @@ class M111NlseTdseFractionalDiffusion(MovingCameraScene):
         ).move_to([-3.0, 1.1, 0])
         soliton_curve = _curve(axes, x, soliton, GEM_COLOR, 2.5)
         nlse = MathTex(
-            r"i\\partial_tu+\\partial_x^2u=\\pm|u|^2u",
+            r"i\partial_tu+\partial_x^2u=\pm|u|^2u",
             color=GEM_COLOR,
         ).scale(0.58).move_to([-3.0, 2.25, 0])
         tdse = MathTex(
-            r"i\\partial_t\\psi=-\\partial_x\\left(\\frac{1}{2m(x)}\\partial_x\\psi\\right)+V\\psi",
+            r"i\partial_t\psi=-\partial_x\left(\frac{1}{2m(x)}\partial_x\psi\right)+V\psi",
             color=THERMAL,
         ).scale(0.48).move_to([2.4, 1.85, 0])
         layers = VGroup()
@@ -3631,7 +3631,7 @@ class M111NlseTdseFractionalDiffusion(MovingCameraScene):
             )
         pml_label = Text("PML · capas absorbentes", font_size=14, color=MODE_COLORS[2]).move_to([1.1, 0.95, 0])
         algorithm = VGroup(
-            MathTex(r"O(N\\log N)", color=SIGNAL).scale(0.62),
+            MathTex(r"O(N\log N)", color=SIGNAL).scale(0.62),
             Text("Littlewood–Paley · integrador H¹", font_size=13, color=AXIS),
             Text("Krylov / WKBJ · masa variable · PML", font_size=13, color=AXIS),
             Text("difusión fraccionaria en ℓᵖ(ℤ)", font_size=13, color=AXIS),
@@ -3667,15 +3667,15 @@ class M112DrudeAndVonNeumann(MovingCameraScene):
         ).move_to([-2.8, 0.2, 0])
         threshold_curve = _curve(axes, gamma, threshold, GEM_COLOR, 2.4)
         interface = Line([-0.1, -1.0, 0], [-0.1, 1.2, 0], color=THERMAL, stroke_width=2.0)
-        eps_left = MathTex(r"\\varepsilon_-/\\varepsilon_0=1", color=AXIS).scale(0.47).move_to([-1.1, 0.9, 0])
-        eps_right = MathTex(r"\\varepsilon_+/\\varepsilon_0=-1", color=THERMAL).scale(0.47).move_to([1.4, 0.9, 0])
+        eps_left = MathTex(r"\varepsilon_-/\varepsilon_0=1", color=AXIS).scale(0.47).move_to([-1.1, 0.9, 0])
+        eps_right = MathTex(r"\varepsilon_+/\varepsilon_0=-1", color=THERMAL).scale(0.47).move_to([1.4, 0.9, 0])
         resonance = MathTex(
-            r"\\mu_+/\\mu_0=-1,\\quad A(t)\\propto t",
+            r"\mu_+/\mu_0=-1,\quad A(t)\propto t",
             color=THERMAL,
         ).scale(0.60).move_to([0.7, 0.0, 0])
         stability = MathTex(
-            r"\\rho(G(\\xi))\\le1\\iff"
-            r"\\sigma\\ge\\frac14-\\frac1{4\\gamma}",
+            r"\rho(G(\xi))\le1\iff"
+            r"\sigma\ge\frac14-\frac1{4\gamma}",
             color=GEM_COLOR,
         ).scale(0.58).move_to([-2.8, -1.75, 0])
         embedded = Text(
@@ -3716,16 +3716,16 @@ class M113ResiduesWaterWavesAndStructures(MovingCameraScene):
         ).move_to([-2.8, 0.3, 0])
         dispersion_curve = _curve(axes, k, dispersion, GEM_COLOR, 2.4)
         dispersion_formula = MathTex(
-            r"\\omega^2=gk\\tanh(kh)",
+            r"\omega^2=gk\tanh(kh)",
             color=GEM_COLOR,
         ).scale(0.58).move_to([-2.8, 2.0, 0])
         evanescent = MathTex(
-            r"\\omega^2=-gk_n\\tan(k_nh),\\quad e^{-k_n|x|}",
+            r"\omega^2=-gk_n\tan(k_nh),\quad e^{-k_n|x|}",
             color=THERMAL,
         ).scale(0.54).move_to([2.6, 1.75, 0])
         models = VGroup(
             Text("Flügge: cascarón cilíndrico · orden 8", font_size=13, color=SIGNAL),
-            MathTex(r"v_{cr,ex}=v_{cr}\\sqrt{1+\\eta_P-\\eta_N}", color=GEM_COLOR).scale(0.52),
+            MathTex(r"v_{cr,ex}=v_{cr}\sqrt{1+\eta_P-\eta_N}", color=GEM_COLOR).scale(0.52),
             Text("Pasternak: velocidad crítica de viga", font_size=13, color=AXIS),
             Text("SLIM: flujo magnético cuasi-3D", font_size=13, color=THERMAL),
             Text("Grafo estrella / variedades armónicas", font_size=13, color=AXIS),
@@ -3773,20 +3773,20 @@ class M114DirectedGraphFourierPhase(MovingCameraScene):
             end = np.array([nodes[(idx + 4) % count, 0] - 1.3, nodes[(idx + 4) % count, 1], 0])
             added_edges.add(Arrow(start, end, buff=0.13, color=GEM_COLOR, stroke_width=1.4))
         equation = MathTex(
-            r"A'=U\\Lambda U^{-1},\\quad \\hat x=U^{-1}x",
+            r"A'=U\Lambda U^{-1},\quad \hat x=U^{-1}x",
             color=SIGNAL,
         ).scale(0.58).move_to([2.7, 1.45, 0])
         hilbert = MathTex(
-            r"\\hat H[k,k]=-j\\,\\operatorname{sgn}(\\Im\\lambda_k)",
+            r"\hat H[k,k]=-j\,\operatorname{sgn}(\Im\lambda_k)",
             color=THERMAL,
         ).scale(0.48).move_to([2.7, 0.65, 0])
         analytic = MathTex(
-            r"\\tilde x=U(I+j\\hat H)\\hat x",
+            r"\tilde x=U(I+j\hat H)\hat x",
             color=GEM_COLOR,
         ).scale(0.58).move_to([2.7, -0.05, 0])
         counts = VGroup(
-            MathTex(r"1970\\ \\mathrm{aristas}", color=AXIS).scale(0.52),
-            MathTex(r"+252\\ \\mathrm{aristas\\ añadidas}", color=GEM_COLOR).scale(0.52),
+            MathTex(r"1970\ \mathrm{aristas}", color=AXIS).scale(0.52),
+            MathTex(r"+252\ \mathrm{aristas\ añadidas}", color=GEM_COLOR).scale(0.52),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.7, -1.0, 0])
         note = Text(
             "Grafo de roseta esquemático; los conteos corresponden a la red Midtown Manhattan del corpus.",
@@ -3833,18 +3833,18 @@ class M121GaborHeisenberg2DConcentration(MovingCameraScene):
         t_curve = _curve(t_axes, time, gaussian_t, THERMAL, 2.4)
         w_curve = _curve(w_axes, omega, gaussian_w, GEM_COLOR, 2.4)
         uncertainty = MathTex(
-            r"\\sigma_t\\sigma_\\omega\\ge\\frac12,\\quad"
-            r"\\sigma_t\\sigma_f\\ge\\frac1{4\\pi}",
+            r"\sigma_t\sigma_\omega\ge\frac12,\quad"
+            r"\sigma_t\sigma_f\ge\frac1{4\pi}",
             color=SIGNAL,
         ).scale(0.68).move_to([0.0, -1.05, 0])
         equality = MathTex(
-            r"\\sigma_t=1,\\quad\\sigma_\\omega=\\frac12,\\quad"
-            r"\\sigma_t\\sigma_\\omega=\\frac12",
+            r"\sigma_t=1,\quad\sigma_\omega=\frac12,\quad"
+            r"\sigma_t\sigma_\omega=\frac12",
             color=GEM_COLOR,
         ).scale(0.55).move_to([0.0, -1.85, 0])
         concentration = MathTex(
-            r"\\#M_\\varepsilon(S)\\lesssim"
-            r"|\\partial E|\\,|\\partial F|\\cdot\\operatorname{polylog}(1/\\varepsilon)",
+            r"\#M_\varepsilon(S)\lesssim"
+            r"|\partial E|\,|\partial F|\cdot\operatorname{polylog}(1/\varepsilon)",
             color=THERMAL,
         ).scale(0.47).move_to([0.0, -2.65, 0])
         note = Text(
@@ -3867,8 +3867,8 @@ class M122ScientificTransparencyInventory(MovingCameraScene):
             color=SIGNAL,
         ).to_edge(UP, buff=0.24)
         totals = VGroup(
-            MathTex(r"61\\ \\mathrm{fuentes}", color=SIGNAL).scale(0.82),
-            MathTex(r"57\\ \\mathrm{PDFs}+4\\ \\mathrm{imágenes}", color=GEM_COLOR).scale(0.56),
+            MathTex(r"61\ \mathrm{fuentes}", color=SIGNAL).scale(0.82),
+            MathTex(r"57\ \mathrm{PDFs}+4\ \mathrm{imágenes}", color=GEM_COLOR).scale(0.56),
         ).arrange(DOWN, buff=0.12).move_to([0.0, 2.0, 0])
         columns = [
             ("FUENTE PRIMARIA", GEM_COLOR, [
@@ -3969,15 +3969,15 @@ class M123UnifiedRepresentationOrbit(MovingCameraScene):
             stroke_width=1.7,
         )
         core = MathTex(
-            r"L^2(\\mathbb R)\\xleftrightarrow{\\mathcal F}"
-            r"\\ell^2(\\mathbb Z)\\xleftrightarrow{U_N,\\ FFT}"
-            r"X(z),\\quad |z|=1\\subset ROC",
+            r"L^2(\mathbb R)\xleftrightarrow{\mathcal F}"
+            r"\ell^2(\mathbb Z)\xleftrightarrow{U_N,\ FFT}"
+            r"X(z),\quad |z|=1\subset ROC",
             color=SIGNAL,
         ).scale(0.53).move_to([0.0, -2.55, 0])
         heat = MathTex(
-            r"\\partial_tu=\\alpha\\partial_{xx}u"
-            r"\\quad\\longrightarrow\\quad"
-            r"u(x,t)\\sim\\sum_n b_ne^{-\\alpha(n\\pi/L)^2t}",
+            r"\partial_tu=\alpha\partial_{xx}u"
+            r"\quad\longrightarrow\quad"
+            r"u(x,t)\sim\sum_n b_ne^{-\alpha(n\pi/L)^2t}",
             color=THERMAL,
         ).scale(0.50).move_to([0.0, -3.25, 0])
         self.add(title, edges, nodes, return_arrow, core, heat)
@@ -4006,11 +4006,11 @@ class M111NlseTdseFractionalDiffusion(MovingCameraScene):
         ).move_to([-3.0, 1.1, 0])
         soliton_curve = _curve(axes, x, soliton, GEM_COLOR, 2.5)
         nlse = MathTex(
-            r"i\\partial_tu+\\partial_x^2u=\\pm|u|^2u",
+            r"i\partial_tu+\partial_x^2u=\pm|u|^2u",
             color=GEM_COLOR,
         ).scale(0.58).move_to([-3.0, 2.25, 0])
         tdse = MathTex(
-            r"i\\partial_t\\psi=-\\partial_x\\left(\\frac{1}{2m(x)}\\partial_x\\psi\\right)+V\\psi",
+            r"i\partial_t\psi=-\partial_x\left(\frac{1}{2m(x)}\partial_x\psi\right)+V\psi",
             color=THERMAL,
         ).scale(0.48).move_to([2.4, 1.85, 0])
         layers = VGroup()
@@ -4028,7 +4028,7 @@ class M111NlseTdseFractionalDiffusion(MovingCameraScene):
             )
         pml_label = Text("PML · capas absorbentes", font_size=14, color=MODE_COLORS[2]).move_to([1.1, 0.95, 0])
         algorithm = VGroup(
-            MathTex(r"O(N\\log N)", color=SIGNAL).scale(0.62),
+            MathTex(r"O(N\log N)", color=SIGNAL).scale(0.62),
             Text("Littlewood–Paley · integrador H¹", font_size=13, color=AXIS),
             Text("Krylov / WKBJ · masa variable · PML", font_size=13, color=AXIS),
             Text("difusión fraccionaria en ℓᵖ(ℤ)", font_size=13, color=AXIS),
@@ -4064,15 +4064,15 @@ class M112DrudeAndVonNeumann(MovingCameraScene):
         ).move_to([-2.8, 0.2, 0])
         threshold_curve = _curve(axes, gamma, threshold, GEM_COLOR, 2.4)
         interface = Line([-0.1, -1.0, 0], [-0.1, 1.2, 0], color=THERMAL, stroke_width=2.0)
-        eps_left = MathTex(r"\\varepsilon_-/\\varepsilon_0=1", color=AXIS).scale(0.47).move_to([-1.1, 0.9, 0])
-        eps_right = MathTex(r"\\varepsilon_+/\\varepsilon_0=-1", color=THERMAL).scale(0.47).move_to([1.4, 0.9, 0])
+        eps_left = MathTex(r"\varepsilon_-/\varepsilon_0=1", color=AXIS).scale(0.47).move_to([-1.1, 0.9, 0])
+        eps_right = MathTex(r"\varepsilon_+/\varepsilon_0=-1", color=THERMAL).scale(0.47).move_to([1.4, 0.9, 0])
         resonance = MathTex(
-            r"\\mu_+/\\mu_0=-1,\\quad A(t)\\propto t",
+            r"\mu_+/\mu_0=-1,\quad A(t)\propto t",
             color=THERMAL,
         ).scale(0.60).move_to([0.7, 0.0, 0])
         stability = MathTex(
-            r"\\rho(G(\\xi))\\le1\\iff"
-            r"\\sigma\\ge\\frac14-\\frac1{4\\gamma}",
+            r"\rho(G(\xi))\le1\iff"
+            r"\sigma\ge\frac14-\frac1{4\gamma}",
             color=GEM_COLOR,
         ).scale(0.58).move_to([-2.8, -1.75, 0])
         embedded = Text(
@@ -4113,16 +4113,16 @@ class M113ResiduesWaterWavesAndStructures(MovingCameraScene):
         ).move_to([-2.8, 0.3, 0])
         dispersion_curve = _curve(axes, k, dispersion, GEM_COLOR, 2.4)
         dispersion_formula = MathTex(
-            r"\\omega^2=gk\\tanh(kh)",
+            r"\omega^2=gk\tanh(kh)",
             color=GEM_COLOR,
         ).scale(0.58).move_to([-2.8, 2.0, 0])
         evanescent = MathTex(
-            r"\\omega^2=-gk_n\\tan(k_nh),\\quad e^{-k_n|x|}",
+            r"\omega^2=-gk_n\tan(k_nh),\quad e^{-k_n|x|}",
             color=THERMAL,
         ).scale(0.54).move_to([2.6, 1.75, 0])
         models = VGroup(
             Text("Flügge: cascarón cilíndrico · orden 8", font_size=13, color=SIGNAL),
-            MathTex(r"v_{cr,ex}=v_{cr}\\sqrt{1+\\eta_P-\\eta_N}", color=GEM_COLOR).scale(0.52),
+            MathTex(r"v_{cr,ex}=v_{cr}\sqrt{1+\eta_P-\eta_N}", color=GEM_COLOR).scale(0.52),
             Text("Pasternak: velocidad crítica de viga", font_size=13, color=AXIS),
             Text("SLIM: flujo magnético cuasi-3D", font_size=13, color=THERMAL),
             Text("Grafo estrella / variedades armónicas", font_size=13, color=AXIS),
@@ -4170,20 +4170,20 @@ class M114DirectedGraphFourierPhase(MovingCameraScene):
             end = np.array([nodes[(idx + 4) % count, 0] - 1.3, nodes[(idx + 4) % count, 1], 0])
             added_edges.add(Arrow(start, end, buff=0.13, color=GEM_COLOR, stroke_width=1.4))
         equation = MathTex(
-            r"A'=U\\Lambda U^{-1},\\quad \\hat x=U^{-1}x",
+            r"A'=U\Lambda U^{-1},\quad \hat x=U^{-1}x",
             color=SIGNAL,
         ).scale(0.58).move_to([2.7, 1.45, 0])
         hilbert = MathTex(
-            r"\\hat H[k,k]=-j\\,\\operatorname{sgn}(\\Im\\lambda_k)",
+            r"\hat H[k,k]=-j\,\operatorname{sgn}(\Im\lambda_k)",
             color=THERMAL,
         ).scale(0.48).move_to([2.7, 0.65, 0])
         analytic = MathTex(
-            r"\\tilde x=U(I+j\\hat H)\\hat x",
+            r"\tilde x=U(I+j\hat H)\hat x",
             color=GEM_COLOR,
         ).scale(0.58).move_to([2.7, -0.05, 0])
         counts = VGroup(
-            MathTex(r"1970\\ \\mathrm{aristas}", color=AXIS).scale(0.52),
-            MathTex(r"+252\\ \\mathrm{aristas\\ añadidas}", color=GEM_COLOR).scale(0.52),
+            MathTex(r"1970\ \mathrm{aristas}", color=AXIS).scale(0.52),
+            MathTex(r"+252\ \mathrm{aristas\ añadidas}", color=GEM_COLOR).scale(0.52),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.7, -1.0, 0])
         note = Text(
             "Grafo de roseta esquemático; los conteos corresponden a la red Midtown Manhattan del corpus.",
