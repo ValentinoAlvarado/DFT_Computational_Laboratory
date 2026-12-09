@@ -49,7 +49,7 @@ Zero-padding densifies the sampled frequency grid; it does not extend observatio
 
 ## V4.4 Manim prototypes
 
-Initial critical-scene implementations are in `production/manim/scenes/v4_4_critical_scenes.py`: `M11HeatEquation` (M1.1), `M14GibbsL2LInf` (M1.4) and `M43SEMGEMStoryboard` (M4.3), `M52SamplingAliasing` (M5.2), `M63CooleyTukeyButterfly` (M6.3) and `M66DPSSMultitaper` (M6.6). M4.3 is explicitly an S1 qualitative storyboard, not a numerical reproduction; exact complex poles and residues are still required for R2. DPSS tapers and eigenvalues are computed from the prolate concentration matrix rather than manually illustrated. See `docs/production/DFT_STUDIO_V4_4_CRITICAL_MANIM_SCENES.md` and the `v4-4-critical-scenes` GitHub Actions render gate.
+Initial critical-scene implementations are in `production/manim/scenes/v4_4_critical_scenes.py`: `M11HeatEquation` (M1.1), `M14GibbsL2LInf` (M1.4) and `M25BilateralEllipses` (M2.5), `M43SEMGEMStoryboard` (M4.3), `M52SamplingAliasing` (M5.2), `M63CooleyTukeyButterfly` (M6.3), `M66DPSSMultitaper` (M6.6) and `M82RocBiboCrossing` (M8.2). M4.3 is explicitly an S1 qualitative storyboard, not a numerical reproduction; exact complex poles and residues are still required for R2. DPSS tapers and eigenvalues are computed from the prolate concentration matrix rather than manually illustrated. See `docs/production/DFT_STUDIO_V4_4_CRITICAL_MANIM_SCENES.md` and the `v4-4-critical-scenes` GitHub Actions render gate.
 
 ## Legacy material
 
