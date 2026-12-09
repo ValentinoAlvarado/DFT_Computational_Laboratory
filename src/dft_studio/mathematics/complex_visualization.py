@@ -15,6 +15,8 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.stats import qmc
 
+from dft_studio.accelerators.gpu import get_device, get_torch, to_numpy
+
 from dft_studio.mathematics.complex_domain import ComplexPlaneGrid
 
 ComplexArray = NDArray[np.complex128]
@@ -113,21 +115,16 @@ def complex_special_function(
         return np.asarray(function(values), dtype=np.complex128)
 
 
-def domain_coloring(
-    values: ComplexArray,
+def _domain_coloring_tensor(
+    values,
     *,
     colormap: str = "twilight",
     magnitude_quantiles: tuple[float, float] = (0.02, 0.98),
     contour_bands: int = 0,
-) -> RGBAArray:
-    """Map complex phase to hue and log-magnitude to perceptual brightness.
-
-    The selected Matplotlib colormap supplies hue continuously around the
-    phase circle. Magnitude is compressed logarithmically and robustly scaled
-    by quantiles, preventing isolated poles from washing out the full field.
-    Invalid samples are transparent.
-    """
-    field = np.asarray(values, dtype=np.complex128)
+):
+    """CUDA implementation; returns an RGBA float32 tensor on the active device."""
+    torch = get_torch()
+    field = torch.as_tensor(values, dtype=torch.complex128, device=get_device())
     if field.ndim != 2:
         raise ValueError("Domain coloring expects a two-dimensional complex field.")
     if not (0.0 <= magnitude_quantiles[0] < magnitude_quantiles[1] <= 1.0):
@@ -135,29 +132,54 @@ def domain_coloring(
     if contour_bands < 0:
         raise ValueError("contour_bands must be non-negative.")
 
-    valid = np.isfinite(field.real) & np.isfinite(field.imag)
-    phase = (np.angle(field) + np.pi) / (2.0 * np.pi)
-    log_magnitude = np.log1p(np.abs(field))
-    if valid.any():
-        low, high = np.quantile(log_magnitude[valid], magnitude_quantiles)
+    valid = torch.isfinite(field.real) & torch.isfinite(field.imag)
+    phase = torch.remainder((torch.angle(field) + torch.pi) / (2.0 * torch.pi), 1.0)
+    log_magnitude = torch.log1p(torch.abs(field))
+    finite_magnitude = log_magnitude[valid]
+    if finite_magnitude.numel():
+        low = torch.quantile(finite_magnitude, magnitude_quantiles[0])
+        high = torch.quantile(finite_magnitude, magnitude_quantiles[1])
     else:
-        low, high = 0.0, 1.0
-    span = max(float(high - low), np.finfo(np.float64).eps)
-    brightness = np.clip((log_magnitude - low) / span, 0.0, 1.0)
+        low = torch.zeros((), dtype=torch.float64, device=field.device)
+        high = torch.ones((), dtype=torch.float64, device=field.device)
+    span = torch.clamp(high - low, min=torch.finfo(torch.float64).eps)
+    brightness = torch.clamp((log_magnitude - low) / span, 0.0, 1.0)
     if contour_bands:
-        brightness = np.floor(brightness * contour_bands) / contour_bands
-    # Keep a readable floor while retaining a smooth magnitude response.
-    brightness = 0.24 + 0.76 * np.sqrt(brightness)
+        brightness = torch.floor(brightness * contour_bands) / contour_bands
+    brightness = 0.24 + 0.76 * torch.sqrt(brightness)
 
     try:
         palette = matplotlib.colormaps[colormap]
     except KeyError as exc:
         raise ValueError(f"Unknown Matplotlib colormap: {colormap!r}.") from exc
-    rgba = np.asarray(palette(np.mod(phase, 1.0)), dtype=np.float32)
-    rgba[..., :3] *= brightness[..., None]
-    rgba[..., 3] = valid.astype(np.float32)
-    rgba[~valid, :3] = 0.0
+    # Matplotlib owns the authoritative colormap. Its small lookup table is
+    # transferred once; phase indexing and magnitude shading stay on CUDA.
+    palette_samples = np.asarray(palette(np.linspace(0.0, 1.0, 4096)), dtype=np.float32)
+    palette_tensor = torch.as_tensor(palette_samples, dtype=torch.float32, device=field.device)
+    palette_index = torch.round(phase * (palette_tensor.shape[0] - 1)).to(torch.int64)
+    rgba = palette_tensor[palette_index]
+    rgba = rgba.clone()
+    rgba[..., :3] *= brightness.to(torch.float32)[..., None]
+    rgba[..., 3] = valid.to(torch.float32)
+    rgba[..., :3] = torch.where(valid[..., None], rgba[..., :3], 0.0)
     return rgba
+
+
+def domain_coloring(
+    values: ComplexArray,
+    *,
+    colormap: str = "twilight",
+    magnitude_quantiles: tuple[float, float] = (0.02, 0.98),
+    contour_bands: int = 0,
+) -> RGBAArray:
+    """Map complex phase and magnitude to RGBA, computing on the configured device."""
+    rgba = _domain_coloring_tensor(
+        values,
+        colormap=colormap,
+        magnitude_quantiles=magnitude_quantiles,
+        contour_bands=contour_bands,
+    )
+    return np.asarray(to_numpy(rgba), dtype=np.float32)
 
 
 def phase_gradient(field: ComplexField) -> tuple[FloatArray, FloatArray, FloatArray]:
