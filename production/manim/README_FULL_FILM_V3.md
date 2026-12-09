@@ -51,9 +51,11 @@ uv sync --active --extra dev --extra cinema --extra scientific
 
 ## Windows / PyCharm
 
-En la rama production/v4-act-i-shot-1-2, desde la raíz del repositorio:
+En la rama production/v4-act-i-math-render-gate, desde la raíz del repositorio:
 
 ```powershell
+git fetch origin
+git switch production/v4-act-i-math-render-gate
 git pull --ff-only
 .\production\scripts\run_full_film_v3.ps1
 ```
