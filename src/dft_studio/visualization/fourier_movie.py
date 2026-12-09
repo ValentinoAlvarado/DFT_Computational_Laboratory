@@ -235,7 +235,12 @@ def smooth_order_rmse(coefficients: Mapping[int, complex], order: float) -> floa
         abs(complex(value) - weights[int(harmonic)]) ** 2
         for harmonic, value in coefficients.items()
     ]
-    return float(torch.sqrt(torch.tensor(residuals, dtype=torch.float64, device=device).sum()).item())
+    squared_residuals = torch.tensor(
+        residuals,
+        dtype=torch.float64,
+        device=device,
+    ).sum()
+    return float(torch.sqrt(squared_residuals).item())
 
 
 def torch_array(values, *, dtype: str):
