@@ -437,3 +437,77 @@ def parseval_periodic_energy(
     if not np.isfinite(period) or period <= 0.0:
         raise ValueError("period must be positive and finite.")
     return float(period * bessel_partial_energy(coefficients))
+
+
+
+def gaussian_fourier_transform(
+    omega: NDArray[np.floating],
+    sigma: float = 1.0,
+) -> FloatArray:
+    """Fourier transform of exp(-t²/(2 sigma²)) under the engineering convention."""
+    frequencies = np.asarray(omega, dtype=np.float64)
+    if frequencies.ndim != 1 or not np.all(np.isfinite(frequencies)):
+        raise ValueError("omega must be a finite one-dimensional vector.")
+    if not np.isfinite(sigma) or sigma <= 0.0:
+        raise ValueError("sigma must be positive and finite.")
+    return (
+        sigma
+        * np.sqrt(2.0 * np.pi)
+        * np.exp(-0.5 * (sigma * frequencies) ** 2)
+    )
+
+
+def gaussian_time_signal(
+    time: NDArray[np.floating],
+    sigma: float = 1.0,
+) -> FloatArray:
+    """Evaluate exp(-t²/(2 sigma²))."""
+    values = np.asarray(time, dtype=np.float64)
+    if values.ndim != 1 or not np.all(np.isfinite(values)):
+        raise ValueError("time must be a finite one-dimensional vector.")
+    if not np.isfinite(sigma) or sigma <= 0.0:
+        raise ValueError("sigma must be positive and finite.")
+    return np.exp(-0.5 * (values / sigma) ** 2)
+
+
+def periodized_gaussian_fourier_coefficients(
+    harmonics: NDArray[np.integer],
+    period: float,
+    sigma: float = 1.0,
+) -> NDArray[np.complex128]:
+    """Fourier-series coefficients of a periodized Gaussian: c_n = X(2πn/T0)/T0."""
+    indices = np.asarray(harmonics)
+    if indices.ndim != 1 or indices.size == 0 or not np.issubdtype(indices.dtype, np.integer):
+        raise ValueError("harmonics must be a non-empty integer vector.")
+    if not np.isfinite(period) or period <= 0.0:
+        raise ValueError("period must be positive and finite.")
+    omega = 2.0 * np.pi * indices.astype(np.float64) / period
+    return (
+        gaussian_fourier_transform(omega, sigma) / period
+    ).astype(np.complex128)
+
+
+def gaussian_derivative_fourier_transform(
+    omega: NDArray[np.floating],
+    sigma: float = 1.0,
+) -> NDArray[np.complex128]:
+    """Fourier transform of the time derivative of the Gaussian."""
+    frequencies = np.asarray(omega, dtype=np.float64)
+    return (1j * frequencies * gaussian_fourier_transform(frequencies, sigma)).astype(
+        np.complex128
+    )
+
+
+def causal_exponential_lti_eigenvalue(
+    s: NDArray[np.complexfloating],
+    decay_rate: float = 1.0,
+) -> NDArray[np.complex128]:
+    """Eigenvalue H(s)=1/(decay_rate+s) for h(t)=exp(-a t)u(t)."""
+    values = np.asarray(s, dtype=np.complex128)
+    if not np.all(np.isfinite(values)):
+        raise ValueError("s must contain only finite complex values.")
+    if not np.isfinite(decay_rate) or decay_rate <= 0.0:
+        raise ValueError("decay_rate must be positive and finite.")
+    if np.any(values.real <= -decay_rate):
+        raise ValueError("s must lie in the open ROC Re(s) > -decay_rate.")
+    return 1.0 / (decay_rate + values)
