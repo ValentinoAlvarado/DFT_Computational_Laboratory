@@ -687,3 +687,108 @@ def circular_gaussian_smooth(
     spectrum = np.fft.fft(values, axis=0)
     smoothed = np.fft.ifft(spectrum * transfer[:, None], axis=0).real
     return smoothed.astype(np.float64)
+
+
+
+def exponential_s_to_z(
+    s: NDArray[np.complexfloating],
+    sample_period: float,
+) -> NDArray[np.complex128]:
+    """Map the continuous s-plane to z with z = exp(s*T_s)."""
+    values = np.asarray(s, dtype=np.complex128)
+    if not np.all(np.isfinite(values)):
+        raise ValueError("s must contain only finite values.")
+    if not np.isfinite(sample_period) or sample_period <= 0.0:
+        raise ValueError("sample_period must be positive and finite.")
+    return np.exp(values * sample_period)
+
+
+def bilinear_s_to_z(
+    s: NDArray[np.complexfloating],
+    sample_period: float,
+) -> NDArray[np.complex128]:
+    """Inverse bilinear (Möbius) map z=(1+s*T_s/2)/(1-s*T_s/2)."""
+    values = np.asarray(s, dtype=np.complex128)
+    if not np.all(np.isfinite(values)):
+        raise ValueError("s must contain only finite values.")
+    if not np.isfinite(sample_period) or sample_period <= 0.0:
+        raise ValueError("sample_period must be positive and finite.")
+    denominator = 1.0 - values * sample_period / 2.0
+    if np.any(np.abs(denominator) < 1e-14):
+        raise ValueError("s maps to the point at infinity under the bilinear transform.")
+    return (1.0 + values * sample_period / 2.0) / denominator
+
+
+def sampled_spectrum_replicas(
+    omega: NDArray[np.floating],
+    sampling_angular_frequency: float,
+    *,
+    replicas: int = 2,
+    sigma: float = 1.0,
+) -> FloatArray:
+    """Evaluate the ideal sampled Gaussian spectrum as periodic spectral replicas."""
+    frequencies = np.asarray(omega, dtype=np.float64)
+    _positive_integer(replicas, "replicas")
+    if frequencies.ndim != 1 or not np.all(np.isfinite(frequencies)):
+        raise ValueError("omega must be a finite one-dimensional vector.")
+    if (
+        not np.isfinite(sampling_angular_frequency)
+        or sampling_angular_frequency <= 0.0
+    ):
+        raise ValueError("sampling_angular_frequency must be positive and finite.")
+    sample_period = 2.0 * np.pi / sampling_angular_frequency
+    result = np.zeros_like(frequencies)
+    for shift in range(-replicas, replicas + 1):
+        result += gaussian_fourier_transform(
+            frequencies - shift * sampling_angular_frequency,
+            sigma,
+        )
+    return (result / sample_period).astype(np.float64)
+
+
+def overlap_add_convolution(
+    signal: NDArray[np.floating],
+    impulse_response: NDArray[np.floating],
+    block_length: int,
+) -> FloatArray:
+    """Compute linear convolution by overlap-add with finite signal blocks."""
+    x = np.asarray(signal, dtype=np.float64)
+    h = np.asarray(impulse_response, dtype=np.float64)
+    _positive_integer(block_length, "block_length")
+    if x.ndim != 1 or x.size == 0 or not np.all(np.isfinite(x)):
+        raise ValueError("signal must be a non-empty finite vector.")
+    if h.ndim != 1 or h.size == 0 or not np.all(np.isfinite(h)):
+        raise ValueError("impulse_response must be a non-empty finite vector.")
+    output = np.zeros(x.size + h.size - 1, dtype=np.float64)
+    for start in range(0, x.size, block_length):
+        block = x[start : start + block_length]
+        partial = np.convolve(block, h, mode="full")
+        output[start : start + len(partial)] += partial
+    return output
+
+
+def short_time_fourier_transform(
+    signal: NDArray[np.floating],
+    window: NDArray[np.floating],
+    hop_length: int,
+    n_fft: int,
+) -> NDArray[np.complex128]:
+    """Return a one-sided STFT matrix with frames stored along the first axis."""
+    x = np.asarray(signal, dtype=np.float64)
+    taper = np.asarray(window, dtype=np.float64)
+    _positive_integer(hop_length, "hop_length")
+    _positive_integer(n_fft, "n_fft")
+    if x.ndim != 1 or x.size == 0 or not np.all(np.isfinite(x)):
+        raise ValueError("signal must be a non-empty finite vector.")
+    if taper.ndim != 1 or taper.size == 0 or not np.all(np.isfinite(taper)):
+        raise ValueError("window must be a non-empty finite vector.")
+    if n_fft < taper.size:
+        raise ValueError("n_fft must be greater than or equal to window length.")
+    starts = range(0, max(1, x.size - taper.size + 1), hop_length)
+    frames = []
+    for start in starts:
+        frame = np.zeros(taper.size, dtype=np.float64)
+        segment = x[start : start + taper.size]
+        frame[: len(segment)] = segment
+        frames.append(np.fft.rfft(frame * taper, n=n_fft))
+    return np.asarray(frames, dtype=np.complex128)
