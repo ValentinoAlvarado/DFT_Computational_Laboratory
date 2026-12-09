@@ -27,8 +27,8 @@ from dft_studio.mathematics.symbolic_complex import (
     lambdify_complex_expression,
 )
 from dft_studio.mathematics.temporal_functions import (
-    temporal_law_for_family,
     temporal_coordinate,
+    temporal_law_for_family,
 )
 
 ComplexArray = NDArray[np.complex128]
