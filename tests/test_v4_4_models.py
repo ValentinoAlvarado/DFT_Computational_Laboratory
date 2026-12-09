@@ -5,7 +5,9 @@ import pytest
 
 from dft_studio.production.v4_4_models import (
     heat_equation_profile,
+    alias_frequency_hz,
     heat_sine_series_coefficients,
+    radix2_nontrivial_complex_multiplications,
     square_wave_fourier,
 )
 
@@ -90,3 +92,21 @@ def test_square_wave_gibbs_excess_matches_source_limit() -> None:
 def test_square_wave_model_rejects_invalid_harmonic_count() -> None:
     with pytest.raises(ValueError, match="positive integer"):
         square_wave_fourier(np.linspace(-1.0, 1.0, 10), 0)
+
+
+def test_seven_khz_tone_aliases_to_three_khz_at_ten_khz_sampling() -> None:
+    assert alias_frequency_hz(7000.0, 10000.0) == pytest.approx(3000.0)
+    assert alias_frequency_hz(3000.0, 10000.0) == pytest.approx(3000.0)
+
+
+def test_sampled_seven_and_three_khz_cosines_are_identical() -> None:
+    sample_index = np.arange(0, 11, dtype=float)
+    high = np.cos(2.0 * np.pi * 0.7 * sample_index)
+    alias = np.cos(2.0 * np.pi * 0.3 * sample_index)
+    np.testing.assert_allclose(high, alias, atol=1e-12)
+
+
+def test_radix2_fft_complex_multiplication_count() -> None:
+    assert radix2_nontrivial_complex_multiplications(2**20) == 10_485_760
+    with pytest.raises(ValueError, match="power of two"):
+        radix2_nontrivial_complex_multiplications(1000)
