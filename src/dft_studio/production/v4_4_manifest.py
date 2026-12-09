@@ -10,7 +10,7 @@ MANIFEST_PATH = (
     / "manifests"
     / "scene_manifest_v4_4.json"
 )
-_TIME = re.compile(r"^(\\d{2}):(\\d{2})$")
+_TIME = re.compile(r"^(\d{2}):(\d{2})$")
 
 
 def timecode_seconds(value: str) -> int:
@@ -116,7 +116,7 @@ def validate_manifest(data: dict) -> list[str]:
         return errors
 
     for label, row in rates.items():
-        match = re.fullmatch(r"(\\d+)_wpm", label)
+        match = re.fullmatch(r"(\d+)_wpm", label)
         if match is None:
             errors.append(f"invalid speech-rate key: {label}")
             continue
