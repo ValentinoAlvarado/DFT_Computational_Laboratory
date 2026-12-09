@@ -35,6 +35,11 @@ from dft_studio.production.v4_4_models import (
     resample_closed_contour_arclength,
     signed_contour_curvature,
     square_wave_fourier,
+    sampled_spectrum_replicas,
+    exponential_s_to_z,
+    bilinear_s_to_z,
+    overlap_add_convolution,
+    short_time_fourier_transform,
     theoretical_sine_sqnr_db,
     uniform_quantize,
     unitary_dft_matrix,
@@ -495,3 +500,51 @@ def test_periodic_gaussian_smoothing_reduces_high_frequency_contour_noise() -> N
     clean_error = float(np.sqrt(np.mean(np.sum((noisy - clean) ** 2, axis=1))))
     smooth_error = float(np.sqrt(np.mean(np.sum((smoothed - clean) ** 2, axis=1))))
     assert smooth_error < clean_error
+
+
+def test_exponential_and_bilinear_maps_preserve_stability_region() -> None:
+    stable_s = np.array([-0.5 + 1.0j, -2.0 + 0.0j])
+    mapped_exponential = exponential_s_to_z(stable_s, 0.1)
+    mapped_bilinear = bilinear_s_to_z(stable_s, 0.1)
+    assert np.all(np.abs(mapped_exponential) < 1.0)
+    assert np.all(np.abs(mapped_bilinear) < 1.0)
+    imaginary_axis = np.array([1j, 2j, -3j])
+    assert np.allclose(np.abs(bilinear_s_to_z(imaginary_axis, 0.1)), 1.0)
+
+
+def test_sampling_replicas_repeat_at_integer_sampling_frequencies() -> None:
+    omega = np.array([0.0, 10.0, -10.0])
+    spectrum = sampled_spectrum_replicas(
+        omega,
+        sampling_angular_frequency=10.0,
+        replicas=2,
+        sigma=0.5,
+    )
+    assert spectrum[0] == pytest.approx(spectrum[1])
+    assert spectrum[0] == pytest.approx(spectrum[2])
+
+
+def test_overlap_add_matches_direct_linear_convolution() -> None:
+    signal = np.array([1.0, -2.0, 0.5, 3.0, 1.5, -0.25, 2.0])
+    impulse = np.array([0.25, 0.5, -0.25, 0.1])
+    expected = np.convolve(signal, impulse)
+    for block_length in (1, 2, 4, 8):
+        actual = overlap_add_convolution(signal, impulse, block_length)
+        np.testing.assert_allclose(actual, expected, atol=1e-14)
+
+
+def test_stft_returns_expected_frames_and_first_frame_spectrum() -> None:
+    signal = np.arange(16, dtype=float)
+    window = np.hanning(8)
+    result = short_time_fourier_transform(
+        signal,
+        window,
+        hop_length=4,
+        n_fft=16,
+    )
+    assert result.shape == (3, 9)
+    np.testing.assert_allclose(
+        result[0],
+        np.fft.rfft(signal[:8] * window, n=16),
+        atol=1e-14,
+    )
