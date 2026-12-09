@@ -10,31 +10,26 @@ from __future__ import annotations
 
 import numpy as np
 from manim import (
-    BLACK,
     BLUE_C,
     DOWN,
-    GREEN_C,
-    LEFT,
     ORIGIN,
     RED_C,
     RIGHT,
     UP,
     WHITE,
-    YELLOW,
     Arrow,
     Axes,
     Circle,
-    Create,
     DashedLine,
     DashedVMobject,
     Dot,
-    FadeIn,
     FadeOut,
     Line,
     MathTex,
     MovingCameraScene,
     Polygon,
     Text,
+    Transform,
     ValueTracker,
     VGroup,
     VMobject,
@@ -342,7 +337,7 @@ class M14GibbsL2LInf(MovingCameraScene):
             next_peak_metric = MathTex(rf"\max S_N={next_peak:.3f}", color=RED_C).scale(0.50).move_to([3.25, -2.45, 0])
             self.play(
                 *[
-                    __import__("manim").Transform(target, source)
+                    Transform(target, source)
                     for target, source in (
                         (left_curve, next_left),
                         (area, next_area),
@@ -443,7 +438,7 @@ class M43SEMGEMStoryboard(MovingCameraScene):
             axis_config={"color": GRID, "stroke_width": 0.8, "include_numbers": False},
         ).move_to([5.0, -0.05, 0])
         pole_dots = VGroup()
-        for index, j in enumerate(range(-9, 9)):
+        for index, _j in enumerate(range(-9, 9)):
             x = -1.75 + 3.5 * index / 17.0
             y = -0.45 - 1.15 * (0.5 + 0.5 * np.sin((index + 1) * 1.7))
             pole_dots.add(Dot(pole_axes.c2p(x, y), radius=0.028, color=SEM_COLOR))
