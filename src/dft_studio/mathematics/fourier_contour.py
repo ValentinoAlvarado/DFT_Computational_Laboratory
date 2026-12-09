@@ -1,12 +1,11 @@
-"""Numerically explicit Fourier truncation utilities for sampled contours."""
+"""GPU-accelerated Fourier truncation utilities for sampled contours."""
 
 from __future__ import annotations
-
-import math
 
 import numpy as np
 from numpy.typing import NDArray
 
+from dft_studio.accelerators.gpu import get_device, get_torch, to_numpy
 
 ComplexArray = NDArray[np.complex128]
 IntegerArray = NDArray[np.int64]
@@ -24,12 +23,17 @@ def _complex_samples(samples: NDArray[np.complex128]) -> ComplexArray:
 def discrete_fourier_spectrum(
     samples: NDArray[np.complex128],
 ) -> tuple[IntegerArray, ComplexArray]:
-    """Return integer frequency bins and normalized DFT coefficients."""
+    """Return integer frequency bins and normalized CUDA FFT coefficients."""
     values = _complex_samples(samples)
-    count = values.size
-    modes = np.rint(np.fft.fftfreq(count) * count).astype(np.int64)
-    coefficients = (np.fft.fft(values) / count).astype(np.complex128)
-    return modes, coefficients
+    torch = get_torch()
+    tensor = torch.as_tensor(values, dtype=torch.complex128, device=get_device())
+    count = tensor.numel()
+    modes = torch.round(torch.fft.fftfreq(count, dtype=torch.float64, device=tensor.device) * count).to(torch.int64)
+    coefficients = torch.fft.fft(tensor) / count
+    return (
+        np.asarray(to_numpy(modes), dtype=np.int64),
+        np.asarray(to_numpy(coefficients), dtype=np.complex128),
+    )
 
 
 def evaluate_fourier_series(
@@ -37,7 +41,7 @@ def evaluate_fourier_series(
     coefficients: NDArray[np.complex128],
     phases: NDArray[np.float64],
 ) -> ComplexArray:
-    """Evaluate a finite complex Fourier sum at normalized phases in [0, 1)."""
+    """Evaluate the finite complex Fourier sum with a CUDA complex matrix product."""
     mode_values = np.asarray(modes, dtype=np.int64)
     coefficient_values = np.asarray(coefficients, dtype=np.complex128)
     phase_values = np.asarray(phases, dtype=np.float64)
@@ -47,16 +51,16 @@ def evaluate_fourier_series(
         raise ValueError("Modes and coefficients must have identical lengths.")
     if phase_values.ndim != 1 or not np.isfinite(phase_values).all():
         raise ValueError("Phases must be a finite one-dimensional array.")
-    if not np.isfinite(coefficient_values.real).all() or not np.isfinite(
-        coefficient_values.imag
-    ).all():
+    if not np.isfinite(coefficient_values.real).all() or not np.isfinite(coefficient_values.imag).all():
         raise ValueError("Fourier coefficients must be finite.")
-    if not np.isfinite(mode_values).all():
-        raise ValueError("Fourier modes must be finite.")
-    basis = np.exp(
-        2j * np.pi * np.outer(phase_values, mode_values.astype(np.float64))
-    )
-    return (basis @ coefficient_values).astype(np.complex128, copy=False)
+    torch = get_torch()
+    device = get_device()
+    m = torch.as_tensor(mode_values, dtype=torch.float64, device=device)
+    c = torch.as_tensor(coefficient_values, dtype=torch.complex128, device=device)
+    p = torch.as_tensor(phase_values, dtype=torch.float64, device=device)
+    basis = torch.exp(2j * torch.pi * p[:, None] * m[None, :])
+    result = basis @ c
+    return np.asarray(to_numpy(result), dtype=np.complex128)
 
 
 def fourier_partial_sum(
@@ -79,12 +83,16 @@ def contour_rmse(
     reference: NDArray[np.complex128],
     reconstruction: NDArray[np.complex128],
 ) -> float:
-    """Return the root-mean-square complex distance between two contours."""
+    """Return the root-mean-square complex contour distance on the accelerator."""
     reference_values = _complex_samples(reference)
     reconstruction_values = _complex_samples(reconstruction)
     if reference_values.shape != reconstruction_values.shape:
         raise ValueError("Reference and reconstruction must have the same shape.")
-    return float(np.sqrt(np.mean(np.abs(reference_values - reconstruction_values) ** 2)))
+    torch = get_torch()
+    device = get_device()
+    a = torch.as_tensor(reference_values, dtype=torch.complex128, device=device)
+    b = torch.as_tensor(reconstruction_values, dtype=torch.complex128, device=device)
+    return float(torch.sqrt(torch.mean(torch.abs(a - b).square())).item())
 
 
 def spectral_tail_rmse(
@@ -92,7 +100,7 @@ def spectral_tail_rmse(
     coefficients: NDArray[np.complex128],
     max_harmonic: int,
 ) -> float:
-    """Return the Parseval-equivalent RMS energy in omitted DFT modes."""
+    """Return the Parseval-equivalent omitted-mode RMS energy on the accelerator."""
     mode_values = np.asarray(modes, dtype=np.int64)
     coefficient_values = np.asarray(coefficients, dtype=np.complex128)
     if mode_values.ndim != 1 or coefficient_values.shape != mode_values.shape:
@@ -101,5 +109,9 @@ def spectral_tail_rmse(
         raise ValueError("max_harmonic must be an integer.")
     if max_harmonic < 0:
         raise ValueError("max_harmonic must be non-negative.")
-    omitted = np.abs(mode_values) > int(max_harmonic)
-    return float(np.sqrt(np.sum(np.abs(coefficient_values[omitted]) ** 2)))
+    torch = get_torch()
+    device = get_device()
+    m = torch.as_tensor(mode_values, dtype=torch.int64, device=device)
+    c = torch.as_tensor(coefficient_values, dtype=torch.complex128, device=device)
+    omitted = m.abs() > int(max_harmonic)
+    return float(torch.sqrt(torch.sum(c[omitted].abs().square())).item())
