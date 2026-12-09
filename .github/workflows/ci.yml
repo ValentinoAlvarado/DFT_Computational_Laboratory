@@ -125,6 +125,7 @@ jobs:
             tests/unit/test_gpu_backend.py \
             tests/unit/test_gpu_cinema_models.py \
             tests/unit/test_eversion_convergence.py \
+            tests/unit/test_outside_in_eversion_scene.py \
             scripts/cinema/verify_cuda_acceleration.py \
             scripts/cinema/export_eversion_sweep.py \
             scripts/cinema/export_eversion_convergence.py \
