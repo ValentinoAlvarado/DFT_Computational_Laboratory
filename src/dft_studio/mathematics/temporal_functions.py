@@ -146,6 +146,15 @@ def temporal_coordinate(progress: float, law: str) -> float:
     return float(coordinate.item())
 
 
+def inverse_temporal_coordinate(coordinate: float, law: str) -> float:
+    """Invert the normalized monotone time law by interpolation on its CDF table."""
+    value = float(coordinate)
+    if not np.isfinite(value) or not 0.0 <= value <= 1.0:
+        raise ValueError("coordinate must be finite and in [0, 1].")
+    samples, clock = _clock_table(law)
+    return float(np.interp(value, clock, samples))
+
+
 def temporal_velocity(progress: float, law: str) -> float:
     """Return normalized instantaneous velocity using a CUDA finite difference."""
     value = float(progress)
