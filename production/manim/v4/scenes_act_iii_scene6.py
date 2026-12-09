@@ -100,8 +100,9 @@ class V4_M6_1_DFTRootsAndHermitianSymmetry(Scene):
         ).scale(0.58).move_to(np.array([3.1, -2.20, 0]))
         symmetry_formula = MathTex(
             r"x[n]\in\mathbb R\Rightarrow X[N-k]=\overline{X[k]},"
-            r"\quad |X[N-k]|=|X[k]|"
-        ).scale(0.56).move_to(np.array([0, -3.20, 0]))
+            r"\quad k=1,\ldots,N-1"
+            r"\quad X[0],X[N/2]\in\mathbb R\ (N\text{ par})"
+        ).scale(0.45).move_to(np.array([0, -3.20, 0]))
 
         self.play(Write(title), Create(circle), run_time=0.9)
         self.play(FadeIn(root_dots), FadeIn(root_labels), Write(unit_circle_formula), run_time=1.0)
