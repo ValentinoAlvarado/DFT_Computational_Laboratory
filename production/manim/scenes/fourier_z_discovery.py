@@ -183,10 +183,7 @@ class DiscoveryScene(ThreeDScene):
 
     def formula(self, *expressions: str, font_size: float = 39) -> VGroup:
         lines = VGroup(
-            *(
-                MathTex(expression, font_size=font_size, color=INK)
-                for expression in expressions
-            )
+            *(MathTex(expression, font_size=font_size, color=INK) for expression in expressions)
         )
         for line in lines:
             if line.width > 12.25:
@@ -259,7 +256,11 @@ class S01NautilusContour(DiscoveryScene):
                 scale=contour_scale,
                 color=AMBER,
             ).shift(contour_shift)
-            self.play(Transform(reconstructed, target), run_time=_rt(5.0), rate_func=smooth)
+            self.play(
+                Transform(reconstructed, target),
+                run_time=_rt(5.0),
+                rate_func=smooth,
+            )
             self.pause(2.0)
         rmse = model.rmse[256]
         residual = MathTex(
@@ -382,11 +383,15 @@ class S03CauchyLaurentResidues(DiscoveryScene):
         self.set_camera_orientation(phi=68 * DEGREES, theta=-48 * DEGREES, zoom=0.94)
         self.play(FadeIn(phase_image), Create(projection_surface), run_time=_rt(7.0))
 
-        plane = ComplexPlane(
-            x_range=[-2.5, 2.5, 1.0],
-            y_range=[-2.0, 2.0, 1.0],
-            background_line_style={"stroke_opacity": 0.18},
-        ).scale(0.88).shift(LEFT * 2.6)
+        plane = (
+            ComplexPlane(
+                x_range=[-2.5, 2.5, 1.0],
+                y_range=[-2.0, 2.0, 1.0],
+                background_line_style={"stroke_opacity": 0.18},
+            )
+            .scale(0.88)
+            .shift(LEFT * 2.6)
+        )
         poles = VGroup(
             Dot(plane.n2p(1j), color=RED, radius=0.075),
             Dot(plane.n2p(1.0 + 1j), color=RED, radius=0.075),
@@ -442,15 +447,18 @@ class S04SEMDrudeSpectralZones(DiscoveryScene):
         sem_curve = axes.plot_line_graph(
             x_values=x, y_values=sem, add_vertex_dots=False, line_color=RED
         )
-        gem_label = MathTex(
-            r"u_{\mathrm{GEM}}", color=CYAN, font_size=31
-        ).move_to(LEFT * 5.0 + UP * 2.0)
-        sem_label = MathTex(
-            r"u_{\mathrm{SEM}}", color=RED, font_size=31
-        ).move_to(LEFT * 2.2 + UP * 2.0)
+        gem_label = MathTex(r"u_{\mathrm{GEM}}", color=CYAN, font_size=31).move_to(
+            LEFT * 5.0 + UP * 2.0
+        )
+        sem_label = MathTex(r"u_{\mathrm{SEM}}", color=RED, font_size=31).move_to(
+            LEFT * 2.2 + UP * 2.0
+        )
         self.play(
-            Create(axes), Create(gem_curve), Create(sem_curve),
-            FadeIn(gem_label, sem_label), run_time=_rt(6.0)
+            Create(axes),
+            Create(gem_curve),
+            Create(sem_curve),
+            FadeIn(gem_label, sem_label),
+            run_time=_rt(6.0),
         )
 
         zones = VGroup()
@@ -497,9 +505,7 @@ class S04SEMDrudeSpectralZones(DiscoveryScene):
         self.pause(167.55)
         self.remove_formula(formula)
         self.play(
-            FadeOut(VGroup(
-                axes, gem_curve, sem_curve, gem_label, sem_label, zones, mismatch
-            )),
+            FadeOut(VGroup(axes, gem_curve, sem_curve, gem_label, sem_label, zones, mismatch)),
             run_time=_rt(2.0),
         )
 
@@ -568,8 +574,7 @@ class S05MobiusDPSS(DiscoveryScene):
         )
         self.play(Create(plane), FadeIn(source_intervals), run_time=_rt(3.0))
         self.play(
-            Transform(source_intervals, target_intervals),
-            Write(mobius_formula), run_time=_rt(8.0)
+            Transform(source_intervals, target_intervals), Write(mobius_formula), run_time=_rt(8.0)
         )
         self.pause(5.0)
         self.pause(152.1)
@@ -584,11 +589,15 @@ class S06DFTButterflies(DiscoveryScene):
         matrix, residual = build_unitary_dft_model(8)
         phase_image = ImageMobject(_phase_rgb(matrix)).set_resampling_algorithm("nearest")
         phase_image.set_width(3.25).move_to(LEFT * 4.1 + UP * 0.25)
-        plane = ComplexPlane(
-            x_range=[-1.5, 1.5, 0.5],
-            y_range=[-1.5, 1.5, 0.5],
-            background_line_style={"stroke_opacity": 0.24},
-        ).scale(0.78).move_to(RIGHT * 3.65 + UP * 0.25)
+        plane = (
+            ComplexPlane(
+                x_range=[-1.5, 1.5, 0.5],
+                y_range=[-1.5, 1.5, 0.5],
+                background_line_style={"stroke_opacity": 0.24},
+            )
+            .scale(0.78)
+            .move_to(RIGHT * 3.65 + UP * 0.25)
+        )
         origin = plane.n2p(0)
         radius = np.linalg.norm(plane.n2p(1 + 0j) - origin)
         unit_circle = Circle(radius=radius, color=MUTED).move_to(origin)
@@ -666,24 +675,24 @@ class S07ZPlaneMAF(DiscoveryScene):
             lengths=(10, 5, 10),
             frequency_count=2049 if not PREVIEW else 513,
         )
-        plane = ComplexPlane(
-            x_range=[-1.5, 1.5, 0.5],
-            y_range=[-1.5, 1.5, 0.5],
-            background_line_style={"stroke_opacity": 0.22},
-        ).scale(0.9).shift(LEFT * 3.4)
+        plane = (
+            ComplexPlane(
+                x_range=[-1.5, 1.5, 0.5],
+                y_range=[-1.5, 1.5, 0.5],
+                background_line_style={"stroke_opacity": 0.22},
+            )
+            .scale(0.9)
+            .shift(LEFT * 3.4)
+        )
         origin = plane.n2p(0)
         radius = np.linalg.norm(plane.n2p(1 + 0j) - origin)
         unit_circle = Circle(radius=radius, color=AMBER).move_to(origin)
         zero_dots = VGroup(
-            *[
-                Dot(plane.n2p(complex(value)), color=CYAN, radius=0.055)
-                for value in zeros[:24]
-            ]
+            *[Dot(plane.n2p(complex(value)), color=CYAN, radius=0.055) for value in zeros[:24]]
         )
         zero_one = Dot(plane.n2p(1 + 0j), color=RED, radius=0.095)
         self.play(
-            Create(plane), Create(unit_circle), FadeIn(zero_dots, zero_one),
-            run_time=_rt(6.0)
+            Create(plane), Create(unit_circle), FadeIn(zero_dots, zero_one), run_time=_rt(6.0)
         )
 
         bode_axes = Axes(
@@ -714,7 +723,7 @@ class S07ZPlaneMAF(DiscoveryScene):
         self.remove_formula(formula)
         self.play(
             FadeOut(VGroup(plane, unit_circle, zero_dots, zero_one, bode_axes, bode)),
-            run_time=_rt(2.0)
+            run_time=_rt(2.0),
         )
 
 
@@ -740,14 +749,12 @@ class S08QuaternionStokes(DiscoveryScene):
         self.play(FadeIn(sphere), Create(trajectory), FadeIn(tip), run_time=_rt(7.0))
         self.play(Write(formula), run_time=_rt(3.0))
         self.move_camera(
-            phi=78 * DEGREES, theta=320 * DEGREES,
-            run_time=_rt(18.0), rate_func=linear
+            phi=78 * DEGREES, theta=320 * DEGREES, run_time=_rt(18.0), rate_func=linear
         )
         self.pause(8.0)
         self.pause(136.55)
         self.remove_formula(formula)
         self.play(FadeOut(VGroup(sphere, trajectory, tip)), run_time=_rt(2.0))
-
 
 
 class S09GraphHilbert(DiscoveryScene):
@@ -824,11 +831,15 @@ class S09GraphHilbert(DiscoveryScene):
         self.play(Write(formula), run_time=_rt(3.0))
         self.pause(6.0)
 
-        spectrum_plane = ComplexPlane(
-            x_range=[-1.4, 1.4, 0.5],
-            y_range=[-1.4, 1.4, 0.5],
-            background_line_style={"stroke_opacity": 0.18},
-        ).scale(0.58).move_to(RIGHT * 4.4 + DOWN * 2.2)
+        spectrum_plane = (
+            ComplexPlane(
+                x_range=[-1.4, 1.4, 0.5],
+                y_range=[-1.4, 1.4, 0.5],
+                background_line_style={"stroke_opacity": 0.18},
+            )
+            .scale(0.58)
+            .move_to(RIGHT * 4.4 + DOWN * 2.2)
+        )
         chain_spectrum = VGroup(
             *[
                 Dot(spectrum_plane.n2p(value), color=RED, radius=0.027)
@@ -881,11 +892,15 @@ class S10PDEVonNeumann(DiscoveryScene):
         self.set_camera_orientation(phi=66 * DEGREES, theta=-45 * DEGREES, zoom=0.92)
         self.play(Create(surface), run_time=_rt(7.0))
 
-        plane = ComplexPlane(
-            x_range=[-1.5, 1.5, 0.5],
-            y_range=[-1.5, 1.5, 0.5],
-            background_line_style={"stroke_opacity": 0.2},
-        ).scale(0.83).shift(RIGHT * 3.4)
+        plane = (
+            ComplexPlane(
+                x_range=[-1.5, 1.5, 0.5],
+                y_range=[-1.5, 1.5, 0.5],
+                background_line_style={"stroke_opacity": 0.2},
+            )
+            .scale(0.83)
+            .shift(RIGHT * 3.4)
+        )
         origin = plane.n2p(0)
         radius = np.linalg.norm(plane.n2p(1 + 0j) - origin)
         unit_circle = Circle(radius=radius, color=AMBER).move_to(origin)
@@ -925,9 +940,9 @@ class S11InverseKSpace(DiscoveryScene):
             size=128 if not PREVIEW else 64,
             beamstop_width=15 if not PREVIEW else 9,
         )
-        object_image = ImageMobject(
-            _heat_rgb(model.object_image)
-        ).set_resampling_algorithm("nearest")
+        object_image = ImageMobject(_heat_rgb(model.object_image)).set_resampling_algorithm(
+            "nearest"
+        )
         full_spectrum = ImageMobject(
             _heat_rgb(np.log1p(model.kspace_magnitude))
         ).set_resampling_algorithm("nearest")
