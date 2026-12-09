@@ -41,6 +41,8 @@ from manim import (
 
 from dft_studio.production.v4_4_models import (
     alias_frequency_hz,
+    bilateral_harmonic_pair,
+    bilateral_pair_ellipse_parameters,
     dpss_eigensystem,
     heat_equation_profile,
     radix2_nontrivial_complex_multiplications,
@@ -80,6 +82,105 @@ def _heat_solution(
         diffusivity=diffusivity,
         n_modes=n_max,
     )
+
+class M25BilateralEllipses(MovingCameraScene):
+    """M2.5 — unequal positive/negative Fourier coefficients trace a rotated ellipse."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        parameter_values = np.linspace(0.0, 2.0 * np.pi, 1200)
+        c_positive = 3.0 * np.exp(1j * np.deg2rad(50.0))
+        c_negative = 1.2 * np.exp(-1j * np.deg2rad(30.0))
+        semimajor, semiminor, orientation = bilateral_pair_ellipse_parameters(
+            c_positive,
+            c_negative,
+        )
+        curve_values = bilateral_harmonic_pair(
+            parameter_values,
+            c_positive,
+            c_negative,
+        )
+
+        title = Text(
+            "M2.5  |  ASIMETRÍA BILATERAL → ELIPSE",
+            font_size=24,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        axes = Axes(
+            x_range=[-5.0, 5.0, 2.0],
+            y_range=[-4.0, 4.0, 2.0],
+            x_length=7.4,
+            y_length=5.2,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.2, "include_numbers": False},
+        ).move_to([-1.2, -0.05, 0])
+        ellipse = _curve(
+            axes,
+            curve_values.real,
+            curve_values.imag,
+            GEM_COLOR,
+            3.0,
+        )
+        phase = ValueTracker(0.0)
+
+        def positive_endpoint() -> np.ndarray:
+            value = c_positive * np.exp(1j * phase.get_value())
+            return axes.c2p(float(value.real), float(value.imag))
+
+        def resultant_endpoint() -> np.ndarray:
+            value = bilateral_harmonic_pair(
+                np.array([phase.get_value()]),
+                c_positive,
+                c_negative,
+            )[0]
+            return axes.c2p(float(value.real), float(value.imag))
+
+        first_vector = always_redraw(
+            lambda: Arrow(
+                axes.c2p(0.0, 0.0),
+                positive_endpoint(),
+                buff=0,
+                color=THERMAL,
+                stroke_width=3.4,
+            )
+        )
+        second_vector = always_redraw(
+            lambda: Arrow(
+                positive_endpoint(),
+                resultant_endpoint(),
+                buff=0,
+                color=MODE_COLORS[1],
+                stroke_width=3.4,
+            )
+        )
+        endpoint = always_redraw(
+            lambda: Dot(resultant_endpoint(), radius=0.065, color=WHITE)
+        )
+        major_axis = Line(
+            axes.c2p(-semimajor * np.cos(orientation), -semimajor * np.sin(orientation)),
+            axes.c2p(semimajor * np.cos(orientation), semimajor * np.sin(orientation)),
+            color=THERMAL,
+            stroke_width=1.0,
+        )
+        coefficients = MathTex(
+            r"c_{+1}=3e^{i50^\\circ},\\quad c_{-1}=1.2e^{-i30^\\circ}",
+            color=SIGNAL,
+        ).scale(0.55).move_to([2.9, 1.6, 0])
+        geometry = MathTex(
+            rf"a={semimajor:.1f},\\quad b={semiminor:.1f},"
+            rf"\\quad \\theta={np.rad2deg(orientation):.0f}^\\circ",
+            color=GEM_COLOR,
+        ).scale(0.65).move_to([3.0, 0.8, 0])
+        explanation = VGroup(
+            MathTex(r"a=|c_+|+|c_-|", color=THERMAL).scale(0.55),
+            MathTex(r"b=\\big||c_+|-|c_-|\\big|", color=MODE_COLORS[1]).scale(0.55),
+            Text("Si |c+| = |c-|, la elipse degenera en un segmento.", font_size=14, color=AXIS),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.15).move_to([3.0, -1.2, 0])
+        self.add(title, axes, ellipse, major_axis, coefficients, geometry, explanation)
+        self.add(first_vector, second_vector, endpoint)
+        self.play(phase.animate.set_value(2.0 * np.pi), run_time=5.0, rate_func=linear)
+        self.wait(0.5)
+
 
 class M11HeatEquation(MovingCameraScene):
     """M1.1 — thermal eigenmodes decay first; periodic complex harmonics follow."""
