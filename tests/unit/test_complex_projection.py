@@ -102,6 +102,7 @@ def test_projection_frame_is_four_dimensional_and_time_dependent() -> None:
         "directed_graph_fourier_hilbert",
         "gabor_heisenberg_uncertainty",
         "epistemic_gap_inventory",
+        "orbital_synthesis",
     ],
 )
 def test_each_declared_family_produces_a_valid_complex_4d_projection(family: str) -> None:
@@ -177,3 +178,13 @@ def test_projection_frame_retains_phase_hue_and_reports_temporal_law() -> None:
     assert frame.fractal_texture.shape == frame.coordinates.shape
     assert frame.rgba.shape == (*frame.coordinates.shape, 4)
     assert np.isfinite(frame.rgba).all()
+
+
+
+def test_orbital_synthesis_uses_time_varying_bessel_harmonics() -> None:
+    first = complex_projection_frame("orbital_synthesis", _grid(), 0.1)
+    second = complex_projection_frame("orbital_synthesis", _grid(), 0.9)
+    assert first.temporal_law == "quasiperiodic"
+    assert not np.allclose(first.signal, second.signal)
+    assert validate_complex_projection(first)["status"] == "PASS"
+    assert validate_complex_projection(second)["status"] == "PASS"
