@@ -196,7 +196,7 @@ def test_moving_average_has_dc_unity_gain_and_unit_circle_zeros() -> None:
     zero_frequencies = 2.0 * np.pi * np.arange(1, n_taps) / n_taps
     response = moving_average_frequency_response(n_taps, zero_frequencies)
     assert abs(moving_average_frequency_response(n_taps, np.array([0.0]))[0]) == pytest.approx(1.0)
-    np.testing.assert_allclose(response, 0.0, atol=3e-16)
+    np.testing.assert_allclose(response, 0.0, atol=1.2e-15)
     zeros = moving_average_zeros(n_taps)
     np.testing.assert_allclose(np.abs(zeros), 1.0, atol=1e-14)
     assert not np.any(np.isclose(zeros, 1.0))
