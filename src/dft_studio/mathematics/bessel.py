@@ -56,7 +56,11 @@ class BesselProjectionModel:
             return 0.0j
         return complex(self._coefficients[mode + self.maximum_mode])
 
-    def basis_function(self, mode: int, t: NDArray[np.float64]) -> NDArray[np.complex128]:
+    def basis_function(
+        self,
+        mode: int,
+        t: NDArray[np.float64],
+    ) -> NDArray[np.complex128]:
         torch = get_torch()
         time = torch.as_tensor(
             np.asarray(t, dtype=np.float64),
@@ -77,14 +81,18 @@ class BesselProjectionModel:
         f_values = np.asarray(f, dtype=np.complex128)
         g_values = np.asarray(g, dtype=np.complex128)
         time = np.asarray(t, dtype=np.float64)
-        if f_values.shape != g_values.shape or f_values.shape != time.shape:
+        if (
+            f_values.shape != g_values.shape
+            or f_values.shape != time.shape
+        ):
             raise ValueError("f, g and t must have identical shapes.")
         torch = get_torch()
         device = get_device()
         fv = torch.as_tensor(f_values, dtype=torch.complex128, device=device)
         gv = torch.as_tensor(g_values, dtype=torch.complex128, device=device)
         tv = torch.as_tensor(time, dtype=torch.float64, device=device)
-        return complex(torch.trapezoid(fv * torch.conj(gv), tv).item())
+        integral = torch.trapezoid(fv * torch.conj(gv), tv)
+        return complex(integral.item())
 
     def _evaluate_modes(
         self,
