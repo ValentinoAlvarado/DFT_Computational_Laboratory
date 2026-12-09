@@ -1,13 +1,16 @@
-# DFT-STUDIO V4.2 — primer bloque Manim
+# DFT-STUDIO V4.2 — Manim
 
-Esta implementación cubre cuatro planos de la Escena 1. No representa el largometraje completo.
+Implementación parcial de Acto I, Escenas 1 y 2, basada en `DFT-STUDIO_Guion_Definitivo_v4_2.pdf`.
 
 | Plano | Implementación |
 |---|---|
-| M1.1 | Difusión térmica 1D con frontera de Dirichlet y transición separada a armónicos temporales, Parseval y energía por período |
-| M1.2 | Par de fasores conjugados +k y -k para una señal real |
+| M1.1 | Ecuación del calor 1D con frontera de Dirichlet y transición separada a armónicos temporales, Parseval y energía por período |
+| M1.2 | Par de fasores conjugados para una señal real |
 | M1.3 | Sumas parciales de Fourier y sobrepico local de Gibbs |
-| M1.4 | Área del error cuadrático, cota esencial L∞ >= |Δ|/2 y exceso local 0.08949|Δ| |
+| M1.4 | Error cuadrático, cota esencial `L∞ ≥ |Δ|/2` y exceso local `0.08949|Δ|` |
+| M2.1 | Comparación de `|x(t)|` y `|x(t)|²` para exponencial causal, sinc y coseno; normas L¹/L² y Cauchy–Schwarz |
+| M2.2 | Proyección ortogonal sobre `V_N`, residual perpendicular y minimización de distancia |
+| M2.4 | Cadena de siete fasores complejos y trayectoria periódica de la suma parcial |
 
 ## Ejecutar desde la raíz
 
@@ -17,15 +20,21 @@ Esta implementación cubre cuatro planos de la Escena 1. No representa el largom
     python production/manim/v4/render_shot.py --shot M1.2 --quality l
     python production/manim/v4/render_shot.py --shot M1.3 --quality l
     python production/manim/v4/render_shot.py --shot M1.4 --quality l
+    python production/manim/v4/render_shot.py --shot M2.1 --quality l
+    python production/manim/v4/render_shot.py --shot M2.2 --quality l
+    python production/manim/v4/render_shot.py --shot M2.4 --quality l
 
-La calidad l sirve para revisión de composición; no equivale al render final. Los MP4 se guardan bajo el directorio estándar media/videos/.
+La calidad `l` genera previews de baja resolución. No equivale al render final. Los MP4 se guardan bajo `media/videos/`.
 
-## Modelo matemático y límites
+## Modelos matemáticos
 
-- M1.1 fija L=1, alpha=1, condiciones homogéneas de Dirichlet y un perfil inicial unitario en [1/4, 3/4]. Primero presenta autofunciones espaciales sin(n*pi*x/L) y decaimiento real exp(-alpha*(n*pi/L)^2*t). Luego cambia explícitamente al dominio temporal de una señal periódica y presenta ortogonalidad y Parseval en un período. Las dos bases no se identifican entre sí.
-- M1.3–M1.4 usan sign(sin x) con salto total Delta=2. El exceso de Gibbs es cerca de 0.17898 en unidades de amplitud, equivalente a 0.08949|Delta|. La cota esencial global mostrada es |Delta|/2=1; no es el exceso de Gibbs.
-- La convergencia L2 se muestra numéricamente para esta onda cuadrada. La tasa global O(1/N) requiere hipótesis de regularidad a trozos con saltos y no se generaliza a toda función de L2.
+- M1.1 fija `L=1`, `α=1`, condiciones homogéneas de Dirichlet y un perfil inicial unitario en `[1/4, 3/4]`. Presenta primero autofunciones espaciales `sin(nπx/L)` y decaimiento `exp(-α(nπ/L)²t)`; después cambia al dominio temporal de una señal periódica. Las dos bases no se identifican entre sí.
+- M1.3–M1.4 usan `sign(sin x)`, con salto total `Δ=2`. El exceso local de Gibbs es aproximadamente `0.17898`, es decir `0.08949|Δ|`. La cota esencial global `|Δ|/2=1` no es el exceso de Gibbs.
+- La convergencia L² y la tasa cuadrática `O(1/N)` se ilustran para la onda cuadrada con salto; esta tasa no se generaliza a cualquier función de L².
+- M2.1 usa `exp(-t)u(t)`, `sinc(t)=sin(t)/t` y `cos(t)`. Se muestra `||exp(-t)u||₁=1`, `||exp(-t)u||²₂=1/2` y `∫R sinc²(t)dt=π`.
+- M2.2 presenta el teorema de proyección en un subespacio finito V_N. El residual es ortogonal a V_N y la desigualdad de Pitágoras demuestra la aproximación óptima.
+- M2.4 ordena los modos de `k=-3` a `k=3`; cada brazo representa `c_k exp(ikω₀t)`, con radio constante `|c_k|`, fase inicial `arg(c_k)` y velocidad angular `kω₀`.
 
-## Estado real
+## Estado y límites
 
-Cuatro de 52 planos tienen escena implementada. Los otros 48 siguen pendientes. No se declaran aprobados, ni quedan fijados timecodes, sonido, sonificación o narración grabada. CI intentará renders de baja calidad; los MP4 requerirán inspección visual antes de aceptar los planos.
+Siete de 52 planos tienen fuente Manim implementada. Los otros 45 permanecen pendientes. Los estados de render de preview, QA visual y aprobación científica son independientes: ninguna fuente Manim se etiqueta automáticamente como aprobada. M2.3 y M2.5 no se incluyen todavía, a la espera de cerrar la normalización energética y las condiciones geométricas del par armónico. Timecodes, asignación de demostraciones, sonido y locución grabada siguen pendientes.
