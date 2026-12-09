@@ -17,6 +17,8 @@ from dft_studio.production.v4_4_models import (
     gaussian_fourier_transform,
     gaussian_time_signal,
     causal_exponential_lti_eigenvalue,
+    closed_contour_metrics,
+    complex_contour_fourier_coefficients,
     heat_equation_profile,
     heat_sine_series_coefficients,
     iir_frequency_response,
@@ -28,6 +30,9 @@ from dft_studio.production.v4_4_models import (
     radix2_nontrivial_complex_multiplications,
     real_trigonometric_to_complex,
     complex_fourier_partial_sum,
+    load_svg_polyline,
+    resample_closed_contour_arclength,
+    signed_contour_curvature,
     square_wave_fourier,
     theoretical_sine_sqnr_db,
     uniform_quantize,
@@ -426,3 +431,55 @@ def test_causal_exponential_lti_eigenvalue_matches_closed_form_and_roc() -> None
     np.testing.assert_allclose(response, 1.0 / (1.0 + s_values), atol=1e-14)
     with pytest.raises(ValueError, match="open ROC"):
         causal_exponential_lti_eigenvalue(np.array([-1.0 + 0.0j]))
+
+
+def test_repository_nautilus_svg_loads_as_closed_2d_polyline() -> None:
+    from pathlib import Path
+
+    repo_root = Path(__file__).resolve().parents[1]
+    svg_path = (
+        repo_root
+        / "assets"
+        / "digital-twin"
+        / "nautilus"
+        / "nautilus_outer_silhouette_v3.svg"
+    )
+    points = load_svg_polyline(svg_path)
+    metrics = closed_contour_metrics(points)
+    assert points.shape[0] > 100
+    assert metrics["perimeter"] > 1000.0
+    assert metrics["signed_area"] != 0.0
+
+
+def test_arc_length_resampling_returns_requested_sample_count() -> None:
+    theta = np.linspace(0.0, 2.0 * np.pi, 200, endpoint=False)
+    circle = np.column_stack([2.0 * np.cos(theta), 2.0 * np.sin(theta)])
+    resampled = resample_closed_contour_arclength(circle, 512)
+    assert resampled.shape == (512, 2)
+    np.testing.assert_allclose(
+        np.linalg.norm(resampled, axis=1),
+        2.0,
+        atol=2e-3,
+    )
+
+
+def test_signed_curvature_of_circle_is_nearly_constant() -> None:
+    theta = np.linspace(0.0, 2.0 * np.pi, 512, endpoint=False)
+    circle = np.column_stack([3.0 * np.cos(theta), 3.0 * np.sin(theta)])
+    curvature = signed_contour_curvature(circle)
+    assert np.median(curvature) == pytest.approx(1.0 / 3.0, rel=2e-3)
+
+
+def test_complex_contour_fft_reconstructs_sampled_polyline() -> None:
+    theta = np.linspace(0.0, 2.0 * np.pi, 32, endpoint=False)
+    points = np.column_stack(
+        [2.0 * np.cos(theta) + 0.2 * np.cos(3 * theta), np.sin(theta)]
+    )
+    coefficients = complex_contour_fourier_coefficients(points)
+    reconstructed = complex_fourier_partial_sum(
+        coefficients,
+        theta / (2.0 * np.pi),
+        2.0 * np.pi,
+    )
+    expected = points[:, 0] + 1j * points[:, 1]
+    np.testing.assert_allclose(reconstructed, expected, atol=2e-13)
