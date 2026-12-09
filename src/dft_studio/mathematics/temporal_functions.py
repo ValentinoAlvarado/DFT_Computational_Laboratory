@@ -76,7 +76,10 @@ _FAMILY_LAWS = {
 
 def temporal_law_for_family(family: str) -> str:
     """Return the explicitly assigned time law for a screenplay family."""
-    return _FAMILY_LAWS.get(family.lower(), "quasiperiodic")
+    try:
+        return _FAMILY_LAWS[family.lower()]
+    except KeyError as exc:
+        raise ValueError(f"No temporal law is registered for family {family!r}.") from exc
 
 
 def _positive_speed(law: str, t: NDArray[np.float64]) -> NDArray[np.float64]:
