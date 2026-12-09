@@ -34,6 +34,7 @@
 - **M4.3 — `M43SEMGEMStoryboard`:** qualitative S1 GEM/SEM storyboard using the source physical parameters, the 18-pole truncation and requested time snapshots. The source does not provide the complex pole/residue table; this is not a numerical reproduction of Fig. 5.
 - **M5.2 — `M52SamplingAliasing`:** 7 kHz sampled at 10 kHz; the 11 samples are identical to a 3 kHz cosine, with the noncausal/infinite-support sinc interpolator labelled.
 - **M6.3 — `M63CooleyTukeyButterfly`:** three radix-2 butterfly stages and the direct-versus-FFT operation-count comparison at `N=2²⁰`.
+- **M6.6 — `M66DPSSMultitaper`:** computes the sinc-kernel prolate matrix with the exact diagonal `B[n,n]=2W`, solves its eigensystem using `numpy.linalg.eigh`, and plots the actual leading tapers and concentration eigenvalues.
 - A dedicated GitHub Actions workflow installs Manim, runs lint/tests/manifest validation, renders low-quality previews and uploads MP4s/contact sheets. Render success is not visual approval.
 
 ## Not yet implemented or approved
