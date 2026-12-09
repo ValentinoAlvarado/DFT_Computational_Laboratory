@@ -852,10 +852,9 @@ class S06DFTButterflies(DiscoveryScene):
         # Short-time Fourier transform: a chirp exposes frequency as a function of time.
         sample_rate = 64.0
         sample_time = np.arange(0.0, 4.0, 1.0 / sample_rate)
-        chirp_signal = (
-            np.cos(2.0 * np.pi * (3.0 * sample_time + 0.5 * 5.0 * sample_time**2))
-            + 0.28 * np.cos(2.0 * np.pi * 17.0 * sample_time)
-        )
+        chirp_signal = np.cos(
+            2.0 * np.pi * (3.0 * sample_time + 0.5 * 5.0 * sample_time**2)
+        ) + 0.28 * np.cos(2.0 * np.pi * 17.0 * sample_time)
         frequencies, time_bins, spectrum = stft(
             chirp_signal,
             fs=sample_rate,
@@ -894,9 +893,9 @@ class S06DFTButterflies(DiscoveryScene):
             return result.shift(LEFT * 1.75 + DOWN * 0.55)
 
         linear_frequency = frequencies / max(float(frequencies[-1]), 1.0) * 6.0
-        logarithmic_frequency = np.log1p(frequencies) / np.log1p(
-            max(float(frequencies[-1]), 1.0)
-        ) * 6.0
+        logarithmic_frequency = (
+            np.log1p(frequencies) / np.log1p(max(float(frequencies[-1]), 1.0)) * 6.0
+        )
         doubled_sample_rate = frequencies / max(float(frequencies[-1]), 1.0) * 12.0
         surface = make_frequency_surface(linear_frequency)
         log_surface = make_frequency_surface(logarithmic_frequency)
@@ -955,13 +954,17 @@ class S06DFTButterflies(DiscoveryScene):
             rate_func=smooth,
         )
 
-        scale_caption = MathTex(
-            r"f_{\mathrm{lin}}=f",
-            r"\qquad",
-            r"f_{\log}=\log(1+f/f_0)",
-            color=AMBER,
-            font_size=26,
-        ).arrange(RIGHT, buff=0.08).to_edge(DOWN, buff=0.23)
+        scale_caption = (
+            MathTex(
+                r"f_{\mathrm{lin}}=f",
+                r"\qquad",
+                r"f_{\log}=\log(1+f/f_0)",
+                color=AMBER,
+                font_size=26,
+            )
+            .arrange(RIGHT, buff=0.08)
+            .to_edge(DOWN, buff=0.23)
+        )
         self.add_fixed_in_frame_mobjects(scale_caption)
         self.move_camera(
             phi=58 * DEGREES,
@@ -972,13 +975,17 @@ class S06DFTButterflies(DiscoveryScene):
             added_anims=[Transform(surface, log_surface)],
         )
 
-        sample_rate_caption = MathTex(
-            r"f_s:64\,\mathrm{Hz}\longrightarrow128\,\mathrm{Hz}",
-            r"\qquad",
-            r"\Delta f=f_s/N",
-            color=GREEN,
-            font_size=27,
-        ).arrange(RIGHT, buff=0.08).to_edge(DOWN, buff=0.23)
+        sample_rate_caption = (
+            MathTex(
+                r"f_s:64\,\mathrm{Hz}\longrightarrow128\,\mathrm{Hz}",
+                r"\qquad",
+                r"\Delta f=f_s/N",
+                color=GREEN,
+                font_size=27,
+            )
+            .arrange(RIGHT, buff=0.08)
+            .to_edge(DOWN, buff=0.23)
+        )
         self.play(
             Transform(surface, doubled_surface),
             Transform(scale_caption, sample_rate_caption),
@@ -995,13 +1002,17 @@ class S06DFTButterflies(DiscoveryScene):
 
         # The same complex STFT is a four-real-coordinate object; magnitude is a
         # 3-D projection and phase survives in the synchronized auxiliary view.
-        projection_caption = MathTex(
-            r"(t,f,\Re X,\Im X)\in\mathbb R^4",
-            r"\xrightarrow{\ \pi\ }",
-            r"(t,f,|X|)\in\mathbb R^3",
-            color=VIOLET,
-            font_size=28,
-        ).arrange(RIGHT, buff=0.10).to_edge(DOWN, buff=0.23)
+        projection_caption = (
+            MathTex(
+                r"(t,f,\Re X,\Im X)\in\mathbb R^4",
+                r"\xrightarrow{\ \pi\ }",
+                r"(t,f,|X|)\in\mathbb R^3",
+                color=VIOLET,
+                font_size=28,
+            )
+            .arrange(RIGHT, buff=0.10)
+            .to_edge(DOWN, buff=0.23)
+        )
         magnitude_image = ImageMobject(_heat_rgb(np.abs(spectrum)))
         magnitude_image.set_resampling_algorithm(RESAMPLING_ALGORITHMS["bilinear"])
         magnitude_image.set_width(6.0).move_to(LEFT * 1.25 + DOWN * 0.55)
@@ -1054,10 +1065,9 @@ class S06AuxiliaryCamera(MovingCameraScene):
         self.camera.frame.set(width=14.222).move_to(ORIGIN)
         sample_rate = 64.0
         sample_time = np.arange(0.0, 4.0, 1.0 / sample_rate)
-        signal = (
-            np.cos(2.0 * np.pi * (3.0 * sample_time + 0.5 * 5.0 * sample_time**2))
-            + 0.28 * np.cos(2.0 * np.pi * 17.0 * sample_time)
-        )
+        signal = np.cos(
+            2.0 * np.pi * (3.0 * sample_time + 0.5 * 5.0 * sample_time**2)
+        ) + 0.28 * np.cos(2.0 * np.pi * 17.0 * sample_time)
         frequencies, time_bins, spectrum = stft(
             signal,
             fs=sample_rate,
@@ -1090,9 +1100,9 @@ class S06AuxiliaryCamera(MovingCameraScene):
             lower = min(int(position), time_bins.size - 1)
             upper = min(lower + 1, time_bins.size - 1)
             fraction = position - lower
-            frequency_bin = int(round(
-                (1.0 - fraction) * dominant_bins[lower] + fraction * dominant_bins[upper]
-            ))
+            frequency_bin = int(
+                round((1.0 - fraction) * dominant_bins[lower] + fraction * dominant_bins[upper])
+            )
             x = phase_image.get_left()[0] + phase_image.width * parameter
             y_fraction = frequency_bin / max(frequencies.size - 1, 1)
             y = phase_image.get_bottom()[1] + phase_image.height * y_fraction
@@ -1103,16 +1113,20 @@ class S06AuxiliaryCamera(MovingCameraScene):
         )
         scan_line = always_redraw(
             lambda: Line(
-                np.asarray([
-                    ridge_point(tracker.get_value())[0],
-                    phase_image.get_bottom()[1],
-                    0.0,
-                ]),
-                np.asarray([
-                    ridge_point(tracker.get_value())[0],
-                    phase_image.get_top()[1],
-                    0.0,
-                ]),
+                np.asarray(
+                    [
+                        ridge_point(tracker.get_value())[0],
+                        phase_image.get_bottom()[1],
+                        0.0,
+                    ]
+                ),
+                np.asarray(
+                    [
+                        ridge_point(tracker.get_value())[0],
+                        phase_image.get_top()[1],
+                        0.0,
+                    ]
+                ),
                 color=AMBER,
                 stroke_width=1.8,
             )
