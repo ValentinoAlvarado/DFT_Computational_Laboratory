@@ -765,3 +765,130 @@ def short_time_fourier_transform(
         frame[: len(segment)] = segment
         frames.append(np.fft.rfft(frame * taper, n=n_fft))
     return np.asarray(frames, dtype=np.complex128)
+
+
+
+def stokes_spectral_parameters(
+    p_uu: NDArray[np.floating],
+    p_vv: NDArray[np.floating],
+    p_uv: NDArray[np.complexfloating],
+) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray]:
+    """Compute S0..S3 from a 2x2 cross-spectral matrix convention."""
+    uu = np.asarray(p_uu, dtype=np.float64)
+    vv = np.asarray(p_vv, dtype=np.float64)
+    uv = np.asarray(p_uv, dtype=np.complex128)
+    if uu.shape != vv.shape or uu.shape != uv.shape or uu.ndim != 1:
+        raise ValueError("cross-spectral inputs must be equal-shaped vectors.")
+    if not np.all(np.isfinite(uu)) or not np.all(np.isfinite(vv)):
+        raise ValueError("auto-spectral values must be finite.")
+    if not np.all(np.isfinite(uv)):
+        raise ValueError("cross-spectral values must be finite.")
+    s0 = uu + vv
+    s1 = uu - vv
+    s2 = 2.0 * uv.real
+    s3 = 2.0 * uv.imag
+    return s0, s1, s2, s3
+
+
+def wind_transfer_function(
+    angular_frequency: NDArray[np.floating],
+    wind_scale: float,
+    filter_time_constant: float,
+) -> NDArray[np.complex128]:
+    """Evaluate G_F(iω)=V_F/(1+iωT_F)^(5/6)."""
+    omega = np.asarray(angular_frequency, dtype=np.float64)
+    if omega.ndim != 1 or not np.all(np.isfinite(omega)):
+        raise ValueError("angular_frequency must be a finite vector.")
+    if not np.isfinite(wind_scale) or wind_scale <= 0.0:
+        raise ValueError("wind_scale must be positive and finite.")
+    if not np.isfinite(filter_time_constant) or filter_time_constant <= 0.0:
+        raise ValueError("filter_time_constant must be positive and finite.")
+    return (
+        wind_scale / (1.0 + 1j * omega * filter_time_constant) ** (5.0 / 6.0)
+    ).astype(np.complex128)
+
+
+def vehicle_acceleration_psd(
+    spatial_frequency: NDArray[np.floating],
+    speed: float,
+    road_displacement_psd: NDArray[np.floating],
+) -> FloatArray:
+    """Map spatial road PSD to temporal acceleration PSD using the v^3 law."""
+    n = np.asarray(spatial_frequency, dtype=np.float64)
+    road_psd = np.asarray(road_displacement_psd, dtype=np.float64)
+    if n.shape != road_psd.shape or n.ndim != 1:
+        raise ValueError("spatial_frequency and road PSD must be equal-shaped vectors.")
+    if not np.all(np.isfinite(n)) or np.any(n < 0.0):
+        raise ValueError("spatial frequencies must be finite and non-negative.")
+    if not np.all(np.isfinite(road_psd)) or np.any(road_psd < 0.0):
+        raise ValueError("road PSD must be finite and non-negative.")
+    if not np.isfinite(speed) or speed <= 0.0:
+        raise ValueError("speed must be positive and finite.")
+    return ((2.0 * np.pi * n) ** 4) * (speed**3) * road_psd
+
+
+def one_bit_dither_quantize(
+    signal: NDArray[np.floating],
+    dither: NDArray[np.floating],
+) -> NDArray[np.int8]:
+    """Quantize signal plus additive dither to the two levels -1/+1."""
+    x = np.asarray(signal, dtype=np.float64)
+    d = np.asarray(dither, dtype=np.float64)
+    if x.shape != d.shape or x.ndim != 1:
+        raise ValueError("signal and dither must be equal-shaped vectors.")
+    if not np.all(np.isfinite(x)) or not np.all(np.isfinite(d)):
+        raise ValueError("signal and dither must contain only finite values.")
+    return np.where(x + d >= 0.0, 1, -1).astype(np.int8)
+
+
+def von_neumann_sigma_threshold(gamma: float) -> float:
+    """Return the exact threshold σ >= 1/4 - 1/(4γ) for γ > 0."""
+    if not np.isfinite(gamma) or gamma <= 0.0:
+        raise ValueError("gamma must be positive and finite.")
+    return float(0.25 - 1.0 / (4.0 * gamma))
+
+
+def cavity_wake_poles(q_factor: float) -> NDArray[np.complex128]:
+    """Return the normalized RF cavity wake-field pole pair r±."""
+    if not np.isfinite(q_factor) or q_factor <= 0.5:
+        raise ValueError("q_factor must exceed 0.5 for real square-root argument.")
+    radical = np.sqrt(4.0 - 1.0 / q_factor**2)
+    return np.array(
+        [
+            0.5 * (1j / q_factor + radical),
+            0.5 * (1j / q_factor - radical),
+        ],
+        dtype=np.complex128,
+    )
+
+
+def mimo_sar_vertical_wavenumber(
+    k: NDArray[np.floating],
+    k_xt: NDArray[np.floating],
+    k_xr: NDArray[np.floating],
+    k_y: NDArray[np.floating],
+) -> NDArray[np.complex128]:
+    """Evaluate k_hat_z = sqrt(k²-k_xt²) + sqrt(k²-k_xr²-k_y²)."""
+    arrays = [np.asarray(item, dtype=np.float64) for item in (k, k_xt, k_xr, k_y)]
+    if len({item.shape for item in arrays}) != 1:
+        raise ValueError("all wavenumber component arrays must have equal shapes.")
+    if any(not np.all(np.isfinite(item)) for item in arrays):
+        raise ValueError("wavenumber components must be finite.")
+    k0, kxt, kxr, ky = arrays
+    return (
+        np.sqrt((k0**2 - kxt**2).astype(np.complex128))
+        + np.sqrt((k0**2 - kxr**2 - ky**2).astype(np.complex128))
+    )
+
+
+def rectangular_window_sinc_response(
+    frequency_offset: NDArray[np.floating],
+    observation_time: float,
+) -> FloatArray:
+    """Normalized frequency response of a finite rectangular observation window."""
+    offset = np.asarray(frequency_offset, dtype=np.float64)
+    if offset.ndim != 1 or not np.all(np.isfinite(offset)):
+        raise ValueError("frequency_offset must be a finite vector.")
+    if not np.isfinite(observation_time) or observation_time <= 0.0:
+        raise ValueError("observation_time must be positive and finite.")
+    return np.sinc(offset * observation_time)
