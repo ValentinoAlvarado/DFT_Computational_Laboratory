@@ -41,7 +41,11 @@ class GibbsNormComparison:
 
     def _tensor(self, value):
         torch = get_torch()
-        return torch.as_tensor(np.asarray(value, dtype=np.float64), dtype=torch.float64, device=get_device())
+        return torch.as_tensor(
+            np.asarray(value, dtype=np.float64),
+            dtype=torch.float64,
+            device=get_device(),
+        )
 
     def partial_sum(self, theta: NDArray[np.float64] | float, cutoff: int) -> NDArray[np.float64]:
         """Evaluate the odd-harmonic partial sum on CUDA."""
@@ -50,7 +54,10 @@ class GibbsNormComparison:
         values = self._tensor(theta)
         odd = torch.arange(1, last_odd + 1, 2, dtype=torch.float64, device=values.device)
         shaped = odd.reshape((-1,) + (1,) * values.ndim)
-        result = (4.0 * self.amplitude / torch.pi) * torch.sum(torch.sin(shaped * values) / shaped, dim=0)
+        result = (4.0 * self.amplitude / torch.pi) * torch.sum(
+            torch.sin(shaped * values) / shaped,
+            dim=0,
+        )
         return np.asarray(to_numpy(result), dtype=np.float64)
 
     def waveform(self, theta: NDArray[np.float64] | float) -> NDArray[np.float64]:
@@ -59,7 +66,12 @@ class GibbsNormComparison:
         values = self._tensor(theta)
         wrapped = torch.remainder(values + torch.pi, 2.0 * torch.pi) - torch.pi
         result = torch.where(wrapped > 0.0, self.amplitude, -self.amplitude)
-        at_jump = torch.isclose(wrapped, torch.zeros_like(wrapped), atol=1e-12, rtol=0.0) | torch.isclose(
+        at_jump = torch.isclose(
+            wrapped,
+            torch.zeros_like(wrapped),
+            atol=1e-12,
+            rtol=0.0,
+        ) | torch.isclose(
             wrapped.abs(), torch.full_like(wrapped, torch.pi), atol=1e-12, rtol=0.0
         )
         return np.asarray(to_numpy(torch.where(at_jump, 0.0, result)), dtype=np.float64)
@@ -87,7 +99,11 @@ class GibbsNormComparison:
         first_omitted = last_odd + 2
         torch = get_torch()
         device = get_device()
-        indices = first_omitted + 2.0 * torch.arange(self.tail_terms, dtype=torch.float64, device=device)
+        indices = first_omitted + 2.0 * torch.arange(
+            self.tail_terms,
+            dtype=torch.float64,
+            device=device,
+        )
         prefix = torch.sum(1.0 / indices.square())
         remainder = 1.0 / (2.0 * (indices[-1] + 1.0))
         return float(((16.0 * self.amplitude**2 / torch.pi) * (prefix + remainder)).item())
@@ -111,12 +127,24 @@ class GibbsNormComparison:
         torch = get_torch()
         device = get_device()
         wave = torch.as_tensor(self.waveform(theta), dtype=torch.float64, device=device)
-        partial = torch.as_tensor(self.partial_sum(theta, cutoff), dtype=torch.float64, device=device)
+        partial = torch.as_tensor(
+            self.partial_sum(theta, cutoff),
+            dtype=torch.float64,
+            device=device,
+        )
         return np.asarray(to_numpy((wave - partial).abs()), dtype=np.float64)
 
-    def squared_error_profile(self, theta: NDArray[np.float64], cutoff: int) -> NDArray[np.float64]:
+    def squared_error_profile(
+        self,
+        theta: NDArray[np.float64],
+        cutoff: int,
+    ) -> NDArray[np.float64]:
         torch = get_torch()
-        error = torch.as_tensor(self.error_profile(theta, cutoff), dtype=torch.float64, device=get_device())
+        error = torch.as_tensor(
+            self.error_profile(theta, cutoff),
+            dtype=torch.float64,
+            device=get_device(),
+        )
         return np.asarray(to_numpy(error.square()), dtype=np.float64)
 
     def metrics_table(self, cutoffs: tuple[int, ...]) -> tuple[GibbsNormMetrics, ...]:
