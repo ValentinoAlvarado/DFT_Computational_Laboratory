@@ -1,4 +1,5 @@
 """Preflight validation for the canonical DFT-STUDIO V3 full-film build."""
+
 from __future__ import annotations
 
 import ast
@@ -13,18 +14,51 @@ SCENE = ROOT / "production" / "manim" / "scenes" / "full_film_v3.py"
 ASSET_SVG = ROOT / "assets" / "digital-twin" / "nautilus" / "nautilus_outer_silhouette_v3.svg"
 ASSET_PHOTO = ROOT / "assets" / "digital-twin" / "nautilus" / "nautilus_source_primary.webp.b64"
 EXPECTED_IDS = [
-    "1.1", "1.2", "1.3", "1.4",
-    "2.1", "2.2", "2.3",
-    "3.1", "3.2",
-    "4.1", "4.2", "4.3",
-    "5.1", "5.2",
-    "6.1", "6.2", "6.3", "6.4", "6.5",
-    "7.1", "7.2", "7.3", "7.4", "7.5", "7.6",
-    "8.1", "8.2", "8.3", "8.4",
-    "9.1", "9.2", "9.3", "9.4", "9.5",
-    "10.1", "10.2", "10.3", "10.4", "10.5",
-    "11.1", "11.2", "11.3",
-    "12.1", "12.2", "12.3",
+    "1.1",
+    "1.2",
+    "1.3",
+    "1.4",
+    "2.1",
+    "2.2",
+    "2.3",
+    "3.1",
+    "3.2",
+    "4.1",
+    "4.2",
+    "4.3",
+    "5.1",
+    "5.2",
+    "6.1",
+    "6.2",
+    "6.3",
+    "6.4",
+    "6.5",
+    "7.1",
+    "7.2",
+    "7.3",
+    "7.4",
+    "7.5",
+    "7.6",
+    "8.1",
+    "8.2",
+    "8.3",
+    "8.4",
+    "9.1",
+    "9.2",
+    "9.3",
+    "9.4",
+    "9.5",
+    "10.1",
+    "10.2",
+    "10.3",
+    "10.4",
+    "10.5",
+    "11.1",
+    "11.2",
+    "11.3",
+    "12.1",
+    "12.2",
+    "12.3",
 ]
 
 
@@ -105,8 +139,10 @@ def main() -> dict:
         "The rendered surfaces must include scientific isolines.",
     )
     class_names = {node.name for node in ast.walk(tree) if isinstance(node, ast.ClassDef)}
-    require({f"Act{name}" for name in ("I", "II", "III", "IV", "V", "VI")} <= class_names,
-            "The scene file must expose six independent act classes.")
+    require(
+        {f"Act{name}" for name in ("I", "II", "III", "IV", "V", "VI")} <= class_names,
+        "The scene file must expose six independent act classes.",
+    )
 
     require(
         ASSET_SVG.is_file() and ASSET_PHOTO.is_file(),
@@ -114,6 +150,7 @@ def main() -> dict:
     )
     encoded = ASSET_PHOTO.read_text(encoding="ascii").strip()
     import base64
+
     payload = base64.b64decode(encoded, validate=True)
     photo_sha = hashlib.sha256(payload).hexdigest()
     require(
@@ -140,8 +177,7 @@ def main() -> dict:
         "estimated_duration_seconds": duration_seconds,
         "renderer_typography": "MathTex only; no prose, Pillow or Matplotlib text path",
         "renderer_geometry": (
-            "time-dependent 3D parametric surfaces, orthogonal 2D graphs "
-            "and ContourPy isolines"
+            "time-dependent 3D parametric surfaces, orthogonal 2D graphs and ContourPy isolines"
         ),
         "nautilus_photo_sha256": photo_sha,
         "rendered": False,
