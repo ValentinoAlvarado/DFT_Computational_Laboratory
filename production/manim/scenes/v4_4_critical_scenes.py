@@ -2870,19 +2870,19 @@ class M41LaurentHolomorphy(MovingCameraScene):
             MathTex(r"1<|z-0|", color=THERMAL).scale(0.58),
         ).arrange(DOWN, buff=0.2).move_to([2.8, 1.6, 0])
         f1 = MathTex(
-            r"f(z)=\\frac1{z-1}",
+            r"f(z)=\frac1{z-1}",
             color=SIGNAL,
         ).scale(0.65).move_to([2.8, 0.65, 0])
         inner_series = MathTex(
-            r"f(z)=-\\sum_{n=0}^{\\infty}z^n,\\quad |z|<1",
+            r"f(z)=-\sum_{n=0}^{\infty}z^n,\quad |z|<1",
             color=GEM_COLOR,
         ).scale(0.5).move_to([2.8, -0.2, 0])
         outer_series = MathTex(
-            r"f(z)=\\sum_{n=1}^{\\infty}z^{-n},\\quad |z|>1",
+            r"f(z)=\sum_{n=1}^{\infty}z^{-n},\quad |z|>1",
             color=THERMAL,
         ).scale(0.5).move_to([2.8, -0.9, 0])
         cauchy = MathTex(
-            r"f(z_0)=\\frac1{2\\pi i}\\oint_\\Gamma\\frac{f(z)}{z-z_0}\\,dz",
+            r"f(z_0)=\frac1{2\pi i}\oint_\Gamma\frac{f(z)}{z-z_0}\,dz",
             color=WHITE,
         ).scale(0.48).move_to([2.8, -1.75, 0])
         note = Text(
@@ -2921,14 +2921,14 @@ class M42JordanLemmaContours(MovingCameraScene):
         lower_arc = _curve(axes, lower_x, lower_y, THERMAL, 2.5)
         upper_pole = Dot(axes.c2p(0.0, 1.0), radius=0.075, color=GEM_COLOR)
         lower_pole = Dot(axes.c2p(0.0, -1.0), radius=0.075, color=THERMAL)
-        upper_label = MathTex(r"t<0:\\ \\mathrm{semiplano\\ superior}", color=GEM_COLOR).scale(0.5).move_to([2.7, 1.7, 0])
-        lower_label = MathTex(r"t>0:\\ \\mathrm{semiplano\\ inferior}", color=THERMAL).scale(0.5).move_to([2.7, -1.7, 0])
+        upper_label = MathTex(r"t<0:\ \mathrm{semiplano\ superior}", color=GEM_COLOR).scale(0.5).move_to([2.7, 1.7, 0])
+        lower_label = MathTex(r"t>0:\ \mathrm{semiplano\ inferior}", color=THERMAL).scale(0.5).move_to([2.7, -1.7, 0])
         exponent = MathTex(
-            r"e^{-i\\omega t}:\\quad e^{\\omega t} \\text{ decae si }\\omega=-iR,\\ t>0",
+            r"e^{-i\omega t}:\quad e^{\omega t} \text{ decae si }\omega=-iR,\ t>0",
             color=SIGNAL,
         ).scale(0.47).move_to([0.0, 2.2, 0])
         pv = MathTex(
-            r"\\mathrm{PV}\\int_{-\\infty}^{\\infty}\\frac{e^{-i\\omega t}}{\\omega-\\omega_0}\\,d\\omega",
+            r"\mathrm{PV}\int_{-\infty}^{\infty}\frac{e^{-i\omega t}}{\omega-\omega_0}\,d\omega",
             color=WHITE,
         ).scale(0.52).move_to([0.0, -2.55, 0])
         note = Text(
