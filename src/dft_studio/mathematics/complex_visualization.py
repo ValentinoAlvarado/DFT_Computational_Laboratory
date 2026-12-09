@@ -77,13 +77,9 @@ def sample_complex_field(
     if evaluated.shape == ():
         evaluated = np.full(z.shape, evaluated, dtype=np.complex128)
     if evaluated.shape != z.shape:
-        raise ValueError(
-            f"Complex function returned shape {evaluated.shape}; expected {z.shape}."
-        )
+        raise ValueError(f"Complex function returned shape {evaluated.shape}; expected {z.shape}.")
     valid = np.isfinite(evaluated.real) & np.isfinite(evaluated.imag)
-    values = np.where(valid, evaluated, np.nan + 1j * np.nan).astype(
-        np.complex128, copy=False
-    )
+    values = np.where(valid, evaluated, np.nan + 1j * np.nan).astype(np.complex128, copy=False)
     return ComplexField(grid=grid, values=values, valid=valid)
 
 
@@ -111,8 +107,7 @@ def complex_special_function(
         function = functions[name]
     except KeyError as exc:
         raise ValueError(
-            f"Unsupported complex special function {name!r}; "
-            f"choose one of {tuple(functions)}."
+            f"Unsupported complex special function {name!r}; choose one of {tuple(functions)}."
         ) from exc
     with np.errstate(all="ignore"):
         return np.asarray(function(values), dtype=np.complex128)
@@ -226,9 +221,7 @@ def sobol_complex_integral(
         if samples.shape == ():
             samples = np.full(z.shape, samples, dtype=np.complex128)
         if samples.shape != z.shape:
-            raise ValueError(
-                f"Integrand returned shape {samples.shape}; expected {z.shape}."
-            )
+            raise ValueError(f"Integrand returned shape {samples.shape}; expected {z.shape}.")
         if not (np.isfinite(samples.real).all() and np.isfinite(samples.imag).all()):
             raise ValueError("Integrand returned non-finite values inside the domain.")
         estimates[replicate] = area * np.mean(samples)
