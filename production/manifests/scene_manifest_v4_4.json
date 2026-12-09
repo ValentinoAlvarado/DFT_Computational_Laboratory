@@ -38,9 +38,9 @@
     "screen_policy": "mathematical_objects_only",
     "narration_policy": "independent_voiceover_track",
     "timing_policy": "The PDF specifies aggregate runtimes and aggregate demo/transition budgets only. Per-shot timing remains unassigned until the production shot list is approved.",
-    "production_state": "V4.4 specification ingested; 17 prototype scenes implemented; render and visual review pending; 35 shots not implemented.",
-    "implemented_prototype_count": 17,
-    "not_implemented_count": 35,
+    "production_state": "V4.4 specification ingested; 20 prototype scenes implemented; render and visual review pending; 32 shots not implemented.",
+    "implemented_prototype_count": 20,
+    "not_implemented_count": 32,
     "rendered_count": 0
   },
   "acts": [
@@ -141,26 +141,26 @@
         {
           "id": "M2.1",
           "title": "Espacios L¹(R) vs. L²(R) y Producto Interno",
-          "implementation_status": "not_implemented",
-          "prototype_class": null,
-          "render_status": "not_applicable",
-          "visual_review_status": "not_started"
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_computational_demonstration",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         },
         {
           "id": "M2.2",
           "title": "Proyección Ortogonal Óptima en el Subespacio V_N",
-          "implementation_status": "not_implemented",
-          "prototype_class": null,
-          "render_status": "not_applicable",
-          "visual_review_status": "not_started"
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_computational_demonstration",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         },
         {
           "id": "M2.3",
           "title": "Desigualdad de Bessel, Completitud e Identidad de Parseval",
-          "implementation_status": "not_implemented",
-          "prototype_class": null,
-          "render_status": "not_applicable",
-          "visual_review_status": "not_started"
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_computational_demonstration",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         },
         {
           "id": "M2.4",
@@ -641,30 +641,30 @@
       "scene_id": "SC02",
       "act_id": "ACT-1",
       "title": "Espacios L¹(R) vs. L²(R) y Producto Interno",
-      "implementation_status": "not_implemented",
-      "prototype_class": null,
-      "render_status": "not_applicable",
-      "visual_review_status": "not_started"
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_computational_demonstration",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M2.2",
       "scene_id": "SC02",
       "act_id": "ACT-1",
       "title": "Proyección Ortogonal Óptima en el Subespacio V_N",
-      "implementation_status": "not_implemented",
-      "prototype_class": null,
-      "render_status": "not_applicable",
-      "visual_review_status": "not_started"
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_computational_demonstration",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M2.3",
       "scene_id": "SC02",
       "act_id": "ACT-1",
       "title": "Desigualdad de Bessel, Completitud e Identidad de Parseval",
-      "implementation_status": "not_implemented",
-      "prototype_class": null,
-      "render_status": "not_applicable",
-      "visual_review_status": "not_started"
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_computational_demonstration",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M2.4",
