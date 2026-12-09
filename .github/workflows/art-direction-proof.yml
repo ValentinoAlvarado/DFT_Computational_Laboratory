@@ -2,7 +2,7 @@ name: dft-studio-cinematic-language-v3
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "production/dft-studio-v3-recovery"]
     paths:
       - ".github/workflows/art-direction-proof.yml"
       - "production/manim/scenes/cinematic_language_v3.py"
@@ -13,7 +13,7 @@ on:
       - "pyproject.toml"
       - "uv.lock"
   pull_request:
-    branches: ["main"]
+    branches: ["main", "production/dft-z-discovery-v1"]
     paths:
       - ".github/workflows/art-direction-proof.yml"
       - "production/manim/scenes/cinematic_language_v3.py"
