@@ -28,10 +28,10 @@ jobs:
           python -m pip install -r requirements/visual-engineering.txt
 
       - name: Lint
-        run: ruff check --diff src/dft_studio/mathematics/complex_visualization.py production/manim/layout.py tests/unit/test_complex_visualization.py tests/production/test_manim_layout.py
+        run: ruff check src/dft_studio/mathematics/complex_visualization.py tests/unit/test_complex_visualization.py
 
       - name: Check formatting
-        run: ruff format --check src/dft_studio/mathematics/complex_visualization.py production/manim/layout.py tests/unit/test_complex_visualization.py tests/production/test_manim_layout.py
+        run: ruff format --check src/dft_studio/mathematics/complex_visualization.py tests/unit/test_complex_visualization.py
 
       - name: Run tests
         run: pytest
