@@ -19,6 +19,9 @@ from production.manim.v4.models import (
     dft_operation_counts,
     dft_transform,
     dirichlet_kernel,
+    dpss_concentration_matrix,
+    dpss_eigenpairs,
+    dpss_nominal_degrees_of_freedom,
     fourier_parseval_period_energy,
     fourier_phasor_chain_points,
     full_scale_sinusoid_sqnr_db,
@@ -320,3 +323,27 @@ def test_m5_3_uniform_quantization_step_error_and_sqnr_model() -> None:
     assert np.max(np.abs(error)) <= step / 2.0 + 1e-12
     assert np.min(quantized) >= -full_scale / 2.0
     assert np.max(quantized) < full_scale / 2.0
+
+
+
+def test_m6_6_prolate_matrix_diagonal_trace_and_dpss_eigenvalues() -> None:
+    sample_count = 64
+    half_bandwidth = 0.08
+    matrix = dpss_concentration_matrix(sample_count, half_bandwidth)
+    eigenvalues, eigenvectors = dpss_eigenpairs(sample_count, half_bandwidth)
+    shannon_number = dpss_nominal_degrees_of_freedom(
+        sample_count, half_bandwidth
+    )
+
+    assert matrix == pytest.approx(matrix.T, abs=1e-12)
+    assert np.diag(matrix) == pytest.approx(
+        np.full(sample_count, 2.0 * half_bandwidth)
+    )
+    assert np.trace(matrix) == pytest.approx(shannon_number)
+    assert eigenvalues == pytest.approx(np.sort(eigenvalues)[::-1])
+    assert np.all(eigenvalues >= -1e-12)
+    assert np.all(eigenvalues <= 1.0 + 1e-12)
+    assert np.sum(eigenvalues) == pytest.approx(shannon_number, abs=1e-10)
+    assert eigenvectors.T @ eigenvectors == pytest.approx(
+        np.eye(sample_count), abs=1e-10
+    )
