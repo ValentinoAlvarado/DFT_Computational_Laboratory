@@ -28,6 +28,8 @@ from production.manim.v4.models import (
     heat_modal_amplitudes,
     heat_solution,
     ideal_uniform_quantization_noise_power,
+    overlap_add_convolution,
+    overlap_save_convolution,
     periodic_fourier_signal,
     quantization_step,
     radix2_fft,
@@ -42,6 +44,7 @@ from production.manim.v4.models import (
     square_wave_l2_error_mean,
     square_wave_linf_error_lower_bound,
     square_wave_partial_sum,
+    stft_complex,
     uniform_midrise_quantize,
     window_spectrum_db,
 )
@@ -347,3 +350,36 @@ def test_m6_6_prolate_matrix_diagonal_trace_and_dpss_eigenvalues() -> None:
     assert eigenvectors.T @ eigenvectors == pytest.approx(
         np.eye(sample_count), abs=1e-10
     )
+
+
+
+def test_m6_5_overlap_add_and_overlap_save_match_linear_convolution() -> None:
+    signal = np.sin(np.linspace(0.0, 8.0 * np.pi, 123))
+    kernel = np.array([0.1, 0.2, 0.4, 0.2, 0.1, -0.05, 0.02])
+    expected = np.convolve(signal, kernel)
+    ola = overlap_add_convolution(signal, kernel, block_length=16)
+    ols = overlap_save_convolution(signal, kernel, block_length=16)
+    assert ola == pytest.approx(expected, abs=1e-10)
+    assert ols == pytest.approx(expected, abs=1e-10)
+
+
+def test_m6_5_block_fft_length_constraint_is_enforced() -> None:
+    signal = np.arange(20, dtype=float)
+    kernel = np.array([1.0, -0.5, 0.25, 0.1])
+    with pytest.raises(ValueError, match="Nfft"):
+        overlap_add_convolution(signal, kernel, block_length=8, fft_length=8)
+    with pytest.raises(ValueError, match="Nfft"):
+        overlap_save_convolution(signal, kernel, block_length=8, fft_length=8)
+
+
+def test_m6_5_stft_retains_complex_phase_and_has_expected_frame_shape() -> None:
+    sample_count = 128
+    times = np.arange(sample_count) / sample_count
+    signal = np.cos(2 * np.pi * 8 * times) + 0.2 * np.sin(2 * np.pi * 17 * times)
+    window = np.hanning(32)
+    spectrum = stft_complex(signal, window, hop_length=8, fft_length=64)
+    assert spectrum.shape == (13, 64)
+    assert np.iscomplexobj(spectrum)
+    magnitude = np.abs(spectrum)
+    power = magnitude**2
+    assert power == pytest.approx(magnitude * magnitude)
