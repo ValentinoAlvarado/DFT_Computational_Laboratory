@@ -29,6 +29,7 @@ from manim import (
     FadeIn,
     FadeOut,
     ImageMobject,
+    LaggedStart,
     Line,
     MathTex,
     ParametricFunction,
@@ -42,6 +43,7 @@ from manim import (
     VGroup,
     VMobject,
     Write,
+    always_redraw,
     linear,
     smooth,
 )
@@ -303,7 +305,7 @@ class S03CauchyLaurentResidues(DiscoveryScene):
         magnitude_surface = _surface_from_grid(
             x_np,
             y_np,
-            magnitude.T,
+            magnitude,
             scale_z=0.65,
             resolution=(34, 30),
         ).shift(RIGHT * 3.1 + DOWN * 0.05)
@@ -409,3 +411,228 @@ class S04SEMDrudeSpectralZones(DiscoveryScene):
         self.pause(5.0)
         self.remove_formula(formula)
         self.play(FadeOut(VGroup(axes, gem_curve, sem_curve, gem_label, sem_label, zones, mismatch)), run_time=_rt(2.0))
+
+
+
+class S05MobiusDPSS(DiscoveryScene):
+    """Slepian concentration connects sampling limits to Möbius invariance."""
+
+    def construct(self) -> None:
+        count = 1000
+        model = build_dpss_model(sample_count=count, half_bandwidth=1.0 / 8.0)
+        self.set_camera_orientation(phi=0.01 * DEGREES, theta=-90 * DEGREES)
+        axes = Axes(
+            x_range=[0, count, 200],
+            y_range=[0, 1.08, 0.25],
+            x_length=10.2,
+            y_length=3.8,
+            tips=False,
+            axis_config={"color": MUTED},
+        ).shift(UP * 0.4)
+        graph = axes.plot_line_graph(
+            x_values=np.arange(count),
+            y_values=model.eigenvalues,
+            add_vertex_dots=False,
+            line_color=CYAN,
+            stroke_width=2.6,
+        )
+        cutoff = int(round(model.effective_dimension))
+        cliff = DashedLine(
+            axes.c2p(cutoff, 0.0),
+            axes.c2p(cutoff, 1.0),
+            color=AMBER,
+            stroke_width=2.0,
+        )
+        formula = self.formula(
+            rf"2NW={2 * model.time_bandwidth:.0f}",
+            rf"\sum_k\lambda_k={model.effective_dimension:.3f}",
+            rf"\#\{{k:\epsilon<\lambda_k<1-\epsilon\}}={model.transition_count}",
+            r"Z_k(\varphi(E),\varphi(F))=Z_k(E,F)",
+            font_size=33,
+        )
+        self.play(Create(axes), Create(graph), Create(cliff), run_time=_rt(7.0))
+        self.play(Write(formula), run_time=_rt(3.0))
+        self.pause(8.0)
+        self.remove_formula(formula)
+        self.play(FadeOut(VGroup(axes, graph, cliff)), run_time=_rt(1.5))
+
+        plane = ComplexPlane(
+            x_range=[-2.4, 2.4, 1.0],
+            y_range=[-1.8, 1.8, 1.0],
+            background_line_style={"stroke_opacity": 0.22},
+        ).scale(0.95)
+        source_intervals = VGroup(
+            Line(plane.n2p(-2.0), plane.n2p(-1.1), color=CYAN, stroke_width=7),
+            Line(plane.n2p(0.9), plane.n2p(1.8), color=AMBER, stroke_width=7),
+        )
+        target_intervals = VGroup(
+            Line(plane.n2p(-1.8 + 0.8j), plane.n2p(-0.8 + 0.8j), color=CYAN, stroke_width=7),
+            Line(plane.n2p(0.8 - 0.8j), plane.n2p(1.8 - 0.8j), color=AMBER, stroke_width=7),
+        )
+        mobius_formula = self.formula(
+            r"\varphi(z)=\frac{\beta_1z+\beta_2}{\beta_3z+\beta_4}",
+            r"Z_k(E,F)=Z_k(\varphi(E),\varphi(F))",
+            font_size=37,
+        )
+        self.play(Create(plane), FadeIn(source_intervals), run_time=_rt(3.0))
+        self.play(Transform(source_intervals, target_intervals), Write(mobius_formula), run_time=_rt(8.0))
+        self.pause(5.0)
+        self.remove_formula(mobius_formula)
+        self.play(FadeOut(VGroup(plane, source_intervals)), run_time=_rt(1.5))
+
+
+class S06DFTButterflies(DiscoveryScene):
+    """A unitary Fourier matrix factors into the radix-2 butterfly network."""
+
+    def construct(self) -> None:
+        matrix, residual = build_unitary_dft_model(8)
+        phase_image = ImageMobject(_phase_rgb(matrix)).set_resampling_algorithm("nearest")
+        phase_image.set_width(3.25).move_to(LEFT * 4.1 + UP * 0.25)
+        plane = ComplexPlane(
+            x_range=[-1.5, 1.5, 0.5],
+            y_range=[-1.5, 1.5, 0.5],
+            background_line_style={"stroke_opacity": 0.24},
+        ).scale(0.78).move_to(RIGHT * 3.65 + UP * 0.25)
+        origin = plane.n2p(0)
+        radius = np.linalg.norm(plane.n2p(1 + 0j) - origin)
+        unit_circle = Circle(radius=radius, color=MUTED).move_to(origin)
+        roots = VGroup(
+            *[
+                Dot(plane.n2p(np.exp(-2j * np.pi * index / 8)), color=CYAN, radius=0.06)
+                for index in range(8)
+            ]
+        )
+        formula = self.formula(
+            r"\mathbf U_N=\frac{1}{\sqrt N}\mathbf W_N",
+            r"\mathbf U_N^H\mathbf U_N=\mathbf I_N",
+            rf"\|\mathbf U_8^H\mathbf U_8-\mathbf I\|_F={residual:.1e}",
+            font_size=36,
+        )
+        self.play(FadeIn(phase_image), Create(plane), Create(unit_circle), run_time=_rt(5.0))
+        self.play(LaggedStart(*(FadeIn(root) for root in roots), lag_ratio=0.1), run_time=_rt(3.0))
+        self.play(Write(formula), run_time=_rt(3.0))
+        self.pause(5.0)
+        self.remove_formula(formula)
+        self.play(FadeOut(VGroup(phase_image, plane, unit_circle, roots)), run_time=_rt(1.5))
+
+        node_positions: dict[tuple[int, int], np.ndarray] = {}
+        network = VGroup()
+        for stage in range(4):
+            x_coord = -4.5 + 3.0 * stage
+            for node in range(8):
+                y_coord = 2.0 - 0.57 * node
+                node_positions[(stage, node)] = np.asarray([x_coord, y_coord, 0.0])
+                network.add(Dot(node_positions[(stage, node)], color=AMBER, radius=0.055))
+        edges = VGroup()
+        for stage in range(3):
+            span = 2**stage
+            for block in range(0, 8, 2 * span):
+                for offset in range(span):
+                    first = block + offset
+                    second = first + span
+                    for source, target in (
+                        (first, first),
+                        (first, second),
+                        (second, first),
+                        (second, second),
+                    ):
+                        edges.add(
+                            Line(
+                                node_positions[(stage, source)],
+                                node_positions[(stage + 1, target)],
+                                color=CYAN if source == target else VIOLET,
+                                stroke_width=1.15,
+                                stroke_opacity=0.62,
+                            )
+                        )
+        fft_formula = self.formula(
+            r"X[k]=E[k]+W_N^kO[k]",
+            r"X[k+N/2]=E[k]-W_N^kO[k]",
+            r"\mathcal O(N^2)\longrightarrow\mathcal O(N\log_2N)",
+            r"\Delta f_M=\frac{f_s}{M},\qquad \Delta f_N=\frac{f_s}{N}",
+            font_size=33,
+        )
+        self.play(Create(edges), FadeIn(network), run_time=_rt(7.0))
+        self.play(Write(fft_formula), run_time=_rt(3.0))
+        self.pause(7.0)
+        self.remove_formula(fft_formula)
+        self.play(FadeOut(VGroup(edges, network)), run_time=_rt(1.5))
+
+
+class S07ZPlaneMAF(DiscoveryScene):
+    """The unit circle, the ROC and a removable pole-zero pair govern an MAF."""
+
+    def construct(self) -> None:
+        coefficients, zeros, response, omega = build_maf_model(
+            lengths=(10, 5, 10),
+            frequency_count=2049 if not PREVIEW else 513,
+        )
+        plane = ComplexPlane(
+            x_range=[-1.5, 1.5, 0.5],
+            y_range=[-1.5, 1.5, 0.5],
+            background_line_style={"stroke_opacity": 0.22},
+        ).scale(0.9).shift(LEFT * 3.4)
+        origin = plane.n2p(0)
+        radius = np.linalg.norm(plane.n2p(1 + 0j) - origin)
+        unit_circle = Circle(radius=radius, color=AMBER).move_to(origin)
+        zero_dots = VGroup(
+            *[
+                Dot(plane.n2p(complex(value)), color=CYAN, radius=0.055)
+                for value in zeros[:24]
+            ]
+        )
+        zero_one = Dot(plane.n2p(1 + 0j), color=RED, radius=0.095)
+        self.play(Create(plane), Create(unit_circle), FadeIn(zero_dots, zero_one), run_time=_rt(6.0))
+
+        bode_axes = Axes(
+            x_range=[0, np.pi, np.pi / 4],
+            y_range=[-180, 5, 45],
+            x_length=5.5,
+            y_length=3.4,
+            tips=False,
+            axis_config={"color": MUTED},
+        ).shift(RIGHT * 3.25 + UP * 0.15)
+        decibels = 20.0 * np.log10(np.maximum(np.abs(response), 1e-9))
+        bode = bode_axes.plot_line_graph(
+            x_values=omega,
+            y_values=decibels,
+            add_vertex_dots=False,
+            line_color=VIOLET,
+            stroke_width=2.4,
+        )
+        formula = self.formula(
+            r"H_{\mathrm{MAF}}(z)=\frac{1}{N}\frac{1-z^{-N}}{1-z^{-1}}",
+            r"\lim_{z\to1}H_{\mathrm{MAF}}(z)=1",
+            r"\mathrm{BIBO}:\quad |z|=1\subseteq\mathrm{ROC}",
+            font_size=35,
+        )
+        self.play(Create(bode_axes), Create(bode), Write(formula), run_time=_rt(6.0))
+        self.pause(8.0)
+        self.remove_formula(formula)
+        self.play(FadeOut(VGroup(plane, unit_circle, zero_dots, zero_one, bode_axes, bode)), run_time=_rt(2.0))
+
+
+class S08QuaternionStokes(DiscoveryScene):
+    """A coupled complex pair traces a trajectory on the Stokes sphere."""
+
+    def construct(self) -> None:
+        stokes, degree = build_quaternion_stokes_model(sample_count=1024 if not PREVIEW else 512)
+        sphere = Sphere(radius=1.85, resolution=(28, 48))
+        sphere.set_fill(BLUE, opacity=0.14)
+        sphere.set_stroke("#8396B2", opacity=0.38, width=0.75)
+        points = 1.85 * stokes
+        trajectory = _curve(points, color=CYAN, width=3.0)
+        tip = Dot(points[0], color=AMBER, radius=0.085)
+        self.set_camera_orientation(phi=67 * DEGREES, theta=-38 * DEGREES, zoom=1.0)
+        formula = self.formula(
+            r"\Gamma_{xx}(f)=S_0+\mathbf iS_3+\mathbf jS_1+\mathbf kS_2",
+            r"\Phi(f)=\frac{\sqrt{S_1^2+S_2^2+S_3^2}}{S_0}",
+            rf"\max\Phi={float(np.max(degree)):.6f}",
+            font_size=32,
+        )
+        self.play(FadeIn(sphere), Create(trajectory), FadeIn(tip), run_time=_rt(7.0))
+        self.play(Write(formula), run_time=_rt(3.0))
+        self.move_camera(phi=78 * DEGREES, theta=320 * DEGREES, run_time=_rt(18.0), rate_func=linear)
+        self.pause(8.0)
+        self.remove_formula(formula)
+        self.play(FadeOut(VGroup(sphere, trajectory, tip)), run_time=_rt(2.0))
