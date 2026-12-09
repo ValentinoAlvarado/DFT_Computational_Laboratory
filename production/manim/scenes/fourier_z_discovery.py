@@ -34,6 +34,7 @@ from manim import (
     Line,
     MathTex,
     MovingCameraScene,
+    ORIGIN,
     Rectangle,
     Sphere,
     Surface,
