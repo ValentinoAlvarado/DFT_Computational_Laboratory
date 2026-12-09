@@ -397,12 +397,10 @@ def _family_signal_tensor(
             )
             if contour.ndim != 1 or contour.numel() < count:
                 raise ValueError("Nautilus contour samples must be a 1D complex vector.")
-            indices = torch.linspace(
-                0,
-                contour.numel() - 1,
-                count,
-                dtype=torch.float64,
-                device=device,
+            indices = torch.floor(
+                torch.arange(count, dtype=torch.float64, device=device)
+                * (contour.numel() - 1)
+                / count
             ).to(torch.int64)
             signal = contour[indices]
             signal = signal - signal.mean()
@@ -643,8 +641,6 @@ def _julia_escape_texture_tensor(
         escaped_at = torch.where(newly_escaped, float(index + 1), escaped_at)
         orbit = torch.where(active, next_orbit, orbit)
         active = active & ~newly_escaped
-        if not bool(torch.any(active)):
-            break
     escaped = escaped_at < int(iterations)
     smooth = escaped_at - torch.log2(torch.clamp(torch.log(orbit.abs()), min=1e-12))
     return torch.clamp(torch.where(escaped, smooth, escaped_at) / int(iterations), 0.0, 1.0)
