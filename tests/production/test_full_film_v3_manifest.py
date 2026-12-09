@@ -58,9 +58,10 @@ def test_final_scene_uses_tex_objects_not_system_font_text() -> None:
             names.add(node.id)
         if isinstance(node, ast.ClassDef):
             classes.add(node.name)
-    assert {"Tex", "MathTex"} <= imported
+    assert {"MathTex", "Surface", "ThreeDAxes", "ThreeDScene"} <= imported
+    assert "Tex" not in imported
     assert not ({"Text", "ImageFont", "ImageDraw", "MathTextParser"} & imported)
-    assert not ({"Text", "ImageFont", "MathTextParser"} & names)
+    assert not ({"Text", "ImageFont", "MathTextParser", "Tex"} & names)
     assert {"ActI", "ActII", "ActIII", "ActIV", "ActV", "ActVI"} <= classes
 
 
@@ -91,7 +92,7 @@ def test_full_film_scene_imports_every_manim_primitive_it_uses() -> None:
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom) and node.module == "manim":
             manim_imports.update(alias.name for alias in node.names)
-    for required in {"Tex", "MathTex", "ParametricFunction", "Square", "interpolate_color"}:
+    for required in {"MathTex", "Surface", "ThreeDAxes", "ThreeDScene"}:
         assert required in manim_imports
         assert required in used_names
 
@@ -162,8 +163,12 @@ def test_frame_rate_validation_rejects_real_drift_and_invalid_values() -> None:
 def test_scene_reserves_a_safe_latex_band_and_keeps_artwork_out_of_overlays() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
     shot_renderer = source[source.index("def _render_shot"):source.index("def _complex_projection_visual")]
-    assert "font_size=29" in shot_renderer
-    assert "if equation.height > 0.78:" in shot_renderer
+    assert "font_size=34" in shot_renderer
+    assert "maximum_width = 9.4" in shot_renderer
+    assert "maximum_height = 0.92" in shot_renderer
+    assert "equation_available_height" in shot_renderer
+    assert "equation.get_top()" in shot_renderer
+    assert "projection_group.get_bottom()" in shot_renderer
     assert "self.add_fixed_in_frame_mobjects(projection_group, equation)" in shot_renderer
     assert "shot_mark" not in shot_renderer
     assert "page_label" not in shot_renderer
@@ -209,15 +214,15 @@ def test_shots_animate_for_the_full_duration_without_static_hold() -> None:
     assert "motion_duration = max(1.0, duration - intro_duration - exit_duration)" in shot_renderer
     assert "self.wait(" not in shot_renderer
 
-def test_act_one_visual_families_are_dynamic() -> None:
+def test_act_one_visual_families_share_the_time_dependent_3d_graph_engine() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
-    assert 'if family == "fourier_series":' in source
-    assert "harmonic_count = 1 + int(8 * tracker.get_value())" in source
-    assert 'if family == "functional_spaces":' in source
-    assert "decay = 0.12 + 1.05 * tracker.get_value()" in source
-    assert '"functional_spaces", "gibbs_convergence"' in source
-    assert "6 * math.pi * tracker.get_value()" in source
-    assert "phase = 3.0 * tracker.get_value()" in source
+    shot_renderer = source[source.index("def _render_shot"):source.index("def _complex_projection_visual")]
+    assert "self._complex_projection_visual(shot, tracker)" in shot_renderer
+    assert "class ActI(FullFilmAct)" in source
+    assert "def _build_visual(" not in source
+    assert "Surface(" in source
+    assert "scalar_contour_lines(" in source
+    assert "temporal_law_for_family(family)" in shot_renderer
 
 
 def test_bessel_and_parseval_are_distinguished_mathematically_without_editorial_text() -> None:
@@ -324,3 +329,11 @@ def test_scene_uses_actual_Manim_3d_surface_and_graphing_primitives() -> None:
     assert "Surface(" in source
     assert "set_fill_by_value" in source
     assert "RegularGridInterpolator" in source
+
+
+
+def test_all_45_equation_overlays_contain_mathematics_not_spoken_prose() -> None:
+    formulas = json.loads(FORMULA_PATH.read_text(encoding="utf-8"))["formulas"]
+    assert len(formulas) == 45
+    assert all(r"\text{" not in formula for formula in formulas.values())
+    assert all(r"\mbox{" not in formula for formula in formulas.values())
