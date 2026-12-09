@@ -374,25 +374,53 @@ jobs:
             production/manim/scenes/v4_4_critical_scenes.py M123UnifiedRepresentationOrbit
 
       - name: Generate frame contact sheets
+        if: always()
         shell: bash
         run: |
           mkdir -p outputs/v4_4_media/contact_sheets
-          while IFS= read -r video; do
+          while IFS= read -r -d '' video; do
             name="$(basename "$video" .mp4)"
+            if [[ ! -s "$video" ]]; then
+              echo "::warning::Skipping missing or empty video: $video"
+              continue
+            fi
             ffmpeg -hide_banner -loglevel error -y -i "$video" \
               -vf "fps=2,scale=480:-1:flags=lanczos,tile=4x3:padding=12:margin=12" \
-              -frames:v 1 "outputs/v4_4_media/contact_sheets/${name}.png"
-          done < <(find outputs/v4_4_media/videos -type f -name "*.mp4" | sort)
+              -frames:v 1 "outputs/v4_4_media/contact_sheets/${name}.png" || \
+              echo "::warning::Contact sheet generation failed for $video"
+          done < <(find outputs/v4_4_media/videos -type f -name "*.mp4" ! -path "*/partial_movie_files/*" -print0 | sort -z)
 
       - name: Validate render coverage
         if: always()
         shell: bash
         run: |
-          expected=52
-          actual=$(find outputs/v4_4_media/videos -type f -name "*.mp4" ! -path "*/partial_movie_files/*" 2>/dev/null | wc -l)
-          echo "Rendered videos: \${actual}/\${expected}"
-          find outputs/v4_4_media/videos -type f -name "*.mp4" ! -path "*/partial_movie_files/*" 2>/dev/null | sort
-          test "\${actual}" -eq "\${expected}"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(Path("production/manifests/scene_manifest_v4_4.json").read_text())
+          expected = len(manifest["shots"])
+          video_root = Path("outputs/v4_4_media/videos")
+          rendered = {
+              path.stem
+              for path in video_root.rglob("*.mp4")
+              if "partial_movie_files" not in path.parts and path.stat().st_size > 0
+          }
+          expected_classes = {shot["manim_class"] for shot in manifest["shots"]}
+          missing = sorted(expected_classes - rendered)
+          report = {
+              "expected": expected,
+              "rendered": len(rendered),
+              "missing_classes": missing,
+              "rendered_classes": sorted(rendered),
+          }
+          output = Path("outputs/v4_4_media/render_coverage.json")
+          output.parent.mkdir(parents=True, exist_ok=True)
+          output.write_text(json.dumps(report, indent=2) + "\n")
+          print(json.dumps(report, indent=2))
+          if missing:
+              raise SystemExit(f"Render coverage incomplete: {len(missing)} missing scene(s)")
+          PY
 
       - name: Upload V4.4 preview renders and contact sheets
         if: always()
