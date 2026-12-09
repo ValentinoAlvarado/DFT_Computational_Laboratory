@@ -134,8 +134,18 @@ def _domain_coloring_tensor(
         raise ValueError("contour_bands must be non-negative.")
 
     valid = torch.isfinite(field.real) & torch.isfinite(field.imag)
-    phase = torch.remainder((torch.angle(field) + torch.pi) / (2.0 * torch.pi), 1.0)
-    log_magnitude = torch.log1p(torch.abs(field))
+    raw_phase = torch.angle(field)
+    phase = torch.where(
+        valid,
+        torch.remainder((raw_phase + torch.pi) / (2.0 * torch.pi), 1.0),
+        torch.zeros_like(raw_phase),
+    )
+    raw_log_magnitude = torch.log1p(torch.abs(field))
+    log_magnitude = torch.where(
+        valid,
+        raw_log_magnitude,
+        torch.zeros_like(raw_log_magnitude),
+    )
     finite_magnitude = log_magnitude[valid]
     if finite_magnitude.numel():
         low = torch.quantile(finite_magnitude, magnitude_quantiles[0])
