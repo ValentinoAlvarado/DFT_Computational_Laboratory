@@ -10,8 +10,13 @@ merely a torch.cuda availability check.
 
 from __future__ import annotations
 
+import csv
 import json
+import platform
+import sys
 import time
+from pathlib import Path
+from datetime import datetime, timezone
 
 import numpy as np
 
@@ -40,6 +45,60 @@ def timed(operation):
     return result, time.perf_counter() - started
 
 
+def _json_default(value):
+    """Convert NumPy scalar/array and Path values into strict JSON primitives."""
+    if isinstance(value, np.generic):
+        return value.item()
+    if isinstance(value, np.ndarray):
+        return value.tolist()
+    if isinstance(value, Path):
+        return str(value)
+    raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable.")
+
+
+def _write_report_artifacts(report: dict[str, object]) -> dict[str, str]:
+    """Persist the full diagnostic report and a normalized metric table."""
+    output_dir = Path("outputs/validation")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    json_path = output_dir / "cuda_benchmark.json"
+    csv_path = output_dir / "cuda_benchmark.csv"
+
+    rows: list[dict[str, str]] = []
+    for key, value in report["runtime"].items():
+        rows.append({"record_type": "runtime", "metric": key, "value": str(value), "unit": ""})
+    for key, value in report["checks"].items():
+        rows.append({"record_type": "check", "metric": key, "value": str(bool(value)), "unit": ""})
+    for key, value in report["timings_seconds"].items():
+        rows.append({"record_type": "timing", "metric": key, "value": str(float(value)), "unit": "s"})
+    for key, value in report["max_errors"].items():
+        rows.append(
+            {"record_type": "numerical_error", "metric": key, "value": str(float(value)), "unit": "absolute"}
+        )
+    if "cuda_peak_memory_bytes" in report:
+        rows.append(
+            {
+                "record_type": "memory",
+                "metric": "cuda_peak_memory",
+                "value": str(int(report["cuda_peak_memory_bytes"])),
+                "unit": "bytes",
+            }
+        )
+
+    report["artifacts"] = {
+        "json": str(json_path).replace("\\", "/"),
+        "csv": str(csv_path).replace("\\", "/"),
+    }
+    json_path.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False, default=_json_default, allow_nan=False) + "\\n",
+        encoding="utf-8",
+    )
+    with csv_path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=("record_type", "metric", "value", "unit"))
+        writer.writeheader()
+        writer.writerows(rows)
+    return report["artifacts"]
+
+
 def main() -> int:
     torch = get_torch()
     device = get_device()
@@ -49,6 +108,13 @@ def main() -> int:
         )
 
     report: dict[str, object] = {
+        "metadata": {
+            "started_at_utc": datetime.now(timezone.utc).isoformat(),
+            "python_version": sys.version.split()[0],
+            "platform": platform.platform(),
+            "numpy_version": np.__version__,
+            "random_seed": 20261209,
+        },
         "runtime": cuda_report(),
         "device_assertion": "PASS",
         "checks": {},
@@ -194,8 +260,10 @@ def main() -> int:
 
     synchronize()
     report["cuda_peak_memory_bytes"] = int(torch.cuda.max_memory_allocated(device))
-    report["all_checks_passed"] = all(report["checks"].values())
-    print(json.dumps(report, indent=2, ensure_ascii=False))
+    report["all_checks_passed"] = bool(all(report["checks"].values()))
+    artifacts = _write_report_artifacts(report)
+    print(json.dumps(report, indent=2, ensure_ascii=False, default=_json_default, allow_nan=False))
+    print(f"CUDA benchmark artifacts: {artifacts['csv']} | {artifacts['json']}")
 
     if not report["all_checks_passed"]:
         raise SystemExit("CUDA numerical verification failed.")
