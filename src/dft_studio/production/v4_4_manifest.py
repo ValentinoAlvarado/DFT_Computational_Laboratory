@@ -5,10 +5,7 @@ import re
 from pathlib import Path
 
 MANIFEST_PATH = (
-    Path(__file__).resolve().parents[3]
-    / "production"
-    / "manifests"
-    / "scene_manifest_v4_4.json"
+    Path(__file__).resolve().parents[3] / "production" / "manifests" / "scene_manifest_v4_4.json"
 )
 _TIME = re.compile(r"^(\d{2}):(\d{2})$")
 
@@ -40,9 +37,7 @@ def validate_manifest(data: dict) -> list[str]:
     }
     for key, actual in counts.items():
         if work.get(key) != actual:
-            errors.append(
-                f"work.{key}: declared {work.get(key)}, found {actual}"
-            )
+            errors.append(f"work.{key}: declared {work.get(key)}, found {actual}")
 
     required_counts = (
         ("required_acts", len(acts)),
@@ -51,10 +46,7 @@ def validate_manifest(data: dict) -> list[str]:
     )
     for key, actual in required_counts:
         if policy.get(key) != actual:
-            errors.append(
-                f"validation_policy.{key}: expected {actual}, "
-                f"found {policy.get(key)}"
-            )
+            errors.append(f"validation_policy.{key}: expected {actual}, found {policy.get(key)}")
 
     identifiers = (
         ("act", [item.get("id") for item in acts]),
@@ -83,13 +75,8 @@ def validate_manifest(data: dict) -> list[str]:
             nested_ids.append(shot_id)
             flat = shot_map.get(shot_id)
             if flat is None:
-                errors.append(
-                    f"{scene_id}: {shot_id} absent from flat shot index"
-                )
-            elif (
-                flat.get("scene_id") != scene_id
-                or flat.get("act_id") != act_id
-            ):
+                errors.append(f"{scene_id}: {shot_id} absent from flat shot index")
+            elif flat.get("scene_id") != scene_id or flat.get("act_id") != act_id:
                 errors.append(f"{shot_id}: scene/act association mismatch")
             elif flat.get("title") != item.get("title"):
                 errors.append(f"{shot_id}: title mismatch between indexes")
@@ -101,21 +88,17 @@ def validate_manifest(data: dict) -> list[str]:
                     "visual_review_status",
                 ):
                     if flat.get(field) != item.get(field):
-                        errors.append(
-                            f"{shot_id}: {field} mismatch between indexes"
-                        )
+                        errors.append(f"{shot_id}: {field} mismatch between indexes")
 
     if sorted(nested_ids) != sorted(shot_map):
         errors.append("nested scene shots do not match flat shot index")
 
     implemented_statuses = {"prototype_implemented"}
     implemented = [
-        shot for shot in shots
-        if shot.get("implementation_status") in implemented_statuses
+        shot for shot in shots if shot.get("implementation_status") in implemented_statuses
     ]
     unimplemented = [
-        shot for shot in shots
-        if shot.get("implementation_status") == "not_implemented"
+        shot for shot in shots if shot.get("implementation_status") == "not_implemented"
     ]
     if len(implemented) + len(unimplemented) != len(shots):
         errors.append("unknown or missing shot implementation status")
@@ -123,9 +106,7 @@ def validate_manifest(data: dict) -> list[str]:
         errors.append("implemented_prototype_count does not match shot statuses")
     if work.get("not_implemented_count") != len(unimplemented):
         errors.append("not_implemented_count does not match shot statuses")
-    if work.get("rendered_count") != sum(
-        shot.get("render_status") == "rendered" for shot in shots
-    ):
+    if work.get("rendered_count") != sum(shot.get("render_status") == "rendered" for shot in shots):
         errors.append("rendered_count does not match shot render statuses")
 
     for shot in shots:
@@ -154,16 +135,11 @@ def validate_manifest(data: dict) -> list[str]:
         for scene_id in act.get("scene_ids", []):
             scene = scene_map.get(scene_id)
             if scene is None or scene.get("act_id") != act.get("id"):
-                errors.append(
-                    f"{act.get('id')}: invalid scene association {scene_id}"
-                )
+                errors.append(f"{act.get('id')}: invalid scene association {scene_id}")
 
     rates = work.get("duration_by_speech_rate", {})
     words = work.get("dense_narration_words")
-    visual_seconds = (
-        work.get("demonstrations_seconds", 0)
-        + work.get("transitions_seconds", 0)
-    )
+    visual_seconds = work.get("demonstrations_seconds", 0) + work.get("transitions_seconds", 0)
     if not isinstance(words, int) or words < 0:
         errors.append("dense_narration_words must be a non-negative integer")
         return errors
@@ -182,22 +158,16 @@ def validate_manifest(data: dict) -> list[str]:
         speech_seconds = round(words * 60 / wpm)
         total_seconds = speech_seconds + visual_seconds
         if row.get("speech_seconds") != speech_seconds:
-            errors.append(
-                f"{label}: speech seconds should be {speech_seconds}"
-            )
+            errors.append(f"{label}: speech seconds should be {speech_seconds}")
         if row.get("total_seconds") != total_seconds:
-            errors.append(
-                f"{label}: total seconds should be {total_seconds}"
-            )
+            errors.append(f"{label}: total seconds should be {total_seconds}")
         try:
             actual_timecode = timecode_seconds(row.get("timecode", ""))
         except ValueError as exc:
             errors.append(f"{label}: {exc}")
         else:
             if actual_timecode != total_seconds:
-                errors.append(
-                    f"{label}: timecode does not match total seconds"
-                )
+                errors.append(f"{label}: timecode does not match total seconds")
 
     standard = rates.get("140_wpm", {})
     if standard.get("total_seconds") != work.get("target_duration_seconds"):
