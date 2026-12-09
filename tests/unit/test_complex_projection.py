@@ -6,9 +6,9 @@ import pytest
 from dft_studio.accelerators.gpu import to_numpy
 from dft_studio.mathematics.complex_domain import ComplexPlaneGrid
 from dft_studio.mathematics.complex_projection import (
-    complex_projection_frame,
     _family_signal,
     _family_signal_tensor,
+    complex_projection_frame,
     discrete_fourier_transform,
     givens_rotation4,
     inverse_discrete_fourier_transform,
