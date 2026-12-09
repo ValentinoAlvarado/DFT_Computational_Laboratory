@@ -89,4 +89,7 @@ def test_v4_3_marks_only_the_thirteen_registered_shots_as_source_implemented() -
         for plan in manifest["plans"]
         if "MANIM_SOURCE_IMPLEMENTED" in plan["production_status"]
     ]
-    assert implemented == ["M1.1", "M1.2", "M1.3", "M1.4", "M2.1", "M2.2", "M2.4", "M5.1", "M5.2", "M6.1", "M6.2", "M6.3", "M6.4"]
+    assert implemented == [
+        "M1.1", "M1.2", "M1.3", "M1.4", "M2.1", "M2.2", "M2.4",
+        "M5.1", "M5.2", "M6.1", "M6.2", "M6.3", "M6.4",
+    ]
