@@ -135,7 +135,6 @@ def test_all_screenplay_shots_pass_numerical_projection_preflight() -> None:
     assert report["evaluations"] == 9
 
 
-
 def test_temporal_laws_are_monotone_normalized_and_have_distinct_profiles() -> None:
     progress = np.linspace(0.0, 1.0, 1001)
     clocks = {
