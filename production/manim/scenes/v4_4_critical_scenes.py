@@ -384,8 +384,8 @@ class M11HeatEquation(MovingCameraScene):
         self.wait(0.5)
 
 
-def _square_partial(x_values: np.ndarray, n_max: int) -> np.ndarray:
-    return square_wave_fourier(x_values, max_harmonic=n_max)
+def _square_partial(x_values: np.ndarray, n_terms: int) -> np.ndarray:
+    return square_wave_fourier(x_values, n_terms=n_terms)
 
 def _error_area(axes: Axes, x_values: np.ndarray, error: np.ndarray) -> Polygon:
     stride = max(1, len(x_values) // 700)
