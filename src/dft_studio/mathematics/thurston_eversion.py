@@ -19,6 +19,8 @@ from typing import Literal
 import numpy as np
 from numpy.typing import NDArray
 
+from dft_studio.accelerators.gpu import get_device, get_torch, to_numpy
+
 from dft_studio.mathematics.regular_homotopy import (
     GaussMapDiagnostics,
     ImmersionDiagnostics,
@@ -101,94 +103,107 @@ class EversionSweepReport:
     minimum_sine_angle: float
     minimum_area_jacobian: float
     gauss_degrees: tuple[float, ...]
-    endpoint_error_start: float
-    endpoint_error_end: float
-    failed_checks: tuple[str, ...]
+    endpoint_error_start: def _tensor(values):
+    torch = get_torch()
+    return torch.as_tensor(values, dtype=torch.float64, device=get_device())
 
 
-def _smoothstep(x: FloatArray) -> FloatArray:
-    return x * x * (3.0 - 2.0 * x)
+def torch_full_like(reference, value: float):
+    torch = get_torch()
+    return torch.full_like(reference, float(value))
 
 
-def _lerp(a: FloatArray, b: FloatArray, w: FloatArray) -> FloatArray:
+def _smoothstep(x):
+    return x.square() * (3.0 - 2.0 * x)
+
+
+def _lerp(a, b, w):
     return a * (1.0 - w[..., None]) + b * w[..., None]
 
 
-def _arc(
-    u: FloatArray, v: FloatArray, xs: float, ys: float, zs: float
-) -> FloatArray:
-    polar = np.pi * u / 2.0
-    azimuth = 2.0 * np.pi * v
-    return np.stack(
+def _arc(u, v, xs: float, ys: float, zs: float):
+    torch = get_torch()
+    polar = torch.pi * u / 2.0
+    azimuth = 2.0 * torch.pi * v
+    return torch.stack(
         (
-            np.sin(polar) * np.sin(azimuth) * xs,
-            np.sin(polar) * np.cos(azimuth) * ys,
-            np.cos(polar) * zs,
+            torch.sin(polar) * torch.sin(azimuth) * xs,
+            torch.sin(polar) * torch.cos(azimuth) * ys,
+            torch.cos(polar) * zs,
         ),
-        axis=-1,
+        dim=-1,
     )
 
 
-def _straight(
-    u: FloatArray, v: FloatArray, xs: float, ys: float, zs: float
-) -> FloatArray:
-    polar = np.pi * u / 2.0
-    azimuth = 2.0 * np.pi * v
-    return np.stack(
+def _straight(u, v, xs: float, ys: float, zs: float):
+    torch = get_torch()
+    polar = torch.pi * u / 2.0
+    azimuth = 2.0 * torch.pi * v
+    return torch.stack(
         (
-            np.sin(azimuth) * xs,
-            np.cos(azimuth) * ys,
-            np.cos(polar) * zs,
+            torch.sin(azimuth) * xs,
+            torch.cos(azimuth) * ys,
+            torch.cos(polar) * zs,
         ),
-        axis=-1,
+        dim=-1,
     )
 
 
-def _param1(u: FloatArray) -> FloatArray:
-    return 2.0 * u - u * u
+def _param1(u):
+    return 2.0 * u - u.square()
 
 
-def _param2(u: FloatArray) -> FloatArray:
-    return u * u
+def _param2(u):
+    return u.square()
 
 
-def _u_interp(u: FloatArray) -> FloatArray:
-    folded = np.clip(np.minimum(u, 2.0 - u), 0.0, 1.0)
+def _u_interp(u):
+    torch = get_torch()
+    folded = torch.clamp(torch.minimum(u, 2.0 - u), 0.0, 1.0)
     return _smoothstep(folded)
 
 
-def _ff_interp(u: FloatArray) -> FloatArray:
-    value = np.minimum(u, 2.0 - u) * 1.06 - 0.05
-    return _smoothstep(np.clip(value, 0.0, 1.0))
+def _ff_interp(u):
+    torch = get_torch()
+    value = torch.minimum(u, 2.0 - u) * 1.06 - 0.05
+    return _smoothstep(torch.clamp(value, 0.0, 1.0))
 
 
-def _fs_interp(u: FloatArray) -> FloatArray:
-    folded = np.clip(np.minimum(u, 2.0 - u), 0.0, 1.0)
+def _fs_interp(u):
+    torch = get_torch()
+    folded = torch.clamp(torch.minimum(u, 2.0 - u), 0.0, 1.0)
     return -0.2 * _smoothstep(folded)
 
 
-def _rotate_z_source(points: FloatArray, cycles: FloatArray) -> FloatArray:
+def _rotate_z_source(points, cycles):
     """Clockwise Z rotation used by the source guide-strip construction."""
-    angle = 2.0 * np.pi * cycles
-    c, s = np.cos(angle), np.sin(angle)
-    return np.stack(
+    torch = get_torch()
+    angle = 2.0 * torch.pi * cycles
+    c, s = torch.cos(angle), torch.sin(angle)
+    return torch.stack(
         (
             points[..., 0] * c + points[..., 1] * s,
             -points[..., 0] * s + points[..., 1] * c,
             points[..., 2],
         ),
-        axis=-1,
+        dim=-1,
     )
 
 
-def _rotate_y_source(points: FloatArray, cycles: FloatArray) -> FloatArray:
-    angle = 2.0 * np.pi * cycles
-    c, s = np.cos(angle), np.sin(angle)
-    return np.stack(
+def _rotate_y_source(points, cycles):
+    torch = get_torch()
+    angle = 2.0 * torch.pi * cycles
+    c, s = torch.cos(angle), torch.sin(angle)
+    return torch.stack(
         (
             points[..., 0] * c - points[..., 2] * s,
             points[..., 1],
             points[..., 0] * s + points[..., 2] * c,
+        ),
+        dim=-1,
+    )
+
+ts[..., 0] * s + points[..., 2] * c,
         ),
         axis=-1,
     )
