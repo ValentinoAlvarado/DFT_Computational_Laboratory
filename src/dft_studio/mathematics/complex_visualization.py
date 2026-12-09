@@ -7,11 +7,11 @@ involved. Manim receives arrays, RGBA samples and geometric coordinates.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
-from matplotlib import colormaps
 import numpy as np
+from matplotlib import colormaps
 from numpy.typing import NDArray
 from scipy.stats import qmc
 
