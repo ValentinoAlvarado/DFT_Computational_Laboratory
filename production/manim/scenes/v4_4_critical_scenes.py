@@ -2974,9 +2974,9 @@ class M91NavalMicrogridAdaptiveSpectrum(MovingCameraScene):
                 )
             )
         metrics = VGroup(
-            MathTex(r"f_s=5\\,\\mathrm{kHz}", color=SIGNAL).scale(0.56),
-            MathTex(r"T_W=0.02\\,\\mathrm{s}", color=THERMAL).scale(0.56),
-            MathTex(r"\\Delta f=1/T_W=50\\,\\mathrm{Hz}", color=WHITE).scale(0.52),
+            MathTex(r"f_s=5\,\mathrm{kHz}", color=SIGNAL).scale(0.56),
+            MathTex(r"T_W=0.02\,\mathrm{s}", color=THERMAL).scale(0.56),
+            MathTex(r"\Delta f=1/T_W=50\,\mathrm{Hz}", color=WHITE).scale(0.52),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.2).move_to([3.3, 1.2, 0])
         contrast = VGroup(
             Text("Matrix Pencil", font_size=17, color=RED_C),
@@ -3021,12 +3021,12 @@ class M92MseSincLeakageCorrection(MovingCameraScene):
                 MathTex(rf"f_{{{idx+1}}}", color=THERMAL).scale(0.48).move_to([x0, 0.8, 0])
             )
         params = VGroup(
-            MathTex(r"f_s=500\\,\\mathrm{kHz},\\quad M=100", color=SIGNAL).scale(0.55),
-            MathTex(r"f_r=f_s/M=5\\,\\mathrm{kHz}", color=THERMAL).scale(0.55),
-            MathTex(r"f_{\\mathrm{lock-in}}=500\\,\\mathrm{Hz}", color=AXIS).scale(0.50),
+            MathTex(r"f_s=500\,\mathrm{kHz},\quad M=100", color=SIGNAL).scale(0.55),
+            MathTex(r"f_r=f_s/M=5\,\mathrm{kHz}", color=THERMAL).scale(0.55),
+            MathTex(r"f_{\mathrm{lock-in}}=500\,\mathrm{Hz}", color=AXIS).scale(0.50),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.2).move_to([3.1, 1.0, 0])
         gamma = MathTex(
-            r"\\gamma=\\frac12\\arctan\\left(\\frac{A_{2f_1}}{A_{2f_2}}\\right)-\\frac\\pi8",
+            r"\gamma=\frac12\arctan\left(\frac{A_{2f_1}}{A_{2f_2}}\right)-\frac\pi8",
             color=WHITE,
         ).scale(0.52).move_to([3.1, -0.45, 0])
         note = Text(
@@ -3070,18 +3070,18 @@ class M93QuaternionStokesBearingDiagnosis(MovingCameraScene):
         stokes = VGroup(
             MathTex(r"S_0=P_{uu}+P_{vv}", color=SIGNAL).scale(0.55),
             MathTex(r"S_1=P_{uu}-P_{vv}", color=THERMAL).scale(0.55),
-            MathTex(r"S_2=2\\Re(P_{uv})", color=GEM_COLOR).scale(0.55),
-            MathTex(r"S_3=2\\Im(P_{uv})", color=MODE_COLORS[2]).scale(0.55),
+            MathTex(r"S_2=2\Re(P_{uv})", color=GEM_COLOR).scale(0.55),
+            MathTex(r"S_3=2\Im(P_{uv})", color=MODE_COLORS[2]).scale(0.55),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.7, 1.1, 0])
         values = MathTex(
-            rf"S_0={s0[1]:.1f},\\quad S_1={s1[1]:.1f},\\quad"
-            rf"S_2={s2[1]:.1f},\\quad S_3={s3[1]:.1f}",
+            rf"S_0={s0[1]:.1f},\quad S_1={s1[1]:.1f},\quad"
+            rf"S_2={s2[1]:.1f},\quad S_3={s3[1]:.1f}",
             color=WHITE,
         ).scale(0.45).move_to([2.7, -0.65, 0])
         meta = VGroup(
-            MathTex(r"f_0=50\\,\\mathrm{Hz},\\quad f_s=4\\,\\mathrm{kHz}", color=SIGNAL).scale(0.50),
-            MathTex(r"f_0+3.45=53.45\\,\\mathrm{Hz}", color=THERMAL).scale(0.55),
-            MathTex(r"T=60\\,\\mathrm{s},\\quad \\mathrm{accuracy}=94.2\\%", color=GEM_COLOR).scale(0.48),
+            MathTex(r"f_0=50\,\mathrm{Hz},\quad f_s=4\,\mathrm{kHz}", color=SIGNAL).scale(0.50),
+            MathTex(r"f_0+3.45=53.45\,\mathrm{Hz}", color=THERMAL).scale(0.55),
+            MathTex(r"T=60\,\mathrm{s},\quad \mathrm{accuracy}=94.2\%", color=GEM_COLOR).scale(0.48),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.7, -1.65, 0])
         note = Text(
             "Orbitas y espectro cruzado: ejemplo sintético S1; cifras operativas: fuente.",
@@ -3146,9 +3146,9 @@ class M94FbgGeneratorSubbandMonitoring(MovingCameraScene):
             stroke_width=1.2,
         )
         subband_labels = VGroup(
-            MathTex(r"50\\,\\mathrm{Hz}:\\ 2-500\\,\\mathrm{Hz}", color=THERMAL).scale(0.55),
-            MathTex(r"2\\,\\mathrm{Hz}:\\ 2-21\\,\\mathrm{Hz}", color=GEM_COLOR).scale(0.55),
-            MathTex(r"f_s=1000\\,\\mathrm{Hz},\\quad \\mathrm{segmento}=1\\,\\mathrm{min}", color=SIGNAL).scale(0.50),
+            MathTex(r"50\,\mathrm{Hz}:\ 2-500\,\mathrm{Hz}", color=THERMAL).scale(0.55),
+            MathTex(r"2\,\mathrm{Hz}:\ 2-21\,\mathrm{Hz}", color=GEM_COLOR).scale(0.55),
+            MathTex(r"f_s=1000\,\mathrm{Hz},\quad \mathrm{segmento}=1\,\mathrm{min}", color=SIGNAL).scale(0.50),
         ).arrange(DOWN, buff=0.18).move_to([1.7, -1.65, 0])
         self.add(title, body, fbg_lines, labels, band_axes, broad_band, narrow_band, mains, subband_labels)
         self.wait(0.8)
@@ -3178,13 +3178,13 @@ class M95PmsmChirpIdentification(MovingCameraScene):
         ).move_to([0.0, 0.65, 0])
         curve = _curve(axes, time, chirp, GEM_COLOR, 1.8)
         params = VGroup(
-            MathTex(r"f_s=10\\,\\mathrm{kHz},\\quad\\Delta t=100\\,\\mu\\mathrm{s}", color=SIGNAL).scale(0.55),
-            MathTex(r"T_B=819.2\\,\\mathrm{ms}=8192/f_s", color=THERMAL).scale(0.55),
-            MathTex(r"f_{\\mathrm{chirp}}=50-500\\,\\mathrm{Hz}", color=GEM_COLOR).scale(0.55),
+            MathTex(r"f_s=10\,\mathrm{kHz},\quad\Delta t=100\,\mu\mathrm{s}", color=SIGNAL).scale(0.55),
+            MathTex(r"T_B=819.2\,\mathrm{ms}=8192/f_s", color=THERMAL).scale(0.55),
+            MathTex(r"f_{\mathrm{chirp}}=50-500\,\mathrm{Hz}", color=GEM_COLOR).scale(0.55),
         ).arrange(RIGHT, buff=0.45).move_to([0.0, -1.35, 0])
         objective = MathTex(
-            r"\\min_\\theta\\sum_k\\left|20\\log_{10}|H_m|"
-            r"-20\\log_{10}|H(i\\omega_k;\\theta)|\\right|^2",
+            r"\min_\theta\sum_k\left|20\log_{10}|H_m|"
+            r"-20\log_{10}|H(i\omega_k;\theta)|\right|^2",
             color=SIGNAL,
         ).scale(0.58).move_to([0.0, -2.25, 0])
         note = Text(
@@ -3220,7 +3220,7 @@ class M96WindSpectrumAndRfWakeFields(MovingCameraScene):
         ).move_to([-2.8, 0.1, 0])
         wind_curve = _curve(wind_axes, omega, magnitude, GEM_COLOR, 2.4)
         wind_formula = MathTex(
-            r"G_F(i\\omega)=\\frac{V_F}{(1+i\\omega T_F)^{5/6}}",
+            r"G_F(i\omega)=\frac{V_F}{(1+i\omega T_F)^{5/6}}",
             color=GEM_COLOR,
         ).scale(0.52).move_to([-2.8, 1.75, 0])
         plane = Axes(
@@ -3238,16 +3238,16 @@ class M96WindSpectrumAndRfWakeFields(MovingCameraScene):
             ]
         )
         cavity_formula = MathTex(
-            r"r_\\pm=\\frac12\\left(\\frac{i}{Q}\\pm\\sqrt{4-\\frac1{Q^2}}\\right)",
+            r"r_\pm=\frac12\left(\frac{i}{Q}\pm\sqrt{4-\frac1{Q^2}}\right)",
             color=THERMAL,
         ).scale(0.48).move_to([3.0, 1.7, 0])
         cavity_params = MathTex(
-            r"g=10\\,\\mathrm{cm},\\quad f_r=500\\,\\mathrm{MHz},"
-            r"\\quad Q=500,\\quad R_s=50\\,\\mathrm{k}\\Omega",
+            r"g=10\,\mathrm{cm},\quad f_r=500\,\mathrm{MHz},"
+            r"\quad Q=500,\quad R_s=50\,\mathrm{k}\Omega",
             color=SIGNAL,
         ).scale(0.39).move_to([1.7, -1.55, 0])
         wind_power = MathTex(
-            r"G_q(f)\\propto f^{-5/3}",
+            r"G_q(f)\propto f^{-5/3}",
             color=GEM_COLOR,
         ).scale(0.55).move_to([-2.8, -1.7, 0])
         note = Text(
@@ -3256,6 +3256,334 @@ class M96WindSpectrumAndRfWakeFields(MovingCameraScene):
             color=AXIS,
         ).to_edge(DOWN, buff=0.1)
         self.add(title, wind_axes, wind_curve, wind_formula, plane, roots, cavity_formula, cavity_params, wind_power, note)
+        self.wait(0.8)
+
+
+class M101BciEegSchrodingerWavelets(MovingCameraScene):
+    """M10.1 — SSVEP frequency grid, sleep/bovine EEG and Gaussian-wavelet ECG filtering."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        time = np.linspace(0.0, 1.0, 1200)
+        ssvep = np.sin(2.0 * np.pi * 12.0 * time) * (1.0 + 0.10 * np.sin(2.0 * np.pi * 0.6 * time))
+        eeg = 0.25 * np.sin(2.0 * np.pi * 7.0 * time) + 0.12 * np.sin(2.0 * np.pi * 12.0 * time)
+        title = Text(
+            "M10.1  |  BCI SSVEP, EEG Y WAVELETS GAUSSIANAS",
+            font_size=22,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.23)
+        ssvep_axes = Axes(
+            x_range=[0, 1, 0.2],
+            y_range=[-1.3, 1.3, 1],
+            x_length=4.7,
+            y_length=1.65,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 0.9, "include_numbers": False},
+        ).move_to([-2.8, 1.35, 0])
+        eeg_axes = Axes(
+            x_range=[0, 1, 0.2],
+            y_range=[-0.5, 0.5, 0.25],
+            x_length=4.7,
+            y_length=1.45,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 0.9, "include_numbers": False},
+        ).move_to([-2.8, -0.75, 0])
+        ssvep_curve = _curve(ssvep_axes, time, ssvep, THERMAL, 1.7)
+        eeg_curve = _curve(eeg_axes, time, eeg, GEM_COLOR, 1.7)
+        frequencies = np.linspace(8.0, 16.0, 500)
+        spectrum = np.exp(-0.5 * ((frequencies - 12.0) / 0.22) ** 2)
+        spectrum_axes = Axes(
+            x_range=[8, 16, 2],
+            y_range=[0, 1.1, 0.5],
+            x_length=4.7,
+            y_length=1.45,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 0.9, "include_numbers": False},
+        ).move_to([2.8, 1.35, 0])
+        spectrum_curve = _curve(spectrum_axes, frequencies, spectrum, GEM_COLOR, 2.0)
+        conditions = VGroup(
+            MathTex(r"f_s=250\\,\\mathrm{Hz},\\quad f_{SSVEP}=12\\,\\mathrm{Hz}", color=SIGNAL).scale(0.48),
+            MathTex(r"\\tau=130\\,\\mathrm{ms},\\quad T_w=0.7-1.0\\,\\mathrm{s}", color=THERMAL).scale(0.45),
+            MathTex(r"\\Delta f_{stim}=0.2\\,\\mathrm{Hz}\\ \\text{vs.}\\ 0.5\\,\\mathrm{Hz}", color=GEM_COLOR).scale(0.43),
+            MathTex(r"\\mathrm{EEG\\ bovino}: f_s=100\\,\\mathrm{Hz}", color=WHITE).scale(0.45),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.8, -0.55, 0])
+        schrodinger = MathTex(
+            r"\\partial_tu=\\frac{ih}{2m|a|}\\partial_x^2u",
+            color=MODE_COLORS[2],
+        ).scale(0.59).move_to([2.8, -2.2, 0])
+        note = Text(
+            "Zero-padding densifica la malla; no aumenta la resolución Rayleigh. Trazas ilustrativas S1.",
+            font_size=11,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.1)
+        self.add(title, ssvep_axes, eeg_axes, spectrum_axes, ssvep_curve, eeg_curve, spectrum_curve, conditions, schrodinger, note)
+        self.wait(0.8)
+
+
+class M102OneBitDitherCrossings(MovingCameraScene):
+    """M10.2 — one-bit comparator with dither and direct sign-change time extraction."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        n = np.arange(128)
+        signal = 0.8 * np.sin(2.0 * np.pi * 0.075 * n) + 0.15 * np.sin(2.0 * np.pi * 0.19 * n)
+        dither = 0.18 * np.sin(2.0 * np.pi * 0.37 * n + 0.4)
+        quantized = one_bit_dither_quantize(signal, dither)
+        change_indices = np.flatnonzero(np.diff(quantized) != 0) + 1
+        title = Text(
+            "M10.2  |  PERIODograma DE 1 BIT CON DITHER",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        axes = Axes(
+            x_range=[0, 127, 16],
+            y_range=[-1.4, 1.4, 1],
+            x_length=10.0,
+            y_length=3.0,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([0.0, 0.2, 0])
+        signal_curve = _curve(axes, n.astype(float), signal, THERMAL, 1.8)
+        dithered = signal + dither
+        dither_curve = _curve(axes, n.astype(float), dithered, GRID, 1.0)
+        quantized_stems = VGroup()
+        for k, value in enumerate(quantized):
+            quantized_stems.add(
+                Line(
+                    axes.c2p(float(k), 0.0),
+                    axes.c2p(float(k), float(value)),
+                    color=GEM_COLOR,
+                    stroke_width=1.5,
+                )
+            )
+        transitions = VGroup(
+            *[
+                Dot(axes.c2p(float(k), float(quantized[k])), radius=0.045, color=RED_C)
+                for k in change_indices
+            ]
+        )
+        formulas = VGroup(
+            MathTex(r"y[n]=\\operatorname{sign}(x[n]+d[n])\\in\\{-1,+1\\}", color=SIGNAL).scale(0.55),
+            MathTex(r"d[n]\\sim\\mathcal U[-A,A]", color=THERMAL).scale(0.55),
+            MathTex(r"t_i^Z:\\ \\text{instantes de cambio de signo}", color=GEM_COLOR).scale(0.52),
+            MathTex(r"H_{cos},\\ H_{sin}\\quad\\text{sin autocorrelación previa}", color=WHITE).scale(0.48),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.16).move_to([0.0, -2.25, 0])
+        count = MathTex(
+            rf"N=128,\\quad N_Z={len(change_indices)}",
+            color=RED_C,
+        ).scale(0.52).move_to([4.2, 1.6, 0])
+        note = Text(
+            "Señal/dither sintéticos S1; el método directo por cruces es el método fuente.",
+            font_size=12,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.10)
+        self.add(title, axes, signal_curve, dither_curve, quantized_stems, transitions, formulas, count, note)
+        self.wait(0.7)
+
+
+class M103RoadIfftAndMrSuspension(MovingCameraScene):
+    """M10.3 — spatial-to-temporal road spectrum and suspension modal bands."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        spatial = np.linspace(0.02, 2.0, 600)
+        road_psd = 1.0 / (1.0 + spatial) ** (5.0 / 3.0)
+        acceleration_20 = vehicle_acceleration_psd(spatial, 20.0, road_psd)
+        acceleration_10 = vehicle_acceleration_psd(spatial, 10.0, road_psd)
+        title = Text(
+            "M10.3  |  DINÁMICA VEHICULAR: ESPACIO → TIEMPO",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        axes = Axes(
+            x_range=[0, 2.0, 0.5],
+            y_range=[0, 1.0, 0.25],
+            x_length=5.4,
+            y_length=2.7,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-2.8, 0.3, 0])
+        norm20 = acceleration_20 / np.max(acceleration_20)
+        norm10 = acceleration_10 / np.max(acceleration_20)
+        curve20 = _curve(axes, spatial, norm20, THERMAL, 2.4)
+        curve10 = _curve(axes, spatial, norm10, GEM_COLOR, 2.0)
+        road_formula = MathTex(
+            r"f=vn,\\quad P_{aa}(vn)=(2\\pi n)^4v^3G_q(n)",
+            color=SIGNAL,
+        ).scale(0.55).move_to([-2.8, 2.1, 0])
+        modal_axes = Axes(
+            x_range=[0, 16, 4],
+            y_range=[0, 1.1, 0.5],
+            x_length=4.8,
+            y_length=2.7,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([2.8, 0.3, 0])
+        body_peak = Dot(modal_axes.c2p(1.64, 0.95), radius=0.08, color=THERMAL)
+        wheel_peak = VGroup(
+            *[
+                Dot(modal_axes.c2p(freq, 0.8), radius=0.07, color=GEM_COLOR)
+                for freq in (10.0, 12.5, 15.0)
+            ]
+        )
+        modal_labels = VGroup(
+            MathTex(r"f_s=1.64\\,\\mathrm{Hz}", color=THERMAL).scale(0.5),
+            MathTex(r"f_u\\approx10-15\\,\\mathrm{Hz}", color=GEM_COLOR).scale(0.5),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.14).move_to([2.8, -1.75, 0])
+        note = Text(
+            "v³: ley de escala exacta del guion; velocidades y formas espectrales: esquema S1.",
+            font_size=12,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.10)
+        self.add(title, axes, curve20, curve10, road_formula, modal_axes, body_peak, wheel_peak, modal_labels, note)
+        self.wait(0.8)
+
+
+class M104ComplexKSpaceBayesianReconstruction(MovingCameraScene):
+    """M10.4 — undersampled complex k-space and the stated 510-second fMRI acquisition."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        title = Text(
+            "M10.4  |  fMRI EN ESPACIO-k COMPLEJO Y TOMOGRAFÍA",
+            font_size=22,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        grid = VGroup()
+        for row in range(9):
+            for column in range(11):
+                color = GEM_COLOR if (row + 2 * column) % 4 == 0 else GRID
+                grid.add(
+                    Dot(
+                        [-4.5 + 0.32 * column, 0.65 - 0.32 * row, 0],
+                        radius=0.035,
+                        color=color,
+                    )
+                )
+        kspace_label = Text("k-SPACE SUBMUESTREADO", font_size=15, color=GEM_COLOR).move_to([-2.9, 2.1, 0])
+        arrows = VGroup(
+            Arrow([-0.7, 0.4, 0], [0.5, 0.4, 0], buff=0, color=THERMAL, stroke_width=2.1),
+            Arrow([0.5, 0.4, 0], [1.4, 0.4, 0], buff=0, color=THERMAL, stroke_width=2.1),
+        )
+        params = VGroup(
+            MathTex(r"TR=1\\,\\mathrm{s},\\quad n_{TR}=510", color=SIGNAL).scale(0.57),
+            MathTex(r"490\\ \\mathrm{imágenes\\ analizadas}", color=GEM_COLOR).scale(0.52),
+            MathTex(r"\\mathrm{BGRAPPA\\ bayesiano}", color=THERMAL).scale(0.56),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.95, 1.05, 0])
+        photoacoustic = MathTex(
+            r"P=\\frac{k_z''}{k}",
+            color=SIGNAL,
+        ).scale(0.85).move_to([2.95, -1.0, 0])
+        hotelling = MathTex(
+            r"\\mathrm{FBP}\\quad+\\quad\\text{observador de Hotelling}",
+            color=THERMAL,
+        ).scale(0.48).move_to([2.95, -1.9, 0])
+        note = Text(
+            "Rejilla esquemática; TR y conteos de adquisición: datos fuente.",
+            font_size=12,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.12)
+        self.add(title, grid, kspace_label, arrows, params, photoacoustic, hotelling, note)
+        self.wait(0.8)
+
+
+class M105MimoSarTerahertzImaging(MovingCameraScene):
+    """M10.5 — exact bistatic MIMO-SAR vertical wavenumber and Stolt-free Taylor expansion."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        k = np.array([2.0 * np.pi * 100e9 / 299792458.0])
+        kxt = np.array([0.25 * k[0]])
+        kxr = np.array([0.18 * k[0]])
+        ky = np.array([0.12 * k[0]])
+        kz = mimo_sar_vertical_wavenumber(k, kxt, kxr, ky)
+        title = Text(
+            "M10.5  |  MIMO-SAR 3D Y RECONSTRUCCIÓN THz",
+            font_size=22,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        bands = Axes(
+            x_range=[75, 110, 5],
+            y_range=[0, 1.1, 0.5],
+            x_length=5.3,
+            y_length=2.8,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-2.8, 0.45, 0])
+        band_rect = Polygon(
+            bands.c2p(75, 0),
+            bands.c2p(110, 0),
+            bands.c2p(110, 0.8),
+            bands.c2p(75, 0.8),
+            stroke_color=GEM_COLOR,
+            fill_color=GEM_COLOR,
+            fill_opacity=0.25,
+        )
+        band_label = MathTex(r"75-110\\,\\mathrm{GHz}", color=GEM_COLOR).scale(0.55).move_to([-2.8, 2.2, 0])
+        formula = MathTex(
+            r"\\hat k_z=\\sqrt{k^2-k_{xt}^2}+\\sqrt{k^2-k_{xr}^2-k_y^2}",
+            color=SIGNAL,
+        ).scale(0.52).move_to([2.8, 1.55, 0])
+        numeric = MathTex(
+            rf"\\hat k_z={kz[0].real:.2f}{kz[0].imag:+.2e}i\\,\\mathrm{{rad/m}}",
+            color=THERMAL,
+        ).scale(0.48).move_to([2.8, 0.65, 0])
+        methods = VGroup(
+            Text("Gao et al. (2020): expansión de Taylor", font_size=14, color=GEM_COLOR),
+            Text("evita interpolación tridimensional de Stolt", font_size=12, color=AXIS),
+            Text("Shang et al. (2019): l1-magic + IFD", font_size=14, color=THERMAL),
+            Text("reconstrucción en 0.3 THz", font_size=12, color=AXIS),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.12).move_to([2.8, -1.45, 0])
+        note = Text(
+            "Componentes k elegidos para evaluar la ecuación; no son medidas de radar del artículo.",
+            font_size=11,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.1)
+        self.add(title, bands, band_rect, band_label, formula, numeric, methods, note)
+        self.wait(0.8)
+
+
+class M106CoherentDiffractionRasmOam(MovingCameraScene):
+    """M10.6 — CDI conditioning, adaptive angular spectrum, EDOF OAM and nanolithography."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        title = Text(
+            "M10.6  |  CDI, RASM, OAM Y NANOLITOGRAFÍA",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        singular_index = np.arange(0, 24, dtype=float)
+        singular_values = np.exp(-0.18 * singular_index)
+        axes = Axes(
+            x_range=[0, 24, 6],
+            y_range=[0, 1.05, 0.25],
+            x_length=4.8,
+            y_length=2.5,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-3.0, 0.55, 0])
+        singular_curve = _curve(axes, singular_index, singular_values, RED_C, 2.3)
+        cdi_formula = MathTex(r"\\sigma_k\\sim e^{-c k_0}", color=RED_C).scale(0.57).move_to([-3.0, 2.0, 0])
+        beamstop = Circle(radius=0.27, color=RED_C, fill_color=RED_C, fill_opacity=0.8).move_to([-3.0, -1.0, 0])
+        comparison = VGroup(
+            Text("RASM", font_size=22, color=GEM_COLOR),
+            Text("remuestreo angular adaptativo", font_size=12, color=AXIS),
+            Text("BEASM", font_size=22, color=THERMAL),
+            Text("paso angular fijo", font_size=12, color=AXIS),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.08).move_to([2.4, 1.25, 0])
+        oam = VGroup(
+            MathTex(r"\\mathrm{EDOF}=20\\,\\mathrm{mm}", color=GEM_COLOR).scale(0.55),
+            MathTex(r"\\mathrm{lente\\ plana}:14\\times", color=THERMAL).scale(0.55),
+            MathTex(r"\\mathrm{nano}:300\\times300\\,\\mathrm{mm}", color=SIGNAL).scale(0.5),
+            MathTex(r"f_{min}=0.35\\,\\mathrm{mm}^{-1}", color=WHITE).scale(0.5),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.5, -1.3, 0])
+        note = Text(
+            "Curva singular ilustrativa; 20 mm, 14× y parámetros nano: valores fuente.",
+            font_size=11,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.10)
+        self.add(title, axes, singular_curve, cdi_formula, beamstop, comparison, oam, note)
         self.wait(0.8)
 
 
