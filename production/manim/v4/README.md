@@ -17,11 +17,6 @@ Implementación parcial de Acto I (Escenas 1 y 2) y Acto III (Escena 5), basada 
 | M6.2 | Matriz Fourier no normalizada, unitariedad de U_N y Parseval discreto |
 | M6.3 | Mariposas DIT/DIF y complejidad O(N log₂ N) |
 | M6.4 | Fuga espectral, ventanas, Rayleigh y zero-padding |
-| M6.1 | DFT de secuencia finita, raíces de la unidad y simetría conjugada |
-| M6.2 | Matriz Fourier no normalizada, unitariedad de U_N y Parseval discreto |
-| M6.3 | Mariposas DIT/DIF y conteo de operaciones de Cooley–Tukey |
-| M6.4 | Fuga espectral, ventanas y resolución de Rayleigh frente a zero-padding |
-
 ## Ejecutar desde la raíz
 
     python production/manim/v4/render_shot.py --list
@@ -55,4 +50,4 @@ La calidad `l` genera previews de baja resolución. No equivale al render final.
 
 ## Estado y límites
 
-Trece de 52 planos tienen fuente Manim implementada: M1.1–M1.4, M2.1, M2.2, M2.4, M5.1–M5.2 y M6.1–M6.4. Los otros 39 permanecen pendientes. Los estados de preview, QA visual y aprobación científica son independientes: el código fuente no equivale a aprobación. M2.3 y M2.5 esperan cerrar la normalización energética y las condiciones geométricas del par armónico. Timecodes, demostraciones, sonido y locución grabada siguen pendientes.
+Trece de 52 planos tienen fuente Manim implementada: M1.1–M1.4, M2.1, M2.2, M2.4, M5.1–M5.2 y M6.1–M6.4. Los otros 39 permanecen pendientes. Los estados de preview, QA visual y aprobación científica son independientes: el código fuente no equivale a aprobación. M2.3 y M2.5 cuentan con dictamen matemático V4.3, pero sus escenas Manim todavía están pendientes. Timecodes, demostraciones, sonido y locución grabada siguen pendientes.
