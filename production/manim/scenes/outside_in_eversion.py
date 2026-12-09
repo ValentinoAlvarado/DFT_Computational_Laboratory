@@ -10,7 +10,6 @@ from manim import (
     DOWN,
     GOLD,
     LEFT,
-    Line,
     ORIGIN,
     PURPLE,
     RIGHT,
@@ -21,6 +20,7 @@ from manim import (
     Dot,
     FadeIn,
     FadeOut,
+    Line,
     MathTex,
     Surface,
     ThreeDScene,
@@ -30,8 +30,8 @@ from manim import (
     Write,
     linear,
 )
-from scipy.interpolate import RegularGridInterpolator
 from manim.utils.color import interpolate_color
+from scipy.interpolate import RegularGridInterpolator
 
 from dft_studio.mathematics.regular_homotopy import (
     guide_corrugation_displacement,
@@ -391,10 +391,11 @@ class OutsideInEversion(ThreeDScene):
         )
         self.play(FadeIn(geometry), Write(equation), run_time=self._duration(2.0, 0.4))
 
-        wall_time = lambda phase: inverse_temporal_coordinate(
-            phase,
-            self._time_law,
-        )
+        def wall_time(phase: float) -> float:
+            return inverse_temporal_coordinate(
+                phase,
+                self._time_law,
+            )
         phase_moves = (
             (wall_time(0.10), 70.0, -48.0, self._duration(16.0, 1.0)),
             (wall_time(0.23), 17.0, -35.0, self._duration(20.0, 1.0)),
