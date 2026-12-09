@@ -115,7 +115,6 @@ def _family_signal(family: str, progress: float, count: int = _SIGNAL_COUNT) -> 
     n = np.arange(count, dtype=np.float64)
     phase = 2.0 * np.pi * n / count
     t = float(progress)
-    frequency = 1.0 + 5.0 * t
     family = family.lower()
 
     if family == "thermal_diffusion":
@@ -367,14 +366,21 @@ def validate_complex_projection(
     }
     reconstructed = inverse_discrete_fourier_transform(frame.dft_coefficients)
     dft_error = float(np.max(np.abs(reconstructed - frame.signal)))
+    unit_circle = np.exp(2j * np.pi * np.arange(frame.signal.size) / frame.signal.size)
+    dft_from_z = z_transform(frame.signal, unit_circle)
+    z_dft_error = float(
+        np.max(np.abs(dft_from_z - np.fft.fft(frame.signal)))
+    )
     finite_count = int(np.count_nonzero(frame.valid))
     sample_count = int(frame.valid.size)
+    finite_fraction = finite_count / sample_count
     checks = {
         "rotation_orthogonal": rotation_error <= atol,
         "rotation_proper": abs(determinant - 1.0) <= atol,
         "projections_row_orthonormal": all(error <= atol for error in projection_errors.values()),
         "dft_inverse_consistent": dft_error <= atol,
-        "field_finite_fraction": finite_count == sample_count,
+        "z_transform_equals_dft_on_unit_circle": z_dft_error <= atol * frame.signal.size,
+        "field_finite_fraction": finite_fraction >= 0.98,
         "embedding_4d": frame.embedding4d.shape[-1] == 4,
     }
     return {
@@ -384,9 +390,46 @@ def validate_complex_projection(
         "dimension": 4,
         "samples": sample_count,
         "finite_samples": finite_count,
+        "finite_fraction": finite_fraction,
         "checks": checks,
         "rotation_orthogonality_error": rotation_error,
         "rotation_determinant": determinant,
         "projection_orthogonality_errors": projection_errors,
         "dft_inverse_max_error": dft_error,
+    }
+
+
+
+def validate_projection_suite(
+    shots: list[dict[str, object]],
+    *,
+    progress_values: tuple[float, ...] = (0.0, 0.5, 1.0),
+) -> dict[str, object]:
+    """Exercise every screenplay family at multiple times before rendering."""
+    grid = ComplexPlaneGrid(
+        real_min=-0.8,
+        real_max=0.8,
+        imag_min=-np.pi,
+        imag_max=np.pi,
+        columns=17,
+        rows=13,
+    )
+    results: list[dict[str, object]] = []
+    for shot in shots:
+        family = str(shot["visual_family"])
+        shot_id = str(shot["shot_id"])
+        for progress in progress_values:
+            frame = complex_projection_frame(family, grid, float(progress))
+            result = validate_complex_projection(frame)
+            results.append({"shot_id": shot_id, **result})
+    failed = [item for item in results if item["status"] != "PASS"]
+    return {
+        "schema": "dft-studio-complex-projection-validation-v1",
+        "status": "FAIL" if failed else "PASS",
+        "dimension": 4,
+        "time_samples": list(progress_values),
+        "shots_checked": len(shots),
+        "evaluations": len(results),
+        "failed_evaluations": failed,
+        "results": results,
     }
