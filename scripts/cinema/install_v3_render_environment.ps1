@@ -190,6 +190,11 @@ try {
         'src/dft_studio/visualization/fourier_drawing.py',
         'src/dft_studio/visualization/fourier_movie.py',
         'tests/unit/test_gpu_backend.py',
+        'src/dft_studio/cinema/camera.py',
+        'src/dft_studio/cinema/complex_color.py',
+        'src/dft_studio/cinema/field_geometry.py',
+        'src/dft_studio/cinema/transitions.py',
+        'src/dft_studio/experiments/spectral_leakage.py',
         'scripts/cinema/verify_cuda_acceleration.py'
     )
     Write-Host 'Checking the V3 scientific modules with Ruff...' -ForegroundColor Cyan
