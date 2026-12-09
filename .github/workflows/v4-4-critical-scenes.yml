@@ -2,7 +2,7 @@ name: dft-studio-v4-4-critical-scenes
 
 on:
   pull_request:
-    branches: ["main"]
+    branches: ["main", "production/dft-studio-v4-4-master"]
     paths:
       - ".github/workflows/v4-4-critical-scenes.yml"
       - "production/manifests/scene_manifest_v4_4.json"
