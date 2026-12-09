@@ -23,18 +23,18 @@
 
 ## Estado Manim
 
-Quince de 52 planos tienen fuente de escena registrada:
+Dieciséis de 52 planos tienen fuente de escena registrada:
 
 - M1.1–M1.4
 - M2.1–M2.5
-- M5.1–M5.2
+- M5.1–M5.3
 - M6.1–M6.4
 
-Los otros 39 planos siguen pendientes de implementación. Para los trece planos implementados, preview, QA visual y aprobación científica siguen pendientes por separado. La presencia de una clase Manim no equivale a un MP4 inspeccionado ni a una aceptación científica.
+Los otros 36 planos siguen pendientes de implementación. Para los dieciséis planos implementados, preview, QA visual y aprobación científica siguen pendientes por separado. La presencia de una clase Manim no equivale a un MP4 inspeccionado ni a una aceptación científica.
 
 ## Puertas abiertas antes de V4.4
 
-Las revisiones de NotebookLM han identificado problemas todavía presentes en V4.3, entre ellos M5.3 (DTFT en (ell^2)), M6.6 (diagonal prolata y compromiso multitaper), M8.2–M8.4 (hipótesis de estabilidad, FIR/estados y arquitectura MAF), M9.1–M9.5, M10.1–M10.6 y precisiones en M11–M12.
+Las revisiones de NotebookLM han identificado problemas todavía presentes en V4.3, entre ellos M5.3 (DTFT en (ell^2)); la escena fuente ya separa la clase L² de la continuidad, pero falta incorporar la corrección en el texto V4.4, M6.6 (diagonal prolata y compromiso multitaper), M8.2–M8.4 (hipótesis de estabilidad, FIR/estados y arquitectura MAF), M9.1–M9.5, M10.1–M10.6 y precisiones en M11–M12.
 
 La lista de correcciones, la prioridad y la formulación mínima propuesta están en:
 
