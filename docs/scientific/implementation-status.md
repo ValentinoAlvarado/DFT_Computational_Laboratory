@@ -15,7 +15,7 @@
 
 - Source-of-truth manifest: six acts, 12 scenes and 52 shots, transcribed from the 24-page V4.4 PDF.
 - Runtime table is encoded and validated: 55:06 at 130 wpm, 51:36 at 140 wpm and 48:34 at 150 wpm, including 4:00 of active demonstrations and 2:00 of transitions.
-- The V4.4 validator checks unique IDs, act/scene/shot associations, nested and flat shot indexes, and aggregate runtime arithmetic. Forty-one unit tests cover per-shot manifest state, heat/Gibbs models, quantization, leakage/windows, aliasing, FFT, DPSS, bilateral ellipses, FIR/IIR and MAF models.
+- The V4.4 validator checks unique IDs, act/scene/shot associations, nested and flat shot indexes, and aggregate runtime arithmetic. Forty-six unit tests cover per-shot manifest state, heat/Gibbs models, quantization, leakage/windows, aliasing, FFT, DPSS, bilateral ellipses, FIR/IIR and MAF models.
 - The previous 49:00 / 10-scene / 41-plane manifest remains the V3 historical baseline; it is not the V4.4 timeline.
 - Evidence classes [A]/[B]/[C] remain distinct from S1/R2 computational reproduction status. No R1 reproduction is claimed.
 
@@ -31,6 +31,10 @@
 
 - **M1.1 — `M11HeatEquation`:** 1D heat equation with analytically derived sine-series coefficients for a rectangular initial profile; each spatial eigenmode decays as \(e^{-\alpha(n\pi/L)^2t}\), then transitions to periodic complex harmonics in \(L^2([0,T_0])\).
 - **M1.4 — `M14GibbsL2LInf`:** synchronized square-wave partial sums for `N=5,25,125,500`, integrated squared error over one period, essential-supremum lower bound \(|\Delta|/2\), and the local Gibbs excess.
+- **M3.1 — `M31ContinuousFourierLimit`:** a periodized Gaussian with exact coefficients (c_n=X(2\pi n/T_0)/T_0); decreasing line spacing approaches the continuous spectrum.
+- **M3.2 — `M32PlancherelAndDistributions`:** Gaussian Fourier pair, energy equality under the (1/\sqrt{2\pi}) normalization, and the distributional transform of a complex exponential.
+- **M3.3 — `M33FourierOperationalProperties`:** time shift, scaling, differentiation and integration with the principal-value/distribution term.
+- **M3.4 — `M34LtiComplexEigenfunction`:** causal exponential impulse response and the gain/phase action on (e^{st}) inside the ROC.
 - **M4.3 — `M43SEMGEMStoryboard`:** qualitative S1 GEM/SEM storyboard using the source physical parameters, the 18-pole truncation and requested time snapshots. The source does not provide the complex pole/residue table; this is not a numerical reproduction of Fig. 5.
 - **M2.1 — `M21HilbertL1L2`:** finite-window numerical comparison of exponentially decaying, sinc and eternal cosine signals; distinguishes absolute integrability, finite energy and power-signal growth.
 - **M2.2 — `M22OrthogonalProjection`:** computes the least-squares projection and shows the residual perpendicular to the chosen one-dimensional subspace.
