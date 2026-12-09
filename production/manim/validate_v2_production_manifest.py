@@ -73,9 +73,8 @@ def validate_manifest() -> dict:
     discrepancy = computed_sum - act_sum
     if discrepancy != 25 or data["timing_audit"]["discrepancy_seconds"] != discrepancy:
         raise ValueError("The known 25-second duration discrepancy must remain explicit.")
-    expected_status = (
-        "source_transcribed_manifest_pending_mathematical_source_verification_and_render_integration"
-    )
+    expected_status = "source_transcribed_manifest_pending"
+    expected_status += "_mathematical_source_verification_and_render_integration"
     if data["status"] != expected_status:
         raise ValueError("Do not promote the source-transcribed manifest to approved status.")
     return {
