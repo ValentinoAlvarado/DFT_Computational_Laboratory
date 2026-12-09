@@ -16,8 +16,7 @@ from manim import (
 
 from production.manim.v4.models import (
     conjugate_harmonic_pair, heat_modal_amplitudes, heat_solution,
-    square_wave_gibbs_peak, square_wave_l2_error_mean,
-    square_wave_linf_error_lower_bound, square_wave_partial_sum,
+    square_wave_gibbs_peak, square_wave_partial_sum,
 )
 
 
@@ -191,7 +190,6 @@ class V4_M1_4_FunctionalNorms(Scene):
         ).move_to(np.array([3.1, -0.45, 0]))
         left_title = Text("Área de |x(t)-S_N(t)|²", font_size=17, color=BLUE).move_to(np.array([-3.1, 1.55, 0]))
         right_title = Text("Zoom de la discontinuidad", font_size=17, color=ORANGE).move_to(np.array([3.1, 1.55, 0]))
-        left_metric = Text("", font_size=15, color=BLUE).move_to(np.array([-3.1, 1.18, 0]))
         left_formula = MathTex(r"\|x-S_N\|_{L^2(0,T_0)}^2\to0").scale(0.62).move_to(np.array([-3.1, -2.55, 0]))
         right_formula = MathTex(r"\|x-S_N\|_{L^\infty}\geq|\Delta|/2").scale(0.58).move_to(np.array([3.1, -2.55, 0]))
         gibbs_formula = MathTex(r"\text{Gibbs local: }0.08949|\Delta|,\quad\text{ancho }O(1/N)")
