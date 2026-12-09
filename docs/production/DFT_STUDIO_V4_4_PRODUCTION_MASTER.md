@@ -6,7 +6,7 @@
 
 ## Repository integration
 
-`production/manifests/scene_manifest_v4_4.json` contains the 12 source scene headings and all 52 shot IDs/titles, with explicit act/scene associations. The older `production/manifests/scene_manifest.json` remains the V3-era 49:00 / 10-scene / 41-plane record and is preserved for provenance; it is not silently overwritten.
+`production/manifests/scene_manifest_v4_4.json` contains the 12 source scene headings and all 52 shot IDs/titles, with explicit act/scene associations. Pure numerical kernels for the M1.1 heat profile and M1.4 square-wave Fourier series live in `src/dft_studio/production/v4_4_models.py`; they are shared by the Manim scenes and independently tested. The older `production/manifests/scene_manifest.json` remains the V3-era 49:00 / 10-scene / 41-plane record and is preserved for provenance; it is not silently overwritten.
 
 ## Timing policy
 
