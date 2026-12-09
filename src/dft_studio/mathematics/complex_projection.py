@@ -335,9 +335,7 @@ def julia_escape_texture(
     if isinstance(iterations, bool) or int(iterations) != iterations or iterations < 8:
         raise ValueError("iterations must be an integer of at least 8.")
     points = np.asarray(coordinates, dtype=np.complex128)
-    if points.ndim != 2 or not (
-        np.isfinite(points.real).all() and np.isfinite(points.imag).all()
-    ):
+    if points.ndim != 2 or not (np.isfinite(points.real).all() and np.isfinite(points.imag).all()):
         raise ValueError("Julia coordinates must be a finite 2D complex array.")
 
     t = float(progress)
