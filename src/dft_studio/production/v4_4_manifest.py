@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 
-MANIFEST_PATH = Path(__file__).resolve().parents[2] / "manifests" / "scene_manifest_v4_4.json"
+MANIFEST_PATH = Path(__file__).resolve().parents[3] / "production" / "manifests" / "scene_manifest_v4_4.json"
 _TIME = re.compile(r"^(\d{2}):(\d{2})$")
 
 
