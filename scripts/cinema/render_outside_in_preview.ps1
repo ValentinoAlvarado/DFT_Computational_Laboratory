@@ -25,6 +25,12 @@ if (!(Test-Path $python)) {
 Write-Host "Repository: $repoRoot"
 Write-Host "Compute device: $Device"
 
+# Check the optional Manim/TeX/FFmpeg toolchain before spending time on geometry.
+& $python -m manim checkhealth
+if ($LASTEXITCODE -ne 0) {
+    throw "Manim checkhealth failed. Install Manim, MiKTeX/LaTeX and FFmpeg as required."
+}
+
 $env:DFT_STUDIO_DEVICE = $Device
 $env:DFT_STUDIO_OUTSIDE_IN_PREVIEW = "1"
 $env:DFT_STUDIO_OUTSIDE_IN_TIME_LAW = "weierstrass"
@@ -83,4 +89,10 @@ if ($null -eq $video) {
 Write-Host ""
 Write-Host "Preview rendered successfully:"
 Write-Host $video.FullName
-Write-Host "Run the render QA script after this preview is complete."
+
+& $python scripts/cinema/qa_outside_in_eversion_render.py --video $video.FullName --expected-width 1280 --expected-height 720 --expected-fps 24
+if ($LASTEXITCODE -ne 0) {
+    throw "Render metadata/frame-extraction QA failed. Inspect the QA manifest and contact sheet."
+}
+
+Write-Host "Render QA completed. Review the contact sheet and the full MP4 before approving the scene."
