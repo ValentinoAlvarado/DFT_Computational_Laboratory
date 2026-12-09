@@ -767,7 +767,6 @@ def short_time_fourier_transform(
     return np.asarray(frames, dtype=np.complex128)
 
 
-
 def stokes_spectral_parameters(
     p_uu: NDArray[np.floating],
     p_vv: NDArray[np.floating],
