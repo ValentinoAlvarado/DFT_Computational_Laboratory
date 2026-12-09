@@ -58,7 +58,11 @@ class BesselProjectionModel:
 
     def basis_function(self, mode: int, t: NDArray[np.float64]) -> NDArray[np.complex128]:
         torch = get_torch()
-        time = torch.as_tensor(np.asarray(t, dtype=np.float64), dtype=torch.float64, device=get_device())
+        time = torch.as_tensor(
+            np.asarray(t, dtype=np.float64),
+            dtype=torch.float64,
+            device=get_device(),
+        )
         phase = mode * time
         result = torch.exp(1j * phase) / np.sqrt(2.0 * np.pi)
         return np.asarray(to_numpy(result), dtype=np.complex128)
@@ -82,12 +86,20 @@ class BesselProjectionModel:
         tv = torch.as_tensor(time, dtype=torch.float64, device=device)
         return complex(torch.trapezoid(fv * torch.conj(gv), tv).item())
 
-    def _evaluate_modes(self, t: NDArray[np.float64], selected: NDArray[np.bool_]) -> NDArray[np.complex128]:
+    def _evaluate_modes(
+        self,
+        t: NDArray[np.float64],
+        selected: NDArray[np.bool_],
+    ) -> NDArray[np.complex128]:
         torch = get_torch()
         device = get_device()
         time = torch.as_tensor(t, dtype=torch.float64, device=device).reshape(-1)
         modes = torch.as_tensor(self.modes[selected], dtype=torch.float64, device=device)
-        coefficients = torch.as_tensor(self._coefficients[selected], dtype=torch.complex128, device=device)
+        coefficients = torch.as_tensor(
+            self._coefficients[selected],
+            dtype=torch.complex128,
+            device=device,
+        )
         basis = torch.exp(1j * modes[:, None] * time[None, :]) / np.sqrt(2.0 * np.pi)
         values = torch.sum(coefficients[:, None] * basis, dim=0)
         return np.asarray(to_numpy(values), dtype=np.complex128).reshape(np.asarray(t).shape)
