@@ -100,7 +100,13 @@ def validate_complex_math_models() -> tuple[Path, dict]:
             return report_path, report
 
     catalog = load_catalog()
-    report = validate_projection_suite(catalog["shots"])
+    from production.manim.scenes.full_film_v3 import _nautilus_samples
+
+    contour_samples = _nautilus_samples(4096)
+    report = validate_projection_suite(
+        catalog["shots"],
+        contour_samples=contour_samples,
+    )
     report_dir = OUTPUT / "qa" / "math_geometry"
     report_dir.mkdir(parents=True, exist_ok=True)
     report_path = report_dir / "COMPLEX_4D_PROJECTION_VALIDATION.json"
