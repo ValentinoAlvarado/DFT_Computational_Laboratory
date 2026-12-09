@@ -110,3 +110,31 @@ def test_radix2_fft_complex_multiplication_count() -> None:
     assert radix2_nontrivial_complex_multiplications(2**20) == 10_485_760
     with pytest.raises(ValueError, match="power of two"):
         radix2_nontrivial_complex_multiplications(1000)
+
+
+def test_dpss_concentration_matrix_is_symmetric_with_2w_diagonal() -> None:
+    matrix = dpss_concentration_matrix(64, 4.0)
+    np.testing.assert_allclose(matrix, matrix.T, atol=1e-14)
+    np.testing.assert_allclose(np.diag(matrix), 2.0 * 4.0 / 64.0)
+
+
+def test_dpss_eigensystem_is_orthonormal_and_sorted() -> None:
+    matrix = dpss_concentration_matrix(64, 4.0)
+    eigenvalues, eigenvectors = dpss_eigensystem(64, 4.0)
+    assert np.all(np.diff(eigenvalues) <= 0.0)
+    np.testing.assert_allclose(
+        eigenvectors.T @ eigenvectors,
+        np.eye(64),
+        atol=2e-12,
+    )
+    np.testing.assert_allclose(
+        matrix @ eigenvectors[:, 0],
+        eigenvalues[0] * eigenvectors[:, 0],
+        atol=2e-12,
+    )
+
+
+def test_dpss_eigenvalue_transition_occurs_near_two_nw() -> None:
+    eigenvalues, _ = dpss_eigensystem(64, 4.0)
+    assert np.all(eigenvalues[:7] > 0.9)
+    assert eigenvalues[7] < 0.75
