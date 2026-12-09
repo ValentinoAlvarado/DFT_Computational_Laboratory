@@ -46,7 +46,11 @@ class V4_M11_1_NLSETDSEAndFractionalLattice(Scene):
     """Three separate operator examples: NLSE, variable-mass TDSE, and l^p(Z)."""
 
     def construct(self) -> None:
-        title = Text("M11.1 | EDPs DISPERSIVAS, CUÁNTICAS Y FRACCIONARIAS", font_size=22, weight="BOLD")
+        title = Text(
+            "M11.1 | EDPs DISPERSIVAS, CUÁNTICAS Y FRACCIONARIAS",
+            font_size=22,
+            weight="BOLD",
+        )
         title.to_edge(np.array([0, 1, 0]))
 
         left_axes = Axes(
@@ -80,7 +84,11 @@ class V4_M11_1_NLSETDSEAndFractionalLattice(Scene):
         )
         mass = VGroup(
             *[
-                Dot(np.array([-1.1 + 0.22 * i, 0.45 + 0.12 * np.sin(i), 0]), color=YELLOW, radius=0.035)
+                Dot(
+                    np.array([-1.1 + 0.22 * i, 0.45 + 0.12 * np.sin(i), 0]),
+                    color=YELLOW,
+                    radius=0.035,
+                )
                 for i in range(11)
             ]
         )
@@ -123,9 +131,15 @@ class V4_M11_1_NLSETDSEAndFractionalLattice(Scene):
             color=ORANGE,
         ).move_to(np.array([0, -2.25, 0]))
 
-        self.play(Write(title), Create(left_axes), Create(soliton), FadeIn(left_label), Write(left_formula))
+        self.play(
+            Write(title), Create(left_axes), Create(soliton),
+            FadeIn(left_label), Write(left_formula),
+        )
         self.play(FadeIn(left_note), FadeIn(middle_box), Create(domain), FadeIn(mass))
-        self.play(FadeIn(pml_left), FadeIn(pml_right), FadeIn(middle_label), Write(middle_formula), FadeIn(middle_note))
+        self.play(
+            FadeIn(pml_left), FadeIn(pml_right), FadeIn(middle_label),
+            Write(middle_formula), FadeIn(middle_note),
+        )
         self.play(FadeIn(lattice), FadeIn(right_label), Write(right_formula), FadeIn(right_note))
         self.play(FadeIn(cfl))
         self.wait(0.7)
@@ -192,8 +206,14 @@ class V4_M11_2_DrudeInterfaceAndVonNeumannStability(Scene):
             color=ORANGE,
         ).move_to(np.array([0, -2.8, 0]))
 
-        self.play(Write(title), Create(axes), Create(growth), Create(interface), FadeIn(left_label), FadeIn(right_label))
-        self.play(Write(growth_note), Write(drude_eq), Create(right_axes), Create(g_curve), Create(threshold))
+        self.play(
+            Write(title), Create(axes), Create(growth), Create(interface),
+            FadeIn(left_label), FadeIn(right_label),
+        )
+        self.play(
+            Write(growth_note), Write(drude_eq), Create(right_axes),
+            Create(g_curve), Create(threshold),
+        )
         self.play(Write(stability_formula), Write(gamma_note), FadeIn(axes_note))
         self.wait(0.7)
 
@@ -319,7 +339,11 @@ class V4_M11_4_DirectedGraphHilbertAndCycleCover(Scene):
                 for label, position in points.items()
             ]
         )
-        graph_label = Text("Esquema de ciclo-cobertura (no es la malla real)", font_size=13, color=YELLOW)
+        graph_label = Text(
+            "Esquema de ciclo-cobertura; no es la malla real",
+            font_size=13,
+            color=YELLOW,
+        )
         graph_label.move_to(np.array([-2.6, -1.8, 0]))
         counts = MathTex(r"1970\;\text{aristas}+252\;\text{añadidas}")
         counts.scale(0.54).move_to(np.array([2.4, 1.25, 0]))
@@ -328,13 +352,22 @@ class V4_M11_4_DirectedGraphHilbertAndCycleCover(Scene):
         ).scale(0.53).move_to(np.array([2.4, 0.3, 0]))
         analytic = MathTex(r"\tilde x=U(I+j\hat H)\hat x")
         analytic.scale(0.63).move_to(np.array([2.4, -0.45, 0]))
+        hilbert_example = graph_hilbert_multiplier([-1.0, 0.0, 1.0])
+        hilbert_signs = Text(
+            f"Im λ = −1, 0, 1 → {hilbert_example[0]}, {hilbert_example[1]}, {hilbert_example[2]}",
+            font_size=12,
+            color=TEAL,
+        ).move_to(np.array([2.4, -1.05, 0]))
         heuristic = Text(
             "Perturbación iterativa heurística; no mínimo global certificado",
             font_size=13,
             color=ORANGE,
-        ).move_to(np.array([2.4, -1.45, 0]))
+        ).move_to(np.array([2.4, -1.75, 0]))
 
         self.play(Write(title), Create(original), FadeIn(nodes), FadeIn(labels))
         self.play(Create(added), FadeIn(graph_label))
-        self.play(Write(counts), Write(hilbert), Write(analytic), FadeIn(heuristic))
+        self.play(
+            Write(counts), Write(hilbert), Write(analytic),
+            FadeIn(hilbert_signs), FadeIn(heuristic),
+        )
         self.wait(0.7)
