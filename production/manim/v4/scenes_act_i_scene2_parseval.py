@@ -66,7 +66,7 @@ class V4_M2_3_BesselParsevalPower(Scene):
 
         axes = Axes(
             x_range=[-2, 2, 1],
-            y_range=[0, 1.1, 0.25],
+            y_range=[0, 5.0, 1.0],
             x_length=8.0,
             y_length=2.4,
             tips=False,
@@ -97,14 +97,20 @@ class V4_M2_3_BesselParsevalPower(Scene):
             cumulative += height
             cumulative_points.append(cumulative)
 
+        bessel_progress = MathTex(
+            r"N=0:\ 4.00",
+            r"\quad N=1:\ 8.50",
+            r"\quad N=2:\ 9.00",
+            r"\quad\leq\ 9.00"
+        ).scale(0.54).move_to(np.array([0, -1.28, 0]))
         partial_formula = MathTex(
             r"\sum_{|n|\leq N}|c_n|^2"
             r"\leq\frac{1}{T_0}\int_0^{T_0}|x(t)|^2\,dt"
-        ).scale(0.58).move_to(np.array([0, -1.25, 0]))
+        ).scale(0.55).move_to(np.array([0, -1.92, 0]))
         parseval_formula = MathTex(
             r"E_{T_0}=T_0\sum_{n\in\mathbb Z}|c_n|^2"
             r"\qquad P_x=\sum_{n\in\mathbb Z}|c_n|^2"
-        ).scale(0.56).move_to(np.array([0, -1.95, 0]))
+        ).scale(0.52).move_to(np.array([0, -2.42, 0]))
 
         resistor_box = Rectangle(
             width=1.0, height=0.55, color=ORANGE, fill_opacity=0.08
@@ -144,8 +150,9 @@ class V4_M2_3_BesselParsevalPower(Scene):
             *[FadeIn(label) for label in labels],
             run_time=1.3,
         )
-        self.play(Write(partial_formula), Write(parseval_formula), run_time=1.2)
+        self.play(Write(bessel_progress), Write(partial_formula), Write(parseval_formula), run_time=1.2)
         self.play(
+            FadeIn(bessel_progress), Write(partial_formula), Write(parseval_formula),
             Create(source_line), Create(resistor_box), Create(load_line),
             FadeIn(resistor_label), Write(electrical_energy),
             Write(electrical_power), FadeIn(note),
@@ -208,7 +215,7 @@ class V4_M2_5_ComplexEllipsePairs(Scene):
             ).move_to(np.array([center_x, 0.1, 0]))
             values = complex_harmonic_pair(times, c_plus, c_minus)
             curve = _complex_curve(axes, values, color)
-            a, b, theta, direction = complex_harmonic_ellipse_parameters(c_plus, c_minus)
+            a, b, theta, _direction = complex_harmonic_ellipse_parameters(c_plus, c_minus)
             heading = Text(label, font_size=16, weight="BOLD", color=color)
             heading.move_to(np.array([center_x, 1.65, 0]))
             detail = Text(note_text, font_size=13, color=WHITE)
