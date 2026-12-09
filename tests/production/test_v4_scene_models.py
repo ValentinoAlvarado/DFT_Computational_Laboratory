@@ -10,6 +10,7 @@ import pytest
 from production.manim.v4 import render_shot
 from production.manim.v4.models import (
     alias_frequency,
+    bistatic_vertical_wavenumber,
     block_response_frequency,
     causal_exponential_inner_product,
     causal_exponential_norms,
@@ -24,7 +25,6 @@ from production.manim.v4.models import (
     dpss_concentration_matrix,
     dpss_eigenpairs,
     dpss_nominal_degrees_of_freedom,
-    concordia_stokes_spectrum,
     fir_linear_phase_type,
     fourier_parseval_period_energy,
     fourier_phasor_chain_points,
@@ -41,8 +41,8 @@ from production.manim.v4.models import (
     quantization_step,
     radix2_fft,
     rayleigh_resolution,
-    rf_cavity_poles,
     resistor_period_energy_and_mean_power,
+    road_acceleration_psd,
     sampled_cosine,
     sampling_frequency_from_period,
     sampling_period,
@@ -126,8 +126,8 @@ def test_v4_2_shot_registry_is_manifest_backed_and_partial(tmp_path, monkeypatch
     report = validate_coverage()
     assert report["status"] == "PASS"
     assert report["manifest_plans"] == 52
-    assert report["implemented_count"] == 26
-    assert report["not_implemented_count"] == 26
+    assert report["implemented_count"] == 32
+    assert report["not_implemented_count"] == 20
     assert report["full_film_rendered"] is False
     assert report["scientific_approval"] == "PENDING"
 
@@ -509,3 +509,16 @@ def test_m9_6_rf_poles_are_conjugate_and_kolmogorov_is_minus_five_thirds() -> No
     spectrum = kolmogorov_power_spectrum(frequencies)
     ratio = spectrum[1:] / spectrum[:-1]
     assert ratio == pytest.approx(np.full(3, 2.0 ** (-5.0 / 3.0)))
+
+
+
+def test_m10_3_road_acceleration_psd_scales_with_speed_cubed() -> None:
+    at_one = road_acceleration_psd([1.0], 1.0, [1.0])
+    at_two = road_acceleration_psd([1.0], 2.0, [1.0])
+    assert at_two[0] / at_one[0] == pytest.approx(8.0)
+
+
+def test_m10_5_bistatic_vertical_wavenumber_uses_tx_and_rx_paths() -> None:
+    result = bistatic_vertical_wavenumber(10.0, 2.0, 3.0, 1.0)
+    expected = np.sqrt(10.0**2 - 2.0**2) + np.sqrt(10.0**2 - 3.0**2 - 1.0**2)
+    assert result == pytest.approx(expected)
