@@ -151,7 +151,9 @@ try {
         'src/dft_studio/mathematics/temporal_functions.py',
         'tests/unit/test_complex_visualization.py',
         'tests/unit/test_complex_projection.py',
-        'tests/unit/test_symbolic_complex.py'
+        'tests/unit/test_symbolic_complex.py',
+        'scripts/cinema/probe_render_environment.py',
+        'production/manim/validate_full_film_v3.py'
     )
     Write-Host 'Checking the V3 scientific modules with Ruff...' -ForegroundColor Cyan
     & $Python -m ruff check @RuffTargets
