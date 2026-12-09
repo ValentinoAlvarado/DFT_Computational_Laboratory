@@ -43,7 +43,7 @@
   "acts": [
     {
       "id": "ACT-1",
-      "title": "Fundamentos funcionales, series de Fourier y epiciclos",
+      "title": "Fundamentos Funcionales, Series de Fourier y Epiciclos en ℂ",
       "scene_ids": [
         "SC01",
         "SC02"
@@ -51,7 +51,7 @@
     },
     {
       "id": "ACT-2",
-      "title": "Transformada de Fourier continua, operadores y análisis complejo",
+      "title": "Del Continuo al Plano Complejo: Transformada Continua, LTI y Residuos",
       "scene_ids": [
         "SC03",
         "SC04"
@@ -59,7 +59,7 @@
     },
     {
       "id": "ACT-3",
-      "title": "Muestreo, DTFT, DFT, FFT, fuga espectral y DPSS",
+      "title": "Muestreo, DTFT, DFT Matricial, FFT, STFT y Concentración DPSS",
       "scene_ids": [
         "SC05",
         "SC06"
@@ -67,7 +67,7 @@
     },
     {
       "id": "ACT-4",
-      "title": "Curvas cerradas en ℂ y Transformada Z",
+      "title": "Ejemplo Geométrico en ℂ (Nautilus) y Transformada Z",
       "scene_ids": [
         "SC07",
         "SC08"
@@ -75,7 +75,7 @@
     },
     {
       "id": "ACT-5",
-      "title": "Aplicaciones: energía, bioseñales, imagen, EDP y grafos",
+      "title": "Aplicaciones Científicas y de Ingeniería de Frontera",
       "scene_ids": [
         "SC09",
         "SC10",
@@ -84,7 +84,7 @@
     },
     {
       "id": "ACT-6",
-      "title": "Límites fundamentales, transparencia y cierre",
+      "title": "Límites Infranqueables, Lagunas Documentales y Síntesis Orbital",
       "scene_ids": [
         "SC12"
       ]
