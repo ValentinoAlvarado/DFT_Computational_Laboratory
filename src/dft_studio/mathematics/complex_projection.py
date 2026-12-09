@@ -262,8 +262,7 @@ def _family_signal(
         mean_anomaly = phase + 2.0 * np.pi * t
         apsidal_precession = 0.12 * np.sin(2.0 * np.pi * np.sqrt(2.0) * t)
         signal = sum(
-            jv(order, eccentricity)
-            * np.exp(1j * (order + 1) * mean_anomaly)
+            jv(order, eccentricity) * np.exp(1j * (order + 1) * mean_anomaly)
             for order in range(-12, 13)
         )
         signal = signal * np.exp(1j * apsidal_precession)
