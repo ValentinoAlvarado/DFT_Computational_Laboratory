@@ -116,7 +116,7 @@ def test_dft_scene_declares_unitary_theorems_and_time_frequency_lift() -> None:
     ).read_text(encoding="utf-8")
     assert "class S06DFTButterflies(DiscoveryScene)" in scene_source
     assert r"\mathbf U_N^H\mathbf U_N=\mathbf I_N" in scene_source
-    assert r"\mathbf U_NT_mx=\mathbf D_m\mathbf U_Nx" in scene_source
+    assert r"\mathcal F_N\{x[(n-m)_N]\}[k]=" in scene_source
     assert r"\mathbf U_N(x\circledast_Ny)" in scene_source
     assert "from scipy.signal import stft" in scene_source
     assert "class S06AuxiliaryCamera(MovingCameraScene)" in scene_source
