@@ -997,7 +997,7 @@ class M84MovingAverageCascade(MovingCameraScene):
             label = MathTex(r"H_{MAF}(z)", color=SIGNAL).scale(0.56).move_to([x_pos, 0.05, 0])
             number = Text(f"MAF {index}", font_size=14, color=AXIS).move_to([x_pos, -0.78, 0])
             stages.add(VGroup(block, label, number))
-        for x0, x1 in zip(stage_centers, stage_centers[1:]):
+        for x0, x1 in zip(stage_centers, stage_centers[1:], strict=False):
             connectors.add(
                 Arrow(
                     [x0 + 0.80, 0.0, 0.0],
