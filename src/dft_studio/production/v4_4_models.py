@@ -380,3 +380,60 @@ def complex_fourier_partial_sum(
             1j * harmonic * fundamental_frequency * values
         )
     return result
+
+
+
+def discrete_inner_product(
+    first: NDArray[np.complexfloating],
+    second: NDArray[np.complexfloating],
+) -> complex:
+    """Hermitian inner product, linear in the first argument."""
+    x = np.asarray(first, dtype=np.complex128)
+    y = np.asarray(second, dtype=np.complex128)
+    if x.shape != y.shape or x.ndim != 1 or x.size == 0:
+        raise ValueError("vectors must be non-empty, one-dimensional and equal-shaped.")
+    if not np.all(np.isfinite(x)) or not np.all(np.isfinite(y)):
+        raise ValueError("vectors must contain finite values.")
+    return complex(np.sum(x * np.conjugate(y)))
+
+
+def orthogonal_projection(
+    vector: NDArray[np.complexfloating],
+    basis: NDArray[np.complexfloating],
+) -> tuple[NDArray[np.complex128], NDArray[np.complex128], NDArray[np.complex128]]:
+    """Project a vector onto the full-column-rank subspace spanned by basis."""
+    x = np.asarray(vector, dtype=np.complex128)
+    matrix = np.asarray(basis, dtype=np.complex128)
+    if x.ndim != 1 or x.size == 0:
+        raise ValueError("vector must be a non-empty one-dimensional array.")
+    if matrix.ndim != 2 or matrix.shape[0] != x.size or matrix.shape[1] == 0:
+        raise ValueError("basis must be a non-empty 2D matrix with matching rows.")
+    if not np.all(np.isfinite(x)) or not np.all(np.isfinite(matrix)):
+        raise ValueError("vector and basis must contain only finite values.")
+    gram = matrix.conj().T @ matrix
+    if np.linalg.matrix_rank(gram) != gram.shape[0]:
+        raise ValueError("basis columns must be linearly independent.")
+    coefficients = np.linalg.solve(gram, matrix.conj().T @ x)
+    projection = matrix @ coefficients
+    residual = x - projection
+    return projection, residual, coefficients
+
+
+def bessel_partial_energy(
+    coefficients: NDArray[np.complexfloating],
+) -> float:
+    """Compute the finite partial sum of squared Fourier coefficient magnitudes."""
+    values = np.asarray(coefficients, dtype=np.complex128)
+    if values.ndim != 1 or not np.all(np.isfinite(values)):
+        raise ValueError("coefficients must be a finite one-dimensional vector.")
+    return float(np.sum(np.abs(values) ** 2))
+
+
+def parseval_periodic_energy(
+    coefficients: NDArray[np.complexfloating],
+    period: float,
+) -> float:
+    """Return T0 * sum |c_k|^2 for a periodic Fourier coefficient set."""
+    if not np.isfinite(period) or period <= 0.0:
+        raise ValueError("period must be positive and finite.")
+    return float(period * bessel_partial_energy(coefficients))
