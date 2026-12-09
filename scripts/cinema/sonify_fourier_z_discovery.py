@@ -92,6 +92,7 @@ def scene_signal(scene_id: str, t: np.ndarray, duration: float) -> tuple[np.ndar
         length = 10.0
         denominator = np.maximum(np.abs(np.sin(omega / 2.0)), 1e-9)
         response = np.abs(np.sin(length * omega / 2.0) / (length * denominator))
+        response = np.where(omega <= 1e-6, 1.0, response)
         response = np.clip(response, 0.0, 1.0)
         signal = 0.29 * response * np.sin(phase)
         pan = 0.0
@@ -160,6 +161,11 @@ def write_score(manifest_path: Path, output_path: Path, preview: bool) -> dict[s
     ]
     if len(durations) != len(SCENE_NAMES):
         raise ValueError("The sonification score expects the twelve-scene manifest.")
+    scene_ids = [str(scene["id"]) for scene in manifest["scenes"]]
+    if scene_ids != list(SCENE_NAMES):
+        raise ValueError(
+            f"Unexpected scene order for sonification: {scene_ids!r}."
+        )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     total_frames = 0
     scene_summaries = []
