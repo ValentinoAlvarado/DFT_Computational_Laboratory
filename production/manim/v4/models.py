@@ -537,3 +537,96 @@ def dpss_nominal_degrees_of_freedom(
     if not np.isfinite(half_bandwidth) or not 0.0 < half_bandwidth < 0.5:
         raise ValueError("half_bandwidth must lie strictly between 0 and 0.5.")
     return float(2.0 * count * half_bandwidth)
+
+
+
+def _next_power_of_two(value: int) -> int:
+    return 1 << (value - 1).bit_length()
+
+
+def overlap_add_convolution(
+    signal: ArrayLike,
+    kernel: ArrayLike,
+    block_length: int,
+    fft_length: int | None = None,
+) -> FloatArray:
+    """Linear convolution by overlap-add; each FFT block needs Nfft >= L+M-1."""
+    x = np.asarray(signal, dtype=float)
+    h = np.asarray(kernel, dtype=float)
+    length = _positive_integer(block_length, "block_length")
+    if x.ndim != 1 or h.ndim != 1 or x.size < 1 or h.size < 1:
+        raise ValueError("signal and kernel must be non-empty 1D arrays.")
+    if not np.all(np.isfinite(x)) or not np.all(np.isfinite(h)):
+        raise ValueError("signal and kernel must contain finite values.")
+    minimum_fft = length + h.size - 1
+    nfft = _next_power_of_two(minimum_fft) if fft_length is None else _positive_integer(fft_length, "fft_length")
+    if nfft < minimum_fft:
+        raise ValueError("fft_length must satisfy Nfft >= block_length + kernel_length - 1.")
+    kernel_spectrum = np.fft.rfft(h, n=nfft)
+    output = np.zeros(x.size + h.size - 1, dtype=float)
+    for start in range(0, x.size, length):
+        block = x[start : start + length]
+        transformed = np.fft.irfft(np.fft.rfft(block, n=nfft) * kernel_spectrum, n=nfft)
+        stop = min(start + nfft, output.size)
+        output[start:stop] += transformed[: stop - start]
+    return output
+
+
+def overlap_save_convolution(
+    signal: ArrayLike,
+    kernel: ArrayLike,
+    block_length: int,
+    fft_length: int | None = None,
+) -> FloatArray:
+    """Linear convolution by overlap-save, discarding the first M-1 circular samples."""
+    x = np.asarray(signal, dtype=float)
+    h = np.asarray(kernel, dtype=float)
+    length = _positive_integer(block_length, "block_length")
+    if x.ndim != 1 or h.ndim != 1 or x.size < 1 or h.size < 1:
+        raise ValueError("signal and kernel must be non-empty 1D arrays.")
+    if not np.all(np.isfinite(x)) or not np.all(np.isfinite(h)):
+        raise ValueError("signal and kernel must contain finite values.")
+    minimum_fft = length + h.size - 1
+    nfft = _next_power_of_two(minimum_fft) if fft_length is None else _positive_integer(fft_length, "fft_length")
+    if nfft < minimum_fft:
+        raise ValueError("fft_length must satisfy Nfft >= block_length + kernel_length - 1.")
+    output_length = x.size + h.size - 1
+    padded = np.pad(x, (h.size - 1, h.size - 1))
+    kernel_spectrum = np.fft.rfft(h, n=nfft)
+    output = np.zeros(output_length, dtype=float)
+    for start in range(0, output_length, length):
+        block = padded[start : start + nfft]
+        if block.size < nfft:
+            block = np.pad(block, (0, nfft - block.size))
+        circular = np.fft.irfft(np.fft.rfft(block, n=nfft) * kernel_spectrum, n=nfft)
+        valid = circular[h.size - 1 : h.size - 1 + length]
+        stop = min(start + valid.size, output_length)
+        output[start:stop] = valid[: stop - start]
+    return output
+
+
+def stft_complex(
+    signal: ArrayLike,
+    window: ArrayLike,
+    hop_length: int,
+    fft_length: int | None = None,
+) -> NDArray[np.complex128]:
+    """Return complex, two-sided STFT frames; magnitude/power alone omit phase."""
+    x = np.asarray(signal, dtype=float)
+    w = np.asarray(window, dtype=float)
+    hop = _positive_integer(hop_length, "hop_length")
+    if x.ndim != 1 or w.ndim != 1 or x.size < 1 or w.size < 2:
+        raise ValueError("signal and window must be 1D; window must have at least two samples.")
+    if not np.all(np.isfinite(x)) or not np.all(np.isfinite(w)):
+        raise ValueError("signal and window must contain finite values.")
+    nfft = w.size if fft_length is None else _positive_integer(fft_length, "fft_length")
+    if nfft < w.size:
+        raise ValueError("fft_length must be at least the window length.")
+    if x.size < w.size:
+        return np.empty((0, nfft), dtype=np.complex128)
+    starts = range(0, x.size - w.size + 1, hop)
+    frames = [
+        np.fft.fft(x[start : start + w.size] * w, n=nfft)
+        for start in starts
+    ]
+    return np.asarray(frames, dtype=np.complex128)
