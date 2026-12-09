@@ -49,6 +49,10 @@ jobs:
       - name: Install locked project and cinema dependencies
         run: uv sync --locked --extra dev --extra cinema
 
+      - name: Install visual-engineering test dependencies
+        run: |
+          uv pip install --python .venv/bin/python -r requirements/visual-engineering.txt
+
       - name: Lint, format, test and validate V4.4
         run: |
           uv run ruff check .
