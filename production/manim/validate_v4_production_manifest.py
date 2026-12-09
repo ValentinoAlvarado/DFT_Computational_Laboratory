@@ -67,9 +67,12 @@ def validate_manifest() -> dict:
     for wpm, expected in EXPECTED_VOICE_SECONDS.items():
         if audit[f"voice_only_seconds_at_{wpm}_wpm"] != expected:
             raise ValueError(f"Unexpected voice-only duration at {wpm} wpm.")
-        if expected + audit["non_narrated_demo_seconds_declared"] + (
-            audit["transition_seconds_declared"]
-        ) != EXPECTED_TOTAL_SECONDS[wpm]:
+        total_seconds = (
+            expected
+            + audit["non_narrated_demo_seconds_declared"]
+            + audit["transition_seconds_declared"]
+        )
+        if total_seconds != EXPECTED_TOTAL_SECONDS[wpm]:
             raise ValueError(f"Unexpected total runtime at {wpm} wpm.")
 
     nautilus = [plan for plan in plans if plan["shot_id"].startswith("M7.")]
