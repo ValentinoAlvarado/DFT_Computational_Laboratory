@@ -10,7 +10,7 @@ El metraje final no se fija por un cronograma legado. El PDF estima unas 6030 pa
 
 La Biblia de dirección es docs/art_direction/DFT_STUDIO_CINEMATIC_BIBLE_V3.md.
 
-Todo el texto visible en el máster —títulos, etiquetas, anotaciones, unidades, ejes, cifras y ecuaciones— se compone mediante Manim Tex/MathTex (LaTeX vectorial). No se usa Pillow, ImageFont, Matplotlib MathText, fuentes de sistema ni cadenas ASCII para fórmulas.
+El único contenido tipográfico del máster son ecuaciones y operadores matemáticos vectoriales mediante Manim MathTex/LaTeX. No aparecen títulos editoriales, etiquetas, subtítulos ni párrafos. No se usa Pillow, ImageFont, Matplotlib MathText ni cadenas ASCII para fórmulas.
 
 Cada plano presenta un sujeto matemático a pantalla completa, con geometría derivada de ecuaciones/operadores/datos y cámara motivada. No hay dashboard permanente, mosaico 2×2 ni plantilla izquierda/derecha.
 
@@ -32,8 +32,9 @@ armónico, chirp, exponencial, logístico, gaussiano, cuasiperiódico o fractal.
 Las matrices de proyección tienen filas ortonormales. No se deforman los ejes
 independientemente ni se compensan desplazamientos mediante correcciones
 visuales. La fase de F controla el matiz cíclico; su magnitud logarítmica
-controla la luminancia. El dominio cromático incluye contornos cuantizados
-para una estética espectral intensa sin destruir la correspondencia matemática.
+controla la luminancia. ContourPy extrae curvas de nivel de log(1+|F|) y de la
+textura de escape de Julia; las mismas isolíneas se interpolan y trazan sobre
+la superficie 3D y sobre las dos proyecciones 2D.
 
 La señal x[n] se transforma mediante la TDF:
 
@@ -55,13 +56,14 @@ y las proyecciones se verifican numéricamente antes de renderizar cualquier act
 - SciPy: funciones especiales complejas y muestreo cuasi-Monte Carlo Sobol.
 - SymPy: expresiones exactas, residuos y compilación NumPy de modelos.
 - Matplotlib: mapas cíclicos de fase y coloración del dominio complejo.
+- ContourPy: isolíneas de magnitud logarítmica y niveles de escape fractal, con
+  máscaras de singularidades y contornos interpolados sobre la misma malla.
 - Manim: mallas vectoriales, operadores matemáticos y animación.
 - OpenCV/FFmpeg: decodificación y métricas de movimiento por plano.
 
 No se añade una segunda biblioteca de render 3D: la proyección 4D se calcula
-explícitamente mediante álgebra lineal y se compone en Manim. El máster no
-muestra títulos, número de plano, página del PDF, evidencia editorial ni
-subtítulos: solo la ecuación fuente del plano y los operadores matemáticos.
+explícitamente mediante álgebra lineal y se compone en Manim. El máster no muestra títulos, número de plano, página del PDF, evidencia
+editorial ni subtítulos: solo la ecuación fuente y operadores matemáticos.
 
 La prueba global genera el reporte
 outputs/DFT_STUDIO_V3_FULL_FILM/qa/math_geometry/COMPLEX_4D_PROJECTION_VALIDATION.json
