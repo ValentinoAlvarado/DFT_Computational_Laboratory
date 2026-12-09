@@ -45,7 +45,11 @@ class DirichletSquareWave:
 
     def _tensor(self, theta):
         torch = get_torch()
-        return torch.as_tensor(np.asarray(theta, dtype=np.float64), dtype=torch.float64, device=get_device())
+        return torch.as_tensor(
+            np.asarray(theta, dtype=np.float64),
+            dtype=torch.float64,
+            device=get_device(),
+        )
 
     def wrap(self, theta: NDArray[np.float64] | float) -> NDArray[np.float64]:
         values = self._tensor(theta)
@@ -58,7 +62,12 @@ class DirichletSquareWave:
         values = self._tensor(theta)
         wrapped = torch_remainder(values + self.half_period, self.period) - self.half_period
         result = torch.where(wrapped > 0.0, self.amplitude, -self.amplitude)
-        at_jump = torch.isclose(wrapped, torch.zeros_like(wrapped), atol=1e-12, rtol=0.0) | torch.isclose(
+        at_jump = torch.isclose(
+            wrapped,
+            torch.zeros_like(wrapped),
+            atol=1e-12,
+            rtol=0.0,
+        ) | torch.isclose(
             wrapped.abs(), torch.full_like(wrapped, self.half_period), atol=1e-12, rtol=0.0
         )
         return np.asarray(to_numpy(torch.where(at_jump, 0.0, result)), dtype=np.float64)
@@ -80,7 +89,13 @@ class DirichletSquareWave:
             raise ValueError("highest_harmonic_cutoff must be a positive integer.")
         torch = get_torch()
         values = self._tensor(theta)
-        harmonics = torch.arange(1, highest_odd_harmonic + 1, 2, dtype=torch.float64, device=values.device)
+        harmonics = torch.arange(
+            1,
+            highest_odd_harmonic + 1,
+            2,
+            dtype=torch.float64,
+            device=values.device,
+        )
         shaped = harmonics.reshape((-1,) + (1,) * values.ndim)
         result = (4.0 * self.amplitude / torch.pi) * torch.sum(
             torch.sin(shaped * values) / shaped, dim=0
