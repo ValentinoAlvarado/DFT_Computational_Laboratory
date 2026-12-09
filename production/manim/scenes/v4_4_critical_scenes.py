@@ -31,6 +31,7 @@ from manim import (
     DashedLine,
     DashedVMobject,
     Dot,
+    FadeIn,
     FadeOut,
     Line,
     MathTex,
@@ -424,17 +425,17 @@ class M52SamplingAliasing(MovingCameraScene):
             ]
         )
         legend = VGroup(
-            MathTex(r"x(t)=\\cos(2\\pi\\,7\\mathrm{kHz}\\,t)", color=THERMAL).scale(0.57),
-            MathTex(r"x[n]=\\cos(2\\pi\\,0.7n)=\\cos(2\\pi\\,0.3n)", color=WHITE).scale(0.57),
+            MathTex(r"x(t)=\cos(2\pi\,7\mathrm{kHz}\,t)", color=THERMAL).scale(0.57),
+            MathTex(r"x[n]=\cos(2\pi\,0.7n)=\cos(2\pi\,0.3n)", color=WHITE).scale(0.57),
             MathTex(
-                rf"f_a={alias_frequency_hz(7000.0, 10000.0) / 1000.0:.0f}\\ \\mathrm{{kHz}}",
+                rf"f_a={alias_frequency_hz(7000.0, 10000.0) / 1000.0:.0f}\ \mathrm{{kHz}}",
                 color=GEM_COLOR,
             ).scale(0.62),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.16).move_to([0.0, -2.25, 0])
-        sample_label = MathTex(r"f_s=10\\ \\mathrm{kHz}", color=AXIS).scale(0.52).move_to([4.65, 1.45, 0])
+        sample_label = MathTex(r"f_s=10\ \mathrm{kHz}", color=AXIS).scale(0.52).move_to([4.65, 1.45, 0])
         sinc_note = MathTex(
-            r"\\mathrm{sinc\\ interpolator:}\\ \\mathrm{noncausal},\\ "
-            r"\\mathrm{infinite\\ support}",
+            r"\mathrm{sinc\ interpolator:}\ \mathrm{noncausal},\ "
+            r"\mathrm{infinite\ support}",
             color=AXIS,
         ).scale(0.42).to_edge(DOWN, buff=0.16)
 
@@ -521,9 +522,9 @@ class M63CooleyTukeyButterfly(MovingCameraScene):
         self.add(butterfly)
         fft_products = radix2_nontrivial_complex_multiplications(2**20)
         complexity = VGroup(
-            MathTex(r"N^2\\approx1.10\\times10^{12}", color=THERMAL).scale(0.75),
+            MathTex(r"N^2\approx1.10\times10^{12}", color=THERMAL).scale(0.75),
             MathTex(
-                rf"\\frac{{N}}{{2}}\\log_2N={fft_products:,}".replace(",", r"\\,"),
+                rf"\frac{{N}}{{2}}\log_2N={fft_products:,}".replace(",", r"\,"),
                 color=GEM_COLOR,
             ).scale(0.75),
             Text("N = 2²⁰ = 1 048 576 muestras", font_size=19, color=AXIS),
