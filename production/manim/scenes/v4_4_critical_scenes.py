@@ -1606,7 +1606,7 @@ class M13DirichletAndGibbs(MovingCameraScene):
             color=AXIS,
         ).move_to([0.0, 2.70, 0])
         overshoot = MathTex(
-            r"\text{sobrepico límite}\approx0.08949|\Delta|\;(8.95\%)",
+            r"\text{sobrepico limite}\approx0.08949|\Delta|\;(8.95\%)",
             color=RED_C,
         ).scale(0.62).move_to([0.0, -3.15, 0])
         legend = VGroup(
@@ -3981,13 +3981,13 @@ class M123UnifiedRepresentationOrbit(MovingCameraScene):
         )
         core = MathTex(
             r"\mathcal F:\ L^2(\mathbb R)\leftrightarrow\ell^2(\mathbb Z),\quad"
-            r"U_N:\ \ell^2(\mathbb Z)\leftrightarrow X(z),\quad"
+            r"\quad{}U_N:\ \ell^2(\mathbb Z)\leftrightarrow X(z),\quad"
             r"|z|=1\subset\mathrm{ROC}",
             color=SIGNAL,
         ).scale(0.53).move_to([0.0, -2.55, 0])
         heat = MathTex(
             r"\partial_tu=\alpha\partial_{xx}u"
-            r"\quad\longrightarrow\quad"
+            r"\quad\longrightarrow\quad{}"
             r"u(x,t)\sim\sum_n b_ne^{-\alpha(n\pi/L)^2t}",
             color=THERMAL,
         ).scale(0.50).move_to([0.0, -3.25, 0])
