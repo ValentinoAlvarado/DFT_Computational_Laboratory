@@ -41,6 +41,9 @@ jobs:
       - name: Run tests
         run: pytest
 
+      - name: Diagnose Python rendering dependencies
+        run: python scripts/cinema/probe_render_environment.py
+
       - name: Validate screenplay and mathematical renderer
         run: |
           python production/manim/validate_full_film_v3.py
