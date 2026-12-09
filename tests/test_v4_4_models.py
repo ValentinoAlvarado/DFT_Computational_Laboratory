@@ -1,0 +1,92 @@
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from dft_studio.production.v4_4_models import (
+    heat_equation_profile,
+    heat_sine_series_coefficients,
+    square_wave_fourier,
+)
+
+
+def test_rectangular_heat_coefficients_match_numeric_projection() -> None:
+    length = 4.0
+    positions = np.linspace(0.0, length, 200_001)
+    dx = positions[1] - positions[0]
+    initial = ((positions > length / 3) & (positions < 2 * length / 3)).astype(float)
+    coefficients = heat_sine_series_coefficients(6, length)
+
+    for index, coefficient in enumerate(coefficients, start=1):
+        basis = np.sin(index * np.pi * positions / length)
+        numeric = 2.0 / length * np.sum(initial * basis) * dx
+        assert coefficient == pytest.approx(numeric, abs=2e-5)
+
+
+def test_heat_profile_obeys_dirichlet_boundaries() -> None:
+    positions = np.linspace(0.0, 4.0, 501)
+    profile = heat_equation_profile(
+        positions,
+        0.75,
+        length=4.0,
+        diffusivity=0.55,
+    )
+    assert profile[0] == pytest.approx(0.0, abs=1e-12)
+    assert profile[-1] == pytest.approx(0.0, abs=1e-12)
+
+
+def test_heat_equation_energy_decreases_with_time() -> None:
+    positions = np.linspace(0.0, 4.0, 20_001)
+    dx = positions[1] - positions[0]
+    energies = []
+    for time in (0.0, 0.25, 0.75, 1.5):
+        profile = heat_equation_profile(
+            positions,
+            time,
+            length=4.0,
+            diffusivity=0.55,
+        )
+        energies.append(float(np.sum(profile**2) * dx))
+    assert all(later < earlier for earlier, later in zip(energies, energies[1:]))
+
+
+def test_heat_profile_rejects_nonphysical_inputs() -> None:
+    positions = np.linspace(0.0, 4.0, 10)
+    with pytest.raises(ValueError, match="non-negative"):
+        heat_equation_profile(
+            positions,
+            -0.1,
+            length=4.0,
+            diffusivity=0.55,
+        )
+    with pytest.raises(ValueError, match="diffusivity"):
+        heat_equation_profile(
+            positions,
+            0.1,
+            length=4.0,
+            diffusivity=-0.55,
+        )
+
+
+def test_square_wave_fourier_partial_sums_reduce_integrated_error() -> None:
+    positions = np.linspace(-np.pi, np.pi, 20_001)
+    ideal = np.where(np.sin(positions) >= 0.0, 1.0, -1.0)
+    dx = positions[1] - positions[0]
+    errors = []
+    for max_harmonic in (5, 25, 125, 500):
+        approximation = square_wave_fourier(positions, max_harmonic)
+        errors.append(float(np.sum((ideal - approximation) ** 2) * dx))
+    assert all(later < earlier for earlier, later in zip(errors, errors[1:]))
+
+
+def test_square_wave_gibbs_excess_matches_source_limit() -> None:
+    positions = np.linspace(1e-5, 0.2, 200_001)
+    approximation = square_wave_fourier(positions, 500)
+    excess = float(np.max(approximation) - 1.0)
+    # The jump is Delta=2, so 0.08949*|Delta| is about 0.17898.
+    assert excess == pytest.approx(0.17898, abs=3e-5)
+
+
+def test_square_wave_model_rejects_invalid_harmonic_count() -> None:
+    with pytest.raises(ValueError, match="positive integer"):
+        square_wave_fourier(np.linspace(-1.0, 1.0, 10), 0)
