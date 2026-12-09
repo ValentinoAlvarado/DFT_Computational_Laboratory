@@ -67,6 +67,7 @@ from dft_studio.mathematics.complex_projection import complex_projection_frame
 from dft_studio.mathematics.complex_visualization import (
     domain_coloring,
     sample_complex_field,
+    scalar_contour_lines,
 )
 from dft_studio.mathematics.temporal_functions import (
     temporal_coordinate,
@@ -247,12 +248,17 @@ class FullFilmAct(ThreeDScene):
             duration = max(12.0, duration)
 
         tracker = ValueTracker(0.0)
-        equation = MathTex(_responsive_formula(formula), font_size=29, color=WHITE)
-        if equation.width > 7.3:
-            equation.scale_to_fit_width(7.3)
-        if equation.height > 0.78:
-            equation.scale_to_fit_height(0.78)
-        equation.to_edge(DOWN, buff=0.20)
+        equation = MathTex(_responsive_formula(formula), font_size=33, color=WHITE)
+        maximum_width = 9.25
+        maximum_height = 0.86
+        scale_factor = min(
+            1.0,
+            maximum_width / max(equation.width, 1e-9),
+            maximum_height / max(equation.height, 1e-9),
+        )
+        if scale_factor < 1.0:
+            equation.scale(scale_factor)
+        equation.to_edge(DOWN, buff=0.22)
 
         # The 3D manifold and its two orthographic plots are generated from one
         # shared frame cache. The only fixed typography is mathematical.
@@ -357,6 +363,32 @@ class FullFilmAct(ThreeDScene):
 
         surface_resolution = (13, 17)
 
+        def contour_levels(frame) -> tuple[dict, dict, np.ndarray, np.ndarray]:
+            real_axis, imag_axis = grid.axes()
+            magnitude_field = np.log1p(np.abs(frame.field))
+            finite_magnitude = magnitude_field[frame.valid]
+            magnitude_levels = np.unique(
+                np.quantile(finite_magnitude, [0.35, 0.52, 0.69, 0.84])
+            )
+            fractal_levels = np.asarray([0.24, 0.40, 0.56, 0.72, 0.88])
+            magnitude_lines = scalar_contour_lines(
+                magnitude_field,
+                real_axis,
+                imag_axis,
+                magnitude_levels,
+                valid=frame.valid,
+                minimum_vertices=4,
+            )
+            fractal_lines = scalar_contour_lines(
+                frame.fractal_texture,
+                real_axis,
+                imag_axis,
+                fractal_levels,
+                valid=frame.valid,
+                minimum_vertices=4,
+            )
+            return magnitude_lines, fractal_lines, real_axis, imag_axis
+
         def build_surface():
             frame = current_frame()
             real_axis, imag_axis = grid.axes()
@@ -398,8 +430,6 @@ class FullFilmAct(ThreeDScene):
                     face.set_fill(color, opacity=0.94)
                     face.set_stroke(color="#080B18", opacity=0.24, width=0.12)
             else:
-                # Manim's native height-based gradient is the safe fallback if
-                # a future Surface implementation changes its face topology.
                 surface.set_fill_by_value(
                     axes=three_d_axes,
                     colorscale=[
@@ -413,7 +443,39 @@ class FullFilmAct(ThreeDScene):
                     ],
                     axis=2,
                 )
-            return surface
+
+            magnitude_lines, fractal_lines, _, _ = contour_levels(frame)
+            contour_group = VGroup()
+            contour_palette = [
+                "#69F0E5",
+                "#8BE9FD",
+                "#C8A2FF",
+                "#F7A8D8",
+                "#FFD166",
+            ]
+
+            def append_contours(line_map: dict, palette_offset: int = 0) -> None:
+                for level_index, paths in enumerate(line_map.values()):
+                    color = contour_palette[
+                        (level_index + palette_offset) % len(contour_palette)
+                    ]
+                    for path in paths:
+                        query = np.column_stack((path[:, 1], path[:, 0]))
+                        projected = interpolator(query)
+                        vertices = np.asarray(
+                            [three_d_axes.c2p(*point) for point in projected],
+                            dtype=np.float64,
+                        )
+                        if vertices.shape[0] < 2:
+                            continue
+                        curve = VMobject()
+                        curve.set_points_as_corners(vertices)
+                        curve.set_stroke(color=color, width=0.95, opacity=0.98)
+                        contour_group.add(curve)
+
+            append_contours(magnitude_lines)
+            append_contours(fractal_lines, palette_offset=2)
+            return VGroup(surface, contour_group)
 
         dynamic_surface = build_surface()
         surface_state = {"tick": frame_cache["tick"]}
@@ -434,6 +496,14 @@ class FullFilmAct(ThreeDScene):
         ) -> VGroup:
             frame = current_frame()
             values = frame.projections[view_name]
+            real_axis, imag_axis = grid.axes()
+            projected_interpolator = RegularGridInterpolator(
+                (imag_axis, real_axis),
+                values,
+                method="linear",
+                bounds_error=False,
+                fill_value=None,
+            )
             chart_axes = Axes(
                 x_range=[-2.8, 2.8, 1.0],
                 y_range=[-2.8, 2.8, 1.0],
@@ -462,11 +532,39 @@ class FullFilmAct(ThreeDScene):
                         y_values=points[:, 1],
                         line_color=color,
                         add_vertex_dots=False,
-                        stroke_width=1.15,
+                        stroke_width=0.9,
                     )
                 )
+
+            magnitude_lines, fractal_lines, _, _ = contour_levels(frame)
+            contour_palette = [
+                "#69F0E5",
+                "#8BE9FD",
+                "#C8A2FF",
+                "#F7A8D8",
+                "#FFD166",
+            ]
+            contour_index = 0
+            for line_map in (magnitude_lines, fractal_lines):
+                for paths in line_map.values():
+                    color = contour_palette[contour_index % len(contour_palette)]
+                    contour_index += 1
+                    for path in paths:
+                        query = np.column_stack((path[:, 1], path[:, 0]))
+                        projected = projected_interpolator(query)
+                        vertices = np.asarray(
+                            [chart_axes.c2p(*point) for point in projected],
+                            dtype=np.float64,
+                        )
+                        if vertices.shape[0] < 2:
+                            continue
+                        contour = VMobject()
+                        contour.set_points_as_corners(vertices)
+                        contour.set_stroke(color=color, width=1.0, opacity=0.98)
+                        curves.add(contour)
+
             operator = MathTex(symbol, font_size=20, color=WHITE)
-            operator.next_to(chart_axes, UP, buff=0.08)
+            operator.next_to(chart_axes, UP, buff=0.06)
             return VGroup(chart_axes, curves, operator).move_to(panel_center)
 
         def dynamic_projection_panel(
