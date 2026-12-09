@@ -522,3 +522,12 @@ def test_m10_5_bistatic_vertical_wavenumber_uses_tx_and_rx_paths() -> None:
     result = bistatic_vertical_wavenumber(10.0, 2.0, 3.0, 1.0)
     expected = np.sqrt(10.0**2 - 2.0**2) + np.sqrt(10.0**2 - 3.0**2 - 1.0**2)
     assert result == pytest.approx(expected)
+
+
+
+def test_m10_1_zero_padding_does_not_change_rayleigh_resolution() -> None:
+    # The record length and sampling frequency set physical Rayleigh spacing.
+    assert rayleigh_resolution(250.0, 250) == pytest.approx(1.0)
+    assert rayleigh_resolution(250.0, 175) == pytest.approx(250.0 / 175.0)
+    # Increasing the FFT length for zero-padding does not enter fs/N.
+    assert rayleigh_resolution(250.0, 175) != pytest.approx(250.0 / 4096.0)
