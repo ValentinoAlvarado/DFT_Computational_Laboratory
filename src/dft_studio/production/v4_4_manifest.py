@@ -4,13 +4,19 @@ import json
 import re
 from pathlib import Path
 
-MANIFEST_PATH = Path(__file__).resolve().parents[3] / "production" / "manifests" / "scene_manifest_v4_4.json"
-_TIME = re.compile(r"^(\d{2}):(\d{2})$")
+MANIFEST_PATH = (
+    Path(__file__).resolve().parents[3]
+    / "production"
+    / "manifests"
+    / "scene_manifest_v4_4.json"
+)
+_TIME = re.compile(r"^(\\d{2}):(\\d{2})$")
 
 
 def timecode_seconds(value: str) -> int:
+    """Convert a strict MM:SS timecode to integer seconds."""
     match = _TIME.fullmatch(value)
-    if not match:
+    if match is None:
         raise ValueError(f"Invalid MM:SS timecode: {value!r}")
     minutes, seconds = map(int, match.groups())
     if seconds >= 60:
@@ -19,45 +25,75 @@ def timecode_seconds(value: str) -> int:
 
 
 def validate_manifest(data: dict) -> list[str]:
+    """Return structural, association and global-runtime validation errors."""
     errors: list[str] = []
-    work, policy = data.get("work", {}), data.get("validation_policy", {})
-    acts, scenes, shots = data.get("acts", []), data.get("scenes", []), data.get("shots", [])
-    counts = {"act_count": len(acts), "scene_count": len(scenes), "shot_count": len(shots)}
-    for key, found in counts.items():
-        if work.get(key) != found:
-            errors.append(f"work.{key}: declared {work.get(key)}, found {found}")
-    for key, found in (("required_acts", len(acts)), ("required_scenes", len(scenes)), ("required_shots", len(shots))):
-        if policy.get(key) != found:
-            errors.append(f"validation_policy.{key}: expected {found}, found {policy.get(key)}")
+    work = data.get("work", {})
+    policy = data.get("validation_policy", {})
+    acts = data.get("acts", [])
+    scenes = data.get("scenes", [])
+    shots = data.get("shots", [])
 
-    for label, values in (
-        ("act", [x.get("id") for x in acts]),
-        ("scene", [x.get("id") for x in scenes]),
-        ("shot", [x.get("id") for x in shots]),
-    ):
+    counts = {
+        "act_count": len(acts),
+        "scene_count": len(scenes),
+        "shot_count": len(shots),
+    }
+    for key, actual in counts.items():
+        if work.get(key) != actual:
+            errors.append(
+                f"work.{key}: declared {work.get(key)}, found {actual}"
+            )
+
+    required_counts = (
+        ("required_acts", len(acts)),
+        ("required_scenes", len(scenes)),
+        ("required_shots", len(shots)),
+    )
+    for key, actual in required_counts:
+        if policy.get(key) != actual:
+            errors.append(
+                f"validation_policy.{key}: expected {actual}, "
+                f"found {policy.get(key)}"
+            )
+
+    identifiers = (
+        ("act", [item.get("id") for item in acts]),
+        ("scene", [item.get("id") for item in scenes]),
+        ("shot", [item.get("id") for item in shots]),
+    )
+    for label, values in identifiers:
         if len(values) != len(set(values)):
             errors.append(f"duplicate {label} IDs")
 
-    act_map = {x.get("id"): x for x in acts}
-    scene_map = {x.get("id"): x for x in scenes}
-    shot_map = {x.get("id"): x for x in shots}
+    act_map = {item.get("id"): item for item in acts}
+    scene_map = {item.get("id"): item for item in scenes}
+    shot_map = {item.get("id"): item for item in shots}
     nested_ids: list[str] = []
+
     for scene in scenes:
-        scene_id, act_id = scene.get("id"), scene.get("act_id")
+        scene_id = scene.get("id")
+        act_id = scene.get("act_id")
         if act_id not in act_map:
             errors.append(f"{scene_id}: unknown act {act_id!r}")
         elif scene_id not in act_map[act_id].get("scene_ids", []):
             errors.append(f"{scene_id}: not listed under {act_id}")
+
         for item in scene.get("shots", []):
             shot_id = item.get("id")
             nested_ids.append(shot_id)
             flat = shot_map.get(shot_id)
             if flat is None:
-                errors.append(f"{scene_id}: {shot_id} absent from flat shot index")
-            elif flat.get("scene_id") != scene_id or flat.get("act_id") != act_id:
+                errors.append(
+                    f"{scene_id}: {shot_id} absent from flat shot index"
+                )
+            elif (
+                flat.get("scene_id") != scene_id
+                or flat.get("act_id") != act_id
+            ):
                 errors.append(f"{shot_id}: scene/act association mismatch")
             elif flat.get("title") != item.get("title"):
                 errors.append(f"{shot_id}: title mismatch between indexes")
+
     if sorted(nested_ids) != sorted(shot_map):
         errors.append("nested scene shots do not match flat shot index")
 
@@ -65,27 +101,50 @@ def validate_manifest(data: dict) -> list[str]:
         for scene_id in act.get("scene_ids", []):
             scene = scene_map.get(scene_id)
             if scene is None or scene.get("act_id") != act.get("id"):
-                errors.append(f"{act.get('id')}: invalid scene association {scene_id}")
+                errors.append(
+                    f"{act.get('id')}: invalid scene association {scene_id}"
+                )
 
     rates = work.get("duration_by_speech_rate", {})
     words = work.get("dense_narration_words")
-    fixed_visual = work.get("demonstrations_seconds", 0) + work.get("transitions_seconds", 0)
+    visual_seconds = (
+        work.get("demonstrations_seconds", 0)
+        + work.get("transitions_seconds", 0)
+    )
+    if not isinstance(words, int) or words < 0:
+        errors.append("dense_narration_words must be a non-negative integer")
+        return errors
+
     for label, row in rates.items():
-        match = re.fullmatch(r"(\d+)_wpm", label)
-        if not match or not isinstance(words, int):
-            errors.append(f"invalid rate key or narration word count: {label}")
+        match = re.fullmatch(r"(\\d+)_wpm", label)
+        if match is None:
+            errors.append(f"invalid speech-rate key: {label}")
             continue
-        speech = round(words * 60 / int(match.group(1)))
-        total = speech + fixed_visual
-        if row.get("speech_seconds") != speech:
-            errors.append(f"{label}: speech seconds should be {speech}")
-        if row.get("total_seconds") != total:
-            errors.append(f"{label}: total seconds should be {total}")
+
+        wpm = int(match.group(1))
+        if wpm <= 0:
+            errors.append(f"speech rate must be positive: {label}")
+            continue
+
+        speech_seconds = round(words * 60 / wpm)
+        total_seconds = speech_seconds + visual_seconds
+        if row.get("speech_seconds") != speech_seconds:
+            errors.append(
+                f"{label}: speech seconds should be {speech_seconds}"
+            )
+        if row.get("total_seconds") != total_seconds:
+            errors.append(
+                f"{label}: total seconds should be {total_seconds}"
+            )
         try:
-            if timecode_seconds(row.get("timecode", "")) != total:
-                errors.append(f"{label}: timecode does not match total seconds")
+            actual_timecode = timecode_seconds(row.get("timecode", ""))
         except ValueError as exc:
-            errors.append(str(exc))
+            errors.append(f"{label}: {exc}")
+        else:
+            if actual_timecode != total_seconds:
+                errors.append(
+                    f"{label}: timecode does not match total seconds"
+                )
 
     standard = rates.get("140_wpm", {})
     if standard.get("total_seconds") != work.get("target_duration_seconds"):
@@ -96,6 +155,7 @@ def validate_manifest(data: dict) -> list[str]:
 
 
 def load_manifest(path: Path = MANIFEST_PATH) -> dict:
+    """Load the canonical V4.4 JSON manifest."""
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -107,9 +167,11 @@ def main() -> int:
         for error in errors:
             print(f"- {error}")
         return 1
+
     print(
-        f"V4.4 manifest OK: {len(data['acts'])} acts, {len(data['scenes'])} scenes, "
-        f"{len(data['shots'])} shots; {data['work']['target_timecode']} @ 140 wpm."
+        f"V4.4 manifest OK: {len(data['acts'])} acts, "
+        f"{len(data['scenes'])} scenes, {len(data['shots'])} shots; "
+        f"{data['work']['target_timecode']} @ 140 wpm."
     )
     return 0
 
