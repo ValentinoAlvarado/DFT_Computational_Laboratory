@@ -380,3 +380,18 @@ def test_launcher_and_installer_load_the_powershell_5_1_probe_helper() -> None:
     assert probe_reference in launcher and probe_reference in installer
     assert "$ProbeExitCode -ne 0" in launcher
     assert "$ProbeExitCode -ne 0" in installer
+
+
+
+def test_installer_uses_scoped_v3_quality_gates_not_monorepo_wide_ruff() -> None:
+    installer = (
+        ROOT / "scripts" / "cinema" / "install_v3_render_environment.ps1"
+    ).read_text(encoding="utf-8")
+    assert "ruff check ." not in installer
+    assert "ruff format --check ." not in installer
+    assert "$RuffTargets = @(" in installer
+    assert "src/dft_studio/mathematics/complex_projection.py" in installer
+    assert "tests/unit/test_complex_projection.py" in installer
+    assert "& $Python -m ruff check @RuffTargets" in installer
+    assert "& $Python -m ruff format --check @RuffTargets" in installer
+    assert "manim checkhealth" not in installer
