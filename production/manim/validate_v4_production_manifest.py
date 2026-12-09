@@ -110,6 +110,12 @@ def validate_manifest() -> dict:
         "M9.4",
         "M9.5",
         "M9.6",
+        "M10.1",
+        "M10.2",
+        "M10.3",
+        "M10.4",
+        "M10.5",
+        "M10.6",
     }
     for plan in plans:
         is_implemented = plan["shot_id"] in implemented_ids
