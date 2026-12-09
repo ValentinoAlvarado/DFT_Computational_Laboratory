@@ -2941,6 +2941,324 @@ class M42JordanLemmaContours(MovingCameraScene):
         self.wait(0.6)
 
 
+class M91NavalMicrogridAdaptiveSpectrum(MovingCameraScene):
+    """M9.1 — frequency drift challenges fixed windows and motivates eigenvalue-adapted ST-FFT."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        time = np.linspace(0.0, 1.0, 500)
+        frequency_drift = 60.0 + 4.0 * time
+        title = Text(
+            "M9.1  |  MICRO-RED NAVAL: DERIVA 60 → 64 Hz",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        axes = Axes(
+            x_range=[0, 1, 0.2],
+            y_range=[59, 65, 1],
+            x_length=7.2,
+            y_length=3.7,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.1, "include_numbers": False},
+        ).move_to([-1.9, 0.0, 0])
+        drift = _curve(axes, time, frequency_drift, THERMAL, 3.0)
+        window_grid = VGroup()
+        for center in np.arange(0.1, 1.0, 0.1):
+            window_grid.add(
+                DashedLine(
+                    axes.c2p(center, 59),
+                    axes.c2p(center, 65),
+                    color=GRID,
+                    dash_length=0.06,
+                    stroke_width=0.7,
+                )
+            )
+        metrics = VGroup(
+            MathTex(r"f_s=5\\,\\mathrm{kHz}", color=SIGNAL).scale(0.56),
+            MathTex(r"T_W=0.02\\,\\mathrm{s}", color=THERMAL).scale(0.56),
+            MathTex(r"\\Delta f=1/T_W=50\\,\\mathrm{Hz}", color=WHITE).scale(0.52),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.2).move_to([3.3, 1.2, 0])
+        contrast = VGroup(
+            Text("Matrix Pencil", font_size=17, color=RED_C),
+            Text("degrada a fs bajo", font_size=13, color=AXIS),
+            Text("S-TPAS / L-TPAS", font_size=17, color=GEM_COLOR),
+            Text("ST-FFT adaptada por autovalores", font_size=12, color=AXIS),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.1).move_to([3.3, -1.0, 0])
+        note = Text(
+            "Deriva y frecuencia de muestreo: datos fuente; curva lineal: esquema temporal S1.",
+            font_size=12,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.12)
+        self.add(title, axes, window_grid, drift, metrics, contrast, note)
+        self.wait(0.8)
+
+
+class M92MseSincLeakageCorrection(MovingCameraScene):
+    """M9.2 — five MSE spectral peaks and analytical correction of a rectangular-window sinc kernel."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        offsets = np.linspace(-5000.0, 5000.0, 1000)
+        response = rectangular_window_sinc_response(offsets, 100.0 / 500000.0)
+        title = Text(
+            "M9.2  |  POLARIMETRÍA MSE · CORRECCIÓN SINC",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        axes = Axes(
+            x_range=[-5000, 5000, 2500],
+            y_range=[-0.3, 1.1, 0.5],
+            x_length=7.0,
+            y_length=3.2,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-2.0, 0.1, 0])
+        sinc_curve = _curve(axes, offsets, response, GEM_COLOR, 2.5)
+        peak_labels = VGroup()
+        for idx in range(5):
+            x0 = -4.0 + idx * 2.0
+            peak_labels.add(
+                MathTex(rf"f_{{{idx+1}}}", color=THERMAL).scale(0.48).move_to([x0, 0.8, 0])
+            )
+        params = VGroup(
+            MathTex(r"f_s=500\\,\\mathrm{kHz},\\quad M=100", color=SIGNAL).scale(0.55),
+            MathTex(r"f_r=f_s/M=5\\,\\mathrm{kHz}", color=THERMAL).scale(0.55),
+            MathTex(r"f_{\\mathrm{lock-in}}=500\\,\\mathrm{Hz}", color=AXIS).scale(0.50),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.2).move_to([3.1, 1.0, 0])
+        gamma = MathTex(
+            r"\\gamma=\\frac12\\arctan\\left(\\frac{A_{2f_1}}{A_{2f_2}}\\right)-\\frac\\pi8",
+            color=WHITE,
+        ).scale(0.52).move_to([3.1, -0.45, 0])
+        note = Text(
+            "Cinco picos: esquema de identificación; posiciones exactas no especificadas en el guion.",
+            font_size=11,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.12)
+        self.add(title, axes, sinc_curve, peak_labels, params, gamma, note)
+        self.wait(0.8)
+
+
+class M93QuaternionStokesBearingDiagnosis(MovingCameraScene):
+    """M9.3 — Concordia vector, QFT cross-spectrum and Stokes-like fault modulation."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        time = np.linspace(0.0, 0.4, 1600)
+        carrier = 50.0
+        modulation = 3.45
+        u = np.cos(2.0 * np.pi * carrier * time) * (1.0 + 0.10 * np.cos(2.0 * np.pi * modulation * time))
+        v = np.sin(2.0 * np.pi * carrier * time) * (1.0 - 0.08 * np.cos(2.0 * np.pi * modulation * time))
+        title = Text(
+            "M9.3  |  QFT Y PARÁMETROS DE STOKES",
+            font_size=24,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        axes = Axes(
+            x_range=[-1.3, 1.3, 0.5],
+            y_range=[-1.3, 1.3, 0.5],
+            x_length=4.7,
+            y_length=4.3,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-3.2, -0.05, 0])
+        orbit = _curve(axes, u, v, GEM_COLOR, 2.3)
+        orbit_center = Dot(axes.c2p(0.0, 0.0), radius=0.06, color=WHITE)
+        p_uu = np.array([1.2, 1.0, 0.8])
+        p_vv = np.array([0.8, 1.0, 1.2])
+        p_uv = np.array([0.2 + 0.3j, 0.1 + 0.5j, -0.1 + 0.4j])
+        s0, s1, s2, s3 = stokes_spectral_parameters(p_uu, p_vv, p_uv)
+        stokes = VGroup(
+            MathTex(r"S_0=P_{uu}+P_{vv}", color=SIGNAL).scale(0.55),
+            MathTex(r"S_1=P_{uu}-P_{vv}", color=THERMAL).scale(0.55),
+            MathTex(r"S_2=2\\Re(P_{uv})", color=GEM_COLOR).scale(0.55),
+            MathTex(r"S_3=2\\Im(P_{uv})", color=MODE_COLORS[2]).scale(0.55),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.7, 1.1, 0])
+        values = MathTex(
+            rf"S_0={s0[1]:.1f},\\quad S_1={s1[1]:.1f},\\quad"
+            rf"S_2={s2[1]:.1f},\\quad S_3={s3[1]:.1f}",
+            color=WHITE,
+        ).scale(0.45).move_to([2.7, -0.65, 0])
+        meta = VGroup(
+            MathTex(r"f_0=50\\,\\mathrm{Hz},\\quad f_s=4\\,\\mathrm{kHz}", color=SIGNAL).scale(0.50),
+            MathTex(r"f_0+3.45=53.45\\,\\mathrm{Hz}", color=THERMAL).scale(0.55),
+            MathTex(r"T=60\\,\\mathrm{s},\\quad \\mathrm{accuracy}=94.2\\%", color=GEM_COLOR).scale(0.48),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.7, -1.65, 0])
+        note = Text(
+            "Orbitas y espectro cruzado: ejemplo sintético S1; cifras operativas: fuente.",
+            font_size=12,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.12)
+        self.add(title, axes, orbit, orbit_center, stokes, values, meta, note)
+        self.wait(0.8)
+
+
+class M94FbgGeneratorSubbandMonitoring(MovingCameraScene):
+    """M9.4 — optical FBG sensing and the two source-reported spectral sub-bands."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        title = Text(
+            "M9.4  |  GENERADOR 370 MVA · SENSORES FBG",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        body = Polygon(
+            [-4.6, -1.1, 0],
+            [-1.3, -1.1, 0],
+            [-1.3, 1.1, 0],
+            [-4.6, 1.1, 0],
+            color=GRID,
+            fill_color=GRID,
+            fill_opacity=0.25,
+            stroke_width=1.6,
+        )
+        fbg_lines = VGroup(
+            *[
+                Line(
+                    [-4.2 + k * 0.45, -0.85, 0],
+                    [-4.2 + k * 0.45, 0.85, 0],
+                    color=GEM_COLOR,
+                    stroke_width=2.1,
+                )
+                for k in range(7)
+            ]
+        )
+        labels = VGroup(
+            Text("ESTATOR", font_size=15, color=AXIS).move_to([-3.0, 1.45, 0]),
+            Text("FBG", font_size=14, color=GEM_COLOR).move_to([-3.0, -1.5, 0]),
+            Text("370 MVA", font_size=20, color=THERMAL).move_to([-3.0, 0.0, 0]),
+        )
+        band_axes = Axes(
+            x_range=[0, 500, 100],
+            y_range=[0, 1.0, 0.25],
+            x_length=5.7,
+            y_length=2.5,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([2.3, 0.4, 0])
+        broad_band = Line(band_axes.c2p(2, 0.8), band_axes.c2p(500, 0.8), color=THERMAL, stroke_width=7.0)
+        narrow_band = Line(band_axes.c2p(2, 0.35), band_axes.c2p(21, 0.35), color=GEM_COLOR, stroke_width=7.0)
+        mains = DashedLine(
+            band_axes.c2p(60, 0.0),
+            band_axes.c2p(60, 1.0),
+            color=WHITE,
+            dash_length=0.06,
+            stroke_width=1.2,
+        )
+        subband_labels = VGroup(
+            MathTex(r"50\\,\\mathrm{Hz}:\\ 2-500\\,\\mathrm{Hz}", color=THERMAL).scale(0.55),
+            MathTex(r"2\\,\\mathrm{Hz}:\\ 2-21\\,\\mathrm{Hz}", color=GEM_COLOR).scale(0.55),
+            MathTex(r"f_s=1000\\,\\mathrm{Hz},\\quad \\mathrm{segmento}=1\\,\\mathrm{min}", color=SIGNAL).scale(0.50),
+        ).arrange(DOWN, buff=0.18).move_to([1.7, -1.65, 0])
+        self.add(title, body, fbg_lines, labels, band_axes, broad_band, narrow_band, mains, subband_labels)
+        self.wait(0.8)
+
+
+class M95PmsmChirpIdentification(MovingCameraScene):
+    """M9.5 — a 50–500 Hz chirp excites the PMSM while a continuous model is fitted."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        time = np.linspace(0.0, 0.8192, 1600)
+        f0, f1 = 50.0, 500.0
+        phase = 2.0 * np.pi * (f0 * time + 0.5 * (f1 - f0) / time[-1] * time**2)
+        chirp = np.sin(phase)
+        title = Text(
+            "M9.5  |  IDENTIFICACIÓN FRECUENCIAL PMSM",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        axes = Axes(
+            x_range=[0, 0.8192, 0.2],
+            y_range=[-1.2, 1.2, 0.5],
+            x_length=9.6,
+            y_length=2.6,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([0.0, 0.65, 0])
+        curve = _curve(axes, time, chirp, GEM_COLOR, 1.8)
+        params = VGroup(
+            MathTex(r"f_s=10\\,\\mathrm{kHz},\\quad\\Delta t=100\\,\\mu\\mathrm{s}", color=SIGNAL).scale(0.55),
+            MathTex(r"T_B=819.2\\,\\mathrm{ms}=8192/f_s", color=THERMAL).scale(0.55),
+            MathTex(r"f_{\\mathrm{chirp}}=50-500\\,\\mathrm{Hz}", color=GEM_COLOR).scale(0.55),
+        ).arrange(RIGHT, buff=0.45).move_to([0.0, -1.35, 0])
+        objective = MathTex(
+            r"\\min_\\theta\\sum_k\\left|20\\log_{10}|H_m|"
+            r"-20\\log_{10}|H(i\\omega_k;\\theta)|\\right|^2",
+            color=SIGNAL,
+        ).scale(0.58).move_to([0.0, -2.25, 0])
+        note = Text(
+            "Banda del chirp y filtro: datos fuente; señal dibujada: excitación ideal S1.",
+            font_size=12,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.12)
+        self.add(title, axes, curve, params, objective, note)
+        self.wait(0.8)
+
+
+class M96WindSpectrumAndRfWakeFields(MovingCameraScene):
+    """M9.6 — fractional wind transfer and the complex RF-cavity pole pair."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        omega = np.linspace(0.0, 20.0, 600)
+        wind = wind_transfer_function(omega, wind_scale=1.0, filter_time_constant=0.15)
+        magnitude = np.abs(wind)
+        poles = cavity_wake_poles(500.0)
+        title = Text(
+            "M9.6  |  PARQUES EÓLICOS Y CAVIDADES RF",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        wind_axes = Axes(
+            x_range=[0, 20, 5],
+            y_range=[0, 1.1, 0.25],
+            x_length=4.8,
+            y_length=2.7,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-2.8, 0.1, 0])
+        wind_curve = _curve(wind_axes, omega, magnitude, GEM_COLOR, 2.4)
+        wind_formula = MathTex(
+            r"G_F(i\\omega)=\\frac{V_F}{(1+i\\omega T_F)^{5/6}}",
+            color=GEM_COLOR,
+        ).scale(0.52).move_to([-2.8, 1.75, 0])
+        plane = Axes(
+            x_range=[-1.2, 1.2, 0.5],
+            y_range=[-0.1, 0.1, 0.05],
+            x_length=4.0,
+            y_length=2.5,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([3.0, 0.1, 0])
+        roots = VGroup(
+            *[
+                Dot(plane.c2p(float(p.real), float(p.imag)), radius=0.07, color=color)
+                for p, color in zip(poles, (THERMAL, GEM_COLOR), strict=True)
+            ]
+        )
+        cavity_formula = MathTex(
+            r"r_\\pm=\\frac12\\left(\\frac{i}{Q}\\pm\\sqrt{4-\\frac1{Q^2}}\\right)",
+            color=THERMAL,
+        ).scale(0.48).move_to([3.0, 1.7, 0])
+        cavity_params = MathTex(
+            r"g=10\\,\\mathrm{cm},\\quad f_r=500\\,\\mathrm{MHz},"
+            r"\\quad Q=500,\\quad R_s=50\\,\\mathrm{k}\\Omega",
+            color=SIGNAL,
+        ).scale(0.39).move_to([1.7, -1.55, 0])
+        wind_power = MathTex(
+            r"G_q(f)\\propto f^{-5/3}",
+            color=GEM_COLOR,
+        ).scale(0.55).move_to([-2.8, -1.7, 0])
+        note = Text(
+            "Modelo eólico y polos RF: parámetros fuente; V_F y T_F quedan simbólicos.",
+            font_size=12,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.1)
+        self.add(title, wind_axes, wind_curve, wind_formula, plane, roots, cavity_formula, cavity_params, wind_power, note)
+        self.wait(0.8)
+
+
 class M43SEMGEMStoryboard(MovingCameraScene):
     """M4.3 — causal comparison storyboard; not a numerical reproduction of Fig. 5."""
 
