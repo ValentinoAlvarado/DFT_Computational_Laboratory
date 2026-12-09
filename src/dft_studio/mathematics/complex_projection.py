@@ -624,8 +624,13 @@ def _julia_escape_texture_tensor(
     torch = get_torch()
     points = torch.as_tensor(coordinates, dtype=torch.complex128, device=get_device())
     t = float(progress)
-    parameter = -0.74543 + 0.18620j + 0.018 * torch.exp(
-        torch.as_tensor(2j * torch.pi * t, dtype=torch.complex128, device=points.device)
+    parameter = (
+        -0.74543
+        + 0.18620j
+        + 0.018
+        * torch.exp(
+            torch.as_tensor(2j * torch.pi * t, dtype=torch.complex128, device=points.device)
+        )
     )
     orbit = 0.52 * points
     escaped_at = torch.full(
