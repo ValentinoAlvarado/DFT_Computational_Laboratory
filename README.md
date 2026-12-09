@@ -10,13 +10,13 @@ The current editorial authority is the user-supplied **`DFT-STUDIO_Guion_Definit
 - **Narration:** **6,012 words**, reproduced by counting whitespace-separated tokens in the 52 `Locución:` blocks.
 - **Nautilus:** four plans (M7.1–M7.4; 7.7% of the shot count), used only as a 2D example for Fourier epicycles, never as the film protagonist.
 - **Timing claim:** 52:15 at 130 wpm, 48:57 at 140 wpm, and 46:05 at 150 wpm, each including the script's declared six minutes for demonstrations and transitions. Those six minutes are not yet allocated by shot, and timecodes are not locked.
-- **Production status:** source transcription and preliminary audit only. No V4 52-shot Manim render, final sound mix, recorded narration or approved full-length master is claimed.
+- **Production status:** source transcription and preliminary audit only. No complete V4.2 52-shot Manim render, final sound mix, recorded narration or approved full-length master is claimed.
 
 ### Scientific review state in V4.2
 
 M1.1 now distinguishes Dirichlet heat modes from temporal Fourier harmonics and includes period-normalized Parseval/energy relations. M1.4 separates the essential-supremum lower bound from the local Gibbs excess. Scientific review remains open for M2.1–M4.3 and later flagged shots; see the audit document before production approval.
 
-### V4 production artifacts
+### V4.2 production artifacts
 
 - `production/manifests/dft_studio_v4_52shot.csv` (V4.2 transcription): 52-row technical shot list with complete narration, visual instructions, equation/data fields, traceability, provisional speech timings and scientific-review flags.
 - `production/manifests/dft_studio_v4_52shot.json` (V4.2 transcription): machine-readable equivalent.
