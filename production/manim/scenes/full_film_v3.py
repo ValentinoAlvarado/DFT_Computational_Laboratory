@@ -1,10 +1,9 @@
-"""Full DFT-STUDIO V3 picture master.
+"""DFT-STUDIO V3 picture master with animated 4D complex fields.
 
-Every readable word, symbol, annotation and equation is rendered through
-LaTeX-backed Tex/MathTex vector objects. No Pillow text, Matplotlib MathText,
-or raster dashboard panels are used. The film is a single chronological camera
-timeline divided into six resumable act renders; each shot gets its own
-mathematical visual family and full-frame subject.
+Every shot renders a Manim parametric 3D surface derived from an SO(4)
+projection, two live orthographic graphs, cyclic complex-domain coloring,
+and equation-only LaTeX overlays. A family-specific smooth time law drives
+the signal, Julia luminance texture, SO(4) rotation and camera path.
 """
 from __future__ import annotations
 
@@ -346,9 +345,9 @@ class FullFilmAct(ThreeDScene):
             return "#" + "".join(f"{int(channel):02X}" for channel in rgb)
 
         three_d_axes = ThreeDAxes(
-            x_range=[-1.7, 1.7, 0.5],
-            y_range=[-1.7, 1.7, 0.5],
-            z_range=[-1.7, 1.7, 0.5],
+            x_range=[-2.8, 2.8, 0.7],
+            y_range=[-2.8, 2.8, 0.7],
+            z_range=[-2.8, 2.8, 0.7],
             x_length=7.15,
             y_length=5.15,
             z_length=3.55,
@@ -436,8 +435,8 @@ class FullFilmAct(ThreeDScene):
             frame = current_frame()
             values = frame.projections[view_name]
             chart_axes = Axes(
-                x_range=[-2.2, 2.2, 1.0],
-                y_range=[-2.2, 2.2, 1.0],
+                x_range=[-2.8, 2.8, 1.0],
+                y_range=[-2.8, 2.8, 1.0],
                 x_length=3.25,
                 y_length=1.70,
                 axis_config={
