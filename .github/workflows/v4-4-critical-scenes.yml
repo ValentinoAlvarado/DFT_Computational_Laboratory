@@ -77,6 +77,26 @@ jobs:
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M14GibbsL2LInf
 
+      - name: Render M3.1 — continuous Fourier limit
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M31ContinuousFourierLimit
+
+      - name: Render M3.2 — Plancherel and tempered distributions
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M32PlancherelAndDistributions
+
+      - name: Render M3.3 — Fourier operational properties
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M33FourierOperationalProperties
+
+      - name: Render M3.4 — LTI complex eigenfunction
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M34LtiComplexEigenfunction
+
       - name: Render M4.3 — qualitative SEM/GEM storyboard
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
