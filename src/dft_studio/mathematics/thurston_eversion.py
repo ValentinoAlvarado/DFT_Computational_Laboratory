@@ -656,20 +656,27 @@ def validate_eversion_sweep(
             )
 
         if index in (0, len(times) - 1):
-            U, S = np.meshgrid(
-                mesh.u_grid[1:-1],
+            torch = get_torch()
+            device = get_device()
+            u_grid = torch.as_tensor(mesh.u_grid[1:-1], dtype=torch.float64, device=device)
+            azimuth_grid = torch.as_tensor(
                 mesh.azimuth_grid,
-                indexing="ij",
+                dtype=torch.float64,
+                device=device,
             )
-            reference = _sphere_reference(U, S, parameters.radius)
+            U, S = torch.meshgrid(u_grid, azimuth_grid, indexing="ij")
+            reference = _sphere_reference_tensor(U, S, parameters.radius)
             expected = reference if index == 0 else -reference
+            mesh_vertices = torch.as_tensor(
+                mesh.vertices[1:-1],
+                dtype=torch.float64,
+                device=device,
+            )
             error = float(
-                np.max(
-                    np.linalg.norm(
-                        mesh.vertices[1:-1] - expected.reshape(-1, 3),
-                        axis=1,
-                    )
-                )
+                torch.linalg.vector_norm(
+                    mesh_vertices - expected.reshape(-1, 3),
+                    dim=1,
+                ).max().item()
             )
             if index == 0:
                 start_error = error
