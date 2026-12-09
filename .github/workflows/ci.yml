@@ -106,6 +106,8 @@ jobs:
             scripts/cinema/probe_render_environment.py \
             production/manim/validate_full_film_v3.py \
             production/manim/validate_v2_production_manifest.py \
+            production/manim/validate_v4_production_manifest.py \
+            tests/production/test_v4_production_manifest.py \
             src/dft_studio/mathematics/regular_homotopy.py \
             tests/unit/test_regular_homotopy.py \
             src/dft_studio/mathematics/thurston_eversion.py \
