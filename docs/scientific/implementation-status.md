@@ -15,9 +15,35 @@
 
 - Source-of-truth manifest: six acts, 12 scenes and 52 shots, transcribed from the 24-page V4.4 PDF.
 - Runtime table is encoded and validated: 55:06 at 130 wpm, 51:36 at 140 wpm and 48:34 at 150 wpm, including 4:00 of active demonstrations and 2:00 of transitions.
-- The V4.4 validator checks unique IDs, act/scene/shot associations, nested and flat shot indexes, and aggregate runtime arithmetic. Fifty-five unit tests cover per-shot manifest state, heat/Gibbs models, quantization, leakage/windows, aliasing, FFT, DPSS, bilateral ellipses, FIR/IIR and MAF models.
+- The V4.4 validator checks unique IDs, act/scene/shot associations, nested and flat shot indexes, per-shot implementation/render/review state, and aggregate runtime arithmetic. Sixty-three unit tests cover the production manifest and the mathematical kernels for Fourier, Hilbert spaces, sampling, DSP, contour geometry and application models.
 - The previous 49:00 / 10-scene / 41-plane manifest remains the V3 historical baseline; it is not the V4.4 timeline.
 - Evidence classes [A]/[B]/[C] remain distinct from S1/R2 computational reproduction status. No R1 reproduction is claimed.
+
+## V4.4 scene coverage
+
+- **Coverage:** 52/52 shot IDs have an initial Manim scene class; all 12 scene IDs and all six acts remain aligned with the V4.4 source manifest.
+- **Render state:** 0/52 marked rendered; 0/52 approved. Implementation is not equivalent to render success or scientific visual approval.
+- **M4.1 — `M41LaurentHolomorphy`:** demonstrates two Laurent expansions of (1/(z-1)) on (|z|<1) and (|z|>1), plus the Cauchy integral formula.
+- **M4.2 — `M42JordanLemmaContours`:** contrasts upper/lower contour closure for the signs of time and the principal-value integral.
+- **M9.1 — `M91NavalMicrogridAdaptiveSpectrum`:** displays the source-reported 60–64 Hz drift, 5 kHz sampling, 20 ms window and S-TPAS/L-TPAS motivation. The linear drift trace is S1.
+- **M9.2 — `M92MseSincLeakageCorrection`:** computes the rectangular-window sinc response for 500 kHz sampling and 100 samples; the five spectral peak labels are schematic because their exact frequencies are not supplied.
+- **M9.3 — `M93QuaternionStokesBearingDiagnosis`:** Concordia current orbit, QFT cross-spectrum and Stokes-like (S_0)–(S_3) parameters; source figures (50 Hz, 4 kHz, 60 s, 3.45 Hz sidebands, 94.2%) are distinguished from synthetic orbit/spectrum inputs.
+- **M9.4 — `M94FbgGeneratorSubbandMonitoring`:** 370 MVA FBG monitor, 1 kHz sampling, 60 Hz grid, 1-minute segments and 50/2 Hz sub-bands.
+- **M9.5 — `M95PmsmChirpIdentification`:** 50–500 Hz chirp at 10 kHz, 100 μs sampling and 819.2 ms blocks; the displayed chirp is an ideal S1 excitation.
+- **M9.6 — `M96WindSpectrumAndRfWakeFields`:** fractional (5/6)-order wind transfer and the stated RF cavity pole pair/parameters; (V_F,T_F) remain symbolic.
+- **M10.1 — `M101BciEegSchrodingerWavelets`:** 12 Hz SSVEP, 250 Hz BCI sampling, 130 ms latency, 0.7–1.0 s windows, 100 Hz bovine EEG and the time-dependent Schrödinger equation for Gaussian wavelets.
+- **M10.2 — `M102OneBitDitherCrossings`:** computes one-bit ({-1,+1}) quantization with dither and extracts sign-change indices directly, without autocorrelation.
+- **M10.3 — `M103RoadIfftAndMrSuspension`:** computes the source (v^3) acceleration-PSD scaling and marks 1.64 Hz body resonance versus 10–15 Hz wheel modes.
+- **M10.4 — `M104ComplexKSpaceBayesianReconstruction`:** complex k-space/BGRAPPA panel with TR=1 s, 510 TRs, 490 images and the source photoacoustic phase-stationary relation.
+- **M10.5 — `M105MimoSarTerahertzImaging`:** evaluates the exact bistatic (hat k_z) expression for stated 75–110 GHz band; component values used for numeric illustration are S1.
+- **M10.6 — `M106CoherentDiffractionRasmOam`:** CDI conditioning, RASM/BEASM contrast, 20 mm EDOF OAM and source nanolithography dimensions; singular-value curve is illustrative.
+- **M11.1 — `M111NlseTdseFractionalDiffusion`:** NLSE, variable-mass TDSE, PML layers and fractional lattice diffusion; soliton profile is S1.
+- **M11.2 — `M112DrudeAndVonNeumann`:** Drude interface resonance at (arepsilon_r=mu_r=-1) and the source von Neumann threshold (sigmage1/4-1/(4gamma)).
+- **M11.3 — `M113ResiduesWaterWavesAndStructures`:** water-wave propagating dispersion and evanescent roots with the Pasternak/Flügge/SLIM application equations.
+- **M11.4 — `M114DirectedGraphFourierPhase`:** directed-cycle restoration and graph Hilbert-transform equations. The rosette is schematic; 1,970+252 edge counts are source data.
+- **M12.1 — `M121GaborHeisenberg2DConcentration`:** Gaussian equality in (sigma_tsigma_omegage1/2) and the source boundary-concentration context.
+- **M12.2 — `M122ScientificTransparencyInventory`:** 61 sources (57 PDFs+4 images), with primary-source evidence, classical framework and corpus gaps separated.
+- **M12.3 — `M123UnifiedRepresentationOrbit`:** Fourier series → continuous TF → DTFT → DFT/FFT → STFT → Z, returning to the heat-equation starting point.
 
 ## Existing visual prototype — Fourier epicycles
 
