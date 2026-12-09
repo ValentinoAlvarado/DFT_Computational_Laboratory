@@ -131,6 +131,8 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'pip could not install project extras [dev,cinema].' }
     }
 
+    & $Python -c "import manim, scipy, matplotlib, sympy"
+    if ($LASTEXITCODE -ne 0) { throw 'Manim or scientific mathematics dependency import failed.' }
     & $Python -m manim --version
     if ($LASTEXITCODE -ne 0) { throw 'Manim import/CLI verification failed.' }
     & $Python -m manim checkhealth
