@@ -26,8 +26,12 @@ from manim import (
 
 from production.manim.v4.models import (
     alias_frequency,
+    full_scale_sinusoid_sqnr_db,
+    ideal_uniform_quantization_noise_power,
+    quantization_step,
     sampled_cosine,
     spectral_replica_frequencies,
+    uniform_midrise_quantize,
 )
 
 
@@ -263,4 +267,153 @@ class V4_M5_2_AliasingAndReconstruction(Scene):
             run_time=1.4,
         )
         self.play(Write(alias_formula), Write(sinc_formula), run_time=1.0)
+        self.wait(0.8)
+
+
+
+class V4_M5_3_QuantizationSQNRAndDTFTL2(Scene):
+    """Show the SQNR model and distinguish continuous ℓ1 DTFT from ℓ2 classes."""
+
+    def construct(self) -> None:
+        title = Text("M5.3 | CUANTIZACIÓN, SQNR Y DTFT EN ℓ²", font_size=25, weight="BOLD")
+        title.to_edge(np.array([0, 1, 0]))
+
+        bits = 4
+        full_scale = 2.0
+        step = quantization_step(full_scale, bits)
+        noise_power = ideal_uniform_quantization_noise_power(full_scale, bits)
+        sqnr = full_scale_sinusoid_sqnr_db(bits)
+        sampling_frequency = 40.0
+        sample_indices = np.arange(0, 41)
+        sample_times = sample_indices / sampling_frequency
+        analogue = 0.5 * full_scale * np.sin(2 * np.pi * 5.0 * sample_times)
+        quantized, errors = uniform_midrise_quantize(
+            analogue, full_scale, bits
+        )
+
+        time_axes = Axes(
+            x_range=[0, 1, 0.2],
+            y_range=[-1.2, 1.2, 0.6],
+            x_length=6.2,
+            y_length=2.1,
+            tips=False,
+            axis_config={"include_numbers": False, "stroke_width": 1.2},
+        ).move_to(np.array([-3.5, 1.05, 0]))
+        dense_times = np.linspace(0, 1, 900)
+        dense_values = 0.5 * full_scale * np.sin(2 * np.pi * 5.0 * dense_times)
+        analogue_curve = _curve(time_axes, dense_times, dense_values, BLUE)
+        quantized_stairs = VMobject()
+        stair_points = []
+        for index in range(len(sample_times) - 1):
+            stair_points.extend(
+                [
+                    time_axes.c2p(float(sample_times[index]), float(quantized[index])),
+                    time_axes.c2p(float(sample_times[index + 1]), float(quantized[index])),
+                ]
+            )
+        quantized_stairs.set_points_as_corners(stair_points)
+        quantized_stairs.set_stroke(ORANGE, width=2.5)
+        sample_dots = VGroup(
+            *[
+                Dot(
+                    time_axes.c2p(float(t), float(value)),
+                    color=YELLOW,
+                    radius=0.035,
+                )
+                for t, value in zip(sample_times, quantized, strict=True)
+            ]
+        )
+        time_label = Text(
+            f"{bits} bits · Δ={step:.4f} V · fₛ={sampling_frequency:.0f} Hz",
+            font_size=15,
+        ).move_to(np.array([-3.5, -0.35, 0]))
+
+        l1_axes = Axes(
+            x_range=[-np.pi, np.pi, np.pi],
+            y_range=[0, 5.5, 1],
+            x_length=5.7,
+            y_length=1.8,
+            tips=False,
+            axis_config={"include_numbers": False, "stroke_width": 1.1},
+        ).move_to(np.array([3.1, 1.0, 0]))
+        l1_sequence = 0.7 ** np.abs(np.arange(-32, 33))
+        l1_freq = np.linspace(-np.pi, np.pi, 450)
+        l1_spectrum = np.array(
+            [
+                np.abs(
+                    np.sum(
+                        l1_sequence
+                        * np.exp(-1j * l1_freq_value * np.arange(-32, 33))
+                    )
+                )
+                for l1_freq_value in l1_freq
+            ]
+        )
+        l1_curve = _curve(l1_axes, l1_freq, l1_spectrum, GREEN)
+        l1_label = Text("ℓ¹: DTFT continua", font_size=15, color=GREEN)
+        l1_label.move_to(np.array([3.1, 2.2, 0]))
+
+        l2_axes = Axes(
+            x_range=[0, 2 * np.pi, np.pi],
+            y_range=[0, 25, 5],
+            x_length=5.7,
+            y_length=1.8,
+            tips=False,
+            axis_config={"include_numbers": False, "stroke_width": 1.1},
+        ).move_to(np.array([3.1, -1.55, 0]))
+        l2_frequency = np.linspace(0, 2 * np.pi, 500)
+        l2_curves = VGroup()
+        for count, color in [(32, TEAL), (256, ORANGE), (1024, PURPLE)]:
+            indices = np.arange(count)
+            sequence = 1.0 / (indices + 1.0) ** 0.75
+            spectrum = np.array(
+                [
+                    np.abs(np.sum(sequence * np.exp(-1j * omega * indices)))
+                    for omega in l2_frequency
+                ]
+            )
+            l2_curves.add(_curve(l2_axes, l2_frequency, spectrum, color))
+        l2_label = Text(
+            "ℓ² \\ ℓ¹: sumas parciales; no implican continuidad puntual",
+            font_size=13,
+            color=ORANGE,
+        ).move_to(np.array([3.1, -0.30, 0]))
+
+        quantization_formula = MathTex(
+            r"\Delta=\frac{V_{\mathrm{FSR}}}{2^B},"
+            r"\quad \sigma_e^2=\frac{\Delta^2}{12}"
+        ).scale(0.58).move_to(np.array([-3.5, -1.25, 0]))
+        sqnr_formula = MathTex(
+            rf"\mathrm{{SQNR}}\approx6.02B+1.76={sqnr:.2f}\,\mathrm{{dB}}"
+        ).scale(0.58).move_to(np.array([-3.5, -1.90, 0]))
+        assumptions = Text(
+            "Aproximación: seno a escala completa, sin sobrecarga",
+            font_size=13,
+            color=YELLOW,
+        ).move_to(np.array([-3.5, -2.35, 0]))
+        dtft_formula = MathTex(
+            r"x\in\ell^1(\mathbb Z)\Rightarrow X(e^{i\Omega})\ \mathrm{continua}"
+        ).scale(0.51).move_to(np.array([0, -2.92, 0]))
+        l2_formula = MathTex(
+            r"x\in\ell^2(\mathbb Z)\Rightarrow X\in L^2([-\pi,\pi]),"
+            r"\quad\text{no necesariamente continua}"
+        ).scale(0.51).move_to(np.array([0, -3.48, 0]))
+        periodic_note = Text(
+            "Una secuencia periódica no nula no pertenece a ℓ²(ℤ)",
+            font_size=14,
+            color=YELLOW,
+        ).move_to(np.array([0, -3.90, 0]))
+
+        self.play(Write(title), Create(time_axes), Create(analogue_curve), run_time=1.2)
+        self.play(Create(quantized_stairs), FadeIn(sample_dots), FadeIn(time_label), run_time=1.2)
+        self.play(
+            Create(l1_axes), Create(l1_curve), FadeIn(l1_label),
+            Create(l2_axes), Create(l2_curves), FadeIn(l2_label),
+            run_time=1.8,
+        )
+        self.play(
+            Write(quantization_formula), Write(sqnr_formula),
+            FadeIn(assumptions), Write(dtft_formula), Write(l2_formula),
+            FadeIn(periodic_note), run_time=1.5,
+        )
         self.wait(0.8)
