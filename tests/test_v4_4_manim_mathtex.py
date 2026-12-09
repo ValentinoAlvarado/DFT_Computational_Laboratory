@@ -19,11 +19,7 @@ def _string_fragments(node: ast.AST) -> list[str]:
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
         return [node.value]
     if isinstance(node, ast.JoinedStr):
-        return [
-            fragment
-            for value in node.values
-            for fragment in _string_fragments(value)
-        ]
+        return [fragment for value in node.values for fragment in _string_fragments(value)]
     return []
 
 
@@ -40,8 +36,7 @@ def test_mathtex_literals_use_tex_safe_ascii_characters() -> None:
                 accented = [
                     character
                     for character in fragment
-                    if ord(character) > 127
-                    and unicodedata.category(character).startswith("L")
+                    if ord(character) > 127 and unicodedata.category(character).startswith("L")
                 ]
                 if accented:
                     offenders.append(repr(fragment))
