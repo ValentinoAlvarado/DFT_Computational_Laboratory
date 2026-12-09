@@ -196,9 +196,9 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_2_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": "L¹ no es, en general, un espacio de Hilbert; reformular el título como integrabilidad L¹ frente a energía L²/Hilbert."
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_2_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING.",
+      "scientific_review_flags": "Las clases de integrabilidad son exactas para los ejemplos seleccionados: exp(-t)u(t) está en L1 y L2; sinc(t)=sin(t)/t está en L2 pero no L1; cos(ω0t) no pertenece a L1 ni L2. Verificar que la locución no sugiera que L1 es un espacio de Hilbert."
     },
     {
       "shot_id": "M2.2",
@@ -224,9 +224,9 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_2_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_2_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING.",
+      "scientific_review_flags": "La demostración es una representación geométrica de la proyección sobre V_N; la identidad de Pitágoras requiere r_N perpendicular a todo V_N. Mantener explícita la hipótesis de base armónica ortogonal en la fórmula de coeficientes."
     },
     {
       "shot_id": "M2.3",
