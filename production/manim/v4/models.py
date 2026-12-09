@@ -638,3 +638,96 @@ def stft_complex(
         for start in starts
     ]
     return np.asarray(frames, dtype=np.complex128)
+
+
+
+def fir_linear_phase_type(
+    impulse_response: ArrayLike,
+    tolerance: float = 1e-10,
+) -> str | None:
+    """Return 'symmetric', 'antisymmetric', or None for the FIR linear-phase test."""
+    taps = np.asarray(impulse_response, dtype=float)
+    if taps.ndim != 1 or taps.size < 2 or not np.all(np.isfinite(taps)):
+        raise ValueError("impulse_response must be a finite 1D array with at least two taps.")
+    if not np.isfinite(tolerance) or tolerance < 0:
+        raise ValueError("tolerance must be finite and non-negative.")
+    if np.allclose(taps, taps[::-1], rtol=0.0, atol=tolerance):
+        return "symmetric"
+    if np.allclose(taps, -taps[::-1], rtol=0.0, atol=tolerance):
+        return "antisymmetric"
+    return None
+
+
+def state_space_minimality_ranks(
+    state_matrix: ArrayLike,
+    input_matrix: ArrayLike,
+    output_matrix: ArrayLike,
+    tolerance: float | None = None,
+) -> tuple[int, int, bool]:
+    """Return controllability rank, observability rank and minimality for an LTI realization."""
+    state = np.asarray(state_matrix, dtype=float)
+    input_map = np.asarray(input_matrix, dtype=float)
+    output_map = np.asarray(output_matrix, dtype=float)
+    if state.ndim != 2 or state.shape[0] != state.shape[1] or state.shape[0] < 1:
+        raise ValueError("state_matrix must be a non-empty square matrix.")
+    count = state.shape[0]
+    if input_map.ndim == 1:
+        input_map = input_map.reshape(count, 1)
+    if output_map.ndim == 1:
+        output_map = output_map.reshape(1, count)
+    if input_map.ndim != 2 or input_map.shape[0] != count:
+        raise ValueError("input_matrix must have shape (n, m).")
+    if output_map.ndim != 2 or output_map.shape[1] != count:
+        raise ValueError("output_matrix must have shape (p, n).")
+    if (
+        not np.all(np.isfinite(state))
+        or not np.all(np.isfinite(input_map))
+        or not np.all(np.isfinite(output_map))
+    ):
+        raise ValueError("state-space matrices must contain only finite values.")
+    controllability = np.hstack(
+        [np.linalg.matrix_power(state, order) @ input_map for order in range(count)]
+    )
+    observability = np.vstack(
+        [output_map @ np.linalg.matrix_power(state, order) for order in range(count)]
+    )
+    controllability_rank = int(np.linalg.matrix_rank(controllability, tol=tolerance))
+    observability_rank = int(np.linalg.matrix_rank(observability, tol=tolerance))
+    return (
+        controllability_rank,
+        observability_rank,
+        controllability_rank == count and observability_rank == count,
+    )
+
+
+def moving_average_cascade_magnitude(
+    frequencies_hz: ArrayLike,
+    window_durations_s: ArrayLike,
+) -> FloatArray:
+    """Return ideal cascade magnitude for continuous boxcar windows of durations T_w."""
+    frequencies = np.asarray(frequencies_hz, dtype=float)
+    durations = np.asarray(window_durations_s, dtype=float)
+    if frequencies.ndim != 1 or durations.ndim != 1 or durations.size < 1:
+        raise ValueError("frequencies and window durations must be 1D arrays.")
+    if not np.all(np.isfinite(frequencies)) or not np.all(np.isfinite(durations)):
+        raise ValueError("frequencies and durations must be finite.")
+    if np.any(durations <= 0):
+        raise ValueError("all moving-average durations must be positive.")
+    response = np.ones(frequencies.size, dtype=float)
+    for duration in durations:
+        response *= np.abs(np.sinc(frequencies * duration))
+    return response
+
+
+def moving_average_cascade_db(
+    frequencies_hz: ArrayLike,
+    window_durations_s: ArrayLike,
+    floor_db: float = -240.0,
+) -> FloatArray:
+    """Return cascade magnitude in decibels with a finite display floor."""
+    magnitude = moving_average_cascade_magnitude(
+        frequencies_hz, window_durations_s
+    )
+    if not np.isfinite(floor_db) or floor_db >= 0:
+        raise ValueError("floor_db must be finite and negative.")
+    return 20.0 * np.log10(np.maximum(magnitude, 10.0 ** (floor_db / 20.0)))
