@@ -1,4 +1,5 @@
 """Regression tests for the V4.2 Act I reference models and partial shot registry."""
+
 from __future__ import annotations
 
 import json
