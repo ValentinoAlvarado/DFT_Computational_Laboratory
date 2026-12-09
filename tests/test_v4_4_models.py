@@ -610,3 +610,15 @@ def test_mimo_sar_vertical_wavenumber_matches_two_root_terms() -> None:
     )
     expected = np.sqrt(100.0 - 36.0) + np.sqrt(100.0 - 36.0 - 4.0)
     assert actual[0] == pytest.approx(expected)
+
+def test_square_wave_n_counts_odd_harmonic_terms() -> None:
+    x = np.array([0.137, 0.731])
+    n_terms = 5
+    odd = 2 * np.arange(1, n_terms + 1) - 1
+    expected = (4.0 / np.pi) * np.sum(
+        np.sin(np.outer(odd, x)) / odd[:, None],
+        axis=0,
+    )
+    actual = square_wave_fourier(x, n_terms)
+    np.testing.assert_allclose(actual, expected, atol=1e-14)
+    assert odd[-1] == 9
