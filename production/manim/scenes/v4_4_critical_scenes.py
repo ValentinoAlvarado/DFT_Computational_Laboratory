@@ -951,6 +951,11 @@ class M84MovingAverageCascade(MovingCameraScene):
         unit_circle = Circle(radius=1.42, color=GRID, stroke_width=1.6).move_to([-3.2, -0.1, 0])
         origin = np.array([-3.2, -0.1, 0.0])
         pole_zero = Dot(origin + np.array([1.42, 0.0, 0.0]), radius=0.11, color=THERMAL)
+        cancelled_dc_zero = Circle(
+            radius=0.16,
+            color=GEM_COLOR,
+            stroke_width=2.2,
+        ).move_to(origin + np.array([1.42, 0.0, 0.0]))
         pole_label = MathTex(
             r"z=1:\quad \mathrm{polo}+\mathrm{cero}",
             color=THERMAL,
@@ -1008,7 +1013,7 @@ class M84MovingAverageCascade(MovingCameraScene):
             color=AXIS,
         ).to_edge(DOWN, buff=0.12)
 
-        self.add(title, unit_circle, root_dots, pole_label)
+        self.add(title, unit_circle, root_dots, pole_label, cancelled_dc_zero)
         self.play(
             *[FadeIn(stage) for stage in stages],
             *[Create(connector) for connector in connectors],
