@@ -118,3 +118,42 @@ def radix2_nontrivial_complex_multiplications(size: int) -> int:
     if size & (size - 1):
         raise ValueError("size must be a power of two.")
     return (size // 2) * (size.bit_length() - 1)
+
+
+
+def dpss_concentration_matrix(
+    n_samples: int,
+    time_bandwidth: float,
+) -> FloatArray:
+    """Build the finite prolate concentration matrix B for DPSS.
+
+    W = NW / N is the half-bandwidth in cycles/sample and B[n,n] = 2W.
+    """
+    _positive_integer(n_samples, "n_samples")
+    if not np.isfinite(time_bandwidth) or time_bandwidth <= 0.0:
+        raise ValueError("time_bandwidth must be positive and finite.")
+    if time_bandwidth >= n_samples / 2.0:
+        raise ValueError("time_bandwidth must be smaller than n_samples / 2.")
+
+    half_bandwidth = time_bandwidth / n_samples
+    indices = np.arange(n_samples, dtype=np.float64)
+    differences = indices[:, None] - indices[None, :]
+    matrix = np.empty((n_samples, n_samples), dtype=np.float64)
+    off_diagonal = differences != 0.0
+    matrix[off_diagonal] = (
+        np.sin(2.0 * np.pi * half_bandwidth * differences[off_diagonal])
+        / (np.pi * differences[off_diagonal])
+    )
+    np.fill_diagonal(matrix, 2.0 * half_bandwidth)
+    return matrix
+
+
+def dpss_eigensystem(
+    n_samples: int,
+    time_bandwidth: float,
+) -> tuple[FloatArray, FloatArray]:
+    """Return descending DPSS concentration eigenvalues and eigenvectors."""
+    matrix = dpss_concentration_matrix(n_samples, time_bandwidth)
+    eigenvalues, eigenvectors = np.linalg.eigh(matrix)
+    order = np.argsort(eigenvalues)[::-1]
+    return eigenvalues[order], eigenvectors[:, order]
