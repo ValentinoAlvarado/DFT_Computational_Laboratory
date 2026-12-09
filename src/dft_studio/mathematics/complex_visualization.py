@@ -10,8 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable
 
-import numpy as np
 from matplotlib import colormaps
+import numpy as np
 from numpy.typing import NDArray
 from scipy.stats import qmc
 
