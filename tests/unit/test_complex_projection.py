@@ -180,7 +180,6 @@ def test_projection_frame_retains_phase_hue_and_reports_temporal_law() -> None:
     assert np.isfinite(frame.rgba).all()
 
 
-
 def test_orbital_synthesis_uses_time_varying_bessel_harmonics() -> None:
     first = complex_projection_frame("orbital_synthesis", _grid(), 0.1)
     second = complex_projection_frame("orbital_synthesis", _grid(), 0.9)
