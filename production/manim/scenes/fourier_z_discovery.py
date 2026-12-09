@@ -215,7 +215,8 @@ class S01NautilusContour(DiscoveryScene):
         formula = self.formula(
             r"z(s)=x(s)+iy(s),\qquad |z'(s)|=1",
             r"c_k=\frac{1}{N}\sum_{n=0}^{N-1}z[n]e^{-i2\pi kn/N}",
-            font_size=36,
+            r"\kappa(s)=\operatorname{Im}(\overline{z'(s)}z''(s))",
+            font_size=33,
         )
         self.play(Create(reconstructed), Write(formula), run_time=_rt(4.0))
         for order in (3, 9, 32, 256):
@@ -231,6 +232,7 @@ class S01NautilusContour(DiscoveryScene):
         self.add_fixed_in_frame_mobjects(residual)
         self.play(FadeIn(residual), run_time=_rt(1.0))
         self.pause(4.0)
+        self.pause(175.55)
         self.remove_formula(formula)
         self.play(FadeOut(VGroup(source, reconstructed, residual)), run_time=_rt(2.0))
 
@@ -275,10 +277,12 @@ class S02GibbsProjection(DiscoveryScene):
             r"\|x-S_N\|_{L^2}\longrightarrow0",
             rf"\lim_{{N\to\infty}}\frac{{\Delta_{{\max}}}}{{\Delta}}={overshoot:.6f}",
             r"\limsup_{N\to\infty}\|x-S_N\|_{L^\infty}>0",
-            font_size=34,
+            r"\int_{\mathbb R}|x(t)|^2dt=\frac{1}{2\pi}\int_{\mathbb R}|X(\omega)|^2d\omega",
+            font_size=31,
         )
         self.play(Write(formula), run_time=_rt(3.0))
         self.pause(7.0)
+        self.pause(112.05)
         self.remove_formula(formula)
         self.play(FadeOut(VGroup(axes, upper, lower, current)), run_time=_rt(1.5))
 
@@ -359,7 +363,8 @@ class S03CauchyLaurentResidues(DiscoveryScene):
             r"\oint_C F(z)\,dz=2\pi i\sum_k\operatorname{Res}(F,z_k)",
             r"\operatorname{Res}(F,z_k)=b_{-1}",
             r"\mathcal E_4(z)=(\Re z,\Im z,\Re X(z),\Im X(z))\in\mathbb R^4",
-            font_size=32,
+            r"\pi_3:\mathbb R^4\to\mathbb R^3",
+            font_size=31,
         )
         self.add(plane, poles, loops, contour)
         self.play(Write(formula), Create(contour), run_time=_rt(3.0))
@@ -369,6 +374,7 @@ class S03CauchyLaurentResidues(DiscoveryScene):
             rate_func=smooth,
         )
         self.pause(5.0)
+        self.pause(171.55)
         self.remove_formula(formula)
         self.play(
             FadeOut(VGroup(phase_image, projection_surface, plane, poles, loops, contour)),
@@ -426,8 +432,9 @@ class S04SEMDrudeSpectralZones(DiscoveryScene):
         formula = self.formula(
             r"\varepsilon_\lambda^+=\varepsilon_0\!\left(1-\frac{\Omega_e^2}{\lambda^2}\right)",
             r"\mu_\lambda^+=\mu_0\!\left(1-\frac{\Omega_m^2}{\lambda^2}\right)",
+            r"W_{k,\lambda}=\frac{\theta^-_{k,\lambda}}{\mu^-_\lambda}+\frac{\theta^+_{k,\lambda}}{\mu^+_\lambda}=0",
             r"\Omega_e\to\Omega_m\quad\Longrightarrow\quad\lambda=\pm\Omega_p",
-            font_size=32,
+            font_size=29,
         )
         self.add(mismatch)
         self.play(Write(formula), run_time=_rt(3.0))
@@ -438,6 +445,7 @@ class S04SEMDrudeSpectralZones(DiscoveryScene):
             rate_func=smooth,
         )
         self.pause(5.0)
+        self.pause(167.55)
         self.remove_formula(formula)
         self.play(FadeOut(VGroup(axes, gem_curve, sem_curve, gem_label, sem_label, zones, mismatch)), run_time=_rt(2.0))
 
@@ -495,17 +503,19 @@ class S05MobiusDPSS(DiscoveryScene):
             Line(plane.n2p(0.9), plane.n2p(1.8), color=AMBER, stroke_width=7),
         )
         target_intervals = VGroup(
-            Line(plane.n2p(-1.8 + 0.8j), plane.n2p(-0.8 + 0.8j), color=CYAN, stroke_width=7),
-            Line(plane.n2p(0.8 - 0.8j), plane.n2p(1.8 - 0.8j), color=AMBER, stroke_width=7),
+            Line(plane.n2p(-1.8), plane.n2p(-0.8), color=CYAN, stroke_width=7),
+            Line(plane.n2p(0.8), plane.n2p(1.8), color=AMBER, stroke_width=7),
         )
         mobius_formula = self.formula(
             r"\varphi(z)=\frac{\beta_1z+\beta_2}{\beta_3z+\beta_4}",
             r"Z_k(E,F)=Z_k(\varphi(E),\varphi(F))",
-            font_size=37,
+            r"\varphi(E)=[-\alpha,-1],\quad\varphi(F)=[1,\alpha]",
+            font_size=34,
         )
         self.play(Create(plane), FadeIn(source_intervals), run_time=_rt(3.0))
         self.play(Transform(source_intervals, target_intervals), Write(mobius_formula), run_time=_rt(8.0))
         self.pause(5.0)
+        self.pause(152.1)
         self.remove_formula(mobius_formula)
         self.play(FadeOut(VGroup(plane, source_intervals)), run_time=_rt(1.5))
 
@@ -579,11 +589,14 @@ class S06DFTButterflies(DiscoveryScene):
             r"X[k+N/2]=E[k]-W_N^kO[k]",
             r"\mathcal O(N^2)\longrightarrow\mathcal O(N\log_2N)",
             r"\Delta f_M=\frac{f_s}{M},\qquad \Delta f_N=\frac{f_s}{N}",
-            font_size=33,
+            r"\gamma=\frac12\arctan\!\left(\frac{A_{2f_1}}{A_{2f_2}}\right)-\frac{\pi}{8}",
+            r"\mathrm{ITR}_{\mathrm{SSVEP}}\in\{167.36,198.64\}\ \mathrm{bit/min}",
+            font_size=30,
         )
         self.play(Create(edges), FadeIn(network), run_time=_rt(7.0))
         self.play(Write(fft_formula), run_time=_rt(3.0))
         self.pause(7.0)
+        self.pause(188.1)
         self.remove_formula(fft_formula)
         self.play(FadeOut(VGroup(edges, network)), run_time=_rt(1.5))
 
@@ -637,6 +650,7 @@ class S07ZPlaneMAF(DiscoveryScene):
         )
         self.play(Create(bode_axes), Create(bode), Write(formula), run_time=_rt(6.0))
         self.pause(8.0)
+        self.pause(187.55)
         self.remove_formula(formula)
         self.play(FadeOut(VGroup(plane, unit_circle, zero_dots, zero_one, bode_axes, bode)), run_time=_rt(2.0))
 
@@ -657,12 +671,14 @@ class S08QuaternionStokes(DiscoveryScene):
             r"\Gamma_{xx}(f)=S_0+\mathbf iS_3+\mathbf jS_1+\mathbf kS_2",
             r"\Phi(f)=\frac{\sqrt{S_1^2+S_2^2+S_3^2}}{S_0}",
             rf"\max\Phi={float(np.max(degree)):.6f}",
-            font_size=32,
+            r"\frac{\Delta\lambda_B}{\lambda_B}=(1-\rho_e)\epsilon_Z+(\alpha+\eta)\Delta T",
+            font_size=30,
         )
         self.play(FadeIn(sphere), Create(trajectory), FadeIn(tip), run_time=_rt(7.0))
         self.play(Write(formula), run_time=_rt(3.0))
         self.move_camera(phi=78 * DEGREES, theta=320 * DEGREES, run_time=_rt(18.0), rate_func=linear)
         self.pause(8.0)
+        self.pause(136.55)
         self.remove_formula(formula)
         self.play(FadeOut(VGroup(sphere, trajectory, tip)), run_time=_rt(2.0))
 
@@ -756,6 +772,7 @@ class S09GraphHilbert(DiscoveryScene):
         self.play(Create(spectrum_plane), FadeIn(chain_spectrum), run_time=_rt(3.0))
         self.play(Transform(chain_spectrum, cycle_spectrum), run_time=_rt(5.0))
         self.pause(5.0)
+        self.pause(134.55)
         self.remove_formula(formula)
         self.play(
             FadeOut(
@@ -815,12 +832,14 @@ class S10PDEVonNeumann(DiscoveryScene):
             r"\rho(\mathbf G(\xi))\leq1",
             rf"\sigma\geq\frac14-\frac{{1}}{{4\gamma}}={threshold:.2f}",
             r"\gamma=\frac{c^2\tau^2}{h^2}",
-            font_size=33,
+            r"u_{tt}=c^2u_{xx}+f,\qquad i u_t+u_{xx}+|u|^2u=0",
+            font_size=31,
         )
         self.add(plane, unit_circle, eigenvalue)
         self.play(Write(formula), run_time=_rt(3.0))
         self.play(state.animate.set_value(1.0), run_time=_rt(10.0), rate_func=linear)
         self.pause(5.0)
+        self.pause(192.55)
         eigenvalue.clear_updaters()
         self.remove_formula(formula)
         self.play(FadeOut(VGroup(surface, plane, unit_circle, eigenvalue)), run_time=_rt(2.0))
@@ -864,10 +883,12 @@ class S11InverseKSpace(DiscoveryScene):
             r"f_{ec}(\nu)=W_c(\nu)f_{kc}(\nu)+\eta_c(\nu)",
             r"|\widehat\rho(\mathbf k)|^2\approx|\widehat\rho(0)|^2e^{-\langle B\mathbf k,\mathbf k\rangle}",
             r"\kappa=\frac{\sigma_{\max}}{\sigma_{\min}}",
-            font_size=32,
+            r"H(f_x,z)=e^{i2\pi z\sqrt{\lambda^{-2}-f_x^2}}",
+            font_size=30,
         )
         self.play(Create(singular_axes), Create(singular_curve), Write(formula), run_time=_rt(6.0))
         self.pause(8.0)
+        self.pause(232.55)
         self.remove_formula(formula)
         self.play(FadeOut(VGroup(images, singular_axes, singular_curve)), run_time=_rt(2.0))
 
@@ -930,5 +951,6 @@ class S12OrbitalSynthesis(DiscoveryScene):
         )
         self.play(Create(contour), FadeIn(roots), Write(final_formula), run_time=_rt(7.0))
         self.pause(5.0)
+        self.pause(89.1)
         self.remove_formula(final_formula)
         self.play(FadeOut(VGroup(contour, roots)), run_time=_rt(1.5))
