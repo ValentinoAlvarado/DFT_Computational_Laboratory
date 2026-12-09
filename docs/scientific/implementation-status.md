@@ -23,14 +23,14 @@
 
 - Independent Manim scene using mathematical notation, figure references and computed scalar metrics on screen; the Cartesian graph-paper grid is removed.
 - Signed positive/negative harmonics; a restrained atmospheric field, sparse parallax particles, luminous vectors and partial directional arcs support the complex-valued curve without a machine-dashboard look.
-- Progressive orders \\(K=1,3,9,32\\) with continuous harmonic activation, a layered endpoint glow and two dissipating trace layers.
+- Progressive orders \(K=1,3,9,32\) with continuous harmonic activation, a layered endpoint glow and two dissipating trace layers.
 - Sampled RMSE is checked against the Parseval prediction for the same finite coefficient set.
 - This earlier prototype is an S1 visual experiment and is not a completed V4.4 scene.
 
 ## V4.4 critical Manim prototypes
 
-- **M1.1 — `M11HeatEquation`:** 1D heat equation with analytically derived sine-series coefficients for a rectangular initial profile; each spatial eigenmode decays as \\(e^{-\\alpha(n\\pi/L)^2t}\\), then transitions to periodic complex harmonics in \\(L^2([0,T_0])\\).
-- **M1.4 — `M14GibbsL2LInf`:** synchronized square-wave partial sums for `N=5,25,125,500`, integrated squared error over one period, essential-supremum lower bound \\(|\\Delta|/2\\), and the local Gibbs excess.
+- **M1.1 — `M11HeatEquation`:** 1D heat equation with analytically derived sine-series coefficients for a rectangular initial profile; each spatial eigenmode decays as \(e^{-\alpha(n\pi/L)^2t}\), then transitions to periodic complex harmonics in \(L^2([0,T_0])\).
+- **M1.4 — `M14GibbsL2LInf`:** synchronized square-wave partial sums for `N=5,25,125,500`, integrated squared error over one period, essential-supremum lower bound \(|\Delta|/2\), and the local Gibbs excess.
 - **M4.3 — `M43SEMGEMStoryboard`:** qualitative S1 GEM/SEM storyboard using the source physical parameters, the 18-pole truncation and requested time snapshots. The source does not provide the complex pole/residue table; this is not a numerical reproduction of Fig. 5.
 - A dedicated GitHub Actions workflow installs Manim, runs lint/tests/manifest validation, renders low-quality previews and uploads MP4s/contact sheets. Render success is not visual approval.
 
