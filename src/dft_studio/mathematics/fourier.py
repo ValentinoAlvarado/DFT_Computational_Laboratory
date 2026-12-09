@@ -1,4 +1,4 @@
-"""Finite Fourier series represented by conjugate complex phasor pairs."""
+"""GPU-accelerated finite Fourier series represented by conjugate complex phasor pairs."""
 
 from __future__ import annotations
 
@@ -6,6 +6,8 @@ from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
+
+from dft_studio.accelerators.gpu import get_device, get_torch, to_numpy
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,12 +25,7 @@ class PhasorSnapshot:
 
 @dataclass(frozen=True, slots=True)
 class ConjugateFourierPair:
-    """One real harmonic represented in the complex plane.
-
-    For a_n cos(n w0 t) + b_n sin(n w0 t):
-        c_n  = (a_n - i b_n) / 2
-        c_-n = conjugate(c_n)
-    """
+    """One real harmonic represented in the complex plane."""
 
     harmonic: int
     omega0_rad_s: float
@@ -65,15 +62,17 @@ class ConjugateFourierPair:
         )
 
     def evaluate(self, time_seconds: NDArray[np.float64] | float) -> PhasorSnapshot:
-        time = np.asarray(time_seconds, dtype=np.float64)
+        torch = get_torch()
+        device = get_device()
+        time = torch.as_tensor(np.asarray(time_seconds, dtype=np.float64), dtype=torch.float64, device=device)
         phase = self.harmonic * self.omega0_rad_s * time
-        positive = self.coefficient_positive * np.exp(1j * phase)
-        negative = self.coefficient_negative * np.exp(-1j * phase)
+        positive = self.coefficient_positive * torch.exp(1j * phase)
+        negative = self.coefficient_negative * torch.exp(-1j * phase)
         resultant = positive + negative
         return PhasorSnapshot(
-            positive=np.asarray(positive, dtype=np.complex128),
-            negative=np.asarray(negative, dtype=np.complex128),
-            resultant=np.asarray(resultant, dtype=np.complex128),
+            positive=np.asarray(to_numpy(positive), dtype=np.complex128),
+            negative=np.asarray(to_numpy(negative), dtype=np.complex128),
+            resultant=np.asarray(to_numpy(resultant), dtype=np.complex128),
         )
 
     def evaluate_real(self, time_seconds: NDArray[np.float64] | float) -> NDArray[np.float64]:
@@ -99,11 +98,26 @@ class FiniteFourierSeries:
         self,
         time_seconds: NDArray[np.float64] | float,
     ) -> NDArray[np.complex128]:
-        time = np.asarray(time_seconds, dtype=np.float64)
-        result = np.full(time.shape, self.constant_coefficient / 2.0, dtype=np.complex128)
-        for pair in self.pairs:
-            result += pair.evaluate(time).resultant
-        return result
+        time_array = np.asarray(time_seconds, dtype=np.float64)
+        torch = get_torch()
+        device = get_device()
+        time = torch.as_tensor(time_array, dtype=torch.float64, device=device)
+        result = torch.full(
+            time.shape, self.constant_coefficient / 2.0,
+            dtype=torch.complex128, device=device,
+        )
+        if self.pairs:
+            harmonics = torch.tensor([pair.harmonic for pair in self.pairs], dtype=torch.float64, device=device)
+            omega0 = self.pairs[0].omega0_rad_s
+            positive = torch.tensor([pair.coefficient_positive for pair in self.pairs], dtype=torch.complex128, device=device)
+            negative = torch.tensor([pair.coefficient_negative for pair in self.pairs], dtype=torch.complex128, device=device)
+            phase = harmonics.reshape((-1,) + (1,) * time.ndim) * omega0 * time.unsqueeze(0)
+            result = result + torch.sum(
+                positive.reshape((-1,) + (1,) * time.ndim) * torch.exp(1j * phase)
+                + negative.reshape((-1,) + (1,) * time.ndim) * torch.exp(-1j * phase),
+                dim=0,
+            )
+        return np.asarray(to_numpy(result), dtype=np.complex128)
 
     def evaluate_real(
         self,
