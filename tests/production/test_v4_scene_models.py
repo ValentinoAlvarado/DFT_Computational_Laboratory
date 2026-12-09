@@ -9,6 +9,9 @@ import pytest
 
 from production.manim.v4 import render_shot
 from production.manim.v4.models import (
+    von_neumann_sigma_threshold,
+    graph_hilbert_multiplier,
+    gaussian_uncertainty_lower_bound,
     alias_frequency,
     bistatic_vertical_wavenumber,
     block_response_frequency,
@@ -531,3 +534,20 @@ def test_m10_1_zero_padding_does_not_change_rayleigh_resolution() -> None:
     assert rayleigh_resolution(250.0, 175) == pytest.approx(250.0 / 175.0)
     # Increasing the FFT length for zero-padding does not enter fs/N.
     assert rayleigh_resolution(250.0, 175) != pytest.approx(250.0 / 4096.0)
+
+
+
+def test_m11_2_von_neumann_sigma_threshold() -> None:
+    assert von_neumann_sigma_threshold(2.0) == pytest.approx(0.125)
+    with pytest.raises(ValueError):
+        von_neumann_sigma_threshold(0.0)
+
+
+def test_m11_4_graph_hilbert_multiplier_uses_imaginary_unit_j() -> None:
+    multiplier = graph_hilbert_multiplier([-1.0, 0.0, 1.0])
+    assert multiplier == pytest.approx([1j, 0.0j, -1j])
+
+
+def test_m12_1_gaussian_case_saturates_uncertainty_bound() -> None:
+    assert gaussian_uncertainty_lower_bound(1.0, 0.5) == pytest.approx(0.0)
+    assert gaussian_uncertainty_lower_bound(1.0, 1.0) == pytest.approx(0.5)
