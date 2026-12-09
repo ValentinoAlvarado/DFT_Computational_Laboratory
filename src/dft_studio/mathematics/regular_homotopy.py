@@ -150,7 +150,10 @@ def sphere_parameterization(
     if bool(torch.any((t < 0.0) | (t > torch.pi))):
         raise ValueError("polar_angle must lie in [0, pi].")
     sine = torch.sin(t)
-    result = float(radius) * torch.stack((sine * torch.cos(p), sine * torch.sin(p), torch.cos(t)), dim=-1)
+    result = float(radius) * torch.stack(
+        (sine * torch.cos(p), sine * torch.sin(p), torch.cos(t)),
+        dim=-1,
+    )
     return np.asarray(to_numpy(result), dtype=np.float64)
 
 
@@ -176,7 +179,10 @@ def sphere_parameter_partials(
     st, ct = torch.sin(t), torch.cos(t)
     sp, cp = torch.sin(p), torch.cos(p)
     partial_theta = float(radius) * torch.stack((ct * cp, ct * sp, -st), dim=-1)
-    partial_phi = float(radius) * torch.stack((-st * sp, st * cp, torch.zeros_like(t)), dim=-1)
+    partial_phi = float(radius) * torch.stack(
+        (-st * sp, st * cp, torch.zeros_like(t)),
+        dim=-1,
+    )
     return (
         np.asarray(to_numpy(partial_theta), dtype=np.float64),
         np.asarray(to_numpy(partial_phi), dtype=np.float64),
@@ -198,9 +204,17 @@ def latitude_ribbon(
     psi = _tensor(np.asarray(azimuth, dtype=np.float64))
     if not bool(torch.isfinite(psi).all()):
         raise ValueError("azimuth must be finite.")
-    radial = float(radius) * np.cos(latitude)
-    height = float(radius) * np.sin(latitude)
-    result = torch.stack((radial * torch.cos(psi), radial * torch.sin(psi), torch.full_like(psi, height)), dim=-1)
+    latitude_tensor = torch.tensor(latitude, dtype=torch.float64, device=psi.device)
+    radial = float(radius) * torch.cos(latitude_tensor)
+    height = float(radius) * torch.sin(latitude_tensor)
+    result = torch.stack(
+        (
+            radial * torch.cos(psi),
+            radial * torch.sin(psi),
+            height.expand_as(psi),
+        ),
+        dim=-1,
+    )
     return np.asarray(to_numpy(result), dtype=np.float64)
 
 
@@ -225,7 +239,11 @@ def immersion_diagnostics(
     norm_v = torch.linalg.vector_norm(dv, dim=-1)
     cross_norm = torch.linalg.vector_norm(torch.linalg.cross(du, dv, dim=-1), dim=-1)
     denominator = norm_u * norm_v
-    sine_angle = torch.where(denominator > 0.0, cross_norm / torch.clamp(denominator, min=1e-300), 0.0)
+    sine_angle = torch.where(
+        denominator > 0.0,
+        cross_norm / torch.clamp(denominator, min=1e-300),
+        0.0,
+    )
     valid = (norm_u > tolerance) & (norm_v > tolerance) & (sine_angle > tolerance)
     return ImmersionDiagnostics(
         is_immersion_on_sample=bool(torch.all(valid).item()),
