@@ -1944,6 +1944,253 @@ class M23BesselParseval(MovingCameraScene):
         self.wait(0.6)
 
 
+class M31ContinuousFourierLimit(MovingCameraScene):
+    """M3.1 — periodic Gaussian spectral lines become dense as T0 increases."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        period = ValueTracker(4.0)
+        omega = np.linspace(-7.0, 7.0, 1000)
+        continuous = gaussian_fourier_transform(omega, sigma=0.8)
+        title = Text(
+            "M3.1  |  DEL ESPECTRO DISCRETO AL CONTINUO",
+            font_size=24,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.24)
+        axes = Axes(
+            x_range=[-7.0, 7.0, 2.0],
+            y_range=[0.0, 2.2, 0.5],
+            x_length=10.2,
+            y_length=3.8,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.1, "include_numbers": False},
+        ).move_to([0.0, -0.1, 0])
+        envelope = _curve(axes, omega, continuous, GEM_COLOR, 2.6)
+
+        def spectral_lines() -> VGroup:
+            t0 = period.get_value()
+            harmonics = np.arange(-40, 41, dtype=int)
+            coefficients = periodized_gaussian_fourier_coefficients(
+                harmonics,
+                t0,
+                sigma=0.8,
+            )
+            result = VGroup()
+            for n, coefficient in zip(harmonics, coefficients, strict=True):
+                frequency = 2.0 * np.pi * n / t0
+                if abs(frequency) > 7.0:
+                    continue
+                spectral_density = abs(t0 * coefficient)
+                result.add(
+                    Line(
+                        axes.c2p(float(frequency), 0.0),
+                        axes.c2p(float(frequency), float(spectral_density)),
+                        color=THERMAL,
+                        stroke_width=2.0,
+                    )
+                )
+                result.add(
+                    Dot(
+                        axes.c2p(float(frequency), float(spectral_density)),
+                        radius=0.035,
+                        color=WHITE,
+                    )
+                )
+            return result
+
+        lines = always_redraw(spectral_lines)
+        spacing = always_redraw(
+            lambda: MathTex(
+                rf"\\Delta\\omega=\\frac{{2\\pi}}{{T_0}}={2.0*np.pi/period.get_value():.3f}",
+                color=THERMAL,
+            ).scale(0.56).move_to([0.0, 1.95, 0])
+        )
+        period_label = always_redraw(
+            lambda: MathTex(
+                rf"T_0={period.get_value():.1f}",
+                color=AXIS,
+            ).scale(0.55).move_to([4.75, 1.45, 0])
+        )
+        relation = MathTex(
+            r"c_n=\\frac{X(\\omega_n)}{T_0},\\quad"
+            r"\\omega_n=\\frac{2\\pi n}{T_0}",
+            color=SIGNAL,
+        ).scale(0.6).move_to([0.0, -2.45, 0])
+        legend = VGroup(
+            MathTex(r"T_0|c_n|=|X(\\omega_n)|", color=THERMAL).scale(0.5),
+            MathTex(r"|X(\\omega)|", color=GEM_COLOR).scale(0.5),
+        ).arrange(RIGHT, buff=0.45).move_to([0.0, -3.05, 0])
+        self.add(title, axes, envelope, lines, spacing, period_label, relation, legend)
+        self.play(period.animate.set_value(16.0), run_time=6.0, rate_func=linear)
+        self.wait(0.6)
+
+
+class M32PlancherelAndDistributions(MovingCameraScene):
+    """M3.2 — Gaussian Fourier pair, Plancherel norm and the distributional impulse."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        time = np.linspace(-4.5, 4.5, 1000)
+        omega = np.linspace(-4.5, 4.5, 1000)
+        sigma = 0.8
+        signal = gaussian_time_signal(time, sigma)
+        spectrum = gaussian_fourier_transform(omega, sigma)
+        time_energy = np.sqrt(np.pi) * sigma
+        frequency_energy = np.sqrt(np.pi) / sigma
+        normalized_frequency_energy = frequency_energy / (2.0 * np.pi)
+        title = Text(
+            "M3.2  |  PLANCHEREL Y DISTRIBUCIONES TEMPERADAS",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        time_axes = Axes(
+            x_range=[-4.5, 4.5, 1.5],
+            y_range=[0, 1.1, 0.5],
+            x_length=4.8,
+            y_length=2.4,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-2.8, 0.55, 0])
+        frequency_axes = Axes(
+            x_range=[-4.5, 4.5, 1.5],
+            y_range=[0, 2.2, 0.5],
+            x_length=4.8,
+            y_length=2.4,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([2.8, 0.55, 0])
+        time_curve = _curve(time_axes, time, signal, THERMAL, 2.6)
+        frequency_curve = _curve(frequency_axes, omega, spectrum, GEM_COLOR, 2.6)
+        labels = VGroup(
+            MathTex(r"x(t)=e^{-t^2/(2\\sigma^2)}", color=THERMAL).scale(0.52).move_to([-2.8, 2.0, 0]),
+            MathTex(r"X(\\omega)=\\sigma\\sqrt{2\\pi}e^{-\\sigma^2\\omega^2/2}", color=GEM_COLOR).scale(0.47).move_to([2.8, 2.0, 0]),
+        )
+        pl = MathTex(
+            rf"\\|x\\|_2^2={time_energy:.3f}"
+            rf"\\quad=\\quad\\frac{{1}}{{2\\pi}}\\|X\\|_2^2"
+            rf"={normalized_frequency_energy:.3f}",
+            color=SIGNAL,
+        ).scale(0.62).move_to([0.0, -1.45, 0])
+        distribution = MathTex(
+            r"\\mathcal F\\{e^{i\\omega_0t}\\}=2\\pi\\delta(\\omega-\\omega_0)",
+            color=THERMAL,
+        ).scale(0.62).move_to([0.0, -2.45, 0])
+        note = Text(
+            "La transformada unitaria (1/√(2π))F conserva la norma en L²(R).",
+            font_size=14,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.15)
+        self.add(title, time_axes, frequency_axes, time_curve, frequency_curve, labels)
+        self.play(FadeIn(pl), FadeIn(distribution), FadeIn(note), run_time=0.9)
+        self.wait(0.6)
+
+
+class M33FourierOperationalProperties(MovingCameraScene):
+    """M3.3 — shift, scaling, derivative and integration properties."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        time = np.linspace(-4.0, 4.0, 800)
+        omega = np.linspace(-4.0, 4.0, 800)
+        sigma = 0.85
+        signal = gaussian_time_signal(time, sigma)
+        spectrum = gaussian_fourier_transform(omega, sigma)
+        derivative_spectrum = gaussian_derivative_fourier_transform(omega, sigma)
+        title = Text(
+            "M3.3  |  PROPIEDADES OPERACIONALES DE FOURIER",
+            font_size=24,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        panels = VGroup()
+        formulas = [
+            (r"x(t-t_0)\\leftrightarrow e^{-i\\omega t_0}X(\\omega)", THERMAL),
+            (r"x(at)\\leftrightarrow\\frac1{|a|}X(\\omega/a)", GEM_COLOR),
+            (r"x'(t)\\leftrightarrow i\\omega X(\\omega)", MODE_COLORS[2]),
+            (r"\\int_{-\\infty}^{t}x(\\tau)d\\tau\\leftrightarrow"
+             r"\\mathrm{PV}\\frac{X(\\omega)}{i\\omega}+\\pi X(0)\\delta(\\omega)", WHITE),
+        ]
+        positions = [(-2.65, 1.1), (2.65, 1.1), (-2.65, -1.55), (2.65, -1.55)]
+        for (formula, color), (x_pos, y_pos) in zip(formulas, positions, strict=True):
+            panel = VGroup(
+                Polygon(
+                    [x_pos - 2.35, y_pos - 0.72, 0],
+                    [x_pos + 2.35, y_pos - 0.72, 0],
+                    [x_pos + 2.35, y_pos + 0.72, 0],
+                    [x_pos - 2.35, y_pos + 0.72, 0],
+                    color=GRID,
+                    stroke_width=1.2,
+                    fill_color=GRID,
+                    fill_opacity=0.2,
+                ),
+                MathTex(formula, color=color).scale(0.39).move_to([x_pos, y_pos, 0]),
+            )
+            panels.add(panel)
+        property_summary = MathTex(
+            r"\\mathcal F\\{x(t-t_0)\\}=e^{-i\\omega t_0}X(\\omega),\\quad"
+            r"\\mathcal F\\{x'(t)\\}=i\\omega X(\\omega)",
+            color=SIGNAL,
+        ).scale(0.53).move_to([0.0, 2.15, 0])
+        note = Text(
+            "Las propiedades dependen de regularidad, integrabilidad y sentido distribucional.",
+            font_size=13,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.12)
+        self.add(title, property_summary, panels, note)
+        self.play(*[Create(panel) for panel in panels], run_time=1.6)
+        self.wait(0.6)
+
+
+class M34LtiComplexEigenfunction(MovingCameraScene):
+    """M3.4 — a complex exponential is an eigenfunction of a causal LTI system."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        time = np.linspace(0.0, 8.0, 900)
+        s = -0.2 + 2.0j
+        eigenvalue = causal_exponential_lti_eigenvalue(np.array([s]), decay_rate=1.0)[0]
+        input_signal = np.exp(s * time)
+        output_signal = eigenvalue * input_signal
+        title = Text(
+            "M3.4  |  SISTEMAS LTI Y AUTOFUNCIONES COMPLEJAS",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        axes = Axes(
+            x_range=[0, 8, 2],
+            y_range=[-1.2, 1.2, 0.5],
+            x_length=9.5,
+            y_length=2.8,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([0.0, 0.55, 0])
+        input_curve = _curve(axes, time, input_signal.real, THERMAL, 2.4)
+        output_curve = _curve(axes, time, output_signal.real, GEM_COLOR, 2.4)
+        impulse_response = MathTex(
+            r"h(t)=e^{-t}u(t),\\quad H(s)=\\frac1{1+s}",
+            color=SIGNAL,
+        ).scale(0.66).move_to([0.0, 2.05, 0])
+        eigen_relation = MathTex(
+            r"x(t)=e^{st}\\quad\\Longrightarrow\\quad"
+            rf"y(t)={abs(eigenvalue):.3f}e^{{-0.2t}}\\cos(2t{np.angle(eigenvalue):+.3f})",
+            color=GEM_COLOR,
+        ).scale(0.54).move_to([0.0, -1.55, 0])
+        transfer = MathTex(
+            rf"H(s)=\\frac1{{1+s}}={eigenvalue.real:.3f}{eigenvalue.imag:+.3f}i",
+            color=THERMAL,
+        ).scale(0.57).move_to([0.0, -2.30, 0])
+        labels = VGroup(
+            MathTex(r"\\Re\\{x(t)\\}", color=THERMAL).scale(0.48),
+            MathTex(r"\\Re\\{y(t)\\}", color=GEM_COLOR).scale(0.48),
+        ).arrange(RIGHT, buff=0.45).move_to([0.0, -3.0, 0])
+        note = Text(
+            "La exponencial compleja mantiene su forma; el sistema modifica ganancia y fase.",
+            font_size=13,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.1)
+        self.add(title, axes, input_curve, output_curve, impulse_response, eigen_relation, transfer, labels, note)
+        self.wait(0.7)
+
+
 class M43SEMGEMStoryboard(MovingCameraScene):
     """M4.3 — causal comparison storyboard; not a numerical reproduction of Fig. 5."""
 
