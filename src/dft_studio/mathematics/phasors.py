@@ -57,12 +57,20 @@ def complex_phasor_locus(
 ) -> Vector3:
     """Sample the complete locus on the configured accelerator."""
     raw_angles = np.asarray(theta, dtype=np.float64)
-    if raw_angles.ndim != 1 or raw_angles.size < 2 or not np.isfinite(raw_angles).all():
+    if (
+        raw_angles.ndim != 1
+        or raw_angles.size < 2
+        or not np.isfinite(raw_angles).all()
+    ):
         raise ValueError("theta must be a finite one-dimensional array with at least two values.")
     positive_coefficient = _finite_complex(positive_coefficient, "positive_coefficient")
     negative_coefficient = _finite_complex(negative_coefficient, "negative_coefficient")
     torch = get_torch()
-    angles = torch.as_tensor(raw_angles, dtype=torch.float64, device=get_device())
+    angles = torch.as_tensor(
+        raw_angles,
+        dtype=torch.float64,
+        device=get_device(),
+    )
     values = (
         positive_coefficient * torch.exp(1j * angles)
         + negative_coefficient * torch.exp(-1j * angles)
