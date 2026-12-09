@@ -355,7 +355,12 @@ def orthogonal_projection_matrices(
         for name, matrix in matrices.items()
     }
 
-def _julia_escape_texture_tensor(coordinates, progress: float, *, iterations: int = 64):
+def _julia_escape_texture_tensor(
+    coordinates,
+    progress: float,
+    *,
+    iterations: int = 64,
+):
     torch = get_torch()
     points = torch.as_tensor(coordinates, dtype=torch.complex128, device=get_device())
     t = float(progress)
