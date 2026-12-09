@@ -221,7 +221,7 @@ def assemble(args: argparse.Namespace) -> dict[str, Any]:
             f"fade=t=in:st=0:d={fade_duration:.6f}:alpha=1,"
             f"fade=t=out:st={fade_out_start:.6f}:d={fade_duration:.6f}:alpha=1,"
             f"setpts=PTS-STARTPTS+{camera_start:.6f}/TB[inset];"
-            f"[0:v][inset]overlay=x=W-w-48:y=H-h-48:"
+            f"[0:v][inset]overlay=x=48:y=H-h-48:"
             f"enable='between(t,{camera_start:.6f},{camera_end:.6f})':"
             "eof_action=pass[outv]"
         )
