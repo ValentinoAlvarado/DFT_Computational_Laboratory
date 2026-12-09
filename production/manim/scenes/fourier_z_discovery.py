@@ -538,7 +538,18 @@ class S04SEMDrudeSpectralZones(DiscoveryScene):
             )
         self.remove_formula(formula)
         self.play(
-            FadeOut(Group(axes, gem_curve, sem_curve, gem_label, sem_label, zones, mismatch)),
+            FadeOut(
+                Group(
+                    axes,
+                    gem_curve,
+                    sem_curve,
+                    gem_label,
+                    sem_label,
+                    zones,
+                    mismatch,
+                    resonance_markers,
+                )
+            ),
             run_time=_rt(2.0),
         )
 
@@ -738,7 +749,7 @@ class S06DFTButterflies(DiscoveryScene):
                 self.play(
                     *[
                         pulse.animate.move_to(
-                            node_positions[(stage + direction, next_index)]
+                            node_positions[(stage + 1 if direction > 0 else stage, next_index)]
                         )
                         for pulse, next_index in zip(
                             pulses, next_indices, strict=True
