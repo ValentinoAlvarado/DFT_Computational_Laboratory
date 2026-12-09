@@ -4,7 +4,7 @@ Scientific Computing · Engineering · Scientific Cinema
 
 ## Active production source — Definitive Script V4.3
 
-The current editorial authority is the user-supplied **`DFT-STUDIO_Guion_Definitivo_v4_2.pdf`** (22 pages; SHA-256 `1f36dea37896a54569d54fe614458651c8f5b74455fb33a020ee26e19233d7f6`).
+The current editorial authority is the user-supplied **`DFT-STUDIO_Guion_Definitivo_v4_3.pdf`** (23 pages; SHA-256 `5c5309756ed7163ab9dddb68f54a6fbfe872df9b660226ad00c9e992dc7e3f93`).
 
 - **Structure:** six acts, twelve scenes, **52 unique shot IDs**.
 - **Narration:** **6,222 words**, reproduced by counting whitespace-separated tokens in the 52 `Locución:` blocks.
@@ -19,10 +19,10 @@ V4.3 incorporates the corrected period-energy/mean-power identity (M2.3), comple
 ### V4.3 production artifacts
 
 - `production/manifests/dft_studio_v4_52shot.csv` (V4.3 transcription): 52-row technical shot list with complete narration, visual instructions, equation/data fields, traceability, provisional speech timings and scientific-review flags.
-- `production/manifests/dft_studio_v4_52shot.json` (V4.2 transcription): machine-readable equivalent.
+- `production/manifests/dft_studio_v4_52shot.json` (V4.3 transcription): machine-readable equivalent.
 - `docs/production/DFT_STUDIO_V4_AUDIT_AND_PRODUCTION_GATES.md`: inventory, timing calculations, source gaps and release gates.
 
-The V2 49-plan manifest and recovery-decision record are retained for provenance. V4.2 supersedes V4 as the active editorial source. The V4.2 shot list leaves timecodes, demonstration allocations and sound design unresolved where the PDF provides no per-shot specification.
+The V2 49-plan manifest and recovery-decision record are retained for provenance. V4.3 supersedes V4/V4.2 as the active editorial source. The V4.3 shot list leaves timecodes, demonstration allocations and sound design unresolved where the PDF provides no per-shot specification.
 
 Validate the source transcription and production metadata with:
 
@@ -33,7 +33,7 @@ pytest tests/production/test_v4_production_manifest.py -q
 
 ### First Manim implementation
 
-The V4.2 Manim package currently implements **M1.1–M1.4, M2.1, M2.2, M2.4, M5.1 and M5.2** (heat equation, Fourier harmonics, Gibbs, functional norms, projection, phasor chain, ideal sampling and aliasing). The other 43 shots remain pending. Run an individual low-quality preview from the repository root with:
+The V4.3 Manim package currently implements **13 of 52 shots**: M1.1–M1.4, M2.1, M2.2, M2.4, M5.1–M5.2 and M6.1–M6.4. The other 39 shots remain pending. Source code is not equivalent to rendered or scientifically approved footage. Run an individual low-quality preview from the repository root with:
 
 ```powershell
 python production/manim/v4/render_shot.py --list
@@ -44,6 +44,10 @@ python production/manim/v4/render_shot.py --shot M2.2 --quality l
 python production/manim/v4/render_shot.py --shot M2.4 --quality l
 python production/manim/v4/render_shot.py --shot M5.1 --quality l
 python production/manim/v4/render_shot.py --shot M5.2 --quality l
+python production/manim/v4/render_shot.py --shot M6.1 --quality l
+python production/manim/v4/render_shot.py --shot M6.2 --quality l
+python production/manim/v4/render_shot.py --shot M6.3 --quality l
+python production/manim/v4/render_shot.py --shot M6.4 --quality l
 ```
 
 These are the first two scene implementations, not a complete film render or scientific approval.
