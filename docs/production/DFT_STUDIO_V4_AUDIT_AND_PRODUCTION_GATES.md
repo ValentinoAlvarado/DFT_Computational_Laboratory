@@ -1,6 +1,6 @@
 # DFT-STUDIO — Auditoría y puertas de producción del guion maestro V4.2
 
-**Fuente:** `DFT-STUDIO_Guion_Definitivo_V4.2.pdf` (22 páginas).  
+**Fuente:** `DFT-STUDIO_Guion_Definitivo_v4_2.pdf` (22 páginas).  
 **SHA-256:** `1f36dea37896a54569d54fe614458651c8f5b74455fb33a020ee26e19233d7f6`  
 **Estado:** transcripción estructurada y auditoría preliminar; NO es aprobación científica, narrativa ni audiovisual.
 
@@ -35,7 +35,7 @@ Para 42:00 totales manteniendo 6:00 no locutados, quedan 36:00 de voz. El objeti
 | 145 pal/min | 5,220 | 792 |
 | 150 pal/min | 5,400 | 612 |
 
-No recomiendo aplicar ese recorte antes de grabar una lectura cronometrada y asignar las demostraciones a planos concretos. A 145 pal/min el recorte calculado es 695 palabras; a 140 pal/min, 875; a 150 pal/min, 515.
+No recomiendo aplicar ese recorte antes de grabar una lectura cronometrada y asignar las demostraciones a planos concretos. A 145 pal/min el recorte calculado es 792 palabras; a 140 pal/min, 972; a 150 pal/min, 612.
 
 ## Inconsistencias y puertas de revisión
 
