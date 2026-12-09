@@ -32,7 +32,7 @@ FloatArray = NDArray[np.float64]
 BoolArray = NDArray[np.bool_]
 RGBAArray = NDArray[np.float32]
 
-_SIGNAL_COUNT: Final[int] = 64
+_SIGNAL_COUNT = 64
 @dataclass(frozen=True, slots=True)
 class ComplexProjectionFrame:
     """One numerical instant of the animated complex 4D manifold."""
