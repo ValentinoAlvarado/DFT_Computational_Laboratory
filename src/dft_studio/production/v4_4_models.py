@@ -803,9 +803,9 @@ def wind_transfer_function(
         raise ValueError("wind_scale must be positive and finite.")
     if not np.isfinite(filter_time_constant) or filter_time_constant <= 0.0:
         raise ValueError("filter_time_constant must be positive and finite.")
-    return (
-        wind_scale / (1.0 + 1j * omega * filter_time_constant) ** (5.0 / 6.0)
-    ).astype(np.complex128)
+    return (wind_scale / (1.0 + 1j * omega * filter_time_constant) ** (5.0 / 6.0)).astype(
+        np.complex128
+    )
 
 
 def vehicle_acceleration_psd(
