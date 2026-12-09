@@ -522,16 +522,3 @@ def test_m10_5_bistatic_vertical_wavenumber_uses_tx_and_rx_paths() -> None:
     result = bistatic_vertical_wavenumber(10.0, 2.0, 3.0, 1.0)
     expected = np.sqrt(10.0**2 - 2.0**2) + np.sqrt(10.0**2 - 3.0**2 - 1.0**2)
     assert result == pytest.approx(expected)
-
-
-
-def test_m10_3_road_acceleration_psd_scales_with_speed_cubed() -> None:
-    at_one = road_acceleration_psd([1.0], 1.0, [1.0])
-    at_two = road_acceleration_psd([1.0], 2.0, [1.0])
-    assert at_two[0] / at_one[0] == pytest.approx(8.0)
-
-
-def test_m10_5_bistatic_vertical_wavenumber_uses_tx_and_rx_paths() -> None:
-    result = bistatic_vertical_wavenumber(10.0, 2.0, 3.0, 1.0)
-    expected = np.sqrt(10.0**2 - 2.0**2) + np.sqrt(10.0**2 - 3.0**2 - 1.0**2)
-    assert result == pytest.approx(expected)
