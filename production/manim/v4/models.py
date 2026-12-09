@@ -155,7 +155,10 @@ def alias_frequency(frequency: float, sampling_frequency: float) -> float:
         raise ValueError("Frequencies must be finite.")
     if sampling_frequency <= 0:
         raise ValueError("sampling_frequency must be positive.")
-    folded = abs((frequency + sampling_frequency / 2.0) % sampling_frequency - sampling_frequency / 2.0)
+    folded = abs(
+        (frequency + sampling_frequency / 2.0) % sampling_frequency
+        - sampling_frequency / 2.0
+    )
     return float(folded)
 
 
@@ -189,10 +192,17 @@ def sinc_reconstruction(
     indices = np.asarray(sample_indices, dtype=float)
     if values.ndim != 1 or indices.ndim != 1 or values.size != indices.size:
         raise ValueError("sample_values and sample_indices must be equally sized 1D arrays.")
-    if not np.all(np.isfinite(target_times)) or not np.all(np.isfinite(values)) or not np.all(np.isfinite(indices)):
+    finite_inputs = (
+        np.all(np.isfinite(target_times))
+        and np.all(np.isfinite(values))
+        and np.all(np.isfinite(indices))
+    )
+    if not finite_inputs:
         raise ValueError("Times and sample arrays must be finite.")
     period = sampling_period(sampling_frequency)
-    kernel = np.sinc(np.multiply.outer(target_times.reshape(-1) / period, np.ones_like(indices)) - indices)
+    normalized_times = target_times.reshape(-1) / period
+    kernel_arguments = np.multiply.outer(normalized_times, np.ones_like(indices)) - indices
+    kernel = np.sinc(kernel_arguments)
     return np.asarray(kernel @ values, dtype=float).reshape(target_times.shape)
 
 
