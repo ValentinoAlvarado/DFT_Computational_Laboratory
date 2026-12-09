@@ -114,3 +114,42 @@ def test_full_video_review_rejects_incomplete_video_coverage() -> None:
     data["coverage"]["full_video_reviewed"] = False
     with pytest.raises(ValueError, match="full MP4"):
         validate_video_review(data, _expected_shots(), duration_seconds=28.0)
+
+
+
+def test_review_rejects_missing_expected_evidence_fields() -> None:
+    data = _review()
+    del data["shot_reviews"][0]["observed_motion"]
+    with pytest.raises(ValueError, match="observed_motion"):
+        validate_video_review(data, _expected_shots(), duration_seconds=28.0)
+
+
+def test_review_rejects_unsupported_intent_and_math_assessments() -> None:
+    data = _review()
+    data["shot_reviews"][0]["intent_match"] = "PASS"
+    with pytest.raises(ValueError, match="intent_match"):
+        validate_video_review(data, _expected_shots(), duration_seconds=28.0)
+
+    data = _review()
+    data["shot_reviews"][0]["mathematical_visual_consistency"] = "PROVED"
+    with pytest.raises(ValueError, match="mathematical_visual_consistency"):
+        validate_video_review(data, _expected_shots(), duration_seconds=28.0)
+
+
+def test_review_rejects_empty_or_incomplete_finding_actions() -> None:
+    data = _review()
+    data["findings"][0]["recommendation"] = " "
+    with pytest.raises(ValueError, match="recommendation"):
+        validate_video_review(data, _expected_shots(), duration_seconds=28.0)
+
+
+def test_review_rejects_nan_coverage_and_unsorted_timestamps() -> None:
+    data = _review()
+    data["coverage"]["first_timestamp_seconds"] = float("nan")
+    with pytest.raises(ValueError, match="finite numbers"):
+        validate_video_review(data, _expected_shots(), duration_seconds=28.0)
+
+    data = _review()
+    data["shot_reviews"][0]["timestamps_seconds"] = [12.0, 2.0]
+    with pytest.raises(ValueError, match="ordered"):
+        validate_video_review(data, _expected_shots(), duration_seconds=28.0)
