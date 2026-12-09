@@ -19,7 +19,9 @@ def validate_manifest() -> dict:
     data = json.loads(MANIFEST.read_text(encoding="utf-8"))
     if data.get("source_pdf") != "DFT-STUDIO_Guion_Definitivo_v4_2.pdf":
         raise ValueError("The production manifest must point to the V4.2 source PDF.")
-    if data.get("source_pdf_sha256") != "1f36dea37896a54569d54fe614458651c8f5b74455fb33a020ee26e19233d7f6":
+    if data.get("source_pdf_sha256") != (
+        "1f36dea37896a54569d54fe614458651c8f5b74455fb33a020ee26e19233d7f6"
+    ):
         raise ValueError("V4.2 source PDF checksum mismatch.")
     if data.get("source_pdf_pages") != 22:
         raise ValueError("V4.2 source PDF page count mismatch.")
@@ -68,9 +70,15 @@ def validate_manifest() -> dict:
         raise ValueError("M1.1 must state finite energy over one period.")
     if "T₀ Σ |c_n|²" not in m11["equations_and_reported_data"]:
         raise ValueError("M1.1 Parseval normalization must include T₀.")
-    if "E_R" not in m11["equations_and_reported_data"] or "P_R" not in m11["equations_and_reported_data"]:
+    if (
+        "E_R" not in m11["equations_and_reported_data"]
+        or "P_R" not in m11["equations_and_reported_data"]
+    ):
         raise ValueError("M1.1 must separate period energy and mean power.")
-    if "|Δ|/2" not in m14["equations_and_reported_data"] or "0.08949 |Δ|" not in m14["equations_and_reported_data"]:
+    if (
+        "|Δ|/2" not in m14["equations_and_reported_data"]
+        or "0.08949 |Δ|" not in m14["equations_and_reported_data"]
+    ):
         raise ValueError("M1.4 must distinguish the essential-supremum bound from Gibbs excess.")
     if "[LAGUNA DEL CORPUS]" not in m14["epistemic_categories"]:
         raise ValueError("M1.4 must retain its corpus-gap label.")
