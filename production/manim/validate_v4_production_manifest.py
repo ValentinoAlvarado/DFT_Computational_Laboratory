@@ -9,22 +9,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "production" / "manifests" / "dft_studio_v4_52shot.json"
 EXPECTED_ACT_COUNTS = {1: 9, 2: 7, 3: 9, 4: 8, 5: 16, 6: 3}
-EXPECTED_WORDS = 6012
-EXPECTED_VOICE_SECONDS = {130: 2775, 140: 2577, 145: 2488, 150: 2405}
-EXPECTED_TOTAL_SECONDS = {130: 3135, 140: 2937, 145: 2848, 150: 2765}
+EXPECTED_WORDS = 6222
+EXPECTED_VOICE_SECONDS = {130: 2872, 140: 2667, 145: 2575, 150: 2489}
+EXPECTED_TOTAL_SECONDS = {130: 3232, 140: 3027, 145: 2935, 150: 2849}
 EXPECTED_NAUTILUS_IDS = ["M7.1", "M7.2", "M7.3", "M7.4"]
 
 
 def validate_manifest() -> dict:
     data = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    if data.get("source_pdf") != "DFT-STUDIO_Guion_Definitivo_v4_2.pdf":
-        raise ValueError("The production manifest must point to the V4.2 source PDF.")
+    if data.get("source_pdf") != "DFT-STUDIO_Guion_Definitivo_v4_3.pdf":
+        raise ValueError("The production manifest must point to the V4.3 source PDF.")
     if data.get("source_pdf_sha256") != (
-        "1f36dea37896a54569d54fe614458651c8f5b74455fb33a020ee26e19233d7f6"
+        "5c5309756ed7163ab9dddb68f54a6fbfe872df9b660226ad00c9e992dc7e3f93"
     ):
-        raise ValueError("V4.2 source PDF checksum mismatch.")
-    if data.get("source_pdf_pages") != 22:
-        raise ValueError("V4.2 source PDF page count mismatch.")
+        raise ValueError("V4.3 source PDF checksum mismatch.")
+    if data.get("source_pdf_pages") != 23:
+        raise ValueError("V4.3 source PDF page count mismatch.")
     plans = data["plans"]
     ids = [plan["shot_id"] for plan in plans]
     if len(plans) != 52 or len(set(ids)) != 52:
@@ -60,7 +60,7 @@ def validate_manifest() -> dict:
                 f"{plan['shot_id']} word count mismatch: "
                 f"{measured_words} != {plan['narration_words_whitespace_count']}."
             )
-        if "PROVISIONAL_FROM_V4_2_PDF" not in plan["production_status"]:
+        if "PROVISIONAL_FROM_V4_3_PDF" not in plan["production_status"]:
             raise ValueError(f"{plan['shot_id']} must remain provisional pending production.")
 
     by_id = {plan["shot_id"]: plan for plan in plans}
@@ -83,7 +83,7 @@ def validate_manifest() -> dict:
     if "[LAGUNA DEL CORPUS]" not in m14["epistemic_categories"]:
         raise ValueError("M1.4 must retain its corpus-gap label.")
 
-    implemented_ids = {"M1.1", "M1.2", "M1.3", "M1.4", "M2.1", "M2.2", "M2.4", "M5.1", "M5.2"}
+    implemented_ids = {"M1.1", "M1.2", "M1.3", "M1.4", "M2.1", "M2.2", "M2.4", "M5.1", "M5.2", "M6.1", "M6.2", "M6.3", "M6.4"}
     for plan in plans:
         is_implemented = plan["shot_id"] in implemented_ids
         implemented_marker = "MANIM_SOURCE_IMPLEMENTED" in plan["production_status"]
@@ -97,9 +97,9 @@ def validate_manifest() -> dict:
     if words != EXPECTED_WORDS:
         raise ValueError(f"Expected {EXPECTED_WORDS} narration words; found {words}.")
     if audit["declared_pdf_word_count"] != words:
-        raise ValueError("V4.2 declared narration count differs from extracted plan narration.")
+        raise ValueError("V4.3 declared narration count differs from extracted plan narration.")
     if audit["extracted_whitespace_word_count"] != words:
-        raise ValueError("V4.2 manifest whitespace count does not match plan narration.")
+        raise ValueError("V4.3 manifest whitespace count does not match plan narration.")
 
     for wpm, expected in EXPECTED_VOICE_SECONDS.items():
         if audit[f"voice_only_seconds_at_{wpm}_wpm"] != expected:
@@ -142,7 +142,7 @@ def validate_manifest() -> dict:
     if not data["global_review_flags"]:
         raise ValueError("Scientific and editorial review flags must remain visible.")
     if data["status"] != (
-        "PROVISIONAL_SOURCE_TRANSCRIPTION_PENDING_SCIENTIFIC_REVIEW_AND_RENDER_INTEGRATION"
+        "PROVISIONAL_V4_3_SOURCE_TRANSCRIPTION_PENDING_SCIENTIFIC_REVIEW_AND_RENDER_INTEGRATION"
     ):
         raise ValueError("Do not promote the V4 manifest to approved production status.")
 
