@@ -12,6 +12,7 @@ MANIFEST_PATH = ROOT / "production" / "manifests" / "dft_studio_v4_52shot.json"
 SCENE_FILES = {
     "scene1": Path(__file__).with_name("scenes_act_i_scene1.py"),
     "scene2": Path(__file__).with_name("scenes_act_i_scene2.py"),
+    "scene2_parseval": Path(__file__).with_name("scenes_act_i_scene2_parseval.py"),
     "scene5": Path(__file__).with_name("scenes_act_iii_scene5.py"),
     "scene6": Path(__file__).with_name("scenes_act_iii_scene6.py"),
 }
@@ -22,7 +23,9 @@ IMPLEMENTED_SHOTS = {
     "M1.4": ("scene1", "V4_M1_4_FunctionalNorms"),
     "M2.1": ("scene2", "V4_M2_1_L1_L2Spaces"),
     "M2.2": ("scene2", "V4_M2_2_OrthogonalProjection"),
+    "M2.3": ("scene2_parseval", "V4_M2_3_BesselParsevalPower"),
     "M2.4": ("scene2", "V4_M2_4_PhasorChain"),
+    "M2.5": ("scene2_parseval", "V4_M2_5_ComplexEllipsePairs"),
     "M5.1": ("scene5", "V4_M5_1_DiracSamplingComb"),
     "M5.2": ("scene5", "V4_M5_2_AliasingAndReconstruction"),
     "M6.1": ("scene6", "V4_M6_1_DFTRootsAndHermitianSymmetry"),
