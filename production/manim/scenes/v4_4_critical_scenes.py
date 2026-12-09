@@ -25,6 +25,7 @@ from manim import (
     Arrow,
     Axes,
     Circle,
+    Create,
     DashedLine,
     DashedVMobject,
     Dot,
@@ -443,7 +444,7 @@ class M63CooleyTukeyButterfly(MovingCameraScene):
     def construct(self) -> None:
         self.camera.background_color = BG
         title = Text(
-            "M6.3  |  COoley–Tukey: DIT / DIF",
+            "M6.3  |  COOLEY–TUKEY: DIT / DIF",
             font_size=25,
             color=SIGNAL,
         ).to_edge(UP, buff=0.25)
