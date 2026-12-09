@@ -261,7 +261,7 @@ def uniform_quantize(
     bits: int,
     full_scale: float = 1.0,
 ) -> tuple[FloatArray, float]:
-    """Mid-tread uniform quantization with symmetric full-scale bounds."""
+    """Mid-rise uniform quantization with symmetric full-scale bounds."""
     _positive_integer(bits, "bits")
     values = np.asarray(signal, dtype=np.float64)
     if values.ndim != 1 or not np.all(np.isfinite(values)):
@@ -269,10 +269,12 @@ def uniform_quantize(
     if not np.isfinite(full_scale) or full_scale <= 0.0:
         raise ValueError("full_scale must be positive and finite.")
     step = 2.0 * full_scale / (2**bits)
+    indices = np.floor((values + full_scale) / step)
+    quantized = -full_scale + (indices + 0.5) * step
     quantized = np.clip(
-        np.round(values / step) * step,
-        -full_scale,
-        full_scale - step,
+        quantized,
+        -full_scale + step / 2.0,
+        full_scale - step / 2.0,
     )
     return quantized.astype(np.float64), float(step)
 
