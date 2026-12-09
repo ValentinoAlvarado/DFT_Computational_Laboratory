@@ -168,7 +168,6 @@ def test_sphere_parameterization_rejects_invalid_domain_and_radius() -> None:
         sphere_parameterization(np.pi + 0.1, 0.0)
 
 
-
 def test_monorail_curve_has_positive_turning_number() -> None:
     parameter = np.linspace(0.0, 2.0 * np.pi, 2048, endpoint=False)
     coefficient = 0.25
