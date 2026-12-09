@@ -1,0 +1,52 @@
+from __future__ import annotations
+
+import copy
+
+from dft_studio.production.v4_4_manifest import validate_manifest
+
+
+def valid_manifest() -> dict:
+    acts = [{"id": "ACT-1", "scene_ids": ["SC01"]}]
+    scenes = [{"id": "SC01", "act_id": "ACT-1", "shots": [{"id": "M1.1", "title": "Shot"}]}]
+    shots = [{"id": "M1.1", "scene_id": "SC01", "act_id": "ACT-1", "title": "Shot"}]
+    return {
+        "work": {
+            "act_count": 1, "scene_count": 1, "shot_count": 1,
+            "dense_narration_words": 140, "demonstrations_seconds": 240,
+            "transitions_seconds": 120, "target_duration_seconds": 420,
+            "target_timecode": "07:00",
+            "duration_by_speech_rate": {
+                "140_wpm": {"speech_seconds": 60, "total_seconds": 420, "timecode": "07:00"}
+            },
+        },
+        "validation_policy": {"required_acts": 1, "required_scenes": 1, "required_shots": 1},
+        "acts": acts, "scenes": scenes, "shots": shots,
+    }
+
+
+def test_valid_manifest_passes() -> None:
+    assert validate_manifest(valid_manifest()) == []
+
+
+def test_wrong_counts_are_reported() -> None:
+    data = valid_manifest()
+    data["work"]["shot_count"] = 2
+    assert any("shot_count" in item for item in validate_manifest(data))
+
+
+def test_scene_shot_association_is_checked() -> None:
+    data = valid_manifest()
+    data["shots"][0]["scene_id"] = "SC99"
+    assert any("association mismatch" in item for item in validate_manifest(data))
+
+
+def test_aggregate_runtime_is_checked() -> None:
+    data = valid_manifest()
+    data["work"]["duration_by_speech_rate"]["140_wpm"]["timecode"] = "06:59"
+    assert any("timecode" in item for item in validate_manifest(data))
+
+
+def test_duplicate_shot_ids_are_rejected() -> None:
+    data = valid_manifest()
+    data["shots"].append(copy.deepcopy(data["shots"][0]))
+    assert any("duplicate shot IDs" in item for item in validate_manifest(data))
