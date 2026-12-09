@@ -8,6 +8,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+. (Join-Path $RepoRoot 'scripts\cinema\Invoke-RenderPythonProbe.ps1')
 $LogDir = Join-Path $RepoRoot 'outputs\installation'
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $LogFile = Join-Path $LogDir 'install_v3_render_environment.log'
@@ -131,7 +132,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'pip could not install project extras [dev,cinema].' }
     }
 
-    $ProbeScript = Join-Path $RepoRoot 'scripts\\cinema\\probe_render_environment.py'
+    $ProbeScript = Join-Path $RepoRoot 'scripts\cinema\probe_render_environment.py'
     $ProbeLog = Join-Path $LogDir 'render_environment_probe.log'
     $ProbeExitCode = Invoke-RenderPythonProbe -PythonPath $Python -ProbeScript $ProbeScript -LogPath $ProbeLog
     if ($ProbeExitCode -ne 0) {
