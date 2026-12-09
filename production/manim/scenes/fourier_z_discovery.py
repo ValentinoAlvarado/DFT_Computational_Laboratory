@@ -636,3 +636,277 @@ class S08QuaternionStokes(DiscoveryScene):
         self.pause(8.0)
         self.remove_formula(formula)
         self.play(FadeOut(VGroup(sphere, trajectory, tip)), run_time=_rt(2.0))
+
+
+
+class S09GraphHilbert(DiscoveryScene):
+    """Cycle closure turns a directed Jordan chain into a diagonalizable cycle."""
+
+    def construct(self) -> None:
+        model = build_graph_fourier_model(node_count=20)
+        self.set_camera_orientation(phi=0.01 * DEGREES, theta=-90 * DEGREES)
+        left_center = LEFT * 3.1
+        right_center = RIGHT * 2.9
+        chain_nodes = VGroup()
+        chain_edges = VGroup()
+        cycle_nodes = VGroup()
+        cycle_edges = VGroup()
+        chain_positions = [
+            left_center + np.asarray([0.34 * (index % 5 - 2), 0.62 * (2 - index // 5), 0.0])
+            for index in range(20)
+        ]
+        cycle_positions = [
+            right_center
+            + np.asarray(
+                [
+                    1.35 * np.cos(2.0 * np.pi * index / 20),
+                    1.35 * np.sin(2.0 * np.pi * index / 20),
+                    0.0,
+                ]
+            )
+            for index in range(20)
+        ]
+        for point in chain_positions:
+            chain_nodes.add(Dot(point, color=RED, radius=0.052))
+        for point in cycle_positions:
+            cycle_nodes.add(Dot(point, color=GREEN, radius=0.052))
+        for index in range(19):
+            chain_edges.add(
+                Arrow(
+                    chain_positions[index],
+                    chain_positions[index + 1],
+                    buff=0.09,
+                    color=RED,
+                    stroke_width=1.25,
+                    max_tip_length_to_length_ratio=0.18,
+                )
+            )
+            cycle_edges.add(
+                Arrow(
+                    cycle_positions[index],
+                    cycle_positions[(index + 1) % 20],
+                    buff=0.09,
+                    color=GREEN,
+                    stroke_width=1.25,
+                    max_tip_length_to_length_ratio=0.18,
+                )
+            )
+        cycle_edges.add(
+            Arrow(
+                cycle_positions[-1],
+                cycle_positions[0],
+                buff=0.09,
+                color=GREEN,
+                stroke_width=1.25,
+                max_tip_length_to_length_ratio=0.18,
+            )
+        )
+        formula = self.formula(
+            r"\mathbf A'=\mathbf U\mathbf\Lambda\mathbf U^{-1}",
+            r"\widehat{\mathbf H}[k,k]= -j\,\operatorname{sgn}(\operatorname{Im}\lambda_k)",
+            r"\widetilde{\mathbf x}=\mathbf x+j\mathcal H(\mathbf x)",
+            font_size=33,
+        )
+        self.play(FadeIn(chain_edges, chain_nodes), run_time=_rt(5.0))
+        self.play(FadeIn(cycle_edges[-1]), run_time=_rt(2.0))
+        self.play(FadeIn(cycle_edges[:-1], cycle_nodes), run_time=_rt(4.0))
+        self.play(Write(formula), run_time=_rt(3.0))
+        self.pause(6.0)
+
+        spectrum_plane = ComplexPlane(
+            x_range=[-1.4, 1.4, 0.5],
+            y_range=[-1.4, 1.4, 0.5],
+            background_line_style={"stroke_opacity": 0.18},
+        ).scale(0.58).move_to(RIGHT * 4.4 + DOWN * 2.2)
+        chain_spectrum = VGroup(
+            *[Dot(spectrum_plane.n2p(value), color=RED, radius=0.027) for value in model.chain_eigenvalues]
+        )
+        cycle_spectrum = VGroup(
+            *[Dot(spectrum_plane.n2p(value), color=GREEN, radius=0.027) for value in model.cycle_eigenvalues]
+        )
+        self.play(Create(spectrum_plane), FadeIn(chain_spectrum), run_time=_rt(3.0))
+        self.play(Transform(chain_spectrum, cycle_spectrum), run_time=_rt(5.0))
+        self.pause(5.0)
+        self.remove_formula(formula)
+        self.play(
+            FadeOut(
+                VGroup(
+                    chain_nodes,
+                    chain_edges,
+                    cycle_nodes,
+                    cycle_edges,
+                    spectrum_plane,
+                    chain_spectrum,
+                )
+            ),
+            run_time=_rt(2.0),
+        )
+
+
+class S10PDEVonNeumann(DiscoveryScene):
+    """The spatial DFT diagonalizes translation-invariant error modes."""
+
+    def construct(self) -> None:
+        x_values = np.linspace(-2.8, 2.8, 72)
+        time_values = np.linspace(0.0, 2.0, 48)
+        xx, tt = np.meshgrid(x_values, time_values, indexing="xy")
+        wave = np.sin(2.0 * np.pi * xx - 2.8 * tt) * np.exp(-0.16 * tt)
+        surface = _surface_from_grid(
+            x_values,
+            time_values,
+            wave,
+            scale_z=1.1,
+            resolution=(36, 24),
+        )
+        surface.set_fill_by_value(
+            axes=surface,
+            colors=[
+                (BLUE, -0.9),
+                (CYAN, 0.0),
+                (AMBER, 0.9),
+            ],
+            axis=2,
+        )
+        self.set_camera_orientation(phi=66 * DEGREES, theta=-45 * DEGREES, zoom=0.92)
+        self.play(Create(surface), run_time=_rt(7.0))
+
+        plane = ComplexPlane(
+            x_range=[-1.5, 1.5, 0.5],
+            y_range=[-1.5, 1.5, 0.5],
+            background_line_style={"stroke_opacity": 0.2},
+        ).scale(0.83).shift(RIGHT * 3.4)
+        origin = plane.n2p(0)
+        radius = np.linalg.norm(plane.n2p(1 + 0j) - origin)
+        unit_circle = Circle(radius=radius, color=AMBER).move_to(origin)
+        eigenvalue = Dot(plane.n2p(0.78 + 0.12j), color=CYAN, radius=0.09)
+        state = ValueTracker(0.0)
+
+        def update_eigenvalue(mobject: Dot) -> None:
+            radial = 0.78 + 0.34 * float(state.get_value())
+            mobject.move_to(plane.n2p(radial * np.exp(0.42j)))
+
+        eigenvalue.add_updater(update_eigenvalue)
+        gamma = 25.0
+        threshold = 0.25 - 0.25 / gamma
+        formula = self.formula(
+            r"\widehat{\mathbf U}^{n+1}(\xi)=\mathbf G(\xi)\widehat{\mathbf U}^{n}(\xi)",
+            r"\rho(\mathbf G(\xi))\leq1",
+            rf"\sigma\geq\frac14-\frac{{1}}{{4\gamma}}={threshold:.2f}",
+            r"\gamma=\frac{c^2\tau^2}{h^2}",
+            font_size=33,
+        )
+        self.add(plane, unit_circle, eigenvalue)
+        self.play(Write(formula), run_time=_rt(3.0))
+        self.play(state.animate.set_value(1.0), run_time=_rt(10.0), rate_func=linear)
+        self.pause(5.0)
+        eigenvalue.clear_updaters()
+        self.remove_formula(formula)
+        self.play(FadeOut(VGroup(surface, plane, unit_circle, eigenvalue)), run_time=_rt(2.0))
+
+
+class S11InverseKSpace(DiscoveryScene):
+    """Missing Fourier measurements become a conditioned inverse problem."""
+
+    def construct(self) -> None:
+        model = build_kspace_model(size=128 if not PREVIEW else 64, beamstop_width=15 if not PREVIEW else 9)
+        object_image = ImageMobject(_heat_rgb(model.object_image)).set_resampling_algorithm("nearest")
+        full_spectrum = ImageMobject(_heat_rgb(np.log1p(model.kspace_magnitude))).set_resampling_algorithm("nearest")
+        masked_magnitude = np.where(model.observed_mask, model.kspace_magnitude, 0.0)
+        observed_spectrum = ImageMobject(_heat_rgb(np.log1p(masked_magnitude))).set_resampling_algorithm("nearest")
+        images = VGroup(object_image, full_spectrum, observed_spectrum)
+        for index, image in enumerate(images):
+            image.set_width(3.1).move_to(LEFT * 4.1 + RIGHT * (index * 4.1) + UP * 0.45)
+        self.play(
+            FadeIn(object_image),
+            FadeIn(full_spectrum),
+            FadeIn(observed_spectrum),
+            run_time=_rt(6.0),
+        )
+        singular = model.cdi_singular_values
+        singular_axes = Axes(
+            x_range=[0, singular.size - 1, max(1, singular.size // 5)],
+            y_range=[0, max(float(np.max(singular)) * 1.1, 1e-6), None],
+            x_length=9.0,
+            y_length=1.8,
+            tips=False,
+            axis_config={"color": MUTED},
+        ).shift(DOWN * 1.45)
+        singular_curve = singular_axes.plot_line_graph(
+            x_values=np.arange(singular.size),
+            y_values=singular,
+            add_vertex_dots=False,
+            line_color=AMBER,
+            stroke_width=2.4,
+        )
+        formula = self.formula(
+            r"f_{ec}(\nu)=W_c(\nu)f_{kc}(\nu)+\eta_c(\nu)",
+            r"|\widehat\rho(\mathbf k)|^2\approx|\widehat\rho(0)|^2e^{-\langle B\mathbf k,\mathbf k\rangle}",
+            r"\kappa=\frac{\sigma_{\max}}{\sigma_{\min}}",
+            font_size=32,
+        )
+        self.play(Create(singular_axes), Create(singular_curve), Write(formula), run_time=_rt(6.0))
+        self.pause(8.0)
+        self.remove_formula(formula)
+        self.play(FadeOut(VGroup(images, singular_axes, singular_curve)), run_time=_rt(2.0))
+
+
+class S12OrbitalSynthesis(DiscoveryScene):
+    """The time-frequency uncertainty ellipse closes the Fourier/Z discovery arc."""
+
+    def construct(self) -> None:
+        axes = Axes(
+            x_range=[-4, 4, 2],
+            y_range=[-4, 4, 2],
+            x_length=8.2,
+            y_length=5.0,
+            tips=False,
+            axis_config={"color": MUTED},
+        ).shift(UP * 0.2)
+        ellipse = Ellipse(width=3.8, height=1.35, color=CYAN, stroke_width=3.2)
+        ellipse.move_to(axes.c2p(0, 0))
+        formula = self.formula(
+            r"\sigma_t\sigma_\omega\geq\frac12",
+            r"\Delta f_{\mathrm{Rayleigh}}=\frac{1}{NT_s}",
+            r"L^2\longleftrightarrow\mathcal F\longleftrightarrow\mathrm{FFT}\longleftrightarrow\mathcal Z",
+            font_size=34,
+        )
+        self.play(Create(axes), Create(ellipse), run_time=_rt(5.0))
+        self.play(Write(formula), run_time=_rt(3.0))
+        for width, height in ((5.2, 0.99), (2.8, 1.84), (4.6, 1.12), (3.8, 1.35)):
+            target = Ellipse(width=width, height=height, color=CYAN, stroke_width=3.2)
+            target.move_to(axes.c2p(0, 0))
+            self.play(Transform(ellipse, target), run_time=_rt(8.0), rate_func=smooth)
+        self.pause(5.0)
+        self.remove_formula(formula)
+        self.play(FadeOut(VGroup(axes, ellipse)), run_time=_rt(1.5))
+
+        naut = build_nautilus_fourier_model(
+            sample_count=1024 if PREVIEW else 2048,
+            orders=(1, 3, 9, 32, 256),
+        )
+        contour = _complex_curve(naut.reconstructions[256], scale=2.75, color=CYAN)
+        roots = VGroup(
+            *[
+                Dot(
+                    np.asarray(
+                        [
+                            1.15 * np.cos(2.0 * np.pi * index / 16),
+                            1.15 * np.sin(2.0 * np.pi * index / 16),
+                            0.0,
+                        ]
+                    ),
+                    color=AMBER,
+                    radius=0.05,
+                )
+                for index in range(16)
+            ]
+        )
+        final_formula = self.formula(
+            r"\mathbf U_N^H\mathbf U_N=\mathbf I",
+            r"z(s)=\sum_{k\in\mathbb Z}c_ke^{ik\omega_0s}",
+            font_size=37,
+        )
+        self.play(Create(contour), FadeIn(roots), Write(final_formula), run_time=_rt(7.0))
+        self.pause(5.0)
+        self.remove_formula(final_formula)
+        self.play(FadeOut(VGroup(contour, roots)), run_time=_rt(1.5))
