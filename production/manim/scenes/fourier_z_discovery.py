@@ -745,14 +745,42 @@ class S06DFTButterflies(DiscoveryScene):
             r"\mathbf U_N=\frac{1}{\sqrt N}\mathbf W_N",
             r"\mathbf U_N^H\mathbf U_N=\mathbf I_N",
             rf"\|\mathbf U_8^H\mathbf U_8-\mathbf I\|_F={residual:.1e}",
-            font_size=36,
+            r"z(\theta)=\rho e^{j\theta},\quad |z|=\rho,\quad\arg z=\theta",
+            font_size=33,
         )
         self.play(FadeIn(phase_image), Create(plane), Create(unit_circle), run_time=_rt(5.0))
         self.play(LaggedStart(*(FadeIn(root) for root in roots), lag_ratio=0.1), run_time=_rt(3.0))
         self.play(Write(formula), run_time=_rt(3.0))
-        self.pause(5.0)
+        phase_parameter = ValueTracker(0.0)
+        modulus = ValueTracker(0.55)
+        phasor = always_redraw(
+            lambda: Arrow(
+                origin,
+                plane.n2p(modulus.get_value() * np.exp(2j * np.pi * phase_parameter.get_value())),
+                buff=0,
+                color=AMBER,
+                stroke_width=4.2,
+            )
+        )
+        phasor_tip = always_redraw(
+            lambda: Dot(
+                plane.n2p(modulus.get_value() * np.exp(2j * np.pi * phase_parameter.get_value())),
+                color=GREEN,
+                radius=0.075,
+            )
+        )
+        self.add(phasor, phasor_tip)
+        self.play(
+            phase_parameter.animate.set_value(1.0),
+            modulus.animate.set_value(1.2),
+            run_time=_rt(5.0),
+            rate_func=linear,
+        )
         self.remove_formula(formula)
-        self.play(FadeOut(Group(phase_image, plane, unit_circle, roots)), run_time=_rt(1.5))
+        self.play(
+            FadeOut(Group(phase_image, plane, unit_circle, roots, phasor, phasor_tip)),
+            run_time=_rt(1.5),
+        )
 
         node_positions: dict[tuple[int, int], np.ndarray] = {}
         network = VGroup()
