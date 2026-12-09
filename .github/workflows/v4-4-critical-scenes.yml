@@ -377,21 +377,36 @@ jobs:
         if: always()
         shell: bash
         run: |
-          mkdir -p outputs/v4_4_media/contact_sheets
-          while IFS= read -r -d '' video; do
-            name="$(basename "$video" .mp4)"
-            if [[ ! -s "$video" ]]; then
-              echo "::error::Missing or empty rendered video: $video"
-              exit 1
-            fi
-            ffmpeg -hide_banner -loglevel error -y -i "$video" \
-              -vf "fps=2,scale=480:-1:flags=lanczos,tile=4x3:padding=12:margin=12" \
-              -frames:v 1 "outputs/v4_4_media/contact_sheets/${name}.png"
-            if [[ ! -s "outputs/v4_4_media/contact_sheets/${name}.png" ]]; then
-              echo "::error::Contact sheet missing or empty for $video"
-              exit 1
-            fi
-          done < <(find outputs/v4_4_media/videos -type f -name "*.mp4" ! -path "*/partial_movie_files/*" -print0 | sort -z)
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess
+
+          video_root = Path("outputs/v4_4_media/videos")
+          contact_root = Path("outputs/v4_4_media/contact_sheets")
+          contact_root.mkdir(parents=True, exist_ok=True)
+          videos = sorted(
+              path for path in video_root.rglob("*.mp4")
+              if "partial_movie_files" not in path.parts
+          )
+          if not videos:
+              raise SystemExit("No rendered MP4 files found for contact-sheet generation")
+
+          for video in videos:
+              if not video.is_file() or video.stat().st_size == 0:
+                  raise SystemExit(f"Missing or empty rendered video: {video}")
+              output = contact_root / f"{video.stem}.png"
+              command = [
+                  "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                  "-i", str(video),
+                  "-vf", "fps=2,scale=480:-1:flags=lanczos,tile=4x3:padding=12:margin=12",
+                  "-frames:v", "1", str(output),
+              ]
+              subprocess.run(command, check=True)
+              if not output.is_file() or output.stat().st_size == 0:
+                  raise SystemExit(f"Contact sheet missing or empty: {output}")
+
+          print(f"Generated {len(videos)} contact sheets in {contact_root}")
+          PY
 
       - name: Validate render coverage
         if: always()
