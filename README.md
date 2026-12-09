@@ -33,22 +33,23 @@ pytest tests/production/test_v4_production_manifest.py -q
 
 ### First Manim implementation
 
-The V4.3 source transcription has **32 Manim shot sources**: M1.1–M1.4, M2.1–M2.5, M5.1–M5.3, M6.1–M6.6, M8.3–M8.4, M9.1–M9.6 and M10.1–M10.6. The other 20 shots remain pending. M9/M10 use the separate V4.4 working-correction layer; the original V4.3 narration remains unchanged in the source manifest.
+The V4.3 source transcription now has **39 Manim shot sources**: M1.1–M1.4, M2.1–M2.5, M5.1–M5.3, M6.1–M6.6, M8.3–M8.4, M9.1–M9.6, M10.1–M10.6, M11.1–M11.4 and M12.1–M12.3. The other 13 plans remain pending. M9.1–M12.3 use a separate V4.4 working-correction layer; original V4.3 narration is preserved in the source manifest.
 
-Source code, preview render, visual QA and scientific approval are separate states. Preview any implemented shot from the repository root:
+Source code, preview render, visual QA and scientific approval are separate states. Preview an implemented shot from the repository root:
 
 ```powershell
 python production/manim/v4/render_shot.py --list
 python production/manim/v4/render_shot.py --validate-only
-python production/manim/v4/render_shot.py --shot M9.1 --quality l
-python production/manim/v4/render_shot.py --shot M10.1 --quality l
+python production/manim/v4/render_shot.py --shot M11.1 --quality l
+python production/manim/v4/render_shot.py --shot M12.3 --quality l
 ```
 
-Corrected working shot cards:
+Working correction cards:
 - `docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M9_1_M9_6.md`
 - `docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M10_1_M10_6.md`
+- `docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M11_1_M12_3.md`
 
-The repository still contains the V4.3 source PDF transcription. These working cards do not constitute a compiled V4.4 PDF or approval of the full film.
+The repository retains V4.3 as the source PDF transcription. These working cards do not constitute a compiled V4.4 PDF or approval of the full film.
 ## Legacy: Fourier/Z discovery v1
 
 The following twelve-scene discovery cut is retained for reproducibility only. It is
