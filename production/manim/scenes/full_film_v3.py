@@ -64,6 +64,11 @@ from dft_studio.mathematics.complex_visualization import (
     domain_coloring,
     sample_complex_field,
 )
+from dft_studio.mathematics.symbolic_complex import (
+    complex_residues,
+    lambdify_complex_expression,
+)
+import sympy as sp
 from dft_studio.mathematics.phasors import (
     complex_phasor_locus,
     complex_phasor_vectors,
@@ -821,10 +826,21 @@ class FullFilmAct(MovingCameraScene):
                 columns=600,
                 rows=336,
             )
-            field = sample_complex_field(
-                lambda z: 1.0 / ((z - 1j) * (z - (1.0 + 1.0j))),
-                field_grid,
+            symbolic_z = sp.symbols("z")
+            symbolic_function = 1 / (
+                (symbolic_z - sp.I) * (symbolic_z - 1 - sp.I)
             )
+            poles = (sp.I, 1 + sp.I)
+            residues = complex_residues(symbolic_function, symbolic_z, poles)
+            if not np.allclose(residues, (-1.0, 1.0), rtol=0.0, atol=1e-12):
+                raise RuntimeError(
+                    f"SymPy residue validation failed for the contour model: {residues}."
+                )
+            numerical_function = lambdify_complex_expression(
+                symbolic_function,
+                symbolic_z,
+            )
+            field = sample_complex_field(numerical_function, field_grid)
             rgba = domain_coloring(
                 field.values,
                 colormap="twilight",
