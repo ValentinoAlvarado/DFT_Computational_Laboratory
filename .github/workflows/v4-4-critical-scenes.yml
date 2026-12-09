@@ -107,6 +107,21 @@ jobs:
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M66DPSSMultitaper
 
+      - name: Render M2.1 — Hilbert L1 and L2 spaces
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M21HilbertL1L2
+
+      - name: Render M2.2 — orthogonal projection
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M22OrthogonalProjection
+
+      - name: Render M2.3 — Bessel and Parseval
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M23BesselParseval
+
       - name: Render M2.4 — complex phasor chain
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
