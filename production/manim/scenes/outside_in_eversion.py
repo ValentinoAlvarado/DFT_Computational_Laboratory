@@ -206,7 +206,13 @@ class OutsideInEversion(ThreeDScene):
 
     def _animate_guide_corrugation(self) -> None:
         parameter = np.linspace(0.0, 1.0, 801)
-        base = np.column_stack((5.0 * parameter - 2.5, np.zeros_like(parameter)))
+        base = np.column_stack(
+            (
+                5.0 * parameter - 2.5,
+                np.zeros_like(parameter),
+                np.zeros_like(parameter),
+            )
+        )
         amplitude = ValueTracker(0.0)
         direction = ValueTracker(0.0)
 
@@ -221,9 +227,7 @@ class OutsideInEversion(ThreeDScene):
             )
             points = base.copy()
             points[:, :2] += displacement
-            mobject.set_points_as_corners(
-                np.column_stack((points, np.zeros(points.shape[0])))
-            )
+            mobject.set_points_as_corners(points)
 
         curve.add_updater(update_curve)
         update_curve(curve)
