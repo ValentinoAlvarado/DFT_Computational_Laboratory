@@ -9,6 +9,7 @@ on:
       - "production/manim/scenes/v4_4_critical_scenes.py"
       - "src/dft_studio/production/**"
       - "tests/test_v4_4_manifest.py"
+      - "tests/test_v4_4_models.py"
       - "pyproject.toml"
       - "uv.lock"
   workflow_dispatch:
