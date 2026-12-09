@@ -38,9 +38,9 @@
     "screen_policy": "mathematical_objects_only",
     "narration_policy": "independent_voiceover_track",
     "timing_policy": "The PDF specifies aggregate runtimes and aggregate demo/transition budgets only. Per-shot timing remains unassigned until the production shot list is approved.",
-    "production_state": "V4.4 specification ingested; 12 prototype scenes implemented; render and visual review pending; 40 shots not implemented.",
-    "implemented_prototype_count": 12,
-    "not_implemented_count": 40,
+    "production_state": "V4.4 specification ingested; 14 prototype scenes implemented; render and visual review pending; 38 shots not implemented.",
+    "implemented_prototype_count": 14,
+    "not_implemented_count": 38,
     "rendered_count": 0
   },
   "acts": [
@@ -289,18 +289,18 @@
         {
           "id": "M6.1",
           "title": "De la DTFT a la DFT: Extensión Periódica y Simetría Conjugada",
-          "implementation_status": "not_implemented",
-          "prototype_class": null,
-          "render_status": "not_applicable",
-          "visual_review_status": "not_started"
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_computational_demonstration",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         },
         {
           "id": "M6.2",
           "title": "Matriz de Vandermonde-Fourier W_N, Unitariedad de U_N y Parseval Discreto",
-          "implementation_status": "not_implemented",
-          "prototype_class": null,
-          "render_status": "not_applicable",
-          "visual_review_status": "not_started"
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_computational_demonstration",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         },
         {
           "id": "M6.3",
@@ -791,20 +791,20 @@
       "scene_id": "SC06",
       "act_id": "ACT-3",
       "title": "De la DTFT a la DFT: Extensión Periódica y Simetría Conjugada",
-      "implementation_status": "not_implemented",
-      "prototype_class": null,
-      "render_status": "not_applicable",
-      "visual_review_status": "not_started"
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_computational_demonstration",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M6.2",
       "scene_id": "SC06",
       "act_id": "ACT-3",
       "title": "Matriz de Vandermonde-Fourier W_N, Unitariedad de U_N y Parseval Discreto",
-      "implementation_status": "not_implemented",
-      "prototype_class": null,
-      "render_status": "not_applicable",
-      "visual_review_status": "not_started"
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_computational_demonstration",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M6.3",
