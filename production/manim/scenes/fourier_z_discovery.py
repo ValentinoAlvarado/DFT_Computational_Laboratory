@@ -287,10 +287,10 @@ class S02GibbsProjection(DiscoveryScene):
             x_range=[-np.pi, np.pi, np.pi / 2],
             y_range=[-1.35, 1.35, 0.5],
             x_length=10.7,
-            y_length=4.4,
+            y_length=3.8,
             tips=False,
             axis_config={"color": MUTED, "stroke_width": 1.2},
-        ).shift(UP * 0.25)
+        ).shift(UP * 0.98)
         upper = axes.plot(lambda x: 1.0, x_range=[-np.pi, np.pi], color=MUTED, stroke_width=1.2)
         lower = axes.plot(lambda x: -1.0, x_range=[-np.pi, np.pi], color=MUTED, stroke_width=1.2)
         self.play(Create(axes), Create(upper), Create(lower), run_time=_rt(4.0))
@@ -318,7 +318,7 @@ class S02GibbsProjection(DiscoveryScene):
             rf"\lim_{{N\to\infty}}\frac{{\Delta_{{\max}}}}{{\Delta}}={overshoot:.6f}",
             r"\limsup_{N\to\infty}\|x-S_N\|_{L^\infty}>0",
             r"\int_{\mathbb R}|x(t)|^2dt=\frac{1}{2\pi}\int_{\mathbb R}|X(\omega)|^2d\omega",
-            font_size=31,
+            font_size=26,
         )
         self.play(Write(formula), run_time=_rt(3.0))
         self.pause(7.0)
@@ -341,7 +341,7 @@ class S03CauchyLaurentResidues(DiscoveryScene):
         field_np = np.asarray(to_numpy(field), dtype=np.complex128)
         phase_image = ImageMobject(_phase_rgb(field_np))
         phase_image.set_resampling_algorithm(RESAMPLING_ALGORITHMS["bilinear"])
-        phase_image.set_width(6.5).move_to(LEFT * 2.6)
+        phase_image.set_width(6.0).move_to(LEFT * 2.6 + UP * 0.35)
         projection_grid = ComplexPlaneGrid(
             real_min=-1.5,
             real_max=1.5,
@@ -370,7 +370,7 @@ class S03CauchyLaurentResidues(DiscoveryScene):
             x_value = projection_x[0] + u * (projection_x[-1] - projection_x[0])
             y_value = projection_y[0] + v * (projection_y[-1] - projection_y[0])
             point = projection_interpolator(np.asarray([[y_value, x_value]]))[0]
-            return 1.8 * point + np.asarray([3.0, 0.0, 0.0])
+            return 1.42 * point + np.asarray([2.9, 0.55, 0.0])
 
         projection_surface = Surface(
             projected_point,
@@ -392,7 +392,7 @@ class S03CauchyLaurentResidues(DiscoveryScene):
                 background_line_style={"stroke_opacity": 0.18},
             )
             .scale(0.88)
-            .shift(LEFT * 2.6)
+            .shift(LEFT * 2.6 + UP * 0.35)
         )
         poles = VGroup(
             Dot(plane.n2p(1j), color=RED, radius=0.075),
@@ -409,7 +409,7 @@ class S03CauchyLaurentResidues(DiscoveryScene):
             r"\operatorname{Res}(F,z_k)=b_{-1}",
             r"\mathcal E_4(z)=(\Re z,\Im z,\Re X(z),\Im X(z))\in\mathbb R^4",
             r"\pi_3:\mathbb R^4\to\mathbb R^3",
-            font_size=31,
+            font_size=24,
         )
         self.add(plane, poles, loops, contour)
         self.play(Write(formula), Create(contour), run_time=_rt(3.0))
