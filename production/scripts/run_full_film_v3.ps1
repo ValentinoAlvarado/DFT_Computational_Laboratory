@@ -45,9 +45,11 @@ $MissingNative = @(
     @("ffmpeg", "ffprobe", "latex", "dvisvgm") |
         Where-Object { $null -eq (Get-Command $_ -ErrorAction SilentlyContinue) }
 )
+$ProbeScript = Join-Path $RepoRoot "scripts\\cinema\\probe_render_environment.py"
+$ProbeLog = Join-Path $RepoRoot "outputs\\installation\\render_environment_probe.log"
 $EnvironmentReady = $false
-& $Python -c "import manim, scipy, matplotlib, sympy, contourpy; print('Manim', manim.__version__, '| SciPy', scipy.__version__, '| Matplotlib', matplotlib.__version__, '| SymPy', sympy.__version__, '| ContourPy', contourpy.__version__)" 2>$null
-if ($LASTEXITCODE -eq 0) { $EnvironmentReady = $true }
+$ProbeExitCode = Invoke-RenderPythonProbe -PythonPath $Python -ProbeScript $ProbeScript -LogPath $ProbeLog
+if ($ProbeExitCode -eq 0) { $EnvironmentReady = $true }
 
 if (($MissingNative.Count -gt 0) -or (-not $EnvironmentReady)) {
     Write-Host "Preparing the existing .venv and scientific/LaTeX/FFmpeg toolchain..." -ForegroundColor Yellow
@@ -66,8 +68,10 @@ foreach ($Tool in @("ffmpeg", "ffprobe", "latex", "dvisvgm")) {
         throw "Required command '$Tool' is still missing. Reopen PyCharm after the system installer and rerun."
     }
 }
-& $Python -c "import manim, scipy, matplotlib, sympy, contourpy"
-if ($LASTEXITCODE -ne 0) { throw "Manim, SciPy or Matplotlib is unavailable in $Python." }
+$ProbeExitCode = Invoke-RenderPythonProbe -PythonPath $Python -ProbeScript $ProbeScript -LogPath $ProbeLog
+if ($ProbeExitCode -ne 0) {
+    throw "Python rendering dependencies still fail after installation. Inspect $ProbeLog before attempting a render."
+}
 
 Write-Host "[1/5] Compiling the Manim and scientific-computing modules..." -ForegroundColor Cyan
 & $Python -m compileall -q "production\manim" "src\dft_studio"
