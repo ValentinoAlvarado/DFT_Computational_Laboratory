@@ -19,9 +19,7 @@ from dft_studio.mathematics.regular_homotopy import (
 
 def _circle(samples: int = 2048, orientation: int = 1) -> np.ndarray:
     parameter = np.linspace(0.0, 2.0 * np.pi, samples, endpoint=False)
-    return np.column_stack(
-        (np.cos(parameter), orientation * np.sin(parameter))
-    )
+    return np.column_stack((np.cos(parameter), orientation * np.sin(parameter)))
 
 
 def _oriented_tetrahedron() -> tuple[np.ndarray, np.ndarray]:
@@ -51,9 +49,7 @@ def test_turning_number_matches_circle_orientation() -> None:
 
 def test_turning_number_of_figure_eight_is_zero() -> None:
     parameter = np.linspace(0.0, 2.0 * np.pi, 4096, endpoint=False)
-    figure_eight = np.column_stack(
-        (np.sin(parameter), np.sin(2.0 * parameter))
-    )
+    figure_eight = np.column_stack((np.sin(parameter), np.sin(2.0 * parameter)))
     assert turning_number(figure_eight) == 0
 
 
@@ -65,12 +61,8 @@ def test_turning_number_rejects_a_curve_with_unresolved_tangent() -> None:
 
 def test_guide_corrugation_is_endpoint_anchored_and_amplitude_scaled() -> None:
     parameter = np.linspace(0.0, 1.0, 1001)
-    small = guide_corrugation_displacement(
-        parameter, amplitude=0.1, waves=4
-    )
-    large = guide_corrugation_displacement(
-        parameter, amplitude=0.2, waves=4
-    )
+    small = guide_corrugation_displacement(parameter, amplitude=0.1, waves=4)
+    large = guide_corrugation_displacement(parameter, amplitude=0.2, waves=4)
     np.testing.assert_allclose(small[[0, -1]], 0.0, atol=1e-12)
     np.testing.assert_allclose(large, 2.0 * small, atol=1e-12)
     assert np.max(np.linalg.norm(small, axis=1)) > 0.1
@@ -91,9 +83,7 @@ def test_corrugation_direction_is_a_rigid_planar_rotation() -> None:
 def test_corrugate_planar_curve_preserves_sample_shape() -> None:
     parameter = np.linspace(0.0, 1.0, 257)
     curve = np.column_stack((parameter, 0.15 * np.sin(2.0 * np.pi * parameter)))
-    result = corrugate_planar_curve(
-        curve, parameter, amplitude=0.08, waves=5
-    )
+    result = corrugate_planar_curve(curve, parameter, amplitude=0.08, waves=5)
     assert result.shape == curve.shape
     np.testing.assert_allclose(result[[0, -1]], curve[[0, -1]], atol=1e-12)
 
@@ -105,9 +95,7 @@ def test_sphere_parameterization_has_constant_radius() -> None:
         indexing="ij",
     )
     points = sphere_parameterization(theta, phi, radius=2.75)
-    np.testing.assert_allclose(
-        np.linalg.norm(points, axis=-1), 2.75, atol=2e-12
-    )
+    np.testing.assert_allclose(np.linalg.norm(points, axis=-1), 2.75, atol=2e-12)
 
 
 def test_sphere_partials_satisfy_analytic_immersion_condition_away_from_poles() -> None:
@@ -121,18 +109,14 @@ def test_sphere_partials_satisfy_analytic_immersion_condition_away_from_poles() 
     assert report.is_immersion_on_sample
     assert report.minimum_area_jacobian > 0.0
     expected_minimum = 1.7**2 * np.sin(0.08)
-    assert report.minimum_area_jacobian == pytest.approx(
-        expected_minimum, rel=2e-2
-    )
+    assert report.minimum_area_jacobian == pytest.approx(expected_minimum, rel=2e-2)
 
 
 def test_latitude_ribbon_has_constant_height_and_expected_radius() -> None:
     latitude = np.pi / 6.0
     azimuth = np.linspace(0.0, 2.0 * np.pi, 512, endpoint=False)
     ribbon = latitude_ribbon(latitude, azimuth, radius=3.0)
-    np.testing.assert_allclose(
-        ribbon[:, 2], 3.0 * np.sin(latitude), atol=1e-12
-    )
+    np.testing.assert_allclose(ribbon[:, 2], 3.0 * np.sin(latitude), atol=1e-12)
     np.testing.assert_allclose(
         np.linalg.norm(ribbon[:, :2], axis=1),
         3.0 * np.cos(latitude),
@@ -164,12 +148,8 @@ def test_antipodal_endpoint_keeps_the_oriented_gauss_normal_map() -> None:
     anti_du, anti_dv = -du, -dv
     initial_normals = np.cross(du, dv)
     final_normals = np.cross(anti_du, anti_dv)
-    initial_unit = initial_normals / np.linalg.norm(
-        initial_normals, axis=-1, keepdims=True
-    )
-    final_unit = final_normals / np.linalg.norm(
-        final_normals, axis=-1, keepdims=True
-    )
+    initial_unit = initial_normals / np.linalg.norm(initial_normals, axis=-1, keepdims=True)
+    final_unit = final_normals / np.linalg.norm(final_normals, axis=-1, keepdims=True)
     np.testing.assert_allclose(final_unit, initial_unit, atol=2e-12)
 
 
