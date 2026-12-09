@@ -140,16 +140,29 @@ foreach ($video in $videos) {
 
 if ($Scene -eq "All") {
     $assemblyScript = Join-Path $repoRoot "scripts\cinema\assemble_fourier_z_discovery.py"
+    $videoByName = @{}
+    foreach ($video in $videos) {
+        $videoByName[$video.BaseName] = $video.FullName
+    }
+    $orderedVideoPaths = @(
+        foreach ($sceneName in $sceneNames) {
+            if (-not $videoByName.ContainsKey($sceneName)) {
+                throw "Missing rendered video for scene '$sceneName'."
+            }
+            $videoByName[$sceneName]
+        }
+    )
     $assemblyArgs = @(
         "--manifest", (Join-Path $repoRoot "production\manifests\fourier_z_discovery.json"),
         "--output-dir", $mediaDirectory,
         "--expected-width", "$width",
         "--expected-height", "$height",
-        "--expected-fps", "$fps",
-        "--videos"
+        "--expected-fps", "$fps"
     )
     if ($Preview) { $assemblyArgs += "--preview" }
-    $assemblyArgs += @($videos | ForEach-Object { $_.FullName })
+    foreach ($videoPath in $orderedVideoPaths) {
+        $assemblyArgs += @("--video", $videoPath)
+    }
     & $python $assemblyScript @assemblyArgs
     if ($LASTEXITCODE -ne 0) {
         throw "Full-film assembly or master QA failed. Inspect the assembler diagnostics."
@@ -159,6 +172,10 @@ if ($Scene -eq "All") {
 Write-Host ""
 Write-Host "All selected scene renders completed and passed metadata/frame-extraction QA."
 if ($Scene -eq "All") {
-    Write-Host "The ordered picture master, global contact sheet and full-decode QA report were generated."
+    $masterName = if ($Preview) { "DFT_STUDIO_FOURIER_Z_DISCOVERY_PREVIEW_720p24.mp4" } else { "DFT_STUDIO_FOURIER_Z_DISCOVERY_PICTURE_MASTER_1080p60.mp4" }
+    $masterPath = Join-Path $mediaDirectory $masterName
+    Write-Host "FULL FILM: $masterPath"
+    Write-Host "CONTACT SHEET: $(Join-Path $mediaDirectory 'fourier_z_discovery_contact_sheet.jpg')"
+    Write-Host "QA REPORT: $(Join-Path $mediaDirectory 'fourier_z_discovery_master_qa.json')"
 }
 Write-Host "Human review of every scene MP4 and the global contact sheet remains mandatory."
