@@ -22,6 +22,7 @@ from manim import (
     Scene,
     Text,
     ValueTracker,
+    VMobject,
     VGroup,
     Write,
     always_redraw,
@@ -35,11 +36,8 @@ from production.manim.v4.models import (
 )
 
 
-def _curve(axes: Axes, xs: np.ndarray, ys: np.ndarray, color=BLUE):
+def _curve(axes: Axes, xs: np.ndarray, ys: np.ndarray, color=BLUE) -> VMobject:
     points = [axes.c2p(float(x), float(y)) for x, y in zip(xs, ys, strict=True)]
-    result = VGroup()
-    from manim import VMobject
-
     curve = VMobject()
     curve.set_points_as_corners(points)
     curve.set_stroke(color=color, width=2.6)
@@ -92,7 +90,10 @@ class V4_M2_1_L1_L2Spaces(Scene):
         sinc_l2_squared = sinc_squared_integral()
 
         norm_labels.add(
-            MathTex(r"\|e^{-t}u(t)\|_1=1,\quad\|e^{-t}u(t)\|_2^2=\frac12").scale(0.49).move_to(np.array([-4.25, -1.18, 0])),
+            MathTex(
+                rf"\|e^{{-t}}u(t)\|_1={exp_l1:.1f},"
+                rf"\quad\|e^{{-t}}u(t)\|_2^2={exp_l2_squared:.1f}"
+            ).scale(0.49).move_to(np.array([-4.25, -1.18, 0])),
             MathTex(r"\mathrm{sinc}\in L^2,\quad\mathrm{sinc}\notin L^1").scale(0.48).move_to(np.array([0, -1.18, 0])),
             MathTex(r"\cos(\omega_0t)\notin L^1,\quad\cos(\omega_0t)\notin L^2").scale(0.44).move_to(np.array([4.25, -1.18, 0])),
         )
@@ -101,7 +102,7 @@ class V4_M2_1_L1_L2Spaces(Scene):
             r"\qquad |\langle x,y\rangle|\leq\|x\|_2\|y\|_2"
         ).scale(0.57).move_to(np.array([0, -2.18, 0]))
         exact_note = MathTex(
-            rf"\|\mathrm{{sinc}}\|_2^2=\pi,"
+            rf"\|\mathrm{{sinc}}\|_2^2=\pi\approx{sinc_l2_squared:.3f},"
             rf"\quad\langle e^{{-t}}u,e^{{-2t}}u\rangle={inner_product:.3f}"
         ).scale(0.56).move_to(np.array([0, -2.86, 0]))
         l1_l2_note = Text(
@@ -163,6 +164,11 @@ class V4_M2_2_OrthogonalProjection(Scene):
                 dash_length=0.10,
             )
         )
+        candidate_label = always_redraw(
+            lambda: MathTex(r"v\in V_N").scale(0.58).next_to(
+                candidate_dot, np.array([0, -1, 0])
+            )
+        )
         distance_label = always_redraw(
             lambda: Text(
                 f"||x-v|| = {np.sqrt((1.1 - tracker.get_value())**2 + 2.5**2):.3f}",
@@ -176,7 +182,6 @@ class V4_M2_2_OrthogonalProjection(Scene):
             MathTex(r"x").scale(0.75).next_to(x_dot, np.array([0.35, 0.25, 0])),
             MathTex(r"S_N=P_{V_N}x").scale(0.58).next_to(foot_dot, np.array([0, -1, 0])),
             MathTex(r"r_N=x-S_N\perp V_N").scale(0.60).next_to(residual, np.array([1, 0, 0])),
-            MathTex(r"v\in V_N").scale(0.58).next_to(candidate_dot, np.array([0, -1, 0])),
             MathTex(r"\langle r_N,\phi_m\rangle=0").scale(0.62).move_to(np.array([-2.8, 2.05, 0])),
         )
         pythagoras = MathTex(
@@ -200,7 +205,10 @@ class V4_M2_2_OrthogonalProjection(Scene):
             Create(corner),
             run_time=1.6,
         )
-        self.play(FadeIn(labels), FadeIn(candidate_dot), Create(candidate_line), FadeIn(distance_label), run_time=0.9)
+        self.play(
+            FadeIn(labels), FadeIn(candidate_dot), Create(candidate_line),
+            FadeIn(candidate_label), FadeIn(distance_label), run_time=0.9,
+        )
         self.play(tracker.animate.set_value(1.1), run_time=5.0, rate_func=linear)
         self.play(Write(pythagoras), Write(coefficient), run_time=1.2)
         self.wait(0.8)
