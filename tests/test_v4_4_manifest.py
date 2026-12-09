@@ -2,25 +2,58 @@ from __future__ import annotations
 
 import copy
 
-from dft_studio.production.v4_4_manifest import validate_manifest
+import pytest
+
+from dft_studio.production.v4_4_manifest import (
+    load_manifest,
+    timecode_seconds,
+    validate_manifest,
+)
 
 
 def valid_manifest() -> dict:
     acts = [{"id": "ACT-1", "scene_ids": ["SC01"]}]
-    scenes = [{"id": "SC01", "act_id": "ACT-1", "shots": [{"id": "M1.1", "title": "Shot"}]}]
-    shots = [{"id": "M1.1", "scene_id": "SC01", "act_id": "ACT-1", "title": "Shot"}]
+    scenes = [
+        {
+            "id": "SC01",
+            "act_id": "ACT-1",
+            "shots": [{"id": "M1.1", "title": "Shot"}],
+        }
+    ]
+    shots = [
+        {
+            "id": "M1.1",
+            "scene_id": "SC01",
+            "act_id": "ACT-1",
+            "title": "Shot",
+        }
+    ]
     return {
         "work": {
-            "act_count": 1, "scene_count": 1, "shot_count": 1,
-            "dense_narration_words": 140, "demonstrations_seconds": 240,
-            "transitions_seconds": 120, "target_duration_seconds": 420,
+            "act_count": 1,
+            "scene_count": 1,
+            "shot_count": 1,
+            "dense_narration_words": 140,
+            "demonstrations_seconds": 240,
+            "transitions_seconds": 120,
+            "target_duration_seconds": 420,
             "target_timecode": "07:00",
             "duration_by_speech_rate": {
-                "140_wpm": {"speech_seconds": 60, "total_seconds": 420, "timecode": "07:00"}
+                "140_wpm": {
+                    "speech_seconds": 60,
+                    "total_seconds": 420,
+                    "timecode": "07:00",
+                }
             },
         },
-        "validation_policy": {"required_acts": 1, "required_scenes": 1, "required_shots": 1},
-        "acts": acts, "scenes": scenes, "shots": shots,
+        "validation_policy": {
+            "required_acts": 1,
+            "required_scenes": 1,
+            "required_shots": 1,
+        },
+        "acts": acts,
+        "scenes": scenes,
+        "shots": shots,
     }
 
 
@@ -37,7 +70,9 @@ def test_wrong_counts_are_reported() -> None:
 def test_scene_shot_association_is_checked() -> None:
     data = valid_manifest()
     data["shots"][0]["scene_id"] = "SC99"
-    assert any("association mismatch" in item for item in validate_manifest(data))
+    assert any(
+        "association mismatch" in item for item in validate_manifest(data)
+    )
 
 
 def test_aggregate_runtime_is_checked() -> None:
@@ -52,10 +87,12 @@ def test_duplicate_shot_ids_are_rejected() -> None:
     assert any("duplicate shot IDs" in item for item in validate_manifest(data))
 
 
+def test_timecode_requires_valid_seconds() -> None:
+    with pytest.raises(ValueError, match="seconds"):
+        timecode_seconds("03:60")
+
 
 def test_canonical_repository_manifest_passes() -> None:
-    from dft_studio.production.v4_4_manifest import load_manifest
-
     manifest = load_manifest()
     assert len(manifest["acts"]) == 6
     assert len(manifest["scenes"]) == 12
