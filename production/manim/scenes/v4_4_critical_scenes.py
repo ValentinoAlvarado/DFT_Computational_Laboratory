@@ -2866,8 +2866,8 @@ class M41LaurentHolomorphy(MovingCameraScene):
         inner = Circle(radius=0.75, color=GEM_COLOR, stroke_width=1.8).move_to(axes.c2p(0, 0))
         outer = Circle(radius=1.65, color=THERMAL, stroke_width=1.8).move_to(axes.c2p(0, 0))
         region = VGroup(
-            MathTex(r"0<|z|<1", color=GEM_COLOR).scale(0.58),
-            MathTex(r"1<|z-0|", color=THERMAL).scale(0.58),
+            MathTex(r"|z|<1", color=GEM_COLOR).scale(0.58),
+            MathTex(r"|z|>1", color=THERMAL).scale(0.58),
         ).arrange(DOWN, buff=0.2).move_to([2.8, 1.6, 0])
         f1 = MathTex(
             r"f(z)=\frac1{z-1}",
@@ -2924,7 +2924,7 @@ class M42JordanLemmaContours(MovingCameraScene):
         upper_label = MathTex(r"t<0:\ \mathrm{semiplano\ superior}", color=GEM_COLOR).scale(0.5).move_to([2.7, 1.7, 0])
         lower_label = MathTex(r"t>0:\ \mathrm{semiplano\ inferior}", color=THERMAL).scale(0.5).move_to([2.7, -1.7, 0])
         exponent = MathTex(
-            r"e^{-i\omega t}:\quad e^{\omega t} \text{ decae si }\omega=-iR,\ t>0",
+            r"e^{-i\omega t}:\quad e^{-i(-iR)t}=e^{-Rt},\quad t>0",
             color=SIGNAL,
         ).scale(0.47).move_to([0.0, 2.2, 0])
         pv = MathTex(
@@ -3707,7 +3707,7 @@ class M113ResiduesWaterWavesAndStructures(MovingCameraScene):
             color=SIGNAL,
         ).to_edge(UP, buff=0.24)
         axes = Axes(
-            x_range=[0, 6, 1.5],
+            x_range=[-3, 6, 1.5],
             y_range=[0, 8, 2],
             x_length=5.0,
             y_length=2.8,
