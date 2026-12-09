@@ -44,7 +44,10 @@ from dft_studio.production.v4_4_models import (
     bilateral_harmonic_pair,
     bilateral_pair_ellipse_parameters,
     dpss_eigensystem,
+    fir_frequency_response,
     heat_equation_profile,
+    iir_frequency_response,
+    moving_average_zeros,
     radix2_nontrivial_complex_multiplications,
     square_wave_fourier,
 )
@@ -851,6 +854,169 @@ class M82RocBiboCrossing(MovingCameraScene):
         self.wait(0.45)
         self.play(pole_radius.animate.set_value(1.15), run_time=1.7, rate_func=linear)
         self.wait(0.5)
+
+
+class M83BodeFirIirStateSpace(MovingCameraScene):
+    """M8.3 — illustrative FIR/IIR responses and a minimal state-space realization."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        omega = np.linspace(0.0, np.pi, 900)
+        fir = fir_frequency_response(np.array([0.25, 0.5, 0.25]), omega)
+        iir = iir_frequency_response(
+            np.array([0.3]),
+            np.array([1.0, -0.7]),
+            omega,
+        )
+        floor_db = -40.0
+        fir_db = np.maximum(20.0 * np.log10(np.maximum(np.abs(fir), 1e-12)), floor_db)
+        iir_db = 20.0 * np.log10(np.abs(iir))
+
+        title = Text(
+            "M8.3  |  BODE, FIR / IIR Y ESPACIO DE ESTADOS",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        fir_axes = Axes(
+            x_range=[0, np.pi, np.pi / 2],
+            y_range=[floor_db, 5, 10],
+            x_length=4.9,
+            y_length=2.7,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-2.8, -0.35, 0])
+        iir_axes = Axes(
+            x_range=[0, np.pi, np.pi / 2],
+            y_range=[-18, 5, 5],
+            x_length=4.9,
+            y_length=2.7,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([2.8, -0.35, 0])
+        fir_curve = _curve(fir_axes, omega, fir_db, GEM_COLOR, 2.8)
+        iir_curve = _curve(iir_axes, omega, iir_db, THERMAL, 2.8)
+        fir_label = Text("FIR simétrico · cero doble en z = −1", font_size=16, color=GEM_COLOR).move_to([-2.8, 1.45, 0])
+        iir_label = Text("IIR estable · polo p = 0.7", font_size=16, color=THERMAL).move_to([2.8, 1.45, 0])
+        fir_equation = MathTex(
+            r"H_{FIR}(z)=\frac14(1+z^{-1})^2",
+            r"\qquad h[n]=h[2-n]",
+            color=GEM_COLOR,
+        ).scale(0.50).move_to([-2.8, -2.15, 0])
+        iir_equation = MathTex(
+            r"H_{IIR}(z)=\frac{0.3}{1-0.7z^{-1}}",
+            color=THERMAL,
+        ).scale(0.54).move_to([2.8, -2.15, 0])
+        state_space = MathTex(
+            r"x[n+1]=0.7x[n]+u[n],\quad y[n]=0.21x[n]+0.3u[n]",
+            color=SIGNAL,
+        ).scale(0.55).move_to([0.0, -2.85, 0])
+        note = Text(
+            "S1 · parámetros ilustrativos para mostrar geometría y fase lineal",
+            font_size=13,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.12)
+        self.play(
+            FadeIn(title),
+            Create(fir_axes),
+            Create(iir_axes),
+            run_time=0.8,
+        )
+        self.play(
+            Create(fir_curve),
+            Create(iir_curve),
+            FadeIn(fir_label),
+            FadeIn(iir_label),
+            run_time=1.7,
+        )
+        self.play(
+            FadeIn(fir_equation),
+            FadeIn(iir_equation),
+            FadeIn(state_space),
+            FadeIn(note),
+            run_time=0.8,
+        )
+        self.wait(0.6)
+
+
+class M84MovingAverageCascade(MovingCameraScene):
+    """M8.4 — three MAF stages, exact DC pole-zero cancellation and no PLL/FLL."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        title = Text(
+            "M8.4  |  CASCADA FIR MAF · ST-DFT / TRUE-RMS",
+            font_size=23,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        unit_circle = Circle(radius=1.42, color=GRID, stroke_width=1.6).move_to([-3.2, -0.1, 0])
+        origin = np.array([-3.2, -0.1, 0.0])
+        pole_zero = Dot(origin + np.array([1.42, 0.0, 0.0]), radius=0.11, color=THERMAL)
+        pole_label = MathTex(
+            r"z=1:\quad \mathrm{polo}+\mathrm{cero}",
+            color=THERMAL,
+        ).scale(0.43).move_to([-3.2, 1.75, 0])
+        root_dots = VGroup()
+        for value in moving_average_zeros(12):
+            point = origin + np.array([1.42 * value.real, 1.42 * value.imag, 0.0])
+            root_dots.add(Dot(point, radius=0.045, color=GEM_COLOR))
+        root_dots.add(pole_zero)
+
+        stages = VGroup()
+        connectors = VGroup()
+        stage_centers = (-0.4, 1.9, 4.2)
+        for index, x_pos in enumerate(stage_centers, start=1):
+            block = Polygon(
+                [x_pos - 0.78, -0.45, 0],
+                [x_pos + 0.78, -0.45, 0],
+                [x_pos + 0.78, 0.45, 0],
+                [x_pos - 0.78, 0.45, 0],
+                color=GEM_COLOR,
+                stroke_width=2.0,
+                fill_color=GRID,
+                fill_opacity=0.55,
+            )
+            label = MathTex(r"H_{MAF}(z)", color=SIGNAL).scale(0.56).move_to([x_pos, 0.05, 0])
+            number = Text(f"MAF {index}", font_size=14, color=AXIS).move_to([x_pos, -0.78, 0])
+            stages.add(VGroup(block, label, number))
+        for x0, x1 in zip(stage_centers, stage_centers[1:], strict=True):
+            connectors.add(
+                Arrow(
+                    [x0 + 0.80, 0.0, 0.0],
+                    [x1 - 0.80, 0.0, 0.0],
+                    buff=0,
+                    color=THERMAL,
+                    stroke_width=2.0,
+                )
+            )
+
+        formula = MathTex(
+            r"H_{MAF}(z)=\frac1N\frac{1-z^{-N}}{1-z^{-1}}",
+            color=SIGNAL,
+        ).scale(0.66).move_to([1.0, 1.55, 0])
+        performance = VGroup(
+            MathTex(r"\mathrm{muescas}<-190\,\mathrm{dB}", color=GEM_COLOR).scale(0.55),
+            MathTex(r"\mathrm{lóbulos\ laterales}<-150\,\mathrm{dB}", color=THERMAL).scale(0.55),
+        ).arrange(DOWN, buff=0.18).move_to([1.0, -1.65, 0])
+        architecture = Text(
+            "ST-DFT + True-RMS · SIN PLL / FLL",
+            font_size=19,
+            color=SIGNAL,
+        ).move_to([1.0, -2.55, 0])
+        note = Text(
+            "Estructura funcional documentada en Terriche et al. (2022).",
+            font_size=13,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.12)
+
+        self.add(title, unit_circle, root_dots, pole_label)
+        self.play(
+            *[FadeIn(stage) for stage in stages],
+            *[Create(connector) for connector in connectors],
+            FadeIn(formula),
+            run_time=1.2,
+        )
+        self.play(FadeIn(performance), FadeIn(architecture), FadeIn(note), run_time=0.8)
+        self.wait(0.7)
 
 
 class M43SEMGEMStoryboard(MovingCameraScene):
