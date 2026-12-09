@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import csv
 import importlib.util
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -50,8 +52,6 @@ def test_per_shot_timecodes_and_demo_allocations_are_not_invented() -> None:
 
 
 def test_manifest_uses_v4_2_source_and_corrected_act_i_equations() -> None:
-    import json
-
     manifest_path = ROOT / "production/manifests/dft_studio_v4_52shot.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     assert manifest["source_pdf"] == "DFT-STUDIO_Guion_Definitivo_v4_2.pdf"
@@ -60,3 +60,21 @@ def test_manifest_uses_v4_2_source_and_corrected_act_i_equations() -> None:
     m14 = next(plan for plan in manifest["plans"] if plan["shot_id"] == "M1.4")
     assert "T₀ Σ |c_n|²" in m11["equations_and_reported_data"]
     assert "|Δ|/2" in m14["equations_and_reported_data"]
+
+
+def test_v4_2_csv_and_json_manifests_are_row_aligned() -> None:
+    json_path = ROOT / "production/manifests/dft_studio_v4_52shot.json"
+    csv_path = ROOT / "production/manifests/dft_studio_v4_52shot.csv"
+    manifest = json.loads(json_path.read_text(encoding="utf-8"))
+    with csv_path.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+
+    assert len(rows) == 52
+    assert [row["shot_id"] for row in rows] == [
+        plan["shot_id"] for plan in manifest["plans"]
+    ]
+    for row, plan in zip(rows, manifest["plans"], strict=True):
+        assert row["narration"] == plan["narration"]
+        assert int(row["narration_words_whitespace_count"]) == (
+            plan["narration_words_whitespace_count"]
+        )
