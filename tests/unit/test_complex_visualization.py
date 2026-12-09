@@ -142,7 +142,6 @@ def test_qmc_rejects_non_integer_controls() -> None:
         )
 
 
-
 def test_contourpy_extracts_closed_radial_level_curves() -> None:
     x = np.linspace(-1.0, 1.0, 201)
     y = np.linspace(-1.0, 1.0, 201)
