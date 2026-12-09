@@ -1,0 +1,83 @@
+"""Render one implemented V4.2 shot; never mark the complete film as ready."""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+MANIFEST_PATH = ROOT / "production" / "manifests" / "dft_studio_v4_52shot.json"
+SCENE_PATH = Path(__file__).with_name("scenes_act_i_scene1.py")
+IMPLEMENTED_SHOTS = {
+    "M1.1": "V4_M1_1_HeatEquation",
+    "M1.2": "V4_M1_2_ConjugateHarmonics",
+    "M1.3": "V4_M1_3_GibbsConvergence",
+    "M1.4": "V4_M1_4_FunctionalNorms",
+}
+EXPECTED_SOURCE = "DFT-STUDIO_Guion_Definitivo_v4_2.pdf"
+EXPECTED_SHA256 = "1f36dea37896a54569d54fe614458651c8f5b74455fb33a020ee26e19233d7f6"
+
+
+def load_manifest() -> dict:
+    return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+
+
+def validate_coverage() -> dict:
+    manifest = load_manifest()
+    plans = manifest.get("plans", [])
+    plan_ids = [plan.get("shot_id") for plan in plans]
+    if manifest.get("source_pdf") != EXPECTED_SOURCE or manifest.get("source_pdf_sha256") != EXPECTED_SHA256:
+        raise ValueError("The Manim shot registry must target the verified V4.2 source PDF.")
+    if len(plans) != 52 or len(set(plan_ids)) != 52:
+        raise ValueError("The V4.2 source manifest must contain 52 unique shot IDs.")
+    missing = sorted(set(IMPLEMENTED_SHOTS) - set(plan_ids))
+    if missing:
+        raise ValueError(f"Implemented shot IDs absent from the V4.2 manifest: {missing}")
+    return {
+        "status": "PASS",
+        "source_pdf": EXPECTED_SOURCE,
+        "manifest_plans": len(plans),
+        "implemented_shots": list(IMPLEMENTED_SHOTS),
+        "implemented_count": len(IMPLEMENTED_SHOTS),
+        "not_implemented_count": len(plans) - len(IMPLEMENTED_SHOTS),
+        "rendered_shots": [],
+        "full_film_rendered": False,
+        "scientific_approval": "PENDING",
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--shot", choices=sorted(IMPLEMENTED_SHOTS))
+    parser.add_argument("--quality", choices=["l", "m", "h", "p", "k"], default="l")
+    parser.add_argument("--validate-only", action="store_true")
+    parser.add_argument("--list", action="store_true", dest="list_shots")
+    args = parser.parse_args()
+    report = validate_coverage()
+    if args.validate_only or args.list_shots:
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        if args.list_shots:
+            for shot_id, scene_name in IMPLEMENTED_SHOTS.items():
+                print(f"{shot_id}: {scene_name}")
+        return 0
+    if not args.shot:
+        parser.error("Use --shot M1.1, --shot M1.2, --shot M1.3 or --shot M1.4.")
+    command = [
+        sys.executable,
+        "-m",
+        "manim",
+        f"-q{args.quality}",
+        "--disable_caching",
+        "-o",
+        f"DFT_STUDIO_V4_2_{args.shot.replace('.', '_')}_preview",
+        str(SCENE_PATH),
+        IMPLEMENTED_SHOTS[args.shot],
+    ]
+    print("Executing:", " ".join(command), flush=True)
+    return int(subprocess.run(command, cwd=ROOT, check=False).returncode)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
