@@ -129,8 +129,8 @@ def test_v4_2_shot_registry_is_manifest_backed_and_partial(tmp_path, monkeypatch
     report = validate_coverage()
     assert report["status"] == "PASS"
     assert report["manifest_plans"] == 52
-    assert report["implemented_count"] == 32
-    assert report["not_implemented_count"] == 20
+    assert report["implemented_count"] == 39
+    assert report["not_implemented_count"] == 13
     assert report["full_film_rendered"] is False
     assert report["scientific_approval"] == "PENDING"
 
