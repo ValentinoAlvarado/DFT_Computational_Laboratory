@@ -1510,6 +1510,8 @@
     "scope": "six acts, twelve scenes, forty-five integrated planes",
     "legacy_status": "This 45-heading catalog was extracted from an older 30-page 36-plane source PDF; it is not synchronized with v2 narration.",
     "duration_policy": "Do not render as the canonical film until shot IDs, per-shot narration, formulas and timecodes are reconciled against the v2 PDF. Duration derives from proofread narration and measured pauses/transitions, not a fixed runtime.",
-    "current_status": "RECONCILIATION_REQUIRED"
+    "current_status": "SUPERSEDED_BY_DFT_STUDIO_V2_49SHOT_MANIFEST",
+    "replacement_manifest": "production/manifests/dft_studio_v2_49shot.json",
+    "reason": "The supplied v2 production report enumerates 49 plan IDs. This older catalog was extracted from a different PDF and its 45 shot IDs are not the active production source."
   }
 }
