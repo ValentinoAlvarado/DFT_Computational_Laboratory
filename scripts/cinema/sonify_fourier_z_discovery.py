@@ -85,8 +85,11 @@ def scene_signal(scene_id: str, t: np.ndarray, duration: float) -> tuple[np.ndar
     elif scene_id == "S07":
         # MAF response is sonified as a swept carrier weighted by |H(e^jw)|.
         frequency = 80.0 * np.power(2.0, 3.4 * u)
-        phase = two_pi * (80.0 * tau + (frequency - 80.0) * tau * 0.5)
-        omega = two_pi * frequency / SAMPLE_RATE
+        phase_cycles = 80.0 * safe_duration * (
+            np.power(2.0, 3.4 * u) - 1.0
+        ) / (3.4 * np.log(2.0))
+        phase = two_pi * phase_cycles
+        omega = np.pi * u
         length = 10.0
         denominator = np.maximum(np.abs(np.sin(omega / 2.0)), 1e-9)
         response = np.abs(np.sin(length * omega / 2.0) / (length * denominator))
