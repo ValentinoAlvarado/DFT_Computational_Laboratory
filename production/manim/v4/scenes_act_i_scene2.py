@@ -20,6 +20,7 @@ from manim import (
     Line,
     MathTex,
     Polygon,
+    ParametricFunction,
     Scene,
     Text,
     ValueTracker,
@@ -33,6 +34,7 @@ from manim import (
 from production.manim.v4.models import (
     causal_exponential_inner_product,
     causal_exponential_norms,
+    fourier_phasor_chain_points,
     sinc_squared_integral,
 )
 
@@ -261,4 +263,80 @@ class V4_M2_2_OrthogonalProjection(Scene):
         )
         self.play(tracker.animate.set_value(1.1), run_time=5.0, rate_func=linear)
         self.play(Write(pythagoras), Write(coefficient), run_time=1.2)
+        self.wait(0.8)
+
+
+
+class V4_M2_4_PhasorChain(Scene):
+    """Animate a finite complex Fourier sum as a head-to-tail phasor chain."""
+
+    def construct(self) -> None:
+        title = Text("M2.4 | CADENA DE FASORES COMPLEJOS", font_size=25, weight="BOLD")
+        title.to_edge(np.array([0, 1, 0]))
+        plane = ComplexPlane(
+            x_range=[-2.5, 2.5, 1],
+            y_range=[-2.2, 2.2, 1],
+            background_line_style={"stroke_opacity": 0.32},
+            axis_config={"include_numbers": True, "font_size": 16},
+        ).move_to(np.array([0, -0.25, 0]))
+        coefficients = {
+            -3: 0.15 * np.exp(0.3j),
+            -2: 0.24 * np.exp(-0.8j),
+            -1: 0.36 * np.exp(0.6j),
+            0: 0.18 * np.exp(1.1j),
+            1: 0.85 * np.exp(0.2j),
+            2: 0.30 * np.exp(-0.7j),
+            3: 0.17 * np.exp(0.9j),
+        }
+        modes = sorted(coefficients)
+        tracker = ValueTracker(0.0)
+
+        def chain_at(time: float) -> np.ndarray:
+            return fourier_phasor_chain_points(coefficients, time, 1.0)
+
+        trajectory = ParametricFunction(
+            lambda time: plane.n2p(chain_at(time)[-1]),
+            t_range=[0, 2 * np.pi],
+            color=WHITE,
+            stroke_width=2,
+        ).set_stroke(opacity=0.34)
+
+        vectors = VGroup()
+        for index, harmonic in enumerate(modes):
+            color = GREEN if harmonic == 0 else (ORANGE if harmonic < 0 else BLUE)
+
+            def arrow_at(index=index, color=color):
+                points = chain_at(tracker.get_value())
+                return Arrow(
+                    plane.n2p(points[index]),
+                    plane.n2p(points[index + 1]),
+                    buff=0,
+                    color=color,
+                    stroke_width=4,
+                    tip_length=0.07,
+                )
+
+            vectors.add(always_redraw(arrow_at))
+
+        endpoint = always_redraw(
+            lambda: Dot(plane.n2p(chain_at(tracker.get_value())[-1]), color=YELLOW, radius=0.07)
+        )
+        formula = MathTex(
+            r"z_K(t)=\sum_{k=-K}^{K}c_ke^{ik\omega_0t}"
+        ).scale(0.68).move_to(np.array([0, -3.0, 0]))
+        interpretation = Text(
+            "Radio: |c_k|     Fase inicial: arg(c_k)     Velocidad: kω₀",
+            font_size=17,
+        ).move_to(np.array([0, -3.55, 0]))
+        time_label = always_redraw(
+            lambda: Text(
+                f"ω₀t = {tracker.get_value():.2f} rad",
+                font_size=17,
+                color=YELLOW,
+            ).move_to(np.array([4.3, 2.1, 0]))
+        )
+
+        self.play(Write(title), Create(plane), Create(trajectory), run_time=1.5)
+        self.play(FadeIn(vectors), FadeIn(endpoint), Write(formula), FadeIn(interpretation), FadeIn(time_label), run_time=1.4)
+        self.play(tracker.animate.set_value(2 * np.pi), run_time=12.0, rate_func=linear)
         self.wait(0.8)
