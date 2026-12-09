@@ -88,3 +88,28 @@ def square_wave_gibbs_peak(highest_harmonic: int, samples: int = 50_000) -> tupl
 def square_wave_linf_error_lower_bound() -> float:
     """For the jump +/-1, the essential-supremum error is at least |Delta|/2=1."""
     return 1.0
+
+
+
+def causal_exponential_norms(decay_rate: float) -> tuple[float, float]:
+    """Return exact L1 norm and squared L2 norm of exp(-a*t) u(t), a > 0."""
+    if not np.isfinite(decay_rate) or decay_rate <= 0:
+        raise ValueError("decay_rate must be finite and strictly positive.")
+    return 1.0 / decay_rate, 1.0 / (2.0 * decay_rate)
+
+
+def causal_exponential_inner_product(rate_x: float, rate_y: float) -> float:
+    """Real L2 inner product of exp(-rate_x*t)u(t) and exp(-rate_y*t)u(t)."""
+    if (
+        not np.isfinite(rate_x)
+        or not np.isfinite(rate_y)
+        or rate_x <= 0
+        or rate_y <= 0
+    ):
+        raise ValueError("Both exponential decay rates must be finite and positive.")
+    return 1.0 / (rate_x + rate_y)
+
+
+def sinc_squared_integral() -> float:
+    """Return integral_R (sin(t)/t)^2 dt = pi for the unnormalized sinc."""
+    return float(np.pi)
