@@ -1,0 +1,123 @@
+{
+  "id": "OUTSIDE-IN-EVERSION",
+  "title": "Outside In — Thurston Sphere Eversion",
+  "asset_type": "standalone_scientific_cinema_insert",
+  "production_status": "preview_pipeline_prepared",
+  "film_integration": {
+    "status": "candidate_not_yet_inserted",
+    "canonical_feature": "EL ESPECTRO Y EL PLANO COMPLEJO",
+    "canonical_runtime_seconds": 2940,
+    "decision": "Do not alter the canonical 41-plane / 49-minute manifest until editorial placement is approved."
+  },
+  "scene": {
+    "module": "production/manim/scenes/outside_in_eversion.py",
+    "class": "OutsideInEversion",
+    "visual_language": "equations, geometric objects, guide strips, orientation and camera motion",
+    "sequence": [
+      "oriented circle and turning number",
+      "monorail curve and tangent rotation",
+      "guide-strip corrugation",
+      "five-stage sphere eversion",
+      "antipodal endpoint and Gauss-map summary"
+    ]
+  },
+  "mathematical_model": {
+    "implementation": "PyTorch tensor implementation of a guide-strip sphere-eversion construction",
+    "device_policy": "CUDA for numerical surface sampling and geometric evaluation; CPU for Manim object construction and video encoding",
+    "parameters": {
+      "radius": 1.0,
+      "guide_strips": 8,
+      "phase_order": [
+        "corrugate",
+        "push_through",
+        "twist",
+        "unpush",
+        "uncorrugate"
+      ],
+      "time_domain": [0.0, 1.0]
+    },
+    "endpoint_conditions": {
+      "initial": "F_0(p) = p",
+      "final": "F_1(p) = -p"
+    },
+    "sampled_geometric_gates": [
+      "rank-two immersion condition",
+      "positive area Jacobian",
+      "Gauss-map degree +1",
+      "endpoint correspondence"
+    ],
+    "limitations": [
+      "Finite numerical sampling is not a formal proof of regularity between sample points.",
+      "A coarse spatial grid may under-resolve the discrete Gauss-map degree and must remain visible in reports.",
+      "Minimum sine angle is a conditioning indicator; it is not itself the rank-two immersion definition.",
+      "The animation is a numerical visualization, not a formal proof of the sphere-eversion theorem."
+    ]
+  },
+  "numerical_evidence": {
+    "baseline_sweep": {
+      "status": "PASS",
+      "resolution": [31, 64],
+      "time_samples": 10,
+      "minimum_sine_angle": 0.5524289414090723,
+      "minimum_area_jacobian": 1.0219744830640494,
+      "gauss_degrees": "approximately +1 at all ten sampled times",
+      "endpoint_errors": [
+        5.768888059150692e-16,
+        5.768888059150692e-16
+      ]
+    },
+    "refinement_study": {
+      "last_observed_status": "FAIL_under_initial_acceptance_policy",
+      "coarse_reference": "17x32 produced an under-resolved Gauss-map degree at one or more samples",
+      "finer_grids": [
+        "25x48",
+        "31x64",
+        "41x96"
+      ],
+      "temporal_refinement": "41 samples; minimum sine angle 0.4102361409348106 with positive sampled area Jacobian and degree approximately +1",
+      "required_action": "Rerun export_eversion_convergence.py after the acceptance-policy correction. Do not claim asymptotic convergence from the current grid set."
+    }
+  },
+  "render_profiles": {
+    "preview": {
+      "resolution": "1280x720",
+      "fps": 24,
+      "renderer": "Manim Cairo",
+      "preview_mode": true,
+      "geometry_keyframes": 25,
+      "entrypoint": "scripts/cinema/render_outside_in_preview.ps1"
+    },
+    "master_candidate": {
+      "resolution": "1920x1080",
+      "fps": 60,
+      "renderer": "Manim Cairo pending preview review",
+      "geometry_keyframes": 121,
+      "status": "not_authorized"
+    }
+  },
+  "render_qa": {
+    "script": "scripts/cinema/qa_outside_in_eversion_render.py",
+    "artifacts": [
+      "render_qa.csv",
+      "render_manifest.json",
+      "contact_sheet.jpg"
+    ],
+    "human_review_required": true
+  },
+  "reproducibility": {
+    "torch": "2.9.0+cu128",
+    "cuda": "12.8",
+    "observed_gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "compute_capability": "8.9",
+    "seed_policy": "Deterministic seeds are recorded by numerical benchmark scripts; geometric eversion itself is deterministic."
+  },
+  "release_gate": [
+    "CI green on the exact branch head",
+    "rerun corrected spatial and temporal convergence export",
+    "review numerical CSV/JSON summaries",
+    "render preview MP4",
+    "inspect contact sheet and full preview for continuity, clipping, aliasing, camera stability and endpoint integrity",
+    "only then authorize a 1920x1080 / 60 fps production render",
+    "editorial decision before insertion into the canonical film manifest"
+  ]
+}
