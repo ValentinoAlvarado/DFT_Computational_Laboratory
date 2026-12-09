@@ -4,11 +4,22 @@ import numpy as np
 import pytest
 
 from dft_studio.production.v4_4_models import (
-    heat_equation_profile,
     alias_frequency_hz,
+    bilateral_harmonic_pair,
+    bilateral_pair_ellipse_parameters,
+    dpss_concentration_matrix,
+    dpss_eigensystem,
+    fir_frequency_response,
+    heat_equation_profile,
     heat_sine_series_coefficients,
+    iir_frequency_response,
+    moving_average_frequency_response,
+    moving_average_zeros,
     radix2_nontrivial_complex_multiplications,
     square_wave_fourier,
+    theoretical_sine_sqnr_db,
+    uniform_quantize,
+    windowed_spectrum_db,
 )
 
 
