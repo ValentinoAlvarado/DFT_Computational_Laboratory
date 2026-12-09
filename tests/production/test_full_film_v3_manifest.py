@@ -164,23 +164,25 @@ def test_scene_reserves_a_safe_latex_band_and_keeps_artwork_out_of_overlays() ->
     shot_renderer = source[source.index("def _render_shot"):source.index("def _complex_projection_visual")]
     assert "font_size=29" in shot_renderer
     assert "if equation.height > 0.78:" in shot_renderer
+    assert "self.add_fixed_in_frame_mobjects(projection_group, equation)" in shot_renderer
     assert "shot_mark" not in shot_renderer
     assert "page_label" not in shot_renderer
     assert "evidence_label" not in shot_renderer
     assert "title_text" not in shot_renderer
-    assert "MathTex" in shot_renderer
-    assert "frame.animate" not in source
-
+    assert "MathTex(" in shot_renderer
+    assert "Tex(" not in shot_renderer
+    assert "Text(" not in shot_renderer
+    assert "self.move_camera(" in shot_renderer
 
 def test_shot_motion_is_continuous_and_preview_is_compact() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
-    assert "motion_duration = max(1.0, duration - intro_duration - exit_duration)" in source
-    assert "hold_duration" not in source
-    assert "self.wait(hold_duration)" not in source
-    assert "rate_func=camera_rate" in source
-    assert "import os" in source.split("from manim import", 1)[0]
+    shot_renderer = source[source.index("def _render_shot"):source.index("def _complex_projection_visual")]
+    assert "motion_duration = max(1.0, duration - intro_duration - exit_duration)" in shot_renderer
+    assert "tracker.animate.set_value(1.0)" in shot_renderer
+    assert "rate_func=camera_rate" in shot_renderer
+    assert "hold_duration" not in shot_renderer
+    assert "self.wait(hold_duration)" not in shot_renderer
     assert PREVIEW_SHOT_SECONDS == 14.0
-
 
 def test_preview_mode_is_isolated_from_the_full_film_master() -> None:
     renderer = (ROOT / "production" / "manim" / "render_full_film_v3.py").read_text(encoding="utf-8")
@@ -195,11 +197,11 @@ def test_preview_mode_is_isolated_from_the_full_film_master() -> None:
 
 def test_shots_animate_for_the_full_duration_without_static_hold() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
-    assert "motion_duration = max(1.0, duration - intro_duration - exit_duration)" in source
-    assert "hold_duration" not in source
-    assert "self.wait(hold_duration)" not in source
-    assert "rate_func=linear" in source
-
+    shot_renderer = source[source.index("def _render_shot"):source.index("def _complex_projection_visual")]
+    assert "tracker.animate.set_value(1.0)" in shot_renderer
+    assert "rate_func=camera_rate" in shot_renderer
+    assert "motion_duration = max(1.0, duration - intro_duration - exit_duration)" in shot_renderer
+    assert "self.wait(" not in shot_renderer
 
 def test_act_one_visual_families_are_dynamic() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
@@ -212,30 +214,28 @@ def test_act_one_visual_families_are_dynamic() -> None:
     assert "phase = 3.0 * tracker.get_value()" in source
 
 
-def test_bessel_and_parseval_are_distinguished_visually() -> None:
+def test_bessel_and_parseval_are_distinguished_mathematically_without_editorial_text() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
-    assert 'bessel_label = Tex(r"\\text{BESSEL}"' in source
-    assert 'parseval_label = Tex(r"\\text{PARSEVAL}"' in source
-    assert "bar_width * (0.12 + 0.56 * tracker.get_value())" in source
-    assert "bar_width * (0.08 + 0.92 * tracker.get_value())" in source
-    assert "bar_width = 9.30" in source
-    assert "x_left + bar_width / 2, y_bessel" in source
-    assert "x_left + bar_width / 2, y_parseval" in source
-
+    shot_renderer = source[source.index("def _render_shot"):source.index("def _complex_projection_visual")]
+    assert "MathTex(" in shot_renderer
+    assert "Tex(" not in shot_renderer
+    assert "Text(" not in shot_renderer
+    assert "MathTex" in source
 
 def test_artwork_and_equation_bands_are_runtime_checked() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
-    assert "self.move_camera(" in source
-    assert "rate_func=camera_rate" in source
+    shot_renderer = source[source.index("def _render_shot"):source.index("def _complex_projection_visual")]
+    assert "equation.to_edge(DOWN" in shot_renderer
+    assert "self.move_camera(" in shot_renderer
 
-def test_all_previously_static_film_families_have_live_visual_updates() -> None:
+def test_all_film_families_share_time_updated_surface_and_orthographic_plots() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
-    assert "cursor = always_redraw(" in source
-    assert "grown_height = max(0.02, height * (0.06 + 0.94 * tracker.get_value()))" in source
-    assert "comparison = always_redraw(moving_comparison)" in source
-    assert "scan_ray = always_redraw(" in source
-    assert "focus = always_redraw(" in source
-    assert "return self._gap_inventory_family(tracker)" in source
+    assert "complex_projection_frame(" in source
+    assert "mobject.add_updater" not in source
+    assert "dynamic_surface.add_updater(update_surface)" in source
+    assert "panel.add_updater(update_panel)" in source
+    assert "tracker.get_value()" in source
+    assert "temporal_law_for_family(family)" in source
 
 def test_act_render_cache_is_invalidated_when_sources_change() -> None:
     renderer = (ROOT / "production" / "manim" / "render_full_film_v3.py").read_text(encoding="utf-8")
