@@ -96,7 +96,14 @@ def _write_report_artifacts(report: dict[str, object]) -> dict[str, str]:
         "csv": str(csv_path).replace("\\", "/"),
     }
     json_path.write_text(
-        json.dumps(report, indent=2, ensure_ascii=False, default=_json_default, allow_nan=False) + "\n",
+        json.dumps(
+            report,
+            indent=2,
+            ensure_ascii=False,
+            default=_json_default,
+            allow_nan=False,
+        )
+        + "\n",
         encoding="utf-8",
     )
     with csv_path.open("w", newline="", encoding="utf-8") as stream:
