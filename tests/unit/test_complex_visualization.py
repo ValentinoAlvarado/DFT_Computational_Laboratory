@@ -96,7 +96,7 @@ def test_sobol_qmc_integrates_z_over_symmetric_domain() -> None:
 def test_sobol_qmc_rejects_non_finite_integrand_and_invalid_bounds() -> None:
     with pytest.raises(ValueError, match="non-finite"):
         sobol_complex_integral(
-            lambda z: 1 / (z - (0.5 + 0.5j)),
+            lambda z: np.full(z.shape, complex(np.nan, np.nan), dtype=np.complex128),
             real_bounds=(0, 1),
             imag_bounds=(0, 1),
             power=4,
