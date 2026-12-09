@@ -8,12 +8,12 @@ from __future__ import annotations
 
 import argparse
 import csv
-import json
-import shutil
-import subprocess
 from datetime import UTC, datetime
 from fractions import Fraction
+import json
 from pathlib import Path
+import shutil
+import subprocess
 
 import numpy as np
 from PIL import Image, ImageDraw
