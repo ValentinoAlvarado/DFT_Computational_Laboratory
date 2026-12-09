@@ -4,6 +4,7 @@ All exceptions are printed to stdout so Windows PowerShell 5.1 does not turn
 native stderr into a terminating NativeCommandError before the caller can
 inspect the process exit code.
 """
+
 from __future__ import annotations
 
 import importlib
@@ -35,10 +36,7 @@ def main() -> int:
             module = importlib.import_module(module_name)
         except BaseException as exc:
             failed = True
-            print(
-                f"[FAIL] import {module_name}: "
-                f"{type(exc).__name__}: {exc}"
-            )
+            print(f"[FAIL] import {module_name}: {type(exc).__name__}: {exc}")
             traceback.print_exc(file=sys.stdout)
             continue
 
