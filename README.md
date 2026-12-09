@@ -49,7 +49,20 @@ Zero-padding densifies the sampled frequency grid; it does not extend observatio
 
 ## V4.4 Manim prototypes
 
-Initial critical-scene implementations are in `production/manim/scenes/v4_4_critical_scenes.py`: `M11HeatEquation` (M1.1), `M12RealAndComplexFourier` (M1.2), `M13DirichletAndGibbs` (M1.3), `M14GibbsL2LInf` (M1.4), `M21HilbertL1L2` (M2.1), `M22OrthogonalProjection` (M2.2), `M23BesselParseval` (M2.3), `M24ComplexFasorChain` (M2.4) and `M25BilateralEllipses` (M2.5), `M43SEMGEMStoryboard` (M4.3), `M52SamplingAliasing` (M5.2), `M53QuantizationSqnrDtft` (M5.3), `M61DftConjugateSymmetry` (M6.1), `M62UnitaryFourierMatrix` (M6.2), `M63CooleyTukeyButterfly` (M6.3), `M64SpectralLeakageWindows` (M6.4), `M66DPSSMultitaper` (M6.6), `M82RocBiboCrossing` (M8.2), `M83BodeFirIirStateSpace` (M8.3) and `M84MovingAverageCascade` (M8.4). M4.3 is explicitly an S1 qualitative storyboard, not a numerical reproduction; exact complex poles and residues are still required for R2. DPSS tapers and eigenvalues are computed from the prolate concentration matrix rather than manually illustrated. See `docs/production/DFT_STUDIO_V4_4_CRITICAL_MANIM_SCENES.md` and the `v4-4-critical-scenes` GitHub Actions render gate.
+The current production module is `production/manim/scenes/v4_4_critical_scenes.py`. It contains one initial Manim class for each V4.4 shot:
+
+- **Act I — Fourier foundations:** `M11HeatEquation`, `M12RealAndComplexFourier`, `M13DirichletAndGibbs`, `M14GibbsL2LInf`.
+- **Act II — Hilbert and analytic Fourier:** `M21HilbertL1L2`, `M22OrthogonalProjection`, `M23BesselParseval`, `M24ComplexFasorChain`, `M25BilateralEllipses`, `M31ContinuousFourierLimit`, `M32PlancherelAndDistributions`, `M33FourierOperationalProperties`, `M34LtiComplexEigenfunction`, `M41LaurentHolomorphy`, `M42JordanLemmaContours`.
+- **Act III — sampling, DFT and windows:** `M51DiracCombSpectralReplication`, `M52SamplingAliasing`, `M53QuantizationSqnrDtft`, `M61DftConjugateSymmetry`, `M62UnitaryFourierMatrix`, `M63CooleyTukeyButterfly`, `M64SpectralLeakageWindows`, `M65OverlapAddStft`, `M66DPSSMultitaper`.
+- **Act IV — geometry and Z transform:** `M71NautilusMaskBoundary`, `M72NautilusCentroidsArcLength`, `M73NautilusFrenetCurvature`, `M74NautilusBilateralFourierReconstruction`, `M81SPlaneToZPlane`, `M82RocBiboCrossing`, `M83BodeFirIirStateSpace`, `M84MovingAverageCascade`.
+- **Act V — applications:** `M91NavalMicrogridAdaptiveSpectrum`, `M92MseSincLeakageCorrection`, `M93QuaternionStokesBearingDiagnosis`, `M94FbgGeneratorSubbandMonitoring`, `M95PmsmChirpIdentification`, `M96WindSpectrumAndRfWakeFields`, `M101BciEegSchrodingerWavelets`, `M102OneBitDitherCrossings`, `M103RoadIfftAndMrSuspension`, `M104ComplexKSpaceBayesianReconstruction`, `M105MimoSarTerahertzImaging`, `M106CoherentDiffractionRasmOam`, `M111NlseTdseFractionalDiffusion`, `M112DrudeAndVonNeumann`, `M113ResiduesWaterWavesAndStructures`, `M114DirectedGraphFourierPhase`.
+- **Act VI — limits and synthesis:** `M121GaborHeisenberg2DConcentration`, `M122ScientificTransparencyInventory`, `M123UnifiedRepresentationOrbit`.
+
+The V4.4 shot manifest records **52/52 prototypes implemented**, but still records **0 rendered and 0 visually approved**. The dedicated Actions workflow renders all 52 at low quality and uploads MP4/contact-sheet artifacts. A successful render does not constitute scientific or visual approval.
+
+Scientific boundaries are encoded in the manifest and implementation-status document: source-reported values are kept distinct from synthetic demonstration parameters; the Nautilus contour calculations use the repository's simplified SVG, not a claim to reproduce the original mask; M4.3 remains qualitative S1 because the pole/residue table required for numerical reproduction is absent.
+
+See `docs/production/DFT_STUDIO_V4_4_CRITICAL_MANIM_SCENES.md` and `docs/scientific/implementation-status.md`.
 
 ## Legacy material
 
