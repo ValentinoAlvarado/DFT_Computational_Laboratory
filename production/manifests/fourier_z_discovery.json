@@ -81,7 +81,8 @@
       ],
       "limitations": [
         "The source SVG is a 2-D outline only; no 3-D shell, septa or chamber geometry is inferred."
-      ]
+      ],
+      "motion_sequence": "Fourier reconstruction order grows K=1→3→9→32→256; a tracer makes four alternating forward/reverse circuits on the equal-arclength contour."
     },
     {
       "id": "S02",
@@ -90,15 +91,16 @@
       "duration_seconds": 156,
       "model": "Existing GibbsPhenomenon model and CUDA-backed quadrature",
       "visuals": [
-        "Fourier partial sums N=3,15,101",
-        "persistent overshoot",
+        "Fourier partial sums N=3,15,101,201,301,401",
+        "refinement sweep and persistent overshoot",
         "L2 convergence versus Linfinity non-convergence"
       ],
       "source_pages": [
         "Fourier.pdf §§7,9,11,14",
         "Syllabus EE-410 Cap. 8"
       ],
-      "limitations": []
+      "limitations": [],
+      "motion_sequence": "The partial sum is refined N=101→201→301→401 and returned to N=101, exposing the narrowing Gibbs region without removing the nonzero limiting overshoot."
     },
     {
       "id": "S03",
@@ -117,7 +119,8 @@
       ],
       "limitations": [
         "Poisson formulas are only a syllabus bridge in the screenplay, not a derived result from the cited Fourier.pdf pages."
-      ]
+      ],
+      "motion_sequence": "A tracer completes four alternating circuits of the enclosing contour while pole markers, local loops and the complex-field projection remain visible."
     },
     {
       "id": "S04",
@@ -136,7 +139,8 @@
       ],
       "limitations": [
         "No raw operator, material parameter tables or paper wavefield arrays were provided in the screenplay; the two waveform curves are schematic, not reconstructed paper results."
-      ]
+      ],
+      "motion_sequence": "Positive and negative resonance markers for Ωe and Ωm separate and reconverge through four controlled sweeps; the mismatch indicator follows the detuning."
     },
     {
       "id": "S05",
@@ -159,7 +163,8 @@
       ],
       "limitations": [
         "The transition count is computed from the selected finite matrix and epsilon=1e-3; it is not hard-coded to the screenplay's illustrative value 12. The Mobius interval movement is schematic because its paper-specific coefficients are not included."
-      ]
+      ],
+      "motion_sequence": "Two synchronized markers traverse the paired Möbius image intervals in alternating directions, preserving a common interval parameter."
     },
     {
       "id": "S06",
@@ -180,7 +185,8 @@
       ],
       "limitations": [
         "The butterfly is a structural radix-2 diagram; DIII-D and SSVEP source datasets are not bundled as raw arrays. Zero-padding is not presented as improving physical Rayleigh resolution."
-      ]
+      ],
+      "motion_sequence": "Eight pulses traverse the three radix-2 butterfly stages using bit-index XOR transitions; four forward/reverse passes expose the data-flow topology."
     },
     {
       "id": "S07",
@@ -201,7 +207,8 @@
       ],
       "limitations": [
         "The general ROC statement is kept distinct from the specific causal rational-filter pole criterion. The naval MAF response is modeled analytically; no ship telemetry is included."
-      ]
+      ],
+      "motion_sequence": "A frequency cursor sweeps 0↔π on the unit circle while a linked marker follows the MAF magnitude response on the Bode plot."
     },
     {
       "id": "S08",
@@ -221,7 +228,8 @@
       ],
       "limitations": [
         "This is a geometric Stokes demonstration, not a full left/right quaternion FFT implementation or a reconstruction of the cited FBG measurements."
-      ]
+      ],
+      "motion_sequence": "A marker traverses the computed Stokes trajectory in alternating directions while the camera orbits the sphere."
     },
     {
       "id": "S09",
@@ -242,7 +250,8 @@
       ],
       "limitations": [
         "The current graph is a synthetic Jordan-chain example, not the 1,970-edge Midtown Manhattan graph; no geographic adjacency/coordinates were supplied."
-      ]
+      ],
+      "motion_sequence": "A graph-cycle walker and its unit-circle spectral marker traverse corresponding phases in four alternating passes."
     },
     {
       "id": "S10",
@@ -264,7 +273,8 @@
       ],
       "limitations": [
         "The screenplay gives the stability inequality but not the full amplification matrix G(xi); the crossing is schematic, not a computed von Neumann spectrum. NLSE/TDSE/PML case-study fields are not yet paper-data reconstructions."
-      ]
+      ],
+      "motion_sequence": "A time-slice moves over the damped space-time wave surface while the schematic amplification eigenvalue crosses the unit-circle boundary in alternating stable/unstable sweeps."
     },
     {
       "id": "S11",
@@ -286,7 +296,8 @@
       ],
       "limitations": [
         "The phantom is synthetic. No patient fMRI, measured SAR, CDI beamstop arrays or optical experimental data are included; the SVD operator is a finite illustrative restriction."
-      ]
+      ],
+      "motion_sequence": "The beamstop mask expands and contracts over full k-space; a second cursor sweeps the singular-value spectrum in both directions."
     },
     {
       "id": "S12",
@@ -308,7 +319,8 @@
       ],
       "limitations": [
         "The uncertainty, DPSS concentration and CDI conditioning results are related through time-frequency concentration, but are not represented as one identical theorem or a topological conservation law."
-      ]
+      ],
+      "motion_sequence": "A marker traverses the reconstructed Nautilus contour while all sixteen roots rotate together through the orbital closing phase."
     }
   ],
   "dimensionality_policy": {
@@ -325,5 +337,12 @@
     "Preview metadata and frame-extraction QA pass",
     "Human review of each MP4 and contact sheet",
     "Scientific review of all schematic versus source-derived data"
-  ]
+  ],
+  "motion_policy": {
+    "active_long_form_motion": true,
+    "maximum_static_pause_seconds": 10,
+    "static_pause_total_seconds": 100,
+    "animated_long_sequence_scene_count": 12,
+    "description": "All scene-length allocations beyond short contemplative beats are implemented as scene-specific animation sequences. The six-percent preview compresses nominal timeline duration but preserves animation order and motion laws."
+  }
 }
