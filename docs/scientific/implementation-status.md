@@ -22,7 +22,8 @@
 ## V4.4 scene coverage
 
 - **Coverage:** 52/52 shot IDs have an initial Manim scene class; all 12 scene IDs and all six acts remain aligned with the V4.4 source manifest.
-- **Render state:** 0/52 marked rendered; 0/52 approved. Implementation is not equivalent to render success or scientific visual approval.
+- **Quality gate:** PASS on commit `0a6b063758f58033fff414c599dc9abd7fb883c4` — Ruff lint, Ruff format, all 63 pytest tests and `compileall` succeeded.
+- **Render state:** 0/52 marked rendered; 0/52 approved. The 52-scene Actions render job is active; implementation is not equivalent to render success or scientific visual approval.
 - **M4.1 — `M41LaurentHolomorphy`:** demonstrates two Laurent expansions of (1/(z-1)) on (|z|<1) and (|z|>1), plus the Cauchy integral formula.
 - **M4.2 — `M42JordanLemmaContours`:** contrasts upper/lower contour closure for the signs of time and the principal-value integral.
 - **M9.1 — `M91NavalMicrogridAdaptiveSpectrum`:** displays the source-reported 60–64 Hz drift, 5 kHz sampling, 20 ms window and S-TPAS/L-TPAS motivation. The linear drift trace is S1.
