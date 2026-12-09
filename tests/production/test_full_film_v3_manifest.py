@@ -438,3 +438,21 @@ def test_full_film_pipeline_defaults_to_opengl_and_tracks_backend() -> None:
     assert '"moderngl"' in probe
     assert '"moderngl_window"' in probe
 
+
+
+
+def test_thurston_eversion_model_and_numerical_gate_are_integrated() -> None:
+    model = (
+        ROOT / "src" / "dft_studio" / "mathematics" / "thurston_eversion.py"
+    ).read_text(encoding="utf-8")
+    test_file = (
+        ROOT / "tests" / "unit" / "test_thurston_eversion.py"
+    ).read_text(encoding="utf-8")
+    assert "def evaluate_surface(" in model
+    assert "def evaluate_eversion_mesh(" in model
+    assert "def validate_eversion_sweep(" in model
+    assert "corrugate" in model and "push_through" in model
+    assert "twist" in model and "unpush" in model and "uncorrugate" in model
+    assert "gauss_map_degree(" in model
+    assert "immersion_diagnostics(" in model
+    assert "test_complete_default_sweep_passes_sampled_geometric_gate" in test_file
