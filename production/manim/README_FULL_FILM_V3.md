@@ -21,8 +21,9 @@ coordenada compleja z = x + iy, el campo se eleva a:
 
 X(z,t) = [Re(z), Im(z), Re(F(z,t)), Im(F(z,t))]^T ∈ R⁴
 
-El tiempo t ∈ [0,1] gobierna la señal y una rotación Q(t) ∈ SO(4) construida
-mediante rotaciones de Givens. La composición muestra tres vistas sincronizadas:
+El tiempo t ∈ [0,1] gobierna la señal y una rotación Q(τ(t)) ∈ SO(4) construida
+mediante rotaciones de Givens. Cada familia usa un reloj τ(t) monótono propio:
+armónico, chirp, exponencial, logístico, gaussiano, cuasiperiódico o fractal. La composición muestra tres vistas sincronizadas:
 
 - Π₄→₂ Q(t) X: proyección oblicua 4D a 2D.
 - Πₓᵧ X: plano complejo de entrada.
@@ -49,6 +50,8 @@ y las proyecciones se verifican numéricamente antes de renderizar cualquier act
 ## Bibliotecas científicas
 
 - NumPy: álgebra lineal, arrays complejos, TDF/IDFT y rotaciones de Givens.
+- Leyes temporales: relojes monótonos armónicos, chirp, exponenciales, logísticos,
+  pulsos gaussianos, cuasiperiódicos y Weierstrass; cada familia tiene su perfil.
 - SciPy: funciones especiales complejas y muestreo cuasi-Monte Carlo Sobol.
 - SymPy: expresiones exactas, residuos y compilación NumPy de modelos.
 - Matplotlib: mapas cíclicos de fase y coloración del dominio complejo.
