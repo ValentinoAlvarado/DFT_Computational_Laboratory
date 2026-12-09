@@ -337,3 +337,14 @@ def test_all_45_equation_overlays_contain_mathematics_not_spoken_prose() -> None
     assert len(formulas) == 45
     assert all(r"\text{" not in formula for formula in formulas.values())
     assert all(r"\mbox{" not in formula for formula in formulas.values())
+
+
+
+def test_preflight_rejects_legacy_text_and_requires_3d_surface_renderer() -> None:
+    validator = (ROOT / "production" / "manim" / "validate_full_film_v3.py").read_text(encoding="utf-8")
+    source = SCENE_PATH.read_text(encoding="utf-8")
+    assert 'r"\\\\text{" not in formulas[key]' in validator
+    assert '"MathTex" in imported_names and "Tex" not in imported_names' in validator
+    assert '"Surface", "ThreeDAxes", "ThreeDScene"' in validator
+    assert "def _build_visual(" not in source
+    assert "scalar_contour_lines(" in source
