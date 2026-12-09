@@ -120,7 +120,9 @@ def _summarize(rows: list[dict[str, object]], threshold: float) -> dict[str, obj
         "maximum_gauss_integer_residual": float(np.max(gauss_residual)),
         "immersion_gate": immersion_pass,
         "conditioning_margin_gate": conditioning_margin_pass,
-        "conditioning_status": "WELL_CONDITIONED" if conditioning_margin_pass else "LOW_MARGIN_REVIEW",
+        "conditioning_status": (
+            "WELL_CONDITIONED" if conditioning_margin_pass else "LOW_MARGIN_REVIEW"
+        ),
         "positive_area_gate": area_pass,
         "gauss_degree_gate": gauss_pass,
         "regularity_status": "PASS" if regularity_pass else "FAIL",
