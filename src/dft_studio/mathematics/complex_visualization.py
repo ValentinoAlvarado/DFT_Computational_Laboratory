@@ -16,7 +16,6 @@ from numpy.typing import NDArray
 from scipy.stats import qmc
 
 from dft_studio.accelerators.gpu import get_device, get_torch, to_numpy
-
 from dft_studio.mathematics.complex_domain import ComplexPlaneGrid
 
 ComplexArray = NDArray[np.complex128]
