@@ -171,7 +171,15 @@ def _family_signal(
         signal = a * np.exp(1j * phase) + b * np.exp(-1j * phase)
     elif family == "complex_residues":
         signal = np.exp(-0.14 * n) * np.exp(1j * (0.31 * n + 0.02 * n**2 * t))
-    elif family in {"epicycle_reconstruction", "nautilus_epicycles", "nautilus_full_cycle"}:
+    elif family in {
+        "epicycle_reconstruction",
+        "nautilus_source_boundary",
+        "nautilus_contour",
+        "nautilus_arclength_sampling",
+        "nautilus_dft",
+        "nautilus_epicycles",
+        "nautilus_full_cycle",
+    }:
         if contour_samples is not None:
             contour = np.asarray(contour_samples, dtype=np.complex128)
             if contour.ndim != 1 or contour.size < count:
@@ -212,11 +220,16 @@ def _family_signal(
         signal = pole**n * np.exp(1j * 0.34 * n)
         if family == "moving_average_notches":
             signal = np.convolve(signal, np.ones(5) / 5.0, mode="full")[:count]
-    elif family in {"nlse_tdse", "gabor_heisenberg_uncertainty"}:
+    elif family == "nlse_tdse":
         x = np.linspace(-3.0, 3.0, count)
         width = 0.35 + 0.9 * t
         envelope = 1.0 / np.cosh(x / width)
         signal = envelope * np.exp(1j * (2.2 * x + t * x**2))
+    elif family == "gabor_heisenberg_uncertainty":
+        x = np.linspace(-3.0, 3.0, count)
+        sigma = 0.28 + 0.95 * t
+        carrier = 2.5 + 2.0 * t
+        signal = np.exp(-(x**2) / (2.0 * sigma**2)) * np.exp(1j * carrier * x)
     elif family == "drude_von_neumann":
         signal = np.exp(-(0.08 + 1.8 * t) * n / count) * np.exp(1j * 0.6 * phase)
     elif family == "directed_graph_fourier_hilbert":
@@ -224,18 +237,6 @@ def _family_signal(
             np.exp(1j * phase)
             + 0.72 * np.exp(-3j * phase)
             + 0.24 * np.exp(7j * phase)
-        )
-    elif family in {
-        "nautilus_source_boundary",
-        "nautilus_contour",
-        "nautilus_arclength_sampling",
-        "nautilus_dft",
-    }:
-        signal = (
-            np.exp(1j * phase)
-            + 0.38 * np.exp(1j * 2.0 * phase)
-            + 0.19 * np.exp(-3j * phase)
-            + 0.08 * np.exp(8j * phase)
         )
     elif family == "quaternion_bearings":
         signal = np.cos(phase) + 1j * (0.75 * np.sin(phase + 0.8 * t))
