@@ -1209,9 +1209,13 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING; V4_4_WORKING_CORRECTION_CARDS.",
+      "scientific_review_flags": "Distinguir espaciado de estímulos de resolución física; sustituir fs bovino por 100 Hz; reemplazar eigenproblem por ecuación temporal de Schrödinger.",
+      "working_v44_visual_direction": "Panel SSVEP que separa espaciado de estímulos de Rayleigh; panel EEG bovino a 100 Hz y evolución temporal de Schrödinger usada para la wavelet.",
+      "working_v44_equations_and_data": "Gao: fs=250 Hz, tau=130 ms, f=12 Hz, estímulos separados 0.2/0.5 Hz; resolución Rayleigh 1.0 Hz (T=1 s) y 1.43 Hz (T=0.7 s). EEG bovino fs=100 Hz. Wavelet: ∂t u=(i h/(2m|a|))∂²x u. Retirar 1–3 Hz y Silva et al. (2023) no localizados.",
+      "working_v44_narration": "En interfaces cerebro-computadora SSVEP, el zero-padding permite entregar a la red una malla frecuencial más densa alrededor del estímulo de doce hercios, pero no cambia la resolución física impuesta por la duración de la ventana: uno sobre T. Por eso, las separaciones de cero punto dos y cero punto cinco hercios entre estímulos no deben llamarse resolución de Rayleigh. En el caso EEG bovino citado, la adquisición opera a cien hercios. Para la conexión con wavelets, Upadhyay y colaboradores emplean una ecuación de Schrödinger dependiente del tiempo cuya evolución genera el perfil gaussiano; no un problema estacionario de autovalores.",
+      "working_v44_correction_reference": "docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M10_1_M10_6.md"
     },
     {
       "shot_id": "M10.2",
@@ -1237,9 +1241,13 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING; V4_4_WORKING_CORRECTION_CARDS.",
+      "scientific_review_flags": "No atribuir a Yakimov (2021) el procedimiento indirecto por autocorrelación; ese método corresponde a una versión previa.",
+      "working_v44_visual_direction": "Comparador de 1 bit, dither uniforme, salida escalonada y marcas en los instantes discretos de cambio de signo t_i^Z; Hcos y Hsin de la ventana.",
+      "working_v44_equations_and_data": "y[n]=sign(x[n]+d[n])∈{-1,+1}; d[n]~U[-A,A]. Yakimov (2021) calcula periodogramas directamente mediante eventos t_i^Z y H_cos/H_sin; no autocorrelación binaria indirecta Ryy[m].",
+      "working_v44_narration": "Yakimov propone estimar el espectro con un comparador de un solo bit y dither uniforme. La salida solo toma los valores menos uno y más uno. En el método de dos mil veintiuno, el periodograma no se obtiene reconstruyendo primero una autocorrelación binaria: se calculan directamente las contribuciones a partir de los instantes discretos de cambio de signo y de las transformadas analíticas seno y coseno de la ventana. Esta distinción evita atribuir al artículo de dos mil veintiuno el procedimiento indirecto de un trabajo anterior.",
+      "working_v44_correction_reference": "docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M10_1_M10_6.md"
     },
     {
       "shot_id": "M10.3",
@@ -1265,9 +1273,13 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING; V4_4_WORKING_CORRECTION_CARDS.",
+      "scientific_review_flags": "Corregir v por v^3; retirar 10–14 Hz si se atribuye a Wang y separar fuentes de carrocería/rueda.",
+      "working_v44_visual_direction": "Perfil espacial q(x), conversión f=vn y PSD de aceleración con factor cúbico v^3; resonancias de carrocería y rueda con atribución separada.",
+      "working_v44_equations_and_data": "Gq(f)=Gq(n)/v; Paa(vn)=(2πn)^4 v^3 Gq(n). Masa suspendida 1.64 Hz (Wang et al. 2026); masa no suspendida ~10–15 Hz solo si se atribuye a Fig. 12 de Qiu & Jettanasen.",
+      "working_v44_narration": "Al circular a velocidad constante, una frecuencia espacial n, medida en ciclos por metro, se convierte en una frecuencia temporal f=vn. Como la densidad espectral espacial se transforma mediante Gq(f)=Gq(n)/v, la densidad espectral de aceleración incorpora el factor cúbico de velocidad: Paa(vn)=(2πn)^4v^3Gq(n). La resonancia de masa suspendida de 1.64 Hz procede del estudio de Wang y colaboradores; la banda aproximada de 10 a 15 Hz para la masa no suspendida debe atribuirse a la figura correspondiente de Qiu y Jettanasen, no mezclarse con la primera fuente.",
+      "working_v44_correction_reference": "docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M10_1_M10_6.md"
     },
     {
       "shot_id": "M10.4",
@@ -1293,9 +1305,13 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING; V4_4_WORKING_CORRECTION_CARDS.",
+      "scientific_review_flags": "Sustituir TR=3 s y 982 s por TR=1 s, 510 repeticiones y 490 imágenes analizadas tras descartar 20 s.",
+      "working_v44_visual_direction": "Espacio-k complejo con BGRAPPA: adquisición 510 TR de 1 s, descarte inicial 20 s y 490 imágenes analizadas; panel de fase estacionaria.",
+      "working_v44_equations_and_data": "nTR=510; TR=1 s; total=510 s; descartar 20 s; 490 imágenes analizadas. P=kz''/k (Wang & Burkholder, 2019).",
+      "working_v44_narration": "En fMRI, BGRAPPA reconstruye información adquirida en el espacio-k complejo. El experimento de Sakitis y Rowe usa quinientas diez repeticiones con un TR de un segundo, para quinientos diez segundos totales; se descartan los primeros veinte segundos y se analizan cuatrocientas noventa imágenes. En la tomografía de difracción, Wang y Burkholder emplean la aproximación de fase estacionaria con el factor P=kz''/k.",
+      "working_v44_correction_reference": "docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M10_1_M10_6.md"
     },
     {
       "shot_id": "M10.5",
@@ -1321,9 +1337,13 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING; V4_4_WORKING_CORRECTION_CARDS.",
+      "scientific_review_flags": "Corregir geometría bistática, retirar Stolt/ADMM como métodos de esos artículos y reparar autoría Wang & Burkholder.",
+      "working_v44_visual_direction": "Geometría bistática Tx/Rx; relación de k_z con dos trayectos; Taylor/desacoplamiento sin Stolt; deconvolución THz mediante l1-magic e IFD.",
+      "working_v44_equations_and_data": "khat_z=sqrt(k²-k_xt²)+sqrt(k²-k_xr²-k_y²). Banda 75–110 GHz (~0.1 THz). Gao evita Stolt por Taylor/desacoplamiento; Shang usa l1qc_logbarrier (l1-magic)+IFD, no ADMM; autoría de tomografía: Q. Wang & R. J. Burkholder (2019).",
+      "working_v44_narration": "En MIMO-SAR bistático, el número de onda vertical suma las contribuciones geométricas del trayecto transmisor y del trayecto receptor. Gao y colaboradores evitan la interpolación de Stolt mediante una expansión de Taylor y un factor de desacoplamiento, antes de reconstruir sobre la rejilla cartesiana. En deconvolución de terahercios, Shang y colaboradores emplean optimización l1qc_logbarrier e integral inversa de Fresnel; no ADMM. La referencia de tomografía de microondas corresponde a Wang y Burkholder.",
+      "working_v44_correction_reference": "docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M10_1_M10_6.md"
     },
     {
       "shot_id": "M10.6",
@@ -1349,9 +1369,13 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": "La frase de que OAM “elimina la difracción” es demasiado absoluta; describir el comportamiento concreto y las condiciones del artículo."
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING; V4_4_WORKING_CORRECTION_CARDS.",
+      "scientific_review_flags": "No afirmar eliminación total de difracción; usar lente plana EDOF; retirar RASM 70 dB / 0.3 THz no localizado.",
+      "working_v44_visual_direction": "CDI beamstop y decaimiento singular; OAM con lente plana EDOF casi invariante a difracción por 20 mm/14×; nanolitografía con parámetros verificados.",
+      "working_v44_equations_and_data": "CDI ~e^(c k0); OAM EDOF=20 mm, 14× mediante lente plana de diseño inverso; nanolitografía 300×300 mm, fmin=0.35 mm^-1, d=2.85 mm, 5.3%. Retirar RASM 70 dB/0.3 THz no localizado.",
+      "working_v44_narration": "En imagen por difracción coherente, el bloqueo físico de las bajas frecuencias puede hacer que los valores singulares de la matriz de recuperación decaigan exponencialmente con el tamaño del hueco, produciendo un problema severamente mal condicionado. En holografía OAM, Lin y colaboradores no eliminan la difracción: diseñan una lente plana que mantiene la propagación casi invariante dentro de una profundidad de foco extendida de veinte milímetros, catorce veces mayor. Las cifras atribuidas a RASM deben omitirse hasta localizarse en la fuente primaria; la nanolitografía conserva los parámetros experimentales medidos por Zhou y colaboradores.",
+      "working_v44_correction_reference": "docs/production/DFT_STUDIO_V4_4_WORKING_SHOTS_M10_1_M10_6.md"
     },
     {
       "shot_id": "M11.1",
