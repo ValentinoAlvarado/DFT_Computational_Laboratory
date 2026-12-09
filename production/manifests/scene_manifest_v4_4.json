@@ -38,7 +38,10 @@
     "screen_policy": "mathematical_objects_only",
     "narration_policy": "independent_voiceover_track",
     "timing_policy": "The PDF specifies aggregate runtimes and aggregate demo/transition budgets only. Per-shot timing remains unassigned until the production shot list is approved.",
-    "production_state": "specification_ingested; scene implementation and render approval remain separate gates"
+    "production_state": "V4.4 specification ingested; 8 prototype classes implemented; render and visual review pending; 44 shots not implemented.",
+    "implemented_prototype_count": 8,
+    "not_implemented_count": 44,
+    "rendered_count": 0
   },
   "acts": [
     {
@@ -98,19 +101,35 @@
       "shots": [
         {
           "id": "M1.1",
-          "title": "El Problema del Calor y el Marco Funcional de Fourier"
+          "title": "El Problema del Calor y el Marco Funcional de Fourier",
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_computational_demonstration",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         },
         {
           "id": "M1.2",
-          "title": "Serie Trigonométrica Real vs. Serie Exponencial Compleja"
+          "title": "Serie Trigonométrica Real vs. Serie Exponencial Compleja",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M1.3",
-          "title": "Criterio Suficiente de Dirichlet y Fenómeno de Gibbs"
+          "title": "Criterio Suficiente de Dirichlet y Fenómeno de Gibbs",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M1.4",
-          "title": "Anatomía Analítica de Gibbs: Convergencia en L² vs. Fallo en L∞"
+          "title": "Anatomía Analítica de Gibbs: Convergencia en L² vs. Fallo en L∞",
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_computational_demonstration",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         }
       ]
     },
@@ -121,23 +140,43 @@
       "shots": [
         {
           "id": "M2.1",
-          "title": "Espacios L¹(R) vs. L²(R) y Producto Interno"
+          "title": "Espacios L¹(R) vs. L²(R) y Producto Interno",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M2.2",
-          "title": "Proyección Ortogonal Óptima en el Subespacio V_N"
+          "title": "Proyección Ortogonal Óptima en el Subespacio V_N",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M2.3",
-          "title": "Desigualdad de Bessel, Completitud e Identidad de Parseval"
+          "title": "Desigualdad de Bessel, Completitud e Identidad de Parseval",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M2.4",
-          "title": "Anatomía del Fasor c_k e^{ikω₀t} y Cadena Articulada"
+          "title": "Anatomía del Fasor c_k e^{ikω₀t} y Cadena Articulada",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M2.5",
-          "title": "Asimetría entre +k y -k para Dibujar Curvas Cerradas en C"
+          "title": "Asimetría entre +k y -k para Dibujar Curvas Cerradas en C",
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_computational_demonstration",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         }
       ]
     },
@@ -148,19 +187,35 @@
       "shots": [
         {
           "id": "M3.1",
-          "title": "Límite T₀ → ∞, Suma de Riemann y Par Continuo de Fourier"
+          "title": "Límite T₀ → ∞, Suma de Riemann y Par Continuo de Fourier",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M3.2",
-          "title": "Convergencia en L²(R), Teorema de Plancherel y Distribuciones S'(R)"
+          "title": "Convergencia en L²(R), Teorema de Plancherel y Distribuciones S'(R)",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M3.3",
-          "title": "Propiedades Operacionales: Dualidad, Escalamiento, Derivación e Integración"
+          "title": "Propiedades Operacionales: Dualidad, Escalamiento, Derivación e Integración",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M3.4",
-          "title": "Convolución y Exponenciales Complejas como Autofunciones de Sistemas LTI"
+          "title": "Convolución y Exponenciales Complejas como Autofunciones de Sistemas LTI",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         }
       ]
     },
@@ -171,15 +226,27 @@
       "shots": [
         {
           "id": "M4.1",
-          "title": "Holomorfía en Franjas, Series de Laurent y Teorema de Cauchy–Goursat"
+          "title": "Holomorfía en Franjas, Series de Laurent y Teorema de Cauchy–Goursat",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M4.2",
-          "title": "Lema de Jordan (t > 0 vs. t < 0) y Valor Principal de Cauchy"
+          "title": "Lema de Jordan (t > 0 vs. t < 0) y Valor Principal de Cauchy",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M4.3",
-          "title": "Polos de Resonancia (SEM) vs. Expansión Generalizada (GEM)"
+          "title": "Polos de Resonancia (SEM) vs. Expansión Generalizada (GEM)",
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_qualitative",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         }
       ]
     },
@@ -190,15 +257,27 @@
       "shots": [
         {
           "id": "M5.1",
-          "title": "El Peine de Dirac y la Replicación Espectral"
+          "title": "El Peine de Dirac y la Replicación Espectral",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M5.2",
-          "title": "Interpolación de Whittaker–Shannon, Aliasing y Cadena Anti-Alias"
+          "title": "Interpolación de Whittaker–Shannon, Aliasing y Cadena Anti-Alias",
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_computational_demonstration",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         },
         {
           "id": "M5.3",
-          "title": "Cuantización Uniforme (SQNR) y la DTFT en l²(Z)"
+          "title": "Cuantización Uniforme (SQNR) y la DTFT en l²(Z)",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         }
       ]
     },
@@ -209,27 +288,51 @@
       "shots": [
         {
           "id": "M6.1",
-          "title": "De la DTFT a la DFT: Extensión Periódica y Simetría Conjugada"
+          "title": "De la DTFT a la DFT: Extensión Periódica y Simetría Conjugada",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M6.2",
-          "title": "Matriz de Vandermonde-Fourier W_N, Unitariedad de U_N y Parseval Discreto"
+          "title": "Matriz de Vandermonde-Fourier W_N, Unitariedad de U_N y Parseval Discreto",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M6.3",
-          "title": "FFT de Cooley–Tukey (DIT/DIF) y Complejidad O(N log₂ N)"
+          "title": "FFT de Cooley–Tukey (DIT/DIF) y Complejidad O(N log₂ N)",
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_computational_demonstration",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         },
         {
           "id": "M6.4",
-          "title": "Fuga Espectral Exacta vs. Asintótica, Ventanas y Zero-Padding vs. Rayleigh"
+          "title": "Fuga Espectral Exacta vs. Asintótica, Ventanas y Zero-Padding vs. Rayleigh",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M6.5",
-          "title": "Convolución Circular vs. Lineal (OLA/OLS) y STFT / Espectrogramas"
+          "title": "Convolución Circular vs. Lineal (OLA/OLS) y STFT / Espectrogramas",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M6.6",
-          "title": "Operadores de Concentración, Secuencias Prolatas DPSS y Multitaper"
+          "title": "Operadores de Concentración, Secuencias Prolatas DPSS y Multitaper",
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_computational_demonstration",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         }
       ]
     },
@@ -240,19 +343,35 @@
       "shots": [
         {
           "id": "M7.1",
-          "title": "Ejemplo Geométrico Real: Máscara 2D, Frontera Epistémica y Contorno Cerrado"
+          "title": "Ejemplo Geométrico Real: Máscara 2D, Frontera Epistémica y Contorno Cerrado",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M7.2",
-          "title": "Centroides, Tensors de Inercia, Longitud de Arco y Duelo Polar r(θ) vs. z(s)"
+          "title": "Centroides, Tensors de Inercia, Longitud de Arco y Duelo Polar r(θ) vs. z(s)",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M7.3",
-          "title": "Marco de Frenet, Regularización de Curvatura y Círculo Osculador"
+          "title": "Marco de Frenet, Regularización de Curvatura y Círculo Osculador",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M7.4",
-          "title": "FFT Bilateral del Contorno, Descomposición Elíptica (+k,-k) y Reconstrucción"
+          "title": "FFT Bilateral del Contorno, Descomposición Elíptica (+k,-k) y Reconstrucción",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         }
       ]
     },
@@ -263,19 +382,35 @@
       "shots": [
         {
           "id": "M8.1",
-          "title": "Mapeo Conforme z = e^{sT_s}, Transformación de Möbius y Transformada Z"
+          "title": "Mapeo Conforme z = e^{sT_s}, Transformación de Möbius y Transformada Z",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M8.2",
-          "title": "Región de Convergencia (ROC), Causalidad y Estabilidad BIBO"
+          "title": "Región de Convergencia (ROC), Causalidad y Estabilidad BIBO",
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_computational_demonstration",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         },
         {
           "id": "M8.3",
-          "title": "Geometría Polar de Bode, Filtros FIR vs. IIR y Espacios de Estado"
+          "title": "Geometría Polar de Bode, Filtros FIR vs. IIR y Espacios de Estado",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M8.4",
-          "title": "Caso Verificado del Corpus: Cancelación Polo-Cero y Cascada FIR MAF"
+          "title": "Caso Verificado del Corpus: Cancelación Polo-Cero y Cascada FIR MAF",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         }
       ]
     },
@@ -286,27 +421,51 @@
       "shots": [
         {
           "id": "M9.1",
-          "title": "Calidad de Energía en Micro-Redes Navales (Terriche et al., 2022)"
+          "title": "Calidad de Energía en Micro-Redes Navales (Terriche et al., 2022)",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M9.2",
-          "title": "Fusión Nuclear: Polarimetría MSE de 5 Picos en el Tokamak DIII-D"
+          "title": "Fusión Nuclear: Polarimetría MSE de 5 Picos en el Tokamak DIII-D",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M9.3",
-          "title": "QFT y Esfera de Stokes en Diagnóstico de Cojinetes Trifásicos"
+          "title": "QFT y Esfera de Stokes en Diagnóstico de Cojinetes Trifásicos",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M9.4",
-          "title": "Generador Sincrónico de 370 MVA con Sensores Ópticos FBG"
+          "title": "Generador Sincrónico de 370 MVA con Sensores Ópticos FBG",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M9.5",
-          "title": "Identificación Frecuencial No Lineal en Accionamiento Directo PMSM"
+          "title": "Identificación Frecuencial No Lineal en Accionamiento Directo PMSM",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M9.6",
-          "title": "Parques Eólicos (Separación Tiempo–Frecuencia) y Wake-Fields en Cavidades RF"
+          "title": "Parques Eólicos (Separación Tiempo–Frecuencia) y Wake-Fields en Cavidades RF",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         }
       ]
     },
@@ -317,27 +476,51 @@
       "shots": [
         {
           "id": "M10.1",
-          "title": "Neurotecnología BCI (SSVEP) y EEG en Apnea del Sueño y Bovinos"
+          "title": "Neurotecnología BCI (SSVEP) y EEG en Apnea del Sueño y Bovinos",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M10.2",
-          "title": "Hardware Mínimo: Periodogramas Promediados de 1 Bit con Dither Estocástico"
+          "title": "Hardware Mínimo: Periodogramas Promediados de 1 Bit con Dither Estocástico",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M10.3",
-          "title": "Dinámica Vehicular: Carretera IFFT y Suspensiones Semiactivas MR"
+          "title": "Dinámica Vehicular: Carretera IFFT y Suspensiones Semiactivas MR",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M10.4",
-          "title": "Espacio-k Complejo en fMRI Paralela Bayesiana y Tomografía Fotoacústica"
+          "title": "Espacio-k Complejo en fMRI Paralela Bayesiana y Tomografía Fotoacústica",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M10.5",
-          "title": "Radar MIMO-SAR 3D (0.1 THz) y Deconvolución Espectral en Terahercios"
+          "title": "Radar MIMO-SAR 3D (0.1 THz) y Deconvolución Espectral en Terahercios",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M10.6",
-          "title": "CDI Beamstop SVD, Difracción Escalar RASM, Holografía OAM y Nanolitografía"
+          "title": "CDI Beamstop SVD, Difracción Escalar RASM, Holografía OAM y Nanolitografía",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         }
       ]
     },
@@ -348,19 +531,35 @@
       "shots": [
         {
           "id": "M11.1",
-          "title": "EDPs Dispersivas y Cuánticas: NLSE 1D, TDSE y Difusión Fraccionaria en Retículas"
+          "title": "EDPs Dispersivas y Cuánticas: NLSE 1D, TDSE y Difusión Fraccionaria en Retículas",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M11.2",
-          "title": "Metamateriales de Drude y Estabilidad de von Neumann vs. Transformada Z"
+          "title": "Metamateriales de Drude y Estabilidad de von Neumann vs. Transformada Z",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M11.3",
-          "title": "Residuos y Transformadas en Mecánica Estructural, Ondas Subacuáticas y SLIM"
+          "title": "Residuos y Transformadas en Mecánica Estructural, Ondas Subacuáticas y SLIM",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M11.4",
-          "title": "Grafos Dirigidos (GFT/GHT): Bloques de Jordan y Fase en Midtown Manhattan"
+          "title": "Grafos Dirigidos (GFT/GHT): Bloques de Jordan y Fase en Midtown Manhattan",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         }
       ]
     },
@@ -371,15 +570,27 @@
       "shots": [
         {
           "id": "M12.1",
-          "title": "Incertidumbre Gabor–Heisenberg, Concentración 2D y Mal Condicionamiento"
+          "title": "Incertidumbre Gabor–Heisenberg, Concentración 2D y Mal Condicionamiento",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M12.2",
-          "title": "Inventario Explícito de Transparencia Científica y Lagunas del Corpus"
+          "title": "Inventario Explícito de Transparencia Científica y Lagunas del Corpus",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         },
         {
           "id": "M12.3",
-          "title": "Cierre Orbital Unificado: Mapa de Representaciones y Síntesis"
+          "title": "Cierre Orbital Unificado: Mapa de Representaciones y Síntesis",
+          "implementation_status": "not_implemented",
+          "prototype_class": null,
+          "render_status": "not_rendered",
+          "visual_review_status": "not_started"
         }
       ]
     }
@@ -389,313 +600,521 @@
       "id": "M1.1",
       "scene_id": "SC01",
       "act_id": "ACT-1",
-      "title": "El Problema del Calor y el Marco Funcional de Fourier"
+      "title": "El Problema del Calor y el Marco Funcional de Fourier",
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_computational_demonstration",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M1.2",
       "scene_id": "SC01",
       "act_id": "ACT-1",
-      "title": "Serie Trigonométrica Real vs. Serie Exponencial Compleja"
+      "title": "Serie Trigonométrica Real vs. Serie Exponencial Compleja",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M1.3",
       "scene_id": "SC01",
       "act_id": "ACT-1",
-      "title": "Criterio Suficiente de Dirichlet y Fenómeno de Gibbs"
+      "title": "Criterio Suficiente de Dirichlet y Fenómeno de Gibbs",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M1.4",
       "scene_id": "SC01",
       "act_id": "ACT-1",
-      "title": "Anatomía Analítica de Gibbs: Convergencia en L² vs. Fallo en L∞"
+      "title": "Anatomía Analítica de Gibbs: Convergencia en L² vs. Fallo en L∞",
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_computational_demonstration",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M2.1",
       "scene_id": "SC02",
       "act_id": "ACT-1",
-      "title": "Espacios L¹(R) vs. L²(R) y Producto Interno"
+      "title": "Espacios L¹(R) vs. L²(R) y Producto Interno",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M2.2",
       "scene_id": "SC02",
       "act_id": "ACT-1",
-      "title": "Proyección Ortogonal Óptima en el Subespacio V_N"
+      "title": "Proyección Ortogonal Óptima en el Subespacio V_N",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M2.3",
       "scene_id": "SC02",
       "act_id": "ACT-1",
-      "title": "Desigualdad de Bessel, Completitud e Identidad de Parseval"
+      "title": "Desigualdad de Bessel, Completitud e Identidad de Parseval",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M2.4",
       "scene_id": "SC02",
       "act_id": "ACT-1",
-      "title": "Anatomía del Fasor c_k e^{ikω₀t} y Cadena Articulada"
+      "title": "Anatomía del Fasor c_k e^{ikω₀t} y Cadena Articulada",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M2.5",
       "scene_id": "SC02",
       "act_id": "ACT-1",
-      "title": "Asimetría entre +k y -k para Dibujar Curvas Cerradas en C"
+      "title": "Asimetría entre +k y -k para Dibujar Curvas Cerradas en C",
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_computational_demonstration",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M3.1",
       "scene_id": "SC03",
       "act_id": "ACT-2",
-      "title": "Límite T₀ → ∞, Suma de Riemann y Par Continuo de Fourier"
+      "title": "Límite T₀ → ∞, Suma de Riemann y Par Continuo de Fourier",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M3.2",
       "scene_id": "SC03",
       "act_id": "ACT-2",
-      "title": "Convergencia en L²(R), Teorema de Plancherel y Distribuciones S'(R)"
+      "title": "Convergencia en L²(R), Teorema de Plancherel y Distribuciones S'(R)",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M3.3",
       "scene_id": "SC03",
       "act_id": "ACT-2",
-      "title": "Propiedades Operacionales: Dualidad, Escalamiento, Derivación e Integración"
+      "title": "Propiedades Operacionales: Dualidad, Escalamiento, Derivación e Integración",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M3.4",
       "scene_id": "SC03",
       "act_id": "ACT-2",
-      "title": "Convolución y Exponenciales Complejas como Autofunciones de Sistemas LTI"
+      "title": "Convolución y Exponenciales Complejas como Autofunciones de Sistemas LTI",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M4.1",
       "scene_id": "SC04",
       "act_id": "ACT-2",
-      "title": "Holomorfía en Franjas, Series de Laurent y Teorema de Cauchy–Goursat"
+      "title": "Holomorfía en Franjas, Series de Laurent y Teorema de Cauchy–Goursat",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M4.2",
       "scene_id": "SC04",
       "act_id": "ACT-2",
-      "title": "Lema de Jordan (t > 0 vs. t < 0) y Valor Principal de Cauchy"
+      "title": "Lema de Jordan (t > 0 vs. t < 0) y Valor Principal de Cauchy",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M4.3",
       "scene_id": "SC04",
       "act_id": "ACT-2",
-      "title": "Polos de Resonancia (SEM) vs. Expansión Generalizada (GEM)"
+      "title": "Polos de Resonancia (SEM) vs. Expansión Generalizada (GEM)",
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_qualitative",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M5.1",
       "scene_id": "SC05",
       "act_id": "ACT-3",
-      "title": "El Peine de Dirac y la Replicación Espectral"
+      "title": "El Peine de Dirac y la Replicación Espectral",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M5.2",
       "scene_id": "SC05",
       "act_id": "ACT-3",
-      "title": "Interpolación de Whittaker–Shannon, Aliasing y Cadena Anti-Alias"
+      "title": "Interpolación de Whittaker–Shannon, Aliasing y Cadena Anti-Alias",
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_computational_demonstration",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M5.3",
       "scene_id": "SC05",
       "act_id": "ACT-3",
-      "title": "Cuantización Uniforme (SQNR) y la DTFT en l²(Z)"
+      "title": "Cuantización Uniforme (SQNR) y la DTFT en l²(Z)",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M6.1",
       "scene_id": "SC06",
       "act_id": "ACT-3",
-      "title": "De la DTFT a la DFT: Extensión Periódica y Simetría Conjugada"
+      "title": "De la DTFT a la DFT: Extensión Periódica y Simetría Conjugada",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M6.2",
       "scene_id": "SC06",
       "act_id": "ACT-3",
-      "title": "Matriz de Vandermonde-Fourier W_N, Unitariedad de U_N y Parseval Discreto"
+      "title": "Matriz de Vandermonde-Fourier W_N, Unitariedad de U_N y Parseval Discreto",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M6.3",
       "scene_id": "SC06",
       "act_id": "ACT-3",
-      "title": "FFT de Cooley–Tukey (DIT/DIF) y Complejidad O(N log₂ N)"
+      "title": "FFT de Cooley–Tukey (DIT/DIF) y Complejidad O(N log₂ N)",
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_computational_demonstration",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M6.4",
       "scene_id": "SC06",
       "act_id": "ACT-3",
-      "title": "Fuga Espectral Exacta vs. Asintótica, Ventanas y Zero-Padding vs. Rayleigh"
+      "title": "Fuga Espectral Exacta vs. Asintótica, Ventanas y Zero-Padding vs. Rayleigh",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M6.5",
       "scene_id": "SC06",
       "act_id": "ACT-3",
-      "title": "Convolución Circular vs. Lineal (OLA/OLS) y STFT / Espectrogramas"
+      "title": "Convolución Circular vs. Lineal (OLA/OLS) y STFT / Espectrogramas",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M6.6",
       "scene_id": "SC06",
       "act_id": "ACT-3",
-      "title": "Operadores de Concentración, Secuencias Prolatas DPSS y Multitaper"
+      "title": "Operadores de Concentración, Secuencias Prolatas DPSS y Multitaper",
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_computational_demonstration",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M7.1",
       "scene_id": "SC07",
       "act_id": "ACT-4",
-      "title": "Ejemplo Geométrico Real: Máscara 2D, Frontera Epistémica y Contorno Cerrado"
+      "title": "Ejemplo Geométrico Real: Máscara 2D, Frontera Epistémica y Contorno Cerrado",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M7.2",
       "scene_id": "SC07",
       "act_id": "ACT-4",
-      "title": "Centroides, Tensors de Inercia, Longitud de Arco y Duelo Polar r(θ) vs. z(s)"
+      "title": "Centroides, Tensors de Inercia, Longitud de Arco y Duelo Polar r(θ) vs. z(s)",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M7.3",
       "scene_id": "SC07",
       "act_id": "ACT-4",
-      "title": "Marco de Frenet, Regularización de Curvatura y Círculo Osculador"
+      "title": "Marco de Frenet, Regularización de Curvatura y Círculo Osculador",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M7.4",
       "scene_id": "SC07",
       "act_id": "ACT-4",
-      "title": "FFT Bilateral del Contorno, Descomposición Elíptica (+k,-k) y Reconstrucción"
+      "title": "FFT Bilateral del Contorno, Descomposición Elíptica (+k,-k) y Reconstrucción",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M8.1",
       "scene_id": "SC08",
       "act_id": "ACT-4",
-      "title": "Mapeo Conforme z = e^{sT_s}, Transformación de Möbius y Transformada Z"
+      "title": "Mapeo Conforme z = e^{sT_s}, Transformación de Möbius y Transformada Z",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M8.2",
       "scene_id": "SC08",
       "act_id": "ACT-4",
-      "title": "Región de Convergencia (ROC), Causalidad y Estabilidad BIBO"
+      "title": "Región de Convergencia (ROC), Causalidad y Estabilidad BIBO",
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_computational_demonstration",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M8.3",
       "scene_id": "SC08",
       "act_id": "ACT-4",
-      "title": "Geometría Polar de Bode, Filtros FIR vs. IIR y Espacios de Estado"
+      "title": "Geometría Polar de Bode, Filtros FIR vs. IIR y Espacios de Estado",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M8.4",
       "scene_id": "SC08",
       "act_id": "ACT-4",
-      "title": "Caso Verificado del Corpus: Cancelación Polo-Cero y Cascada FIR MAF"
+      "title": "Caso Verificado del Corpus: Cancelación Polo-Cero y Cascada FIR MAF",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M9.1",
       "scene_id": "SC09",
       "act_id": "ACT-5",
-      "title": "Calidad de Energía en Micro-Redes Navales (Terriche et al., 2022)"
+      "title": "Calidad de Energía en Micro-Redes Navales (Terriche et al., 2022)",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M9.2",
       "scene_id": "SC09",
       "act_id": "ACT-5",
-      "title": "Fusión Nuclear: Polarimetría MSE de 5 Picos en el Tokamak DIII-D"
+      "title": "Fusión Nuclear: Polarimetría MSE de 5 Picos en el Tokamak DIII-D",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M9.3",
       "scene_id": "SC09",
       "act_id": "ACT-5",
-      "title": "QFT y Esfera de Stokes en Diagnóstico de Cojinetes Trifásicos"
+      "title": "QFT y Esfera de Stokes en Diagnóstico de Cojinetes Trifásicos",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M9.4",
       "scene_id": "SC09",
       "act_id": "ACT-5",
-      "title": "Generador Sincrónico de 370 MVA con Sensores Ópticos FBG"
+      "title": "Generador Sincrónico de 370 MVA con Sensores Ópticos FBG",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M9.5",
       "scene_id": "SC09",
       "act_id": "ACT-5",
-      "title": "Identificación Frecuencial No Lineal en Accionamiento Directo PMSM"
+      "title": "Identificación Frecuencial No Lineal en Accionamiento Directo PMSM",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M9.6",
       "scene_id": "SC09",
       "act_id": "ACT-5",
-      "title": "Parques Eólicos (Separación Tiempo–Frecuencia) y Wake-Fields en Cavidades RF"
+      "title": "Parques Eólicos (Separación Tiempo–Frecuencia) y Wake-Fields en Cavidades RF",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M10.1",
       "scene_id": "SC10",
       "act_id": "ACT-5",
-      "title": "Neurotecnología BCI (SSVEP) y EEG en Apnea del Sueño y Bovinos"
+      "title": "Neurotecnología BCI (SSVEP) y EEG en Apnea del Sueño y Bovinos",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M10.2",
       "scene_id": "SC10",
       "act_id": "ACT-5",
-      "title": "Hardware Mínimo: Periodogramas Promediados de 1 Bit con Dither Estocástico"
+      "title": "Hardware Mínimo: Periodogramas Promediados de 1 Bit con Dither Estocástico",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M10.3",
       "scene_id": "SC10",
       "act_id": "ACT-5",
-      "title": "Dinámica Vehicular: Carretera IFFT y Suspensiones Semiactivas MR"
+      "title": "Dinámica Vehicular: Carretera IFFT y Suspensiones Semiactivas MR",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M10.4",
       "scene_id": "SC10",
       "act_id": "ACT-5",
-      "title": "Espacio-k Complejo en fMRI Paralela Bayesiana y Tomografía Fotoacústica"
+      "title": "Espacio-k Complejo en fMRI Paralela Bayesiana y Tomografía Fotoacústica",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M10.5",
       "scene_id": "SC10",
       "act_id": "ACT-5",
-      "title": "Radar MIMO-SAR 3D (0.1 THz) y Deconvolución Espectral en Terahercios"
+      "title": "Radar MIMO-SAR 3D (0.1 THz) y Deconvolución Espectral en Terahercios",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M10.6",
       "scene_id": "SC10",
       "act_id": "ACT-5",
-      "title": "CDI Beamstop SVD, Difracción Escalar RASM, Holografía OAM y Nanolitografía"
+      "title": "CDI Beamstop SVD, Difracción Escalar RASM, Holografía OAM y Nanolitografía",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M11.1",
       "scene_id": "SC11",
       "act_id": "ACT-5",
-      "title": "EDPs Dispersivas y Cuánticas: NLSE 1D, TDSE y Difusión Fraccionaria en Retículas"
+      "title": "EDPs Dispersivas y Cuánticas: NLSE 1D, TDSE y Difusión Fraccionaria en Retículas",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M11.2",
       "scene_id": "SC11",
       "act_id": "ACT-5",
-      "title": "Metamateriales de Drude y Estabilidad de von Neumann vs. Transformada Z"
+      "title": "Metamateriales de Drude y Estabilidad de von Neumann vs. Transformada Z",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M11.3",
       "scene_id": "SC11",
       "act_id": "ACT-5",
-      "title": "Residuos y Transformadas en Mecánica Estructural, Ondas Subacuáticas y SLIM"
+      "title": "Residuos y Transformadas en Mecánica Estructural, Ondas Subacuáticas y SLIM",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M11.4",
       "scene_id": "SC11",
       "act_id": "ACT-5",
-      "title": "Grafos Dirigidos (GFT/GHT): Bloques de Jordan y Fase en Midtown Manhattan"
+      "title": "Grafos Dirigidos (GFT/GHT): Bloques de Jordan y Fase en Midtown Manhattan",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M12.1",
       "scene_id": "SC12",
       "act_id": "ACT-6",
-      "title": "Incertidumbre Gabor–Heisenberg, Concentración 2D y Mal Condicionamiento"
+      "title": "Incertidumbre Gabor–Heisenberg, Concentración 2D y Mal Condicionamiento",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M12.2",
       "scene_id": "SC12",
       "act_id": "ACT-6",
-      "title": "Inventario Explícito de Transparencia Científica y Lagunas del Corpus"
+      "title": "Inventario Explícito de Transparencia Científica y Lagunas del Corpus",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     },
     {
       "id": "M12.3",
       "scene_id": "SC12",
       "act_id": "ACT-6",
-      "title": "Cierre Orbital Unificado: Mapa de Representaciones y Síntesis"
+      "title": "Cierre Orbital Unificado: Mapa de Representaciones y Síntesis",
+      "implementation_status": "not_implemented",
+      "prototype_class": null,
+      "render_status": "not_rendered",
+      "visual_review_status": "not_started"
     }
   ],
   "validation_policy": {
