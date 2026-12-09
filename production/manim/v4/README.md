@@ -11,6 +11,8 @@ Implementación parcial de Acto I, Escenas 1 y 2, basada en `DFT-STUDIO_Guion_De
 | M2.1 | Comparación de `|x(t)|` y `|x(t)|²` para exponencial causal, sinc y coseno; normas L¹/L² y Cauchy–Schwarz |
 | M2.2 | Proyección ortogonal sobre `V_N`, residual perpendicular y minimización de distancia |
 | M2.4 | Cadena de siete fasores complejos y trayectoria periódica de la suma parcial |
+| M5.1 | Muestreo ideal con peine temporal y réplicas espectrales periódicas |
+| M5.2 | Alias 7 kHz → 3 kHz a 10 kHz; corte de Nyquist y reconstrucción sinc |
 
 ## Ejecutar desde la raíz
 
@@ -23,6 +25,8 @@ Implementación parcial de Acto I, Escenas 1 y 2, basada en `DFT-STUDIO_Guion_De
     python production/manim/v4/render_shot.py --shot M2.1 --quality l
     python production/manim/v4/render_shot.py --shot M2.2 --quality l
     python production/manim/v4/render_shot.py --shot M2.4 --quality l
+    python production/manim/v4/render_shot.py --shot M5.1 --quality l
+    python production/manim/v4/render_shot.py --shot M5.2 --quality l
 
 La calidad `l` genera previews de baja resolución. No equivale al render final. Los MP4 se guardan bajo `media/videos/`.
 
