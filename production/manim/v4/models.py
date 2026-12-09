@@ -494,3 +494,46 @@ def full_scale_sinusoid_sqnr_db(bits: int) -> float:
     if isinstance(bits, bool) or not isinstance(bits, int) or bits < 1:
         raise ValueError("bits must be a positive integer.")
     return float(6.02 * bits + 1.76)
+
+
+
+def dpss_concentration_matrix(sample_count: int, half_bandwidth: float) -> NDArray[np.float64]:
+    """Return the N×N discrete prolate concentration matrix with B[n,n]=2W."""
+    count = _positive_integer(sample_count, "sample_count")
+    if not np.isfinite(half_bandwidth) or not 0.0 < half_bandwidth < 0.5:
+        raise ValueError("half_bandwidth must lie strictly between 0 and 0.5.")
+    indices = np.arange(count, dtype=float)
+    differences = indices[:, None] - indices[None, :]
+    matrix = np.empty((count, count), dtype=float)
+    diagonal = differences == 0.0
+    matrix[diagonal] = 2.0 * half_bandwidth
+    off_diagonal = ~diagonal
+    matrix[off_diagonal] = (
+        np.sin(2.0 * np.pi * half_bandwidth * differences[off_diagonal])
+        / (np.pi * differences[off_diagonal])
+    )
+    return matrix
+
+
+def dpss_eigenpairs(
+    sample_count: int,
+    half_bandwidth: float,
+) -> tuple[FloatArray, NDArray[np.float64]]:
+    """Return descending DPSS concentration eigenvalues and eigenvectors."""
+    matrix = dpss_concentration_matrix(sample_count, half_bandwidth)
+    eigenvalues, eigenvectors = np.linalg.eigh(matrix)
+    order = np.argsort(eigenvalues)[::-1]
+    sorted_values = np.clip(eigenvalues[order], 0.0, 1.0)
+    sorted_vectors = eigenvectors[:, order]
+    return sorted_values.astype(float), sorted_vectors.astype(float)
+
+
+def dpss_nominal_degrees_of_freedom(
+    sample_count: int,
+    half_bandwidth: float,
+) -> float:
+    """Return the Shannon number 2NW for the DPSS concentration problem."""
+    count = _positive_integer(sample_count, "sample_count")
+    if not np.isfinite(half_bandwidth) or not 0.0 < half_bandwidth < 0.5:
+        raise ValueError("half_bandwidth must lie strictly between 0 and 0.5.")
+    return float(2.0 * count * half_bandwidth)
