@@ -257,6 +257,16 @@ def _family_signal(
         signal = np.exp(-0.12 * n / count) * (np.sin(2.0 * phase) + 1j * np.cos(4.0 * phase + t))
     elif family == "epistemic_gap_inventory":
         signal = np.exp(1j * phase) - 0.75 * np.exp(-2j * phase) + 0.25 * np.exp(5j * phase)
+    elif family == "orbital_synthesis":
+        eccentricity = 0.22 + 0.07 * np.sin(2.0 * np.pi * t)
+        mean_anomaly = phase + 2.0 * np.pi * t
+        apsidal_precession = 0.12 * np.sin(2.0 * np.pi * np.sqrt(2.0) * t)
+        signal = sum(
+            jv(order, eccentricity)
+            * np.exp(1j * (order + 1) * mean_anomaly)
+            for order in range(-12, 13)
+        )
+        signal = signal * np.exp(1j * apsidal_precession)
     else:
         # A finite complex multitone sequence is the declared generic model;
         # the exact shot formula remains visible and governs editorial meaning.
