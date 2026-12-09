@@ -26,6 +26,12 @@ The 49 individual timing rows sum to **30:18**. The declared act subtotals sum t
 
 Per-act sums from individual rows: I 4:37; II 5:30; III 6:53; IV 2:12; V 9:26; VI 1:40. The report's declared subtotals differ in Acts II, III and V. Final duration must derive from proofread narration, measured delivery, intentional pauses and transitions; do not add empty holds to reach 40 or 49 minutes.
 
+## Nautilus framing — illustrative example only
+
+The user clarified that the Nautilus is **only a worked example for Fourier epicycles**, not the film's protagonist or narrative center. Act III should therefore be framed as an application/case study: a real closed 2D contour makes coefficient amplitude, phase, positive/negative harmonics, reconstruction bandwidth and residual error visible. Do not expand the Nautilus into a biological documentary or let it dominate the overall mathematical argument.
+
+Use it only when a concrete contour is mathematically helpful. In the rest of the film prefer equation-derived signals, abstract complex-plane trajectories, spectra, operators, poles/zeros, time-frequency structures and the actual application systems under discussion. Preserve the strict 2D evidence boundary; no invented shell volume, internal anatomy, spiral laws or unsupported mask measurements. The exact mask and coefficient arrays are not in the current repository tree, so reported mask-derived values remain pending reproduction.
+
 ## Production profile from the supplied report
 
 - Manim Community 0.22.1.
@@ -36,7 +42,7 @@ Per-act sums from individual rows: I 4:37; II 5:30; III 6:53; IV 2:12; V 9:26; V
 - Anti-dashboard: at most two synchronized views; a brief multi-panel synthesis is allowed only for plan 10.5. No persistent monitoring layout.
 - Mathematical typography: at least 28 pt at 1080p; test final screen-space bounds and collisions.
 - Camera motion must reveal a mathematical relation or dimension; no decorative orbit.
-- Nautilus remains a 2D photographic contour. No inferred 3D anatomy.
+- Nautilus is an illustrative 2D contour for epicycle reconstruction only; no inferred 3D anatomy or unsupported mask-derived measurements.
 
 ## Open scientific and data issues
 
