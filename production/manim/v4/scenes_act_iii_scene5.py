@@ -8,7 +8,6 @@ from manim import (
     GREEN,
     ORANGE,
     TEAL,
-    WHITE,
     YELLOW,
     Axes,
     Create,
