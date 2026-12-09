@@ -107,12 +107,8 @@ def main() -> int:
                 "gauss_integer_residual": mesh.gauss_map.integer_residual,
                 "gauss_is_integer_degree": mesh.gauss_map.is_integer_degree,
                 "sweep_status": sweep.status,
-                "endpoint_error_start": (
-                    sweep.endpoint_error_start if index == 0 else ""
-                ),
-                "endpoint_error_end": (
-                    sweep.endpoint_error_end if index == len(times) - 1 else ""
-                ),
+                "endpoint_error_start": (sweep.endpoint_error_start if index == 0 else ""),
+                "endpoint_error_end": (sweep.endpoint_error_end if index == len(times) - 1 else ""),
             }
         )
 
