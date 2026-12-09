@@ -821,11 +821,11 @@ class M82RocBiboCrossing(MovingCameraScene):
             ).move_to([2.9, 0.85, 0])
         )
         roc_formula = MathTex(
-            r"\\mathrm{Causal:}\\quad \\mathrm{ROC}:|z|>r_p",
+            r"\mathrm{Causal:}\quad \mathrm{ROC}:|z|>r_p",
             color=SIGNAL,
         ).scale(0.62).move_to([2.8, -0.20, 0])
         stable_formula = MathTex(
-            r"\\mathrm{BIBO}\\iff |z|=1\\subset\\mathrm{ROC}",
+            r"\mathrm{BIBO}\iff |z|=1\subset\mathrm{ROC}",
             color=SIGNAL,
         ).scale(0.60).move_to([2.8, -0.85, 0])
         explanatory_note = Text(
