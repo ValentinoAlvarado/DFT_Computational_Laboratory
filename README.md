@@ -2,17 +2,21 @@
 
 Scientific Computing · Engineering · Scientific Cinema
 
-## Canonical production
+## Canonical production — V4.4
 
 **Work:** *EL ESPECTRO Y EL PLANO COMPLEJO*  
-**Target:** 49:00 · six acts · ten scenes · 41 planes  
+**Master:** V4.4 · six acts · 12 scenes · 52 shots  
+**Target runtime:** 51:36 at 140 words/minute (45:36 narration + 4:00 active demonstrations + 2:00 transitions)  
+**Narration:** 6,384 dense words; alternatives: 55:06 at 130 wpm and 48:34 at 150 wpm  
 **Master format:** 1920×1080 · 60 FPS · H.264 / yuv420p  
 **Screen language:** mathematical objects, equations, symbols, units, brief labels and figure references only. Narration is a separate audio track.
 
-The canonical timeline is \`production/manifests/scene_manifest.json\`. Validate it with:
+The V4.4 source-of-truth manifest is `production/manifests/scene_manifest_v4_4.json`. Validate it with:
 
-    uv run python -m dft_studio.validation.scene_manifest
+    uv run python -m dft_studio.production.v4_4_manifest
     uv run pytest
+
+The previous `production/manifests/scene_manifest.json` remains the V3 baseline (49:00, 10 scenes, 41 planes) for provenance; it is not the V4.4 timeline.
 
 Render the cinematic low-resolution prototype and dense inspection frames:
 
@@ -43,9 +47,13 @@ A successful render is not visual approval. Review the entire MP4 and its dense 
 
 Zero-padding densifies the sampled frequency grid; it does not extend observation time or create physical resolving power. Synthetic geometry and signals are labelled S1, not measurements or paper reproductions.
 
+## V4.4 Manim prototypes
+
+Initial critical-scene implementations are in `production/manim/scenes/v4_4_critical_scenes.py`: `M11HeatEquation` (M1.1), `M14GibbsL2LInf` (M1.4) and `M43SEMGEMStoryboard` (M4.3). M4.3 is explicitly an S1 qualitative storyboard, not a numerical reproduction; exact complex poles and residues are still required for R2. See `docs/production/DFT_STUDIO_V4_4_CRITICAL_MANIM_SCENES.md` and the `v4-4-critical-scenes` GitHub Actions render gate.
+
 ## Legacy material
 
-The former \`film_data.json\` (48 clips / 30 minutes), eight chapter wrappers and \`film_support.py\` are retained for provenance while the new production is built. They use a generic composition and are **not** the canonical 49-minute film. Do not render or present them as approved scenes.
+The former `film_data.json` (48 clips / 30 minutes), eight chapter wrappers and `film_support.py` are retained for provenance. They use a generic composition and are **not** approved V4.4 scenes. Do not render or present them as the V4.4 production.
 
 ## Scientific evidence
 
