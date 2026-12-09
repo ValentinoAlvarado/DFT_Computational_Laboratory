@@ -152,6 +152,26 @@ jobs:
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M25BilateralEllipses
 
+      - name: Render M7.1 — Nautilus mask and 2D boundary
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M71NautilusMaskBoundary
+
+      - name: Render M7.2 — centroids and arc-length parameterization
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M72NautilusCentroidsArcLength
+
+      - name: Render M7.3 — Frenet frame and curvature
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M73NautilusFrenetCurvature
+
+      - name: Render M7.4 — bilateral FFT contour reconstruction
+        run: |
+          uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
+            production/manim/scenes/v4_4_critical_scenes.py M74NautilusBilateralFourierReconstruction
+
       - name: Render M8.2 — ROC and BIBO boundary
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
