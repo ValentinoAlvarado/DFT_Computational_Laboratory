@@ -13,13 +13,15 @@ Time evolution uses products of Givens rotations in SO(4).
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Final
+from functools import lru_cache
 
 import numpy as np
 from numpy.typing import NDArray
 from scipy.special import jv
 
 from dft_studio.mathematics.complex_domain import ComplexPlaneGrid
+from dft_studio.mathematics.symbolic_complex import complex_residues, lambdify_complex_expression
+import sympy as sp
 from dft_studio.mathematics.complex_visualization import domain_coloring
 
 ComplexArray = NDArray[np.complex128]
@@ -28,12 +30,6 @@ BoolArray = NDArray[np.bool_]
 RGBAArray = NDArray[np.float32]
 
 _SIGNAL_COUNT: Final[int] = 64
-_VIEW_PAIRS: Final[dict[str, tuple[int, int]]] = {
-    "xy": (0, 1),
-    "re_im": (2, 3),
-}
-
-
 @dataclass(frozen=True, slots=True)
 class ComplexProjectionFrame:
     """One numerical instant of the animated complex 4D manifold."""
@@ -103,6 +99,18 @@ def z_transform(samples: ComplexArray, q: ComplexArray) -> ComplexArray:
     for coefficient in values[::-1]:
         result = result * inverse_q + coefficient
     return result
+
+
+@lru_cache(maxsize=1)
+def _complex_residue_evaluator():
+    """Build and cache the exact SymPy meromorphic model and its residue proof."""
+    q_symbol = sp.symbols("q")
+    expression = 1 / ((q_symbol - sp.I) * (q_symbol - 1 - sp.I))
+    poles = (sp.I, 1 + sp.I)
+    residues = complex_residues(expression, q_symbol, poles)
+    if not np.allclose(residues, (-1.0, 1.0), rtol=0.0, atol=1e-12):
+        raise ArithmeticError(f"Unexpected exact residues for the meromorphic model: {residues}.")
+    return lambdify_complex_expression(expression, q_symbol)
 
 
 def _family_signal(family: str, progress: float, count: int = _SIGNAL_COUNT) -> ComplexArray:
@@ -221,8 +229,6 @@ def _family_signal(family: str, progress: float, count: int = _SIGNAL_COUNT) -> 
         signal = np.exp(-0.12 * n / count) * (
             np.sin(2.0 * phase) + 1j * np.cos(4.0 * phase + t)
         )
-    elif family == "drude_von_neumann":
-        signal = np.exp(-t * n / count) * np.exp(1j * phase)
     elif family == "epistemic_gap_inventory":
         signal = np.exp(1j * phase) - 0.75 * np.exp(-2j * phase) + 0.25 * np.exp(5j * phase)
     else:
@@ -302,9 +308,9 @@ def complex_projection_frame(
     field = z_transform(recovered_sequence, q)
 
     if family == "complex_residues":
-        # Meromorphic transfer model with two simple poles; its phase and
-        # magnitude are mapped directly, with singular samples masked.
-        field = 1.0 / ((q - 1j) * (q - (1.0 + 1j)))
+        # SymPy supplies the exact pole residues and a cached NumPy evaluator.
+        # Singular samples are retained in the field mask, not hidden by clipping.
+        field = _complex_residue_evaluator()(q)
 
     valid = np.isfinite(field.real) & np.isfinite(field.imag)
     magnitude = np.abs(field[valid])
