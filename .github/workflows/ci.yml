@@ -57,6 +57,8 @@ jobs:
           python production/manim/validate_full_film_v3.py
           python -c "from production.manim.scenes.full_film_v3 import ActI; from manim import Surface, ThreeDAxes, ThreeDScene; print('Manim 3D scene import: PASS')"
           python -c "from production.manim.render_full_film_v3 import validate_complex_math_models; path, report = validate_complex_math_models(); assert report['status'] == 'PASS'; print('All-shot SO(4)/DFT/Z preflight:', report['shots_checked'], 'shots,', report['evaluations'], 'evaluations; report:', path)"
+          python -c "from production.manim.scenes.outside_in_eversion import OutsideInEversion; from manim import Surface, ThreeDScene; assert issubclass(OutsideInEversion, ThreeDScene); print('Outside In scene import: PASS')"
+          python -c "from dft_studio.mathematics.thurston_eversion import validate_eversion_sweep; report = validate_eversion_sweep(); print(report); assert report.status == 'PASS', report.failed_checks"
 
       - name: Compile project modules
         run: python -m compileall -q src/dft_studio production
