@@ -30,3 +30,11 @@ def test_duration_discrepancy_remains_explicit() -> None:
     assert report["declared_act_subtotal_seconds"] == 1793
     assert report["duration_discrepancy_seconds"] == 25
     assert report["rendered"] is False
+
+
+def test_nautilus_is_only_an_illustrative_epicycle_case_study() -> None:
+    report = _load_validator().validate_manifest()
+    assert report["nautilus_role"] == "illustrative_case_study"
+    assert len(report["nautilus_plan_ids"]) == 10
+    assert report["nautilus_plan_ids"][0] == "7.1"
+    assert report["nautilus_plan_ids"][-1] == "7.6"
