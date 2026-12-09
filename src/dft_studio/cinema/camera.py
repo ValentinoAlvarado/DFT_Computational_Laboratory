@@ -5,7 +5,6 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-import numpy as np
 
 from dft_studio.accelerators.gpu import get_device, get_torch, to_numpy
 
