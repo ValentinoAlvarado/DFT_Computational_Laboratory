@@ -182,7 +182,12 @@ class DiscoveryScene(ThreeDScene):
         self.camera.background_color = BG
 
     def formula(self, *expressions: str, font_size: float = 39) -> VGroup:
-        lines = VGroup(*(MathTex(expression, font_size=font_size, color=INK) for expression in expressions))
+        lines = VGroup(
+            *(
+                MathTex(expression, font_size=font_size, color=INK)
+                for expression in expressions
+            )
+        )
         for line in lines:
             if line.width > 12.25:
                 line.scale_to_fit_width(12.25)
@@ -398,11 +403,22 @@ class S04SEMDrudeSpectralZones(DiscoveryScene):
         x = np.linspace(-5.0, 5.0, 700)
         gem = np.exp(-0.42 * x**2) * np.cos(5.5 * x)
         sem = gem * (1.0 - 0.22 * np.exp(-0.8 * x**2) * np.sin(15.0 * x))
-        gem_curve = axes.plot_line_graph(x_values=x, y_values=gem, add_vertex_dots=False, line_color=CYAN)
-        sem_curve = axes.plot_line_graph(x_values=x, y_values=sem, add_vertex_dots=False, line_color=RED)
-        gem_label = MathTex(r"u_{\mathrm{GEM}}", color=CYAN, font_size=31).move_to(LEFT * 5.0 + UP * 2.0)
-        sem_label = MathTex(r"u_{\mathrm{SEM}}", color=RED, font_size=31).move_to(LEFT * 2.2 + UP * 2.0)
-        self.play(Create(axes), Create(gem_curve), Create(sem_curve), FadeIn(gem_label, sem_label), run_time=_rt(6.0))
+        gem_curve = axes.plot_line_graph(
+            x_values=x, y_values=gem, add_vertex_dots=False, line_color=CYAN
+        )
+        sem_curve = axes.plot_line_graph(
+            x_values=x, y_values=sem, add_vertex_dots=False, line_color=RED
+        )
+        gem_label = MathTex(
+            r"u_{\mathrm{GEM}}", color=CYAN, font_size=31
+        ).move_to(LEFT * 5.0 + UP * 2.0)
+        sem_label = MathTex(
+            r"u_{\mathrm{SEM}}", color=RED, font_size=31
+        ).move_to(LEFT * 2.2 + UP * 2.0)
+        self.play(
+            Create(axes), Create(gem_curve), Create(sem_curve),
+            FadeIn(gem_label, sem_label), run_time=_rt(6.0)
+        )
 
         zones = VGroup()
         zone_labels = (
@@ -447,7 +463,12 @@ class S04SEMDrudeSpectralZones(DiscoveryScene):
         self.pause(5.0)
         self.pause(167.55)
         self.remove_formula(formula)
-        self.play(FadeOut(VGroup(axes, gem_curve, sem_curve, gem_label, sem_label, zones, mismatch)), run_time=_rt(2.0))
+        self.play(
+            FadeOut(VGroup(
+                axes, gem_curve, sem_curve, gem_label, sem_label, zones, mismatch
+            )),
+            run_time=_rt(2.0),
+        )
 
 
 
@@ -513,7 +534,10 @@ class S05MobiusDPSS(DiscoveryScene):
             font_size=34,
         )
         self.play(Create(plane), FadeIn(source_intervals), run_time=_rt(3.0))
-        self.play(Transform(source_intervals, target_intervals), Write(mobius_formula), run_time=_rt(8.0))
+        self.play(
+            Transform(source_intervals, target_intervals),
+            Write(mobius_formula), run_time=_rt(8.0)
+        )
         self.pause(5.0)
         self.pause(152.1)
         self.remove_formula(mobius_formula)
@@ -624,7 +648,10 @@ class S07ZPlaneMAF(DiscoveryScene):
             ]
         )
         zero_one = Dot(plane.n2p(1 + 0j), color=RED, radius=0.095)
-        self.play(Create(plane), Create(unit_circle), FadeIn(zero_dots, zero_one), run_time=_rt(6.0))
+        self.play(
+            Create(plane), Create(unit_circle), FadeIn(zero_dots, zero_one),
+            run_time=_rt(6.0)
+        )
 
         bode_axes = Axes(
             x_range=[0, np.pi, np.pi / 4],
@@ -652,7 +679,10 @@ class S07ZPlaneMAF(DiscoveryScene):
         self.pause(8.0)
         self.pause(187.55)
         self.remove_formula(formula)
-        self.play(FadeOut(VGroup(plane, unit_circle, zero_dots, zero_one, bode_axes, bode)), run_time=_rt(2.0))
+        self.play(
+            FadeOut(VGroup(plane, unit_circle, zero_dots, zero_one, bode_axes, bode)),
+            run_time=_rt(2.0)
+        )
 
 
 class S08QuaternionStokes(DiscoveryScene):
@@ -676,7 +706,10 @@ class S08QuaternionStokes(DiscoveryScene):
         )
         self.play(FadeIn(sphere), Create(trajectory), FadeIn(tip), run_time=_rt(7.0))
         self.play(Write(formula), run_time=_rt(3.0))
-        self.move_camera(phi=78 * DEGREES, theta=320 * DEGREES, run_time=_rt(18.0), rate_func=linear)
+        self.move_camera(
+            phi=78 * DEGREES, theta=320 * DEGREES,
+            run_time=_rt(18.0), rate_func=linear
+        )
         self.pause(8.0)
         self.pause(136.55)
         self.remove_formula(formula)
@@ -764,10 +797,16 @@ class S09GraphHilbert(DiscoveryScene):
             background_line_style={"stroke_opacity": 0.18},
         ).scale(0.58).move_to(RIGHT * 4.4 + DOWN * 2.2)
         chain_spectrum = VGroup(
-            *[Dot(spectrum_plane.n2p(value), color=RED, radius=0.027) for value in model.chain_eigenvalues]
+            *[
+                Dot(spectrum_plane.n2p(value), color=RED, radius=0.027)
+                for value in model.chain_eigenvalues
+            ]
         )
         cycle_spectrum = VGroup(
-            *[Dot(spectrum_plane.n2p(value), color=GREEN, radius=0.027) for value in model.cycle_eigenvalues]
+            *[
+                Dot(spectrum_plane.n2p(value), color=GREEN, radius=0.027)
+                for value in model.cycle_eigenvalues
+            ]
         )
         self.play(Create(spectrum_plane), FadeIn(chain_spectrum), run_time=_rt(3.0))
         self.play(Transform(chain_spectrum, cycle_spectrum), run_time=_rt(5.0))
@@ -849,11 +888,20 @@ class S11InverseKSpace(DiscoveryScene):
     """Missing Fourier measurements become a conditioned inverse problem."""
 
     def construct(self) -> None:
-        model = build_kspace_model(size=128 if not PREVIEW else 64, beamstop_width=15 if not PREVIEW else 9)
-        object_image = ImageMobject(_heat_rgb(model.object_image)).set_resampling_algorithm("nearest")
-        full_spectrum = ImageMobject(_heat_rgb(np.log1p(model.kspace_magnitude))).set_resampling_algorithm("nearest")
+        model = build_kspace_model(
+            size=128 if not PREVIEW else 64,
+            beamstop_width=15 if not PREVIEW else 9,
+        )
+        object_image = ImageMobject(
+            _heat_rgb(model.object_image)
+        ).set_resampling_algorithm("nearest")
+        full_spectrum = ImageMobject(
+            _heat_rgb(np.log1p(model.kspace_magnitude))
+        ).set_resampling_algorithm("nearest")
         masked_magnitude = np.where(model.observed_mask, model.kspace_magnitude, 0.0)
-        observed_spectrum = ImageMobject(_heat_rgb(np.log1p(masked_magnitude))).set_resampling_algorithm("nearest")
+        observed_spectrum = ImageMobject(
+            _heat_rgb(np.log1p(masked_magnitude))
+        ).set_resampling_algorithm("nearest")
         images = VGroup(object_image, full_spectrum, observed_spectrum)
         for index, image in enumerate(images):
             image.set_width(3.1).move_to(LEFT * 4.1 + RIGHT * (index * 4.1) + UP * 0.45)
@@ -866,7 +914,11 @@ class S11InverseKSpace(DiscoveryScene):
         singular = model.cdi_singular_values
         singular_axes = Axes(
             x_range=[0, singular.size - 1, max(1, singular.size // 5)],
-            y_range=[0, max(float(np.max(singular)) * 1.1, 1e-6), max(float(np.max(singular)) / 4.0, 1e-6)],
+            y_range=[
+                0,
+                max(float(np.max(singular)) * 1.1, 1e-6),
+                max(float(np.max(singular)) / 4.0, 1e-6),
+            ],
             x_length=9.0,
             y_length=1.8,
             tips=False,
@@ -881,7 +933,8 @@ class S11InverseKSpace(DiscoveryScene):
         )
         formula = self.formula(
             r"f_{ec}(\nu)=W_c(\nu)f_{kc}(\nu)+\eta_c(\nu)",
-            r"|\widehat\rho(\mathbf k)|^2\approx|\widehat\rho(0)|^2e^{-\langle B\mathbf k,\mathbf k\rangle}",
+            r"|\widehat\rho(\mathbf k)|^2"
+            r"\approx|\widehat\rho(0)|^2e^{-\langle B\mathbf k,\mathbf k\rangle}",
             r"\kappa=\frac{\sigma_{\max}}{\sigma_{\min}}",
             r"H(f_x,z)=e^{i2\pi z\sqrt{\lambda^{-2}-f_x^2}}",
             font_size=30,
@@ -910,7 +963,8 @@ class S12OrbitalSynthesis(DiscoveryScene):
         formula = self.formula(
             r"\sigma_t\sigma_\omega\geq\frac12",
             r"\Delta f_{\mathrm{Rayleigh}}=\frac{1}{NT_s}",
-            r"L^2\longleftrightarrow\mathcal F\longleftrightarrow\mathrm{FFT}\longleftrightarrow\mathcal Z",
+            r"L^2\longleftrightarrow\mathcal F"
+            r"\longleftrightarrow\mathrm{FFT}\longleftrightarrow\mathcal Z",
             font_size=34,
         )
         self.play(Create(axes), Create(ellipse), run_time=_rt(5.0))
