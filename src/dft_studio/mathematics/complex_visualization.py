@@ -181,19 +181,44 @@ def domain_coloring(
     return np.asarray(to_numpy(rgba), dtype=np.float32)
 
 
+def _unwrap_tensor(values, dim: int):
+    """NumPy-compatible 2π phase unwrapping on the configured accelerator."""
+    torch = get_torch()
+    differences = torch.diff(values, dim=dim)
+    period = 2.0 * torch.pi
+    delta = torch.remainder(differences + torch.pi, period) - torch.pi
+    delta = torch.where((delta == -torch.pi) & (differences > 0.0), torch.pi, delta)
+    correction = torch.where(
+        (differences.abs() >= torch.pi) & (delta != 0.0),
+        delta - differences,
+        torch.zeros_like(differences),
+    )
+    prefix_shape = list(values.shape)
+    prefix_shape[dim] = 1
+    prefix = torch.zeros(prefix_shape, dtype=values.dtype, device=values.device)
+    accumulated = torch.cumsum(correction, dim=dim)
+    return values + torch.cat((prefix, accumulated), dim=dim)
+
+
 def phase_gradient(field: ComplexField) -> tuple[FloatArray, FloatArray, FloatArray]:
-    """Return unwrapped phase gradients (dφ/dx, dφ/dy) and their magnitude."""
-    phase = np.angle(field.values)
-    phase = np.unwrap(np.unwrap(phase, axis=1), axis=0)
+    """Return unwrapped phase gradients using CUDA phase and gradient kernels."""
+    torch = get_torch()
+    device = get_device()
+    values = torch.as_tensor(field.values, dtype=torch.complex128, device=device)
+    phase = torch.angle(values)
+    phase = _unwrap_tensor(_unwrap_tensor(phase, dim=1), dim=0)
+    if not bool(field.valid.all()):
+        valid = torch.as_tensor(field.valid, dtype=torch.bool, device=device)
+        phase = torch.where(valid, phase, torch.full_like(phase, float("nan")))
     x, y = field.grid.axes()
-    if not field.valid.all():
-        phase = np.where(field.valid, phase, np.nan)
-    dphase_dy, dphase_dx = np.gradient(phase, y, x, edge_order=1)
-    magnitude = np.hypot(dphase_dx, dphase_dy)
+    dx = float(x[1] - x[0])
+    dy = float(y[1] - y[0])
+    dphase_dy, dphase_dx = torch.gradient(phase, spacing=(dy, dx), dim=(0, 1), edge_order=1)
+    magnitude = torch.hypot(dphase_dx, dphase_dy)
     return (
-        np.asarray(dphase_dx, dtype=np.float64),
-        np.asarray(dphase_dy, dtype=np.float64),
-        np.asarray(magnitude, dtype=np.float64),
+        np.asarray(to_numpy(dphase_dx), dtype=np.float64),
+        np.asarray(to_numpy(dphase_dy), dtype=np.float64),
+        np.asarray(to_numpy(magnitude), dtype=np.float64),
     )
 
 
