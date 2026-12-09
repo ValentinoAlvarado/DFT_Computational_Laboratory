@@ -511,6 +511,11 @@ class V4_M6_5_OLAOLSAndSTFT(Scene):
             r"N_{\mathrm{FFT}}\geq L+M-1"
             r"\qquad\text{(convolución lineal)}"
         ).scale(0.48).move_to(np.array([-3.9, -2.55, 0]))
+        implementation_note = Text(
+            f"Error máximo frente a conv. directa: OLA={ola_error:.1e}, OLS={ols_error:.1e}",
+            font_size=12,
+            color=YELLOW,
+        ).move_to(np.array([-3.9, -3.15, 0]))
 
         sample_count = 128
         sample_rate = 128.0
