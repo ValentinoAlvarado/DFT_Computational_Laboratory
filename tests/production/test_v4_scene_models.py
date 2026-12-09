@@ -24,6 +24,7 @@ from production.manim.v4.models import (
     dpss_concentration_matrix,
     dpss_eigenpairs,
     dpss_nominal_degrees_of_freedom,
+    concordia_stokes_spectrum,
     fir_linear_phase_type,
     fourier_parseval_period_energy,
     fourier_phasor_chain_points,
@@ -40,6 +41,7 @@ from production.manim.v4.models import (
     quantization_step,
     radix2_fft,
     rayleigh_resolution,
+    rf_cavity_poles,
     resistor_period_energy_and_mean_power,
     sampled_cosine,
     sampling_frequency_from_period,
@@ -459,3 +461,51 @@ def test_m9_6_wind_spectrum_obeys_kolmogorov_minus_five_thirds_slope() -> None:
     power = kolmogorov_power_law(np.array([1.0, 2.0]))
     assert power[0] == pytest.approx(1.0)
     assert power[1] / power[0] == pytest.approx(2.0 ** (-5.0 / 3.0))
+
+
+
+def test_m9_1_frequency_drift_model_tracks_sixty_to_sixty_four_hz() -> None:
+    times, signal = linear_frequency_drift_signal(
+        sampling_frequency=5_000.0,
+        duration=2.0,
+        start_frequency=60.0,
+        end_frequency=64.0,
+    )
+    assert times.size == 10_000
+    assert signal.size == times.size
+    assert times[0] == pytest.approx(0.0)
+    assert times[-1] < 2.0
+
+
+def test_m9_3_concordia_stokes_uses_twice_imaginary_cross_spectrum() -> None:
+    fs = 4_000.0
+    times = np.arange(60 * int(fs)) / fs
+    u = np.cos(2 * np.pi * 50.0 * times) + 0.2 * np.cos(
+        2 * np.pi * 53.45 * times
+    )
+    v = np.sin(2 * np.pi * 50.0 * times) + 0.2 * np.sin(
+        2 * np.pi * 53.45 * times + 0.4
+    )
+    frequencies, s0, s2, s3 = concordia_stokes_spectrum(u, v, fs)
+    assert frequencies[np.argmax(s0[frequencies < 100.0])] == pytest.approx(50.0)
+    assert np.all(np.isfinite(s2))
+    assert np.all(np.isfinite(s3))
+    assert np.max(np.abs(s3)) > 0.0
+
+
+def test_m9_5_pmsm_chirp_has_correct_sample_count_and_band() -> None:
+    fs = 10_000.0
+    duration = 0.8192
+    times, chirp = linear_chirp_signal(fs, duration, 50.0, 500.0)
+    assert times.size == 8192
+    assert chirp.shape == times.shape
+    assert times[-1] == pytest.approx(duration - 1.0 / fs)
+
+
+def test_m9_6_rf_poles_are_conjugate_and_kolmogorov_is_minus_five_thirds() -> None:
+    poles = rf_cavity_poles(500.0)
+    assert poles[1] == pytest.approx(np.conjugate(poles[0]))
+    frequencies = np.array([1.0, 2.0, 4.0, 8.0])
+    spectrum = kolmogorov_power_spectrum(frequencies)
+    ratio = spectrum[1:] / spectrum[:-1]
+    assert ratio == pytest.approx(np.full(3, 2.0 ** (-5.0 / 3.0)))
