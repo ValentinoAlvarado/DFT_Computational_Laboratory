@@ -18,6 +18,8 @@ SCENE_FILES = {
     "scene8": Path(__file__).with_name("scenes_act_iv_scene8.py"),
     "scene9": Path(__file__).with_name("scenes_act_v_scene9.py"),
     "scene10": Path(__file__).with_name("scenes_act_v_scene10.py"),
+    "scene11": Path(__file__).with_name("scenes_act_v_scene11.py"),
+    "scene12": Path(__file__).with_name("scenes_act_vi_scene12.py"),
 }
 IMPLEMENTED_SHOTS = {
     "M1.1": ("scene1", "V4_M1_1_HeatEquation"),
@@ -52,6 +54,13 @@ IMPLEMENTED_SHOTS = {
     "M10.4": ("scene10", "V4_M10_4_KSpaceBGRAPPAAndPhotoacoustic"),
     "M10.5": ("scene10", "V4_M10_5_BistaticMIMOSARAndTHzDeconvolution"),
     "M10.6": ("scene10", "V4_M10_6_CDI_OAM_EDOFAndNanolithography"),
+    "M11.1": ("scene11", "V4_M11_1_NLSETDSEAndFractionalLattice"),
+    "M11.2": ("scene11", "V4_M11_2_DrudeInterfaceAndVonNeumannStability"),
+    "M11.3": ("scene11", "V4_M11_3_ResiduesAcrossFourPhysicalCapsules"),
+    "M11.4": ("scene11", "V4_M11_4_DirectedGraphHilbertAndCycleCover"),
+    "M12.1": ("scene12", "V4_M12_1_GaborHeisenbergAndNonconvexConcentration"),
+    "M12.2": ("scene12", "V4_M12_2_ScientificTransparencyInventory"),
+    "M12.3": ("scene12", "V4_M12_3_ConditionalRepresentationMap"),
 }
 EXPECTED_SOURCE = "DFT-STUDIO_Guion_Definitivo_v4_3.pdf"
 EXPECTED_SHA256 = "5c5309756ed7163ab9dddb68f54a6fbfe872df9b660226ad00c9e992dc7e3f93"
