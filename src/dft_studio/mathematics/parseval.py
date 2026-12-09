@@ -90,7 +90,11 @@ class ParsevalEnergyModel:
         device = get_device()
         t = torch.as_tensor(raw, dtype=torch.float64, device=device)
         modes = torch.as_tensor(self.modes, dtype=torch.float64, device=device)
-        coefficients = torch.as_tensor(self.coefficients, dtype=torch.complex128, device=device)
+        coefficients = torch.as_tensor(
+            self.coefficients,
+            dtype=torch.complex128,
+            device=device,
+        )
         result = self._evaluate_tensor(t, modes, coefficients)
         return np.asarray(to_numpy(result), dtype=np.complex128).reshape(raw.shape)
 
@@ -110,7 +114,11 @@ class ParsevalEnergyModel:
 
     def energy_density(self, time: NDArray[np.float64] | float) -> NDArray[np.float64]:
         torch = get_torch()
-        values = torch.as_tensor(self.signal(time), dtype=torch.complex128, device=get_device())
+        values = torch.as_tensor(
+            self.signal(time),
+            dtype=torch.complex128,
+            device=get_device(),
+        )
         return np.asarray(to_numpy(values.abs().square()), dtype=np.float64)
 
     def spectral_energy_by_mode(self) -> NDArray[np.float64]:
