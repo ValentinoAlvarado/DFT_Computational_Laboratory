@@ -38,10 +38,19 @@
     "screen_policy": "mathematical_objects_only",
     "narration_policy": "independent_voiceover_track",
     "timing_policy": "The PDF specifies aggregate runtimes and aggregate demo/transition budgets only. Per-shot timing remains unassigned until the production shot list is approved.",
-    "production_state": "V4.4 specification ingested; all 52 shot classes have initial Manim scene implementations; rendering and visual review pending.",
+    "production_state": "V4.4 specification ingested; all 52 shot classes implemented; quality gate passed (lint, format, 63 tests and compileall); 52-scene Manim preview render and visual review pending.",
     "implemented_prototype_count": 52,
     "not_implemented_count": 0,
-    "rendered_count": 0
+    "rendered_count": 0,
+    "quality_gate_status": "passed",
+    "quality_gate_commit": "0a6b063758f58033fff414c599dc9abd7fb883c4",
+    "quality_gate_checks": [
+      "ruff check",
+      "ruff format --check",
+      "pytest: 63 passed",
+      "compileall"
+    ],
+    "render_gate_status": "in_progress"
   },
   "acts": [
     {
