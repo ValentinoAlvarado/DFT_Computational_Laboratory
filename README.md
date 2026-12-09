@@ -40,6 +40,7 @@ python production/manim/v4/render_shot.py --list
 python production/manim/v4/render_shot.py --validate-only
 python production/manim/v4/render_shot.py --shot M1.1 --quality l
 python production/manim/v4/render_shot.py --shot M2.1 --quality l
+python production/manim/v4/render_shot.py --shot M2.2 --quality l
 ```
 
 This is a first-scene implementation, not a complete film render or scientific approval.
