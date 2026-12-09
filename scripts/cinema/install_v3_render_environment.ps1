@@ -131,8 +131,12 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'pip could not install project extras [dev,cinema].' }
     }
 
-    & $Python -c "import manim, scipy, matplotlib, sympy, contourpy"
-    if ($LASTEXITCODE -ne 0) { throw 'Manim or scientific mathematics dependency import failed.' }
+    $ProbeScript = Join-Path $RepoRoot 'scripts\\cinema\\probe_render_environment.py'
+    $ProbeLog = Join-Path $LogDir 'render_environment_probe.log'
+    $ProbeExitCode = Invoke-RenderPythonProbe -PythonPath $Python -ProbeScript $ProbeScript -LogPath $ProbeLog
+    if ($ProbeExitCode -ne 0) {
+        throw "Python rendering dependencies remain unavailable. Inspect '$ProbeLog' for the exact failing import."
+    }
     & $Python -m manim --version
     if ($LASTEXITCODE -ne 0) { throw 'Manim import/CLI verification failed.' }
     & $Python -m manim checkhealth
