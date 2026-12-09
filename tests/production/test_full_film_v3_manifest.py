@@ -423,3 +423,18 @@ def test_outside_in_geometry_spec_and_validated_model_are_present() -> None:
     assert "def turning_number(" in model
     assert "def gauss_map_degree(" in model
     assert "def immersion_diagnostics(" in model
+
+def test_full_film_pipeline_defaults_to_opengl_and_tracks_backend() -> None:
+    renderer = (ROOT / "production" / "manim" / "render_full_film_v3.py").read_text(encoding="utf-8")
+    launcher = (ROOT / "production" / "scripts" / "run_full_film_v3.ps1").read_text(encoding="utf-8")
+    probe = (ROOT / "scripts" / "cinema" / "probe_render_environment.py").read_text(encoding="utf-8")
+    assert 'DEFAULT_RENDERER = "opengl"' in renderer
+    assert 'choices=("opengl", "cairo"), default=DEFAULT_RENDERER' in renderer
+    assert 'f"--renderer={renderer}"' in renderer
+    assert '"renderer": renderer' in renderer
+    assert 'RENDER_SCHEMA_VERSION = "dft-studio-v5-opengl-' in renderer
+    assert '[string]$Renderer = "opengl"' in launcher
+    assert '$RenderArgs = @("--renderer", $Renderer)' in launcher
+    assert '"moderngl"' in probe
+    assert '"moderngl_window"' in probe
+
