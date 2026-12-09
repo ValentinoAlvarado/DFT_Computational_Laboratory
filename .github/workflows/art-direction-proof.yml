@@ -34,6 +34,7 @@ concurrency:
 
 jobs:
   v3-cinematic-sequence:
+    if: github.head_ref != 'production/dft-studio-v4-4-master' && github.ref != 'refs/heads/production/dft-studio-v4-4-master'
     name: Sequential V3 mathematical cinema sequence — native 1080p60
     runs-on: ubuntu-24.04
     timeout-minutes: 55
