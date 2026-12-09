@@ -23,12 +23,14 @@ para compensar errores de composición.
 - NumPy: arrays complejos, muestreo vectorizado y evaluación de series.
 - SciPy: funciones especiales complejas y muestreo cuasi-Monte Carlo Sobol
   replicado para integrales sobre dominios del plano complejo.
+- SymPy: expresiones exactas, derivadas simbólicas, residuos y generación de
+  evaluadores NumPy vectorizados antes del muestreo.
 - Matplotlib colormaps: únicamente como registro de mapas perceptuales; no se
   usa pyplot, MathText ni rasterización de texto.
 - `complex_visualization.py`: muestreo de campos complejos, máscaras de
   singularidad, domain coloring, gradiente de fase y estimación QMC.
-- `production/manim/layout.py`: encaje geométrico automático en regiones
-  seguras del fotograma usando los límites reales de cada objeto.
+- Manim `Mobject`: escalado con preservación de aspecto y encuadre obtenido
+  de los límites reales de título, ecuación y cámara.
 - La cámara permanece fija durante cada plano. El movimiento visible procede
   de los parámetros del modelo matemático; se eliminan desplazamientos,
   rotaciones y escalas decorativas basadas en frases del guion.
