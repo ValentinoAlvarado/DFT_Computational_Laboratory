@@ -103,9 +103,7 @@ def _positive_speed(law: str, t):
     if law == "weierstrass":
         texture = torch.zeros_like(t)
         for scale in range(5):
-            texture = texture + 0.55**scale * torch.cos(
-                torch.pi * 3**scale * t + 0.21 * scale
-            )
+            texture = texture + 0.55**scale * torch.cos(torch.pi * 3**scale * t + 0.21 * scale)
         return 1.0 + 0.075 * texture
     raise ValueError(f"Unsupported temporal law: {law!r}.")
 
@@ -169,9 +167,7 @@ def temporal_velocity(progress: float, law: str) -> float:
     samples, clock = _clock_table(law)
     index = int(round(value * (samples.numel() - 1)))
     index = max(1, min(index, samples.numel() - 2))
-    derivative = (clock[index + 1] - clock[index - 1]) / (
-        samples[index + 1] - samples[index - 1]
-    )
+    derivative = (clock[index + 1] - clock[index - 1]) / (samples[index + 1] - samples[index - 1])
     return float(derivative.item())
 
 
