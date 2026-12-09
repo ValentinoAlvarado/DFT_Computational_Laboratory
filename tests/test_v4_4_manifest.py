@@ -97,8 +97,8 @@ def test_canonical_repository_manifest_passes() -> None:
     assert len(manifest["acts"]) == 6
     assert len(manifest["scenes"]) == 12
     assert len(manifest["shots"]) == 52
-    assert manifest["work"]["implemented_prototype_count"] == 10
-    assert manifest["work"]["not_implemented_count"] == 42
+    assert manifest["work"]["implemented_prototype_count"] == 12
+    assert manifest["work"]["not_implemented_count"] == 40
     assert validate_manifest(manifest) == []
 
 
