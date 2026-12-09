@@ -2,72 +2,45 @@
 
 Scientific Computing · Engineering · Scientific Cinema
 
-## Branch-scoped Fourier/Z discovery film
+## Active production recovery — v2 source manifest
 
-The branch `production/dft-z-discovery-v1` contains a separate twelve-scene discovery cut.
-It is **not** the same editorial timeline as the older 49:00 / 41-plane manifest or the
-45-shot V3 picture-master pipeline described later in this repository. Do not combine
-their scene lists or runtime claims.
+The active recovery branch is `production/dft-studio-v3-recovery`. It is based on the
+user-supplied NotebookLM production report for `DFT-STUDIO_Guion_Definitivo_v2.pdf`.
 
-The scene timeline target is **approximately 40:43** (2,443 seconds), 12 scenes,
-1920×1080 at 60 fps for production. The ten-second screenplay-versus-scene residual
-remains recorded in `production/manifests/fourier_z_discovery.json`; it is not inserted
-as unassigned footage.
+**Working source:** `production/manifests/dft_studio_v2_49shot.json`  
+**Structure found in the report body:** six acts, twelve scenes, **49 unique plan IDs**.  
+**Source discrepancy:** the report header/table says 45; the plan-by-plan body lists 49.
+The manifest preserves both values and records the discrepancy instead of silently
+deleting four plans.
 
-The assembled picture master now contains a synchronized stereo AAC mathematical
-sonification. It maps the Fourier, complex-pole, resonance, MAF, graph-spectrum,
-dispersive-wave, k-space and uncertainty structures into the audible range. This is
-a designed sonification, not a claim that optical or ultrasonic physical frequencies
-are directly audible. Voiceover remains a separate editorial track.
+**Timing discrepancy:** the 49 individual rows total 30:18; declared act subtotals
+total 29:53 (25 seconds less). The report also contains a 26:35 base estimate and
+an extended estimate up to 42:15. None is a locked runtime. The final master duration
+must come from the reconciled narration, measured voice delivery, intentional pauses
+and transitions. Do not pad the timeline.
 
-### Render and watch the preview
+**Production profile from the supplied report:** Manim Community 0.22.1; 1920×1080;
+24 fps; PCM 48 kHz / 24-bit stereo; −16 LUFS integrated and true peak ≤ −1.5 dBTP.
+The report recommends family-specific 2D/3D scenes, `.npz` precomputation, at most
+two synchronized views (except the short synthesis mosaic in 10.5), and mathematical
+typography ≥28 pt at 1080p. The Nautilus remains a strictly 2D photographic contour.
 
-From the existing Windows `.venv`:
-
-```powershell
-git switch production/dft-z-discovery-v1
-git pull --ff-only
-.\scripts\cinema\render_fourier_z_discovery.ps1 -Preview -Scene All
-ii ".\outputs\cinema\fourier-z-discovery-preview\DFT_STUDIO_FOURIER_Z_DISCOVERY_PREVIEW_720p24.mp4"
-```
-
-**The preview movie is here:**
-
-`outputs/cinema/fourier-z-discovery-preview/DFT_STUDIO_FOURIER_Z_DISCOVERY_PREVIEW_720p24.mp4`
-
-The auxiliary phase camera is rendered independently and inserted only during the
-DFT linear-to-log frequency-scale cut. Its motion is synchronized with the main
-camera's push-in; it is not displayed throughout the scene.
-
-`-Preview` is a fast visual-inspection pass: each scene runs at 6% of its nominal
-scene duration (1280×720/24 fps). The current 12-scene preview is therefore a compact
-visual review, not a full-duration screening. This compression does not apply to the
-production render.
-
-After reviewing the global contact sheet and all twelve clips, render the 1080p60
-picture master:
+Validate the source transcription:
 
 ```powershell
-.\scripts\cinema\render_fourier_z-discovery.ps1 -Scene All
+python production/manim/validate_v2_production_manifest.py
+pytest tests/production/test_v2_production_manifest.py -q
 ```
 
-**Production movie:**
+**Current status:** source manifest and structural validator are committed. The 49-plan
+Manim scene system, pilot renders, final audio mix, recorded narration and full-length
+master are not yet complete. The legacy full-film workflow is disabled during migration.
 
-`outputs/cinema/fourier-z-discovery/DFT_STUDIO_FOURIER_Z_DISCOVERY_PICTURE_MASTER_1080p60.mp4`
+## Legacy: Fourier/Z discovery v1
 
-The `-Scene All` path assembles the scene MP4s in manifest order, composites the
-synchronized auxiliary camera insert, creates the stereo sonification, checks H.264,
-dimensions, frame rate and scene duration, performs a full FFmpeg decode, and writes
-a global contact sheet plus a SHA-256 QA report. A metadata/decoding PASS is not
-scientific or artistic approval. Review every scene for equation correctness,
-epistemic labels, geometry, projection validity, camera continuity, frequency-axis
-scales, clipping and audio balance before approval.
-
-Outputs:
-- Preview directory: `outputs/cinema/fourier-z-discovery-preview/`
-- Production directory: `outputs/cinema/fourier-z-discovery/`
-- Global contact sheet: `fourier_z_discovery_contact_sheet.jpg`
-- Validation record: `fourier_z_discovery_master_qa.json`
+The following twelve-scene discovery cut is retained for reproducibility only. It is
+not the active v2 film timeline. Do not use its 40:43 target or old render commands as
+the canonical full-film build.
 
 ## Scientific and cinematic requirements
 
@@ -82,10 +55,10 @@ Outputs:
 - The scene sonification is synchronized to mathematical motifs. It is an audible
   mapping, not a direct measurement of the inaudible physical spectrum.
 
-## Canonical production
+## Legacy 49-minute / 41-plane revision (not active v2)
 
 **Work:** *EL ESPECTRO Y EL PLANO COMPLEJO*  
-**Target:** 49:00 · six acts · ten scenes · 41 planes  
+**Historical target:** 49:00 · six acts · ten scenes · 41 planes  
 **Master format:** 1920×1080 · 60 FPS · H.264 / yuv420p  
 **Screen language:** mathematical objects, equations, symbols, units, brief labels and figure references only. Narration is a separate audio track.
 
