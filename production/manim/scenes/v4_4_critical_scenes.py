@@ -1437,11 +1437,18 @@ class M12RealAndComplexFourier(MovingCameraScene):
         ).move_to([-2.6, -0.05, 0])
         unit_circle = Circle(radius=1.35, color=GRID, stroke_width=1.3)
         ordered = [-2, -1, 1, 2]
+        dc_vector = Arrow(
+            plane.c2p(0.0, 0.0),
+            plane.c2p(float(coefficients[0].real), float(coefficients[0].imag)),
+            buff=0,
+            color=AXIS,
+            stroke_width=2.4,
+        )
         arrows = VGroup()
         for index, harmonic in enumerate(ordered):
 
             def start_point(k: int = harmonic) -> np.ndarray:
-                total = sum(
+                total = coefficients[0] + sum(
                     coefficients[j] * np.exp(1j * j * phase.get_value())
                     for j in ordered
                     if ordered.index(j) < ordered.index(k)
@@ -1449,7 +1456,7 @@ class M12RealAndComplexFourier(MovingCameraScene):
                 return plane.c2p(float(total.real), float(total.imag))
 
             def end_point(k: int = harmonic) -> np.ndarray:
-                total = sum(
+                total = coefficients[0] + sum(
                     coefficients[j] * np.exp(1j * j * phase.get_value())
                     for j in ordered
                     if ordered.index(j) <= ordered.index(k)
@@ -1538,6 +1545,7 @@ class M12RealAndComplexFourier(MovingCameraScene):
             title,
             plane,
             unit_circle,
+            dc_vector,
             arrows,
             final_point,
             real_projection,
