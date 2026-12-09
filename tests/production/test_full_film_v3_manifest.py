@@ -392,6 +392,17 @@ def test_installer_uses_scoped_v3_quality_gates_not_monorepo_wide_ruff() -> None
     assert "$RuffTargets = @(" in installer
     assert "src/dft_studio/mathematics/complex_projection.py" in installer
     assert "tests/unit/test_complex_projection.py" in installer
+    assert "scripts/cinema/probe_render_environment.py" in installer
+    assert "production/manim/validate_full_film_v3.py" in installer
     assert "& $Python -m ruff check @RuffTargets" in installer
     assert "& $Python -m ruff format --check @RuffTargets" in installer
     assert "manim checkhealth" not in installer
+
+
+
+def test_installer_runs_the_numerical_nautilus_validator_before_direction_proof() -> None:
+    installer = (
+        ROOT / "scripts" / "cinema" / "install_v3_render_environment.ps1"
+    ).read_text(encoding="utf-8")
+    assert "& $Python production\\manim\\validate_cinematic_language_v3.py" in installer
+    assert "if (-not $SkipDirectionProof)" in installer
