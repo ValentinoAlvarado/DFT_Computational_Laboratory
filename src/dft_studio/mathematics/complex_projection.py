@@ -47,6 +47,7 @@ class ComplexProjectionFrame:
     field: ComplexArray
     embedding4d: NDArray[np.float64]
     rotation4d: NDArray[np.float64]
+    projection3d: NDArray[np.float64]
     projections: dict[str, NDArray[np.float64]]
     rgba: RGBAArray
     valid: BoolArray
@@ -63,6 +64,8 @@ class ComplexProjectionFrame:
             raise ValueError("Domain-color output must be an RGBA grid.")
         if self.rotation4d.shape != (4, 4):
             raise ValueError("The time-dependent rotation must be a 4x4 matrix.")
+        if self.projection3d.shape != (*shape, 3):
+            raise ValueError("The real 4D embedding must expose a three-dimensional projection.")
         if any(points.shape != (*shape, 2) for points in self.projections.values()):
             raise ValueError("Every orthogonal view must be a two-dimensional projection.")
 
@@ -315,9 +318,8 @@ def complex_projection_frame(
     coordinates = grid.coordinates()
     sequence = _family_signal(family, float(progress), contour_samples=contour_samples)
     dft = discrete_fourier_transform(sequence)
-    recovered_sequence = inverse_discrete_fourier_transform(dft)
     q = np.exp(coordinates)
-    field = z_transform(recovered_sequence, q)
+    field = z_transform(sequence, q)
 
     if family == "complex_residues":
         # SymPy supplies the exact pole residues and a cached NumPy evaluator.
@@ -344,6 +346,8 @@ def complex_projection_frame(
     rotation = givens_rotation4(float(progress))
     matrices = orthogonal_projection_matrices(float(progress))
     flat = embedding.reshape(-1, 4)
+    projection3d_matrix = rotation[:3, :]
+    projection3d = (flat @ projection3d_matrix.T).reshape(*coordinates.shape, 3)
     projections = {
         name: (flat @ matrix.T).reshape(*coordinates.shape, 2) for name, matrix in matrices.items()
     }
@@ -362,6 +366,7 @@ def complex_projection_frame(
         field=field,
         embedding4d=embedding,
         rotation4d=rotation,
+        projection3d=projection3d,
         projections=projections,
         rgba=rgba,
         valid=valid,
@@ -377,10 +382,15 @@ def validate_complex_projection(
     identity = np.eye(4, dtype=np.float64)
     rotation_error = float(np.linalg.norm(frame.rotation4d @ frame.rotation4d.T - identity))
     determinant = float(np.linalg.det(frame.rotation4d))
+    projection_matrices = orthogonal_projection_matrices(frame.progress)
     projection_errors = {
         name: float(np.linalg.norm(matrix @ matrix.T - np.eye(2)))
-        for name, matrix in orthogonal_projection_matrices(frame.progress).items()
+        for name, matrix in projection_matrices.items()
     }
+    projection3d_matrix = givens_rotation4(frame.progress)[:3, :]
+    projection3d_error = float(
+        np.linalg.norm(projection3d_matrix @ projection3d_matrix.T - np.eye(3))
+    )
     reconstructed = inverse_discrete_fourier_transform(frame.dft_coefficients)
     dft_error = float(np.max(np.abs(reconstructed - frame.signal)))
     unit_circle = np.exp(2j * np.pi * np.arange(frame.signal.size) / frame.signal.size)
@@ -392,7 +402,10 @@ def validate_complex_projection(
     checks = {
         "rotation_orthogonal": rotation_error <= atol,
         "rotation_proper": abs(determinant - 1.0) <= atol,
-        "projections_row_orthonormal": all(error <= atol for error in projection_errors.values()),
+        "projections_row_orthonormal": (
+            all(error <= atol for error in projection_errors.values())
+            and projection3d_error <= atol
+        ),
         "dft_inverse_consistent": dft_error <= atol,
         "z_transform_equals_dft_on_unit_circle": z_dft_error <= atol * frame.signal.size,
         "field_finite_fraction": finite_fraction >= 0.98,
@@ -410,6 +423,7 @@ def validate_complex_projection(
         "rotation_orthogonality_error": rotation_error,
         "rotation_determinant": determinant,
         "projection_orthogonality_errors": projection_errors,
+        "projection3d_orthogonality_error": projection3d_error,
         "dft_inverse_max_error": dft_error,
     }
 
