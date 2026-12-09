@@ -10,6 +10,7 @@ from manim import (
     DOWN,
     GOLD,
     LEFT,
+    Line,
     ORIGIN,
     PURPLE,
     RIGHT,
@@ -28,10 +29,10 @@ from manim import (
     VGroup,
     VMobject,
     Write,
-    interpolate_color,
     linear,
 )
 from scipy.interpolate import RegularGridInterpolator
+from manim.utils.color import interpolate_color
 
 from dft_studio.mathematics.regular_homotopy import (
     guide_corrugation_displacement,
@@ -135,7 +136,7 @@ class OutsideInEversion(ThreeDScene):
 
     def _animate_monorail(self) -> None:
         parameter = np.linspace(0.0, 2.0 * np.pi, 2048, endpoint=False)
-        coefficient = 0.28
+        coefficient = 0.25
         points = np.column_stack(
             (
                 np.cos(parameter) + coefficient * np.cos(3.0 * parameter),
