@@ -32,10 +32,7 @@ def validate_manifest() -> dict:
         raise ValueError("Preserve the source report's declared 45-plan count.")
     if data["structure"]["plan_count_enumerated_in_report_body"] != 49:
         raise ValueError("The report body must enumerate 49 plans.")
-    counts = {
-        act: sum(plan["act_number"] == act for plan in plans)
-        for act in range(1, 7)
-    }
+    counts = {act: sum(plan["act_number"] == act for plan in plans) for act in range(1, 7)}
     if counts != EXPECTED_ACT_COUNTS:
         raise ValueError(f"Act membership mismatch: {counts}")
     for plan in plans:
@@ -61,9 +58,7 @@ def validate_manifest() -> dict:
     discrepancy = computed_sum - act_sum
     if discrepancy != 25 or data["timing_audit"]["discrepancy_seconds"] != discrepancy:
         raise ValueError("The known 25-second duration discrepancy must remain explicit.")
-    expected_status = (
-        "source_transcribed_manifest_pending_mathematical_source_verification_and_render_integration"
-    )
+    expected_status = "source_transcribed_manifest_pending_mathematical_source_verification_and_render_integration"
     if data["status"] != expected_status:
         raise ValueError("Do not promote the source-transcribed manifest to approved status.")
     return {
