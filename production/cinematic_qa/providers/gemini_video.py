@@ -444,7 +444,7 @@ def run_gemini_video(
 
         remote_video_mime = require_uploaded_mime(remote_file, "video/mp4")
         if remote_pdf_file is not None:
-            remote_pdf_mime = require_uploaded_mime(remote_pdf_file, "application/pdf")
+            require_uploaded_mime(remote_pdf_file, "application/pdf")
 
         attempt_errors: list[str] = []
         review: dict[str, Any] | None = None
