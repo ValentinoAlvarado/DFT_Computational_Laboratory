@@ -141,7 +141,6 @@ def fourier_phasor_chain_points(
     return points
 
 
-
 def sampling_period(sampling_frequency: float) -> float:
     """Return Ts=1/fs for a finite positive sampling frequency in hertz."""
     if not np.isfinite(sampling_frequency) or sampling_frequency <= 0:
