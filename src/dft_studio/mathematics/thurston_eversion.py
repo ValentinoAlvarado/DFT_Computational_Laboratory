@@ -254,11 +254,7 @@ def phase_state(
     )
 
 
-def _base_stage(
-    u: FloatArray,
-    v: FloatArray,
-    phase: EversionPhaseState,
-) -> tuple[FloatArray, FloatArray]:
+def _base_stage(u, v, phase: EversionPhaseState):
     t = phase.local_time
     if phase.name == "corrugate":
         return _arc(u, v, 1.0, 1.0, 1.0), _ff_interp(u) * t
@@ -268,15 +264,19 @@ def _base_stage(
             _arc(_param2(u), v, 1.0, 1.0, 0.5),
             _u_interp(u),
         )
-        return _lerp(_arc(u, v, 1.0, 1.0, 1.0), stage2, np.full_like(u, t)), _ff_interp(u)
+        return _lerp(
+            _arc(u, v, 1.0, 1.0, 1.0),
+            stage2,
+            torch_full_like(u, t),
+        ), _ff_interp(u)
     if phase.name == "twist":
         first = _rotate_z_source(
             _arc(_param1(u), v, 0.9, 0.9, -1.0),
-            np.full_like(u, t / 2.0),
+            torch_full_like(u, t / 2.0),
         )
         second = _rotate_y_source(
             _arc(_param2(u), v, 1.0, 1.0, 0.5),
-            np.full_like(u, t / 2.0),
+            torch_full_like(u, t / 2.0),
         )
         return _lerp(first, second, _u_interp(u)), _ff_interp(u)
     if phase.name == "unpush":
@@ -286,15 +286,12 @@ def _base_stage(
             _u_interp(u),
         )
         stage4 = _arc(u, v, -1.0, -1.0, -1.0)
-        return _lerp(stage3, stage4, np.full_like(u, t)), _ff_interp(u)
+        return _lerp(stage3, stage4, torch_full_like(u, t)), _ff_interp(u)
     return _arc(u, v, -1.0, -1.0, -1.0), _ff_interp(u) * (1.0 - t)
 
 
-def _base_at_guide(
-    u: FloatArray,
-    phase: EversionPhaseState,
-) -> tuple[FloatArray, FloatArray]:
-    return _base_stage(u, np.zeros_like(u), phase)
+def _base_at_guide(u, phase: EversionPhaseState):
+    return _base_stage(u, torch.zeros_like(u), phase)
 
 
 def evaluate_patch(
