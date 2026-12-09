@@ -216,7 +216,36 @@ class S01NautilusContour(DiscoveryScene):
         source.set_fill(opacity=0.0)
         self.play(Create(source), run_time=_rt(5.0))
 
-        reconstructed = _complex_curve(model.reconstructions[1], scale=2.95, color=AMBER)
+        # Fit the sampled Fourier contour to the SVG using one isotropic scale
+        # and one translation, both derived from their geometric bounding boxes.
+        samples_xy = np.column_stack((model.samples.real, -model.samples.imag))
+        sample_min = samples_xy.min(axis=0)
+        sample_max = samples_xy.max(axis=0)
+        sample_dimensions = sample_max - sample_min
+        source_dimensions = np.array([source.width, source.height], dtype=np.float64)
+        if np.any(sample_dimensions <= np.finfo(np.float64).eps):
+            raise ValueError("The sampled Nautilus contour has a degenerate bounding box.")
+
+        # Least-squares isotropic fit: argmin_a ||a*d_sample - d_source||_2^2.
+        contour_scale = float(
+            np.dot(source_dimensions, sample_dimensions)
+            / np.dot(sample_dimensions, sample_dimensions)
+        )
+        sample_bbox_center = np.array(
+            [
+                0.5 * (sample_min[0] + sample_max[0]),
+                0.5 * (sample_min[1] + sample_max[1]),
+                0.0,
+            ],
+            dtype=np.float64,
+        )
+        contour_shift = source.get_center() - contour_scale * sample_bbox_center
+
+        reconstructed = _complex_curve(
+            model.reconstructions[1],
+            scale=contour_scale,
+            color=AMBER,
+        ).shift(contour_shift)
         formula = self.formula(
             r"z(s)=x(s)+iy(s),\qquad |z'(s)|=1",
             r"c_k=\frac{1}{N}\sum_{n=0}^{N-1}z[n]e^{-i2\pi kn/N}",
@@ -225,7 +254,11 @@ class S01NautilusContour(DiscoveryScene):
         )
         self.play(Create(reconstructed), Write(formula), run_time=_rt(4.0))
         for order in (3, 9, 32, 256):
-            target = _complex_curve(model.reconstructions[order], scale=2.95, color=AMBER)
+            target = _complex_curve(
+                model.reconstructions[order],
+                scale=contour_scale,
+                color=AMBER,
+            ).shift(contour_shift)
             self.play(Transform(reconstructed, target), run_time=_rt(5.0), rate_func=smooth)
             self.pause(2.0)
         rmse = model.rmse[256]
