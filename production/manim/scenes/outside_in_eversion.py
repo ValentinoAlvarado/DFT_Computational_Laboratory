@@ -47,6 +47,20 @@ from dft_studio.mathematics.thurston_eversion import (
 )
 
 
+def _guide_base_curve(parameter: np.ndarray) -> np.ndarray:
+    """Return the planar guide baseline embedded in three-dimensional space."""
+    values = np.asarray(parameter, dtype=np.float64)
+    if values.ndim != 1:
+        raise ValueError("parameter must be a one-dimensional array.")
+    return np.column_stack(
+        (
+            5.0 * values - 2.5,
+            np.zeros_like(values),
+            np.zeros_like(values),
+        )
+    )
+
+
 class OutsideInEversion(ThreeDScene):
     """Full visual study: planar turning, guides, corrugation and sphere eversion."""
 
@@ -206,13 +220,7 @@ class OutsideInEversion(ThreeDScene):
 
     def _animate_guide_corrugation(self) -> None:
         parameter = np.linspace(0.0, 1.0, 801)
-        base = np.column_stack(
-            (
-                5.0 * parameter - 2.5,
-                np.zeros_like(parameter),
-                np.zeros_like(parameter),
-            )
-        )
+        base = _guide_base_curve(parameter)
         amplitude = ValueTracker(0.0)
         direction = ValueTracker(0.0)
 
