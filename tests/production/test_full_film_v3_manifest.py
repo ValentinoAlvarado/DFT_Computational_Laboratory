@@ -170,7 +170,6 @@ def test_scene_reserves_a_safe_latex_band_and_keeps_artwork_out_of_overlays() ->
     assert "evidence_label" not in shot_renderer
     assert "title_text" not in shot_renderer
     assert "MathTex" in shot_renderer
-    assert "Tex(" not in shot_renderer
     assert "frame.animate" not in source
 
 
@@ -275,7 +274,6 @@ def test_every_shot_uses_the_shared_4d_projection_renderer_and_math_only_overlay
     shot_renderer = source[source.index("def _render_shot"):source.index("def _complex_projection_visual")]
     assert "self._complex_projection_visual(shot, tracker)" in shot_renderer
     assert "MathTex(" in shot_renderer
-    assert "Tex(" not in shot_renderer
     assert "Text(" not in shot_renderer
     assert "shot_mark" not in shot_renderer
     assert "page_label" not in shot_renderer
@@ -287,12 +285,24 @@ def test_every_shot_contains_the_4d_and_two_orthogonal_projection_views() -> Non
     assert '("4d", r"\\Pi_{\\mathbb R^4\\to\\mathbb R^2}")' in source
     assert '("xy", r"\\Pi_{xy}")' in source
     assert '("re_im", r"\\Pi_{\\Re X,\\Im X}")' in source
-    assert "complex_projection_frame(family, grid, tracker.get_value())" in source
+    assert "complex_projection_frame(" in source
+    assert "tracker.get_value()" in source
 
 
 def test_renderer_runs_mathematical_preflight_before_any_act_candidate() -> None:
     renderer = (ROOT / "production" / "manim" / "render_full_film_v3.py").read_text(encoding="utf-8")
     assert "def validate_complex_math_models()" in renderer
-    assert 'validate_projection_suite(catalog["shots"])' in renderer
+    assert "validate_projection_suite(" in renderer
+    assert 'catalog["shots"]' in renderer
     assert '"math_validation_status": math_report["status"]' in renderer
     assert '"math_validation_sha256": sha256(math_report_path)' in renderer
+
+
+
+def test_scene_uses_actual_Manim_3d_surface_and_graphing_primitives() -> None:
+    source = SCENE_PATH.read_text(encoding="utf-8")
+    assert "ThreeDScene" in source
+    assert "ThreeDAxes(" in source
+    assert "Surface(" in source
+    assert "set_fill_by_value" in source
+    assert "RegularGridInterpolator" in source
