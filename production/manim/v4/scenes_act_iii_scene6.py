@@ -34,7 +34,10 @@ from production.manim.v4.models import (
     dpss_concentration_matrix,
     dpss_eigenpairs,
     dpss_nominal_degrees_of_freedom,
+    overlap_add_convolution,
+    overlap_save_convolution,
     rayleigh_resolution,
+    stft_complex,
     window_spectrum_db,
 )
 
@@ -454,5 +457,126 @@ class V4_M6_6_DpssMultitaper(Scene):
             Write(transition_formula), Write(shannon_note),
             FadeIn(tradeoff), FadeIn(resolution),
             run_time=1.4,
+        )
+        self.wait(0.8)
+
+
+
+class V4_M6_5_OLAOLSAndSTFT(Scene):
+    """Show linear block convolution and a complex STFT time-frequency map."""
+
+    def construct(self) -> None:
+        title = Text("M6.5 | OLA / OLS Y TRANSFORMADA STFT", font_size=25, weight="BOLD")
+        title.to_edge(np.array([0, 1, 0]))
+
+        ola_heading = Text("Overlap-add (OLA)", font_size=16, color=BLUE)
+        ola_heading.move_to(np.array([-3.9, 1.85, 0]))
+        ola_rows = VGroup()
+        row_starts = [-5.45, -4.30, -3.15]
+        for index, start in enumerate(row_starts):
+            block = Rectangle(
+                width=2.3, height=0.38,
+                stroke_color=BLUE,
+                fill_color=BLUE,
+                fill_opacity=0.28,
+            ).move_to(np.array([start + 1.15, 1.20 - index * 0.48, 0]))
+            label = Text(f"bloque {index + 1}", font_size=12, color=WHITE)
+            label.move_to(block.get_center())
+            ola_rows.add(VGroup(block, label))
+        overlap_note = Text(
+            "Las colas de M−1 muestras se suman en la zona de solape",
+            font_size=13,
+        ).move_to(np.array([-3.8, -0.50, 0]))
+
+        ols_heading = Text("Overlap-save (OLS)", font_size=16, color=ORANGE)
+        ols_heading.move_to(np.array([-3.8, -1.15, 0]))
+        discard = Rectangle(
+            width=0.85, height=0.45,
+            stroke_color=ORANGE,
+            fill_color=ORANGE,
+            fill_opacity=0.45,
+        ).move_to(np.array([-4.8, -1.85, 0]))
+        valid = Rectangle(
+            width=2.0, height=0.45,
+            stroke_color=GREEN,
+            fill_color=GREEN,
+            fill_opacity=0.30,
+        ).move_to(np.array([-3.375, -1.85, 0]))
+        discard_label = Text("M−1\nse descarta", font_size=11, color=WHITE)
+        discard_label.move_to(discard.get_center())
+        valid_label = Text("L muestras válidas", font_size=12, color=WHITE)
+        valid_label.move_to(valid.get_center())
+        ols_row = VGroup(discard, valid, discard_label, valid_label)
+        block_formula = MathTex(
+            r"N_{\mathrm{FFT}}\geq L+M-1"
+            r"\qquad\text{(convolución lineal)}"
+        ).scale(0.48).move_to(np.array([-3.9, -2.55, 0]))
+
+        sample_count = 128
+        sample_rate = 128.0
+        times = np.arange(sample_count) / sample_rate
+        signal = np.sin(2 * np.pi * 8.0 * times) + 0.55 * np.sin(
+            2 * np.pi * 20.0 * times
+        )
+        signal[64:] *= 0.55
+        window = np.hanning(32)
+        stft = stft_complex(signal, window, hop_length=8, fft_length=64)
+        magnitude = np.abs(stft[:, :32])
+        maximum = float(magnitude.max())
+        heatmap = VGroup()
+        cell_width = 0.205
+        cell_height = 0.18
+        left = 1.0
+        top = 1.35
+        for frame in range(magnitude.shape[0]):
+            for frequency_bin in range(magnitude.shape[1]):
+                fraction = float(magnitude[frame, frequency_bin] / maximum)
+                square = Square(
+                    side_length=cell_width,
+                    stroke_width=0.2,
+                    stroke_color=WHITE,
+                    fill_color=interpolate_color(BLUE, YELLOW, fraction),
+                    fill_opacity=0.95,
+                )
+                square.move_to(
+                    np.array(
+                        [
+                            left + (frequency_bin + 0.5) * cell_width,
+                            top - (frame + 0.5) * cell_height,
+                            0,
+                        ]
+                    )
+                )
+                heatmap.add(square)
+        stft_heading = Text("STFT: magnitud |S[m,k]|", font_size=16, color=YELLOW)
+        stft_heading.move_to(np.array([4.25, 1.85, 0]))
+        stft_formula = MathTex(
+            r"S[m,k]=\sum_n x[n]w[n-mH]e^{-i2\pi kn/N}"
+        ).scale(0.46).move_to(np.array([3.85, -1.55, 0]))
+        power_note = MathTex(
+            r"P[m,k]=|S[m,k]|^2\quad\text{omite la fase}"
+        ).scale(0.52).move_to(np.array([3.85, -2.15, 0]))
+        phase_note = Text(
+            "Los coeficientes STFT completos siguen siendo complejos",
+            font_size=13,
+            color=YELLOW,
+        ).move_to(np.array([3.85, -2.68, 0]))
+        time_frequency_axes = Text(
+            "frecuencia k ↑     tiempo m →",
+            font_size=12,
+            color=WHITE,
+        ).move_to(np.array([4.15, -3.18, 0]))
+
+        self.play(Write(title), run_time=0.7)
+        self.play(
+            FadeIn(ola_heading), FadeIn(ola_rows), FadeIn(overlap_note),
+            FadeIn(ols_heading), FadeIn(ols_row), Write(block_formula),
+            run_time=1.5,
+        )
+        self.play(
+            FadeIn(stft_heading), FadeIn(heatmap),
+            Write(stft_formula), Write(power_note),
+            FadeIn(phase_note), FadeIn(time_frequency_axes),
+            run_time=1.8,
         )
         self.wait(0.8)
