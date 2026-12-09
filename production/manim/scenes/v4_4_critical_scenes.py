@@ -15,33 +15,34 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from manim import (
-    BLUE_C,
-    DOWN,
-    ORIGIN,
-    RED_C,
-    RIGHT,
-    UP,
-    UR,
-    WHITE,
     Arrow,
     Axes,
+    BLUE_C,
     Circle,
     Create,
+    DOWN,
     DashedLine,
     DashedVMobject,
     Dot,
     FadeIn,
     FadeOut,
     ImageMobject,
+    LEFT,
     Line,
     MathTex,
     MovingCameraScene,
+    ORIGIN,
     Polygon,
+    RED_C,
+    RIGHT,
     Text,
     Transform,
+    UP,
+    UR,
     ValueTracker,
     VGroup,
     VMobject,
+    WHITE,
     always_redraw,
     linear,
 )
@@ -54,7 +55,6 @@ from dft_studio.production.v4_4_models import (
     bilinear_s_to_z,
     causal_exponential_lti_eigenvalue,
     circular_gaussian_smooth,
-    closed_contour_metrics,
     complex_contour_fourier_coefficients,
     complex_fourier_partial_sum,
     discrete_fourier_transform,
@@ -397,7 +397,6 @@ class M14GibbsL2LInf(MovingCameraScene):
         left_x = np.linspace(-np.pi, np.pi, 10001)
         right_x = np.linspace(-0.20, 0.20, 14001)
         ideal_left = np.where(np.sin(left_x) >= 0.0, 1.0, -1.0)
-        ideal_right = np.where(right_x >= 0.0, 1.0, -1.0)
 
         left_axes = Axes(
             x_range=[-np.pi, np.pi, np.pi],
@@ -1433,7 +1432,6 @@ class M12RealAndComplexFourier(MovingCameraScene):
         ordered = [-2, -1, 1, 2]
         arrows = VGroup()
         for index, harmonic in enumerate(ordered):
-            coeff = coefficients[harmonic]
 
             def start_point(k: int = harmonic) -> np.ndarray:
                 total = sum(
@@ -1635,7 +1633,6 @@ class M24ComplexFasorChain(MovingCameraScene):
             tips=False,
             axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
         ).move_to([-2.4, -0.05, 0])
-        origin = axes.c2p(0.0, 0.0)
         vectors = VGroup()
         radii = VGroup()
         for index, harmonic in enumerate(harmonics):
@@ -2117,9 +2114,6 @@ class M33FourierOperationalProperties(MovingCameraScene):
         time = np.linspace(-4.0, 4.0, 800)
         omega = np.linspace(-4.0, 4.0, 800)
         sigma = 0.85
-        signal = gaussian_time_signal(time, sigma)
-        spectrum = gaussian_fourier_transform(omega, sigma)
-        derivative_spectrum = gaussian_derivative_fourier_transform(omega, sigma)
         title = Text(
             "M3.3  |  PROPIEDADES OPERACIONALES DE FOURIER",
             font_size=24,
@@ -2437,7 +2431,6 @@ class M74NautilusBilateralFourierReconstruction(MovingCameraScene):
         ).to_edge(UP, buff=0.24)
         target_curve = _nautilus_curve(sampled, color=AXIS, width=1.0)
         orders = (1, 8, 32, 128, 256)
-        curves = VGroup()
         errors = []
         for order in orders:
             selected = {
