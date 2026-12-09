@@ -87,17 +87,17 @@ def heat_equation_profile(
 
 def square_wave_fourier(
     x: NDArray[np.floating],
-    max_harmonic: int,
+    n_terms: int,
 ) -> FloatArray:
-    """Evaluate the odd-harmonic Fourier partial sum for sign(sin(x))."""
-    _positive_integer(max_harmonic, "max_harmonic")
+    """Evaluate the first n_terms odd harmonics of sign(sin(x))."""
+    _positive_integer(n_terms, "n_terms")
     values = np.asarray(x, dtype=np.float64)
     if values.ndim != 1 or values.size < 1:
         raise ValueError("x must be a one-dimensional array.")
     if not np.all(np.isfinite(values)):
         raise ValueError("x must contain only finite values.")
 
-    odd_harmonics = np.arange(1, max_harmonic + 1, 2, dtype=np.float64)
+    odd_harmonics = 2.0 * np.arange(1, n_terms + 1, dtype=np.float64) - 1.0
     return (4.0 / np.pi) * (np.sin(np.outer(odd_harmonics, values)) / odd_harmonics[:, None]).sum(
         axis=0
     )
