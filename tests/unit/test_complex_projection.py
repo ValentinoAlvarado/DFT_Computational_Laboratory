@@ -8,8 +8,8 @@ from dft_studio.mathematics.complex_domain import ComplexPlaneGrid
 from dft_studio.mathematics.complex_projection import (
     complex_projection_frame,
     discrete_fourier_transform,
-    _family_signal_tensor,
     _family_signal,
+    _family_signal_tensor,
     givens_rotation4,
     inverse_discrete_fourier_transform,
     julia_escape_texture,
