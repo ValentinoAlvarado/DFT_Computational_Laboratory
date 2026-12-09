@@ -897,3 +897,49 @@ def kolmogorov_power_spectrum(
         reference_power * (f / reference_frequency) ** (-5.0 / 3.0),
         dtype=float,
     )
+
+
+
+def road_acceleration_psd(
+    spatial_frequency_cycles_per_m: ArrayLike,
+    vehicle_speed_mps: float,
+    spatial_displacement_psd: ArrayLike,
+) -> FloatArray:
+    """Convert spatial road PSD to acceleration PSD using the v^3 factor."""
+    spatial_frequency = np.asarray(spatial_frequency_cycles_per_m, dtype=float)
+    spatial_psd = np.asarray(spatial_displacement_psd, dtype=float)
+    if not np.isfinite(vehicle_speed_mps) or vehicle_speed_mps <= 0:
+        raise ValueError("vehicle_speed_mps must be finite and positive.")
+    if not np.all(np.isfinite(spatial_frequency)) or np.any(spatial_frequency < 0):
+        raise ValueError("Spatial frequencies must be finite and non-negative.")
+    if not np.all(np.isfinite(spatial_psd)) or np.any(spatial_psd < 0):
+        raise ValueError("Spatial PSD values must be finite and non-negative.")
+    if spatial_frequency.shape != spatial_psd.shape:
+        raise ValueError("Spatial-frequency and PSD arrays must have identical shapes.")
+    speed_factor = vehicle_speed_mps**3
+    return np.asarray(
+        (2.0 * np.pi * spatial_frequency) ** 4 * speed_factor * spatial_psd,
+        dtype=float,
+    )
+
+
+def bistatic_vertical_wavenumber(
+    wavenumber: ArrayLike,
+    transmitter_lateral_wavenumber: ArrayLike,
+    receiver_lateral_wavenumber: ArrayLike,
+    receiver_elevation_wavenumber: ArrayLike,
+) -> FloatArray:
+    """Evaluate the bistatic MIMO-SAR vertical wavenumber relation."""
+    k = np.asarray(wavenumber, dtype=float)
+    kxt = np.asarray(transmitter_lateral_wavenumber, dtype=float)
+    kxr = np.asarray(receiver_lateral_wavenumber, dtype=float)
+    ky = np.asarray(receiver_elevation_wavenumber, dtype=float)
+    if any(not np.all(np.isfinite(value)) for value in (k, kxt, kxr, ky)):
+        raise ValueError("Wavenumber inputs must be finite.")
+    if np.any(k <= 0):
+        raise ValueError("The wavenumber magnitude must be positive.")
+    tx_radicand = k**2 - kxt**2
+    rx_radicand = k**2 - kxr**2 - ky**2
+    if np.any(tx_radicand < 0) or np.any(rx_radicand < 0):
+        raise ValueError("Bistatic propagation radicands must be non-negative.")
+    return np.asarray(np.sqrt(tx_radicand) + np.sqrt(rx_radicand), dtype=float)
