@@ -1,0 +1,326 @@
+{
+  "title": "El espectro y el plano complejo",
+  "production_id": "DFT-Z-DISCOVERY-01",
+  "specification": "NotebookLM technical screenplay supplied by the user; twelve-scene discovery architecture",
+  "branch": "production/dft-z-discovery-v1",
+  "status": "visual_prototype_awaiting_local_render_and_scientific_review",
+  "language": "symbolic_visual_mathematics",
+  "typography_policy": "equations and operators only; no prose cards or explanatory paragraphs",
+  "color_encoding": {
+    "positive_harmonics": "cyan",
+    "negative_harmonics": "amber",
+    "complex_phase": "cyclic_phase_wheel",
+    "signed_curvature": "blue_white_carmine",
+    "magnitude_energy_error": "height_or_luminance",
+    "poles": "red_cross",
+    "zeros": "cyan_circle",
+    "branch_cuts": "violet_dashed"
+  },
+  "render_profiles": {
+    "preview": {
+      "renderer": "cairo",
+      "resolution": [
+        1280,
+        720
+      ],
+      "fps": 24,
+      "duration_scale": 0.06
+    },
+    "production": {
+      "renderer": "cairo",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": 60,
+      "duration_scale": 1
+    }
+  },
+  "compute": {
+    "numerical_backend": "PyTorch",
+    "default_device": "cuda",
+    "cuda_models": [
+      "Nautilus arclength DFT/IDFT",
+      "unitary DFT matrix",
+      "DPSS prolate eigenvalues",
+      "complex residue field",
+      "MAF frequency response",
+      "directed-graph eigenspectrum",
+      "k-space FFT and CDI restriction SVD",
+      "Stokes trajectory"
+    ],
+    "render_backend": "Manim Cairo",
+    "render_backend_note": "Cairo vector/video rendering is not CUDA rendering; CUDA accelerates numerical model construction and linear algebra."
+  },
+  "duration": {
+    "declared_by_screenplay_seconds": 2370,
+    "sum_of_scene_durations_seconds": 2360,
+    "sum_of_scene_durations": "39:20",
+    "screenplay_claim": "39:30",
+    "discrepancy_seconds": 10,
+    "policy": "Preserve every scene duration as written; do not silently insert ten seconds."
+  },
+  "scenes": [
+    {
+      "id": "S01",
+      "class": "S01NautilusContour",
+      "title": "The non-polar silhouette",
+      "duration_seconds": 220,
+      "model": "Repo Nautilus 2-D SVG, equal-arclength sampling, CUDA DFT/IDFT truncation at K=1,3,9,32,256",
+      "visuals": [
+        "closed 2-D silhouette",
+        "polar-ray failure cue",
+        "Fourier epicycles and contour reconstruction",
+        "RMSE telemetry"
+      ],
+      "source_pages": [
+        "Fourier.pdf §§9,35–36,85–86"
+      ],
+      "limitations": [
+        "The source SVG is a 2-D outline only; no 3-D shell, septa or chamber geometry is inferred."
+      ]
+    },
+    {
+      "id": "S02",
+      "class": "S02GibbsProjection",
+      "title": "Gibbs overshoot and L2 energy",
+      "duration_seconds": 150,
+      "model": "Existing GibbsPhenomenon model and CUDA-backed quadrature",
+      "visuals": [
+        "Fourier partial sums N=3,15,101",
+        "persistent overshoot",
+        "L2 convergence versus Linfinity non-convergence"
+      ],
+      "source_pages": [
+        "Fourier.pdf §§7,9,11,14",
+        "Syllabus EE-410 Cap. 8"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "S03",
+      "class": "S03CauchyLaurentResidues",
+      "title": "Cauchy-Riemann, Laurent and residues",
+      "duration_seconds": 195,
+      "model": "Analytic rational field F(z)=1/((z-i)(z-1-i)); field and heat-surface samples evaluated on selected device",
+      "visuals": [
+        "cyclic domain coloring",
+        "log-magnitude surface",
+        "contour deformation",
+        "simple-pole markers"
+      ],
+      "source_pages": [
+        "Fourier.pdf §§41–47"
+      ],
+      "limitations": [
+        "Poisson formulas are only a syllabus bridge in the screenplay, not a derived result from the cited Fourier.pdf pages."
+      ]
+    },
+    {
+      "id": "S04",
+      "class": "S04SEMDrudeSpectralZones",
+      "title": "SEM/GEM and Drude spectral zones",
+      "duration_seconds": 200,
+      "model": "Symbolic Drude interface formulas and five-zone spectral partition; waveform panel is illustrative",
+      "visuals": [
+        "GEM/SEM line comparison",
+        "five spectral zones",
+        "Omega_e to Omega_m critical transition"
+      ],
+      "source_pages": [
+        "Generalised eigenfunction expansion and singularity expansion methods...",
+        "Spectral theory for Maxwell's equations at the interface of a metamaterial. Part II..."
+      ],
+      "limitations": [
+        "No raw operator, material parameter tables or paper wavefield arrays were provided in the screenplay; the two waveform curves are schematic, not reconstructed paper results."
+      ]
+    },
+    {
+      "id": "S05",
+      "class": "S05MobiusDPSS",
+      "title": "Sampling, DPSS and Mobius invariance",
+      "duration_seconds": 190,
+      "model": "CUDA eigenspectrum of the finite prolate sinc matrix for N=1000, W=1/8; symbolic Mobius invariance",
+      "visuals": [
+        "aliasing bridge",
+        "DPSS eigenvalue cliff",
+        "effective dimension 2NW",
+        "transition eigenvalue count",
+        "Mobius interval map"
+      ],
+      "source_pages": [
+        "Fourier.pdf §§31–33,81–83",
+        "Improved bounds for the eigenvalues of PSWF and DPSS",
+        "Eigenvalue estimates for Fourier concentration operators on two domains",
+        "Syllabus EE-410 Cap. 4"
+      ],
+      "limitations": [
+        "The transition count is computed from the selected finite matrix and epsilon=1e-3; it is not hard-coded to the screenplay's illustrative value 12. The Mobius interval movement is schematic because its paper-specific coefficients are not included."
+      ]
+    },
+    {
+      "id": "S06",
+      "class": "S06DFTButterflies",
+      "title": "The DFT matrix and FFT factorization",
+      "duration_seconds": 225,
+      "model": "CUDA-generated unitary DFT matrix U8 and Frobenius orthogonality residual",
+      "visuals": [
+        "8x8 complex phase matrix",
+        "roots of unity",
+        "radix-2 butterfly network",
+        "complexity and frequency-grid equations"
+      ],
+      "source_pages": [
+        "Fourier.pdf §§35–38,85–95,99–101",
+        "Improved motional Stark effect...",
+        "A Zero-Padding Frequency Domain CNN for SSVEP..."
+      ],
+      "limitations": [
+        "The butterfly is a structural radix-2 diagram; DIII-D and SSVEP source datasets are not bundled as raw arrays. Zero-padding is not presented as improving physical Rayleigh resolution."
+      ]
+    },
+    {
+      "id": "S07",
+      "class": "S07ZPlaneMAF",
+      "title": "Z-plane, MAF cancellation and control",
+      "duration_seconds": 210,
+      "model": "CUDA cascade MAF FIR coefficients, unit-circle zeros and exact frequency response",
+      "visuals": [
+        "unit circle and zeros",
+        "removable singularity at z=1",
+        "Bode magnitude response",
+        "ROC/stability equations"
+      ],
+      "source_pages": [
+        "Syllabus EE-410 Caps. 5–7,9",
+        "Power quality assessment using signal periodicity independent algorithms...",
+        "Nonlinear Identification... PMSM"
+      ],
+      "limitations": [
+        "The general ROC statement is kept distinct from the specific causal rational-filter pole criterion. The naval MAF response is modeled analytically; no ship telemetry is included."
+      ]
+    },
+    {
+      "id": "S08",
+      "class": "S08QuaternionStokes",
+      "title": "Quaternion Fourier and Stokes sphere",
+      "duration_seconds": 175,
+      "model": "Synthetic deterministic complex pair and normalized Stokes trajectory computed on device",
+      "visuals": [
+        "3-D Stokes/Poincare sphere",
+        "trajectory and degree",
+        "quaternion spectral symbol"
+      ],
+      "source_pages": [
+        "Quaternion Fourier Transform spectral analysis...",
+        "Fourier.pdf §§49,78",
+        "Frequency-Domain Attribute Learning of FBG Signals..."
+      ],
+      "limitations": [
+        "This is a geometric Stokes demonstration, not a full left/right quaternion FFT implementation or a reconstruction of the cited FBG measurements."
+      ]
+    },
+    {
+      "id": "S09",
+      "class": "S09GraphHilbert",
+      "title": "Graph Fourier and Hilbert transform",
+      "duration_seconds": 170,
+      "model": "CUDA eigenspectra of a nilpotent directed path and a one-edge cycle closure",
+      "visuals": [
+        "directed graph chain",
+        "cycle closure",
+        "Jordan-chain eigenvalues versus unit-circle spectrum",
+        "GFT/GHT operator symbols"
+      ],
+      "source_pages": [
+        "Hilbert Transform on Graphs. Let There Be Phase",
+        "Solution to the Dirichlet Problem of the Wave Equation on a Star Graph",
+        "The Shifted Wave Equation on Non-flat Harmonic Manifolds"
+      ],
+      "limitations": [
+        "The current graph is a synthetic Jordan-chain example, not the 1,970-edge Midtown Manhattan graph; no geographic adjacency/coordinates were supplied."
+      ]
+    },
+    {
+      "id": "S10",
+      "class": "S10PDEVonNeumann",
+      "title": "Fractional lattices and von Neumann stability",
+      "duration_seconds": 220,
+      "model": "Illustrative damped wave surface plus schematic scalar amplification eigenvalue crossing the unit circle",
+      "visuals": [
+        "3-D space-time wave surface",
+        "unit-disk stability boundary",
+        "spectral-radius criterion",
+        "sigma threshold at gamma=25"
+      ],
+      "source_pages": [
+        "Representation of solution for fractional damped heat and wave equation...",
+        "A constructive low-regularity integrator for 1D cubic NLSE...",
+        "Numerical solutions of the TDSE with position-dependent effective mass",
+        "An Analysis of a Family of Difference Schemes for Solving Hyperbolic PDEs"
+      ],
+      "limitations": [
+        "The screenplay gives the stability inequality but not the full amplification matrix G(xi); the crossing is schematic, not a computed von Neumann spectrum. NLSE/TDSE/PML case-study fields are not yet paper-data reconstructions."
+      ]
+    },
+    {
+      "id": "S11",
+      "class": "S11InverseKSpace",
+      "title": "Inverse reconstruction in k-space",
+      "duration_seconds": 255,
+      "model": "CUDA 2-D FFT of a synthetic 9-scatterer phantom, beamstop mask and Fourier-restriction singular values",
+      "visuals": [
+        "object-space point phantom",
+        "full and masked k-space magnitude maps",
+        "singular-value spectrum",
+        "inverse-problem equations"
+      ],
+      "source_pages": [
+        "A Bayesian Approach to GRAPPA Parallel fMRI...",
+        "Image reconstruction algorithm... 3D MIMO-SAR",
+        "Recovering Missing Data in CDI",
+        "Resampled angular spectrum method..."
+      ],
+      "limitations": [
+        "The phantom is synthetic. No patient fMRI, measured SAR, CDI beamstop arrays or optical experimental data are included; the SVD operator is a finite illustrative restriction."
+      ]
+    },
+    {
+      "id": "S12",
+      "class": "S12OrbitalSynthesis",
+      "title": "Uncertainty and orbital synthesis",
+      "duration_seconds": 150,
+      "model": "Constant-area time-frequency ellipse and CUDA Nautilus Fourier reconstruction",
+      "visuals": [
+        "time-frequency uncertainty ellipse",
+        "Rayleigh limit",
+        "DFT/FFT/Z symbolic chain",
+        "Nautilus closure and roots-of-unity orbit"
+      ],
+      "source_pages": [
+        "Fourier.pdf §40, §120",
+        "Improved bounds... DPSS",
+        "Recovering Missing Data in CDI",
+        "Syllabus EE-410"
+      ],
+      "limitations": [
+        "The uncertainty, DPSS concentration and CDI conditioning results are related through time-frequency concentration, but are not represented as one identical theorem or a topological conservation law."
+      ]
+    }
+  ],
+  "dimensionality_policy": {
+    "2d": "Nautilus silhouette and complex planes",
+    "3d": "magnitude surfaces, space-time wave and Stokes sphere",
+    "4d": "real embedding (Re z, Im z, Re F, Im F) when projection scene is integrated",
+    "5d": "not specified as a Euclidean 5-D embedding in the screenplay; the five Drude spectral zones are five spectral regions, not five spatial coordinates"
+  },
+  "approval_gates": [
+    "Numerical audit status PASS",
+    "All twelve scene imports succeed",
+    "Ruff lint and format pass",
+    "Unit tests pass",
+    "Preview metadata and frame-extraction QA pass",
+    "Human review of each MP4 and contact sheet",
+    "Scientific review of all schematic versus source-derived data"
+  ]
+}
