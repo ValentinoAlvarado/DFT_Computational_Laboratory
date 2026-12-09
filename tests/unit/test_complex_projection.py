@@ -203,7 +203,6 @@ def test_orbital_synthesis_uses_time_varying_bessel_harmonics() -> None:
     assert validate_complex_projection(second)["status"] == "PASS"
 
 
-
 def test_inverse_temporal_coordinate_recovers_each_monotone_time_law() -> None:
     from dft_studio.mathematics.temporal_functions import inverse_temporal_coordinate
 
