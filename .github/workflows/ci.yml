@@ -79,7 +79,8 @@ jobs:
             src/dft_studio/cinema/transitions.py \
             src/dft_studio/experiments/spectral_leakage.py \
             tests/unit/test_gpu_cinema_models.py \
-            scripts/cinema/verify_cuda_acceleration.py
+            scripts/cinema/verify_cuda_acceleration.py \
+            scripts/cinema/export_eversion_sweep.py
 
       - name: Check formatting
         run: |
@@ -119,6 +120,7 @@ jobs:
             tests/unit/test_gpu_backend.py \
             tests/unit/test_gpu_cinema_models.py \
             scripts/cinema/verify_cuda_acceleration.py \
+            scripts/cinema/export_eversion_sweep.py \
             src/dft_studio/cinema/camera.py \
             src/dft_studio/cinema/complex_color.py \
             src/dft_studio/cinema/field_geometry.py \
@@ -141,6 +143,9 @@ jobs:
           python -c "from production.manim.render_full_film_v3 import validate_complex_math_models; path, report = validate_complex_math_models(); assert report['status'] == 'PASS'; print('All-shot SO(4)/DFT/Z preflight:', report['shots_checked'], 'shots,', report['evaluations'], 'evaluations; report:', path)"
           python -c "from production.manim.scenes.outside_in_eversion import OutsideInEversion; from manim import Surface, ThreeDScene; assert issubclass(OutsideInEversion, ThreeDScene); print('Outside In scene import: PASS')"
           python -c "from dft_studio.mathematics.thurston_eversion import validate_eversion_sweep; report = validate_eversion_sweep(); print(report); assert report.status == 'PASS', report.failed_checks"
+
+      - name: Export and validate Thurston eversion geometric sweep
+        run: python scripts/cinema/export_eversion_sweep.py --device cpu
 
       - name: Compile project modules
         run: python -m compileall -q src/dft_studio production
