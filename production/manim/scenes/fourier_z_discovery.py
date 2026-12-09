@@ -16,6 +16,7 @@ from manim import (
     DOWN,
     LEFT,
     RESAMPLING_ALGORITHMS,
+    Group,
     RIGHT,
     UP,
     Arrow,
@@ -421,7 +422,7 @@ class S03CauchyLaurentResidues(DiscoveryScene):
         self.pause(178.55)
         self.remove_formula(formula)
         self.play(
-            FadeOut(VGroup(phase_image, projection_surface, plane, poles, loops, contour)),
+            FadeOut(Group(phase_image, projection_surface, plane, poles, loops, contour)),
             run_time=_rt(2.0),
         )
 
@@ -619,7 +620,7 @@ class S06DFTButterflies(DiscoveryScene):
         self.play(Write(formula), run_time=_rt(3.0))
         self.pause(5.0)
         self.remove_formula(formula)
-        self.play(FadeOut(VGroup(phase_image, plane, unit_circle, roots)), run_time=_rt(1.5))
+        self.play(FadeOut(Group(phase_image, plane, unit_circle, roots)), run_time=_rt(1.5))
 
         node_positions: dict[tuple[int, int], np.ndarray] = {}
         network = VGroup()
@@ -950,7 +951,7 @@ class S11InverseKSpace(DiscoveryScene):
         observed_spectrum = ImageMobject(
             _heat_rgb(np.log1p(masked_magnitude))
         ).set_resampling_algorithm(RESAMPLING_ALGORITHMS["nearest"])
-        images = VGroup(object_image, full_spectrum, observed_spectrum)
+        images = Group(object_image, full_spectrum, observed_spectrum)
         for index, image in enumerate(images):
             image.set_width(3.1).move_to(LEFT * 4.1 + RIGHT * (index * 4.1) + UP * 0.45)
         self.play(
@@ -991,7 +992,7 @@ class S11InverseKSpace(DiscoveryScene):
         self.pause(8.0)
         self.pause(239.55)
         self.remove_formula(formula)
-        self.play(FadeOut(VGroup(images, singular_axes, singular_curve)), run_time=_rt(2.0))
+        self.play(FadeOut(Group(images, singular_axes, singular_curve)), run_time=_rt(2.0))
 
 
 class S12OrbitalSynthesis(DiscoveryScene):
