@@ -372,6 +372,155 @@ class M14GibbsL2LInf(MovingCameraScene):
         self.wait(0.7)
 
 
+class M52SamplingAliasing(MovingCameraScene):
+    """M5.2 — 7 kHz sampled at 10 kHz is indistinguishable from a 3 kHz alias."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        sample_index = np.arange(0, 11, dtype=float)
+        dense_index = np.linspace(0.0, 10.0, 1800)
+        original = np.cos(2.0 * np.pi * 0.7 * dense_index)
+        alias = np.cos(2.0 * np.pi * 0.3 * dense_index)
+        sampled = np.cos(2.0 * np.pi * 0.7 * sample_index)
+
+        title = Text(
+            "M5.2  |  ALIASING: 7 kHz → 3 kHz",
+            font_size=25,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        axes = Axes(
+            x_range=[0, 10, 2],
+            y_range=[-1.35, 1.35, 1],
+            x_length=10.3,
+            y_length=3.6,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.3, "include_numbers": False},
+        ).move_to([0.0, 0.05, 0])
+        high_curve = _curve(axes, dense_index, original, THERMAL, 2.5)
+        alias_curve = DashedVMobject(
+            _curve(axes, dense_index, alias, GEM_COLOR, 2.0),
+            num_dashes=110,
+        )
+        dots = VGroup(
+            *[
+                Dot(axes.c2p(float(n), float(value)), radius=0.065, color=WHITE)
+                for n, value in zip(sample_index, sampled, strict=True)
+            ]
+        )
+        sample_stems = VGroup(
+            *[
+                Line(
+                    axes.c2p(float(n), 0.0),
+                    axes.c2p(float(n), float(value)),
+                    color=WHITE,
+                    stroke_width=1.0,
+                    stroke_opacity=0.6,
+                )
+                for n, value in zip(sample_index, sampled, strict=True)
+            ]
+        )
+        legend = VGroup(
+            MathTex(r"x(t)=\\cos(2\\pi\\,7\\mathrm{kHz}\\,t)", color=THERMAL).scale(0.57),
+            MathTex(r"x[n]=\\cos(2\\pi\\,0.7n)=\\cos(2\\pi\\,0.3n)", color=WHITE).scale(0.57),
+            MathTex(r"f_a=|7-10|=3\\ \\mathrm{kHz}", color=GEM_COLOR).scale(0.62),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.16).move_to([0.0, -2.25, 0])
+        sample_label = MathTex(r"f_s=10\\ \\mathrm{kHz}", color=AXIS).scale(0.52).move_to([4.65, 1.45, 0])
+        sinc_note = MathTex(
+            r"\\mathrm{sinc\\ interpolator:}\\ \\mathrm{noncausal},\\ "
+            r"\\mathrm{infinite\\ support}",
+            color=AXIS,
+        ).scale(0.42).to_edge(DOWN, buff=0.16)
+
+        self.add(title, axes, high_curve, sample_stems, dots, sample_label)
+        self.play(Create(alias_curve), run_time=1.6)
+        self.play(FadeIn(legend), FadeIn(sinc_note), run_time=0.7)
+        self.wait(0.5)
+
+
+class M63CooleyTukeyButterfly(MovingCameraScene):
+    """M6.3 — three radix-2 butterfly stages and the operation-count comparison."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        title = Text(
+            "M6.3  |  COoley–Tukey: DIT / DIF",
+            font_size=25,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        stage_x = (-4.5, -1.5, 1.5, 4.5)
+        y_positions = np.linspace(1.45, -1.45, 8)
+        stages = VGroup()
+        wires = VGroup()
+        nodes = VGroup()
+        labels = VGroup()
+
+        for stage, x_pos in enumerate(stage_x):
+            stage_nodes = VGroup(
+                *[
+                    Dot([x_pos, float(y), 0], radius=0.055, color=THERMAL if stage == 0 else GEM_COLOR)
+                    for y in y_positions
+                ]
+            )
+            nodes.add(stage_nodes)
+            labels.add(
+                Text(
+                    "ENTRADA" if stage == 0 else "SALIDA" if stage == 3 else f"ETAPA {stage}",
+                    font_size=15,
+                    color=AXIS,
+                ).move_to([x_pos, 1.95, 0])
+            )
+            stages.add(stage_nodes)
+
+        for stage in range(3):
+            half_span = 2**stage
+            for base in range(0, 8, 2 * half_span):
+                for offset in range(half_span):
+                    upper = base + offset
+                    lower = upper + half_span
+                    wires.add(
+                        Line(
+                            [stage_x[stage] + 0.07, y_positions[upper], 0],
+                            [stage_x[stage + 1] - 0.07, y_positions[upper], 0],
+                            color=GRID,
+                            stroke_width=1.2,
+                        )
+                    )
+                    wires.add(
+                        Line(
+                            [stage_x[stage] + 0.07, y_positions[lower], 0],
+                            [stage_x[stage + 1] - 0.07, y_positions[lower], 0],
+                            color=GRID,
+                            stroke_width=1.2,
+                        )
+                    )
+                    wires.add(
+                        Line(
+                            [stage_x[stage] + 0.07, y_positions[upper], 0],
+                            [stage_x[stage + 1] - 0.07, y_positions[lower], 0],
+                            color=MODE_COLORS[stage],
+                            stroke_width=1.7,
+                        )
+                    )
+                    wires.add(
+                        Line(
+                            [stage_x[stage] + 0.07, y_positions[lower], 0],
+                            [stage_x[stage + 1] - 0.07, y_positions[upper], 0],
+                            color=MODE_COLORS[stage],
+                            stroke_width=1.7,
+                        )
+                    )
+
+        butterfly = VGroup(title, wires, stages, labels)
+        self.add(butterfly)
+        complexity = VGroup(
+            MathTex(r"N^2\\approx1.10\\times10^{12}", color=THERMAL).scale(0.75),
+            MathTex(r"\\frac{N}{2}\\log_2N\\approx1.05\\times10^7", color=GEM_COLOR).scale(0.75),
+            Text("N = 2²⁰ = 1 048 576 muestras", font_size=19, color=AXIS),
+        ).arrange(DOWN, buff=0.18).move_to([0.0, -2.55, 0])
+        self.play(FadeIn(complexity), run_time=0.8)
+        self.wait(0.6)
+
+
 class M43SEMGEMStoryboard(MovingCameraScene):
     """M4.3 — causal comparison storyboard; not a numerical reproduction of Fig. 5."""
 
