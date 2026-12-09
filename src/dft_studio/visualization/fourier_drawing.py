@@ -10,6 +10,8 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
+from dft_studio.accelerators.gpu import get_device, get_torch, to_numpy
+
 FloatArray = NDArray[np.float64]
 ComplexArray = NDArray[np.complex128]
 
@@ -55,6 +57,7 @@ class FourierContour:
     def evaluate(
         self, parameter: float | FloatArray, order: int | None = None
     ) -> complex | ComplexArray:
+        """Evaluate the Fourier contour using CUDA complex matrix arithmetic."""
         values = np.asarray(parameter, dtype=np.float64)
         if not np.isfinite(values).all():
             raise ValueError("Fourier parameters must be finite.")
@@ -65,15 +68,19 @@ class FourierContour:
             if order is None
             else np.abs(self.frequencies) <= int(order)
         )
-        frequencies = self.frequencies[mask]
-        coefficients = self.coefficients[mask]
-        flat = values.reshape(-1)
-        phase = np.exp(2j * np.pi * np.outer(flat, frequencies))
-        result = phase @ coefficients
+        torch = get_torch()
+        device = get_device()
+        frequency = torch.as_tensor(self.frequencies[mask], dtype=torch.float64, device=device)
+        coefficient = torch.as_tensor(self.coefficients[mask], dtype=torch.complex128, device=device)
+        time = torch.as_tensor(values, dtype=torch.float64, device=device)
+        flat = time.reshape(-1)
+        phase = torch.exp(2j * torch.pi * flat[:, None] * frequency[None, :])
+        result = phase @ coefficient
         if not self.closed:
-            result += self.start + (self.end - self.start) * flat
-        result = result.reshape(values.shape)
-        return complex(result) if values.ndim == 0 else result.astype(np.complex128)
+            result = result + complex(self.start) + (complex(self.end) - complex(self.start)) * flat
+        result = result.reshape(time.shape)
+        host = np.asarray(to_numpy(result), dtype=np.complex128)
+        return complex(host.item()) if values.ndim == 0 else host
 
     def ordered_terms(self, order: int | None = None) -> list[tuple[int, complex]]:
         """Return head-to-tail frequency order: 0,+1,-1,+2,-2,..."""
@@ -92,27 +99,42 @@ class FourierContour:
 def resample_polyline(
     points: FloatArray, *, count: int, closed: bool, endpoint: bool = False
 ) -> ComplexArray:
-    """Resample vertices uniformly by normalized arc length."""
+    """Resample a polyline uniformly by normalized arc length on CUDA."""
     vertices = np.asarray(points, dtype=np.float64)
     if count < 8:
         raise ValueError("count must be at least 8.")
     if vertices.ndim != 2 or vertices.shape[1] != 2 or not np.isfinite(vertices).all():
         raise ValueError("points must be a finite (n, 2) array.")
-    path = np.vstack([vertices, vertices[0]]) if closed else vertices
-    lengths = np.linalg.norm(np.diff(path, axis=0), axis=1)
-    cumulative = np.concatenate([[0.0], np.cumsum(lengths)])
-    total = float(cumulative[-1])
-    if total <= 1e-12:
+    if vertices.shape[0] < 2:
+        raise ValueError("points must contain at least two vertices.")
+    torch = get_torch()
+    device = get_device()
+    path = torch.as_tensor(vertices, dtype=torch.float64, device=device)
+    if closed:
+        path = torch.cat((path, path[:1]), dim=0)
+    lengths = torch.linalg.vector_norm(torch.diff(path, dim=0), dim=1)
+    cumulative = torch.cat(
+        (torch.zeros(1, dtype=torch.float64, device=device), torch.cumsum(lengths, dim=0))
+    )
+    total = cumulative[-1]
+    if float(total.item()) <= 1e-12:
         raise ValueError("A contour must have non-zero arc length.")
-    parameters = np.linspace(0.0, 1.0, count, endpoint=endpoint)
+    if endpoint:
+        parameters = torch.linspace(0.0, 1.0, count, dtype=torch.float64, device=device)
+    else:
+        parameters = torch.arange(count, dtype=torch.float64, device=device) / count
     distances = parameters * total
-    x = np.interp(distances, cumulative, path[:, 0])
-    y = np.interp(distances, cumulative, path[:, 1])
-    return np.asarray(x + 1j * y, dtype=np.complex128)
+    upper = torch.searchsorted(cumulative, distances, right=True).clamp(1, cumulative.numel() - 1)
+    lower = upper - 1
+    span = cumulative[upper] - cumulative[lower]
+    fraction = (distances - cumulative[lower]) / torch.clamp(span, min=1e-15)
+    sampled = path[lower] + fraction[:, None] * (path[upper] - path[lower])
+    complex_samples = torch.complex(sampled[:, 0], sampled[:, 1])
+    return np.asarray(to_numpy(complex_samples), dtype=np.complex128)
 
 
 def fit_fourier_contour(path: ContourPath, *, sample_count: int = 1024) -> FourierContour:
-    """Fit the complex Fourier coefficients to an arc-length-resampled path."""
+    """Fit arc-length-resampled path coefficients with a CUDA FFT."""
     if sample_count < 64 or sample_count % 2:
         raise ValueError("sample_count must be an even integer of at least 64.")
     sampled = resample_polyline(path.points, count=sample_count, closed=path.closed)
@@ -123,15 +145,22 @@ def fit_fourier_contour(path: ContourPath, *, sample_count: int = 1024) -> Fouri
     else:
         t = np.arange(sample_count, dtype=np.float64) / sample_count
         residual = sampled - (start + (end - start) * t)
-    coefficients = np.fft.fft(residual) / sample_count
-    frequencies = np.rint(np.fft.fftfreq(sample_count, d=1.0 / sample_count)).astype(np.int64)
+    torch = get_torch()
+    device = get_device()
+    values = torch.as_tensor(residual, dtype=torch.complex128, device=device)
+    coefficients = torch.fft.fft(values) / sample_count
+    frequencies = torch.round(
+        torch.fft.fftfreq(
+            sample_count, d=1.0 / sample_count, dtype=torch.float64, device=device
+        )
+    ).to(torch.int64)
     return FourierContour(
         path.path_id,
         path.closed,
         start,
         end,
-        frequencies,
-        np.asarray(coefficients, dtype=np.complex128),
+        np.asarray(to_numpy(frequencies), dtype=np.int64),
+        np.asarray(to_numpy(coefficients), dtype=np.complex128),
         sample_count,
         path.group,
         path.role,
@@ -142,19 +171,39 @@ def fit_fourier_contour(path: ContourPath, *, sample_count: int = 1024) -> Fouri
 def point_to_polyline_distance(
     points: ComplexArray, polyline: ComplexArray, *, closed: bool
 ) -> FloatArray:
-    """Minimum Euclidean distance from each query point to a polyline."""
-    vertices = np.asarray(polyline, dtype=np.complex128)
-    query = np.asarray(points, dtype=np.complex128).reshape(-1)
+    """Minimum Euclidean distance from each query point to a polyline on CUDA."""
+    raw_vertices = np.asarray(polyline, dtype=np.complex128)
+    raw_query = np.asarray(points, dtype=np.complex128).reshape(-1)
+    if raw_vertices.ndim != 1 or raw_vertices.size < 2:
+        raise ValueError("polyline must be a one-dimensional complex array with at least two points.")
+    if not np.isfinite(raw_vertices.real).all() or not np.isfinite(raw_vertices.imag).all():
+        raise ValueError("polyline must contain finite complex points.")
+    if not np.isfinite(raw_query.real).all() or not np.isfinite(raw_query.imag).all():
+        raise ValueError("query points must be finite.")
+    torch = get_torch()
+    device = get_device()
     if closed:
-        vertices = np.concatenate([vertices, vertices[:1]])
+        raw_vertices = np.concatenate([raw_vertices, raw_vertices[:1]])
+    vertices = torch.as_tensor(
+        np.column_stack((raw_vertices.real, raw_vertices.imag)),
+        dtype=torch.float64,
+        device=device,
+    )
+    query = torch.as_tensor(
+        np.column_stack((raw_query.real, raw_query.imag)),
+        dtype=torch.float64,
+        device=device,
+    )
     starts = vertices[:-1]
     vectors = vertices[1:] - starts
-    denominator = np.maximum(np.abs(vectors) ** 2, 1e-24)
-    offsets = query[:, None] - starts[None, :]
-    projection = np.real(offsets * np.conjugate(vectors)[None, :]) / denominator[None, :]
-    projection = np.clip(projection, 0.0, 1.0)
-    closest = starts[None, :] + projection * vectors[None, :]
-    return np.min(np.abs(query[:, None] - closest), axis=1)
+    denominator = torch.clamp(torch.sum(vectors.square(), dim=1), min=1e-24)
+    offsets = query[:, None, :] - starts[None, :, :]
+    projection = torch.sum(offsets * vectors[None, :, :], dim=-1) / denominator[None, :]
+    projection = torch.clamp(projection, 0.0, 1.0)
+    closest = starts[None, :, :] + projection[..., None] * vectors[None, :, :]
+    distances = torch.linalg.vector_norm(query[:, None, :] - closest, dim=-1)
+    minimum = torch.min(distances, dim=1).values
+    return np.asarray(to_numpy(minimum), dtype=np.float64)
 
 
 def contour_error_metrics(
