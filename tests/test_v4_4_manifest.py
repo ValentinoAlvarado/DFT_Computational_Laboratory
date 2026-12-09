@@ -50,3 +50,14 @@ def test_duplicate_shot_ids_are_rejected() -> None:
     data = valid_manifest()
     data["shots"].append(copy.deepcopy(data["shots"][0]))
     assert any("duplicate shot IDs" in item for item in validate_manifest(data))
+
+
+
+def test_canonical_repository_manifest_passes() -> None:
+    from dft_studio.production.v4_4_manifest import load_manifest
+
+    manifest = load_manifest()
+    assert len(manifest["acts"]) == 6
+    assert len(manifest["scenes"]) == 12
+    assert len(manifest["shots"]) == 52
+    assert validate_manifest(manifest) == []
