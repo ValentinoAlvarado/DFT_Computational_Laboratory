@@ -130,7 +130,6 @@ def test_m2_4_phasor_chain_closes_after_one_period() -> None:
     assert end == pytest.approx(start)
 
 
-
 def test_m5_1_sampling_comb_and_spectral_replicas() -> None:
     assert sampling_period(10_000.0) == pytest.approx(0.0001)
     base = np.array([-1_200.0, -700.0, 700.0, 1_200.0])
