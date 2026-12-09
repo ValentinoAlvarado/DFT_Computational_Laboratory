@@ -13,9 +13,15 @@ from production.manim.v4.models import (
     causal_exponential_inner_product,
     causal_exponential_norms,
     conjugate_harmonic_pair,
+    dft_matrix,
+    dft_operation_counts,
+    dft_transform,
+    dirichlet_kernel,
     fourier_phasor_chain_points,
     heat_modal_amplitudes,
     heat_solution,
+    radix2_fft,
+    rayleigh_resolution,
     sampled_cosine,
     sampling_period,
     sinc_reconstruction,
@@ -25,6 +31,7 @@ from production.manim.v4.models import (
     square_wave_l2_error_mean,
     square_wave_linf_error_lower_bound,
     square_wave_partial_sum,
+    window_spectrum_db,
 )
 from production.manim.v4.render_shot import IMPLEMENTED_SHOTS, validate_coverage
 
@@ -154,3 +161,51 @@ def test_m5_2_finite_sinc_interpolator_reproduces_sample_values() -> None:
     values = sampled_cosine(n, 3_000.0, fs)
     reconstructed = sinc_reconstruction(n / fs, values, n, fs)
     assert np.allclose(reconstructed, values, atol=1e-12)
+
+
+
+def test_m6_1_real_input_dft_has_hermitian_symmetry() -> None:
+    samples = np.cos(2 * np.pi * 3 * np.arange(16) / 16)
+    spectrum = dft_transform(samples)
+    for index in range(1, 8):
+        assert spectrum[16 - index] == pytest.approx(np.conjugate(spectrum[index]))
+
+
+def test_m6_2_unitary_dft_preserves_euclidean_norm() -> None:
+    matrix = dft_matrix(8, unitary=True)
+    identity = matrix.conj().T @ matrix
+    assert identity == pytest.approx(np.eye(8), abs=1e-12)
+    vector = np.arange(8, dtype=float) + 1j * np.arange(8, dtype=float)[::-1]
+    transformed = matrix @ vector
+    assert np.linalg.norm(transformed) == pytest.approx(np.linalg.norm(vector))
+
+
+def test_m6_3_radix2_fft_matches_direct_dft_and_operation_count() -> None:
+    samples = np.arange(32, dtype=float) + 1j * np.arange(32, dtype=float)[::-1]
+    assert radix2_fft(samples) == pytest.approx(np.fft.fft(samples))
+    direct, fast = dft_operation_counts(2**20)
+    assert direct == 1_099_511_627_776
+    assert fast == 10_485_760
+    assert direct / fast > 100_000
+
+
+def test_m6_4_dirichlet_kernel_and_rayleigh_resolution() -> None:
+    offsets = np.array([0.0, 0.1, 0.5])
+    expected = np.array(
+        [np.exp(-1j * np.arange(16) * delta).sum() for delta in offsets]
+    )
+    assert dirichlet_kernel(offsets, 16) == pytest.approx(expected)
+    assert rayleigh_resolution(10_000.0, 256) == pytest.approx(39.0625)
+
+
+def test_m6_4_tapered_windows_reduce_peak_sidelobes() -> None:
+    sidelobe_peaks = {}
+    for kind in ("rectangular", "hann", "hamming", "blackman"):
+        _, levels = window_spectrum_db(kind, sample_count=256, fft_size=8192)
+        center = levels.size // 2
+        sidelobe_peaks[kind] = float(
+            np.max(np.concatenate((levels[: center - 80], levels[center + 80 :])))
+        )
+    assert sidelobe_peaks["hann"] < sidelobe_peaks["rectangular"]
+    assert sidelobe_peaks["hamming"] < sidelobe_peaks["rectangular"]
+    assert sidelobe_peaks["blackman"] < sidelobe_peaks["hann"]
