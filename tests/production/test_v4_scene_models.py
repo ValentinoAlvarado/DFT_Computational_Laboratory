@@ -14,6 +14,7 @@ from production.manim.v4.models import (
     conjugate_harmonic_pair,
     heat_modal_amplitudes,
     heat_solution,
+    fourier_phasor_chain_points,
     square_wave_gibbs_peak,
     square_wave_l2_error_mean,
     square_wave_linf_error_lower_bound,
@@ -71,7 +72,7 @@ def test_linf_jump_bound_is_not_the_gibbs_overshoot() -> None:
 
 
 def test_v4_2_shot_registry_is_manifest_backed_and_partial(tmp_path, monkeypatch) -> None:
-    ids = list(IMPLEMENTED_SHOTS) + [f"PENDING-{i:02d}" for i in range(46)]
+    ids = list(IMPLEMENTED_SHOTS) + [f"PENDING-{i:02d}" for i in range(45)]
     manifest_path = tmp_path / "manifest.json"
     manifest_path.write_text(
         json.dumps(
@@ -87,8 +88,8 @@ def test_v4_2_shot_registry_is_manifest_backed_and_partial(tmp_path, monkeypatch
     report = validate_coverage()
     assert report["status"] == "PASS"
     assert report["manifest_plans"] == 52
-    assert report["implemented_count"] == 6
-    assert report["not_implemented_count"] == 46
+    assert report["implemented_count"] == 7
+    assert report["not_implemented_count"] == 45
     assert report["full_film_rendered"] is False
     assert report["scientific_approval"] == "PENDING"
 
@@ -106,3 +107,19 @@ def test_m2_1_cauchy_schwarz_for_causal_exponentials() -> None:
     norm_y = np.sqrt(causal_exponential_norms(2.0)[1])
     assert inner_product == pytest.approx(1.0 / 3.0)
     assert inner_product <= norm_x * norm_y
+
+
+def test_m2_4_phasor_chain_closes_after_one_period() -> None:
+    coefficients = {
+        -2: 0.2 * np.exp(0.3j),
+        -1: 0.4 * np.exp(-0.2j),
+        0: 0.1 + 0.05j,
+        1: 0.7 * np.exp(0.5j),
+        2: 0.15 * np.exp(-0.8j),
+    }
+    start = fourier_phasor_chain_points(coefficients, 0.0, 1.5)
+    end = fourier_phasor_chain_points(coefficients, 2 * np.pi / 1.5, 1.5)
+    assert start.shape == (len(coefficients) + 1,)
+    assert start[0] == pytest.approx(0.0j)
+    assert start[-1] == pytest.approx(sum(coefficients.values()))
+    assert end == pytest.approx(start)
