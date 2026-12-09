@@ -838,7 +838,7 @@ class S06DFTButterflies(DiscoveryScene):
         )
         magnitude = np.abs(spectrum).T
         magnitude /= max(float(np.max(magnitude)), np.finfo(float).eps)
-        phase_map = ImageMobject(_phase_rgb(spectrum.T))
+        phase_map = ImageMobject(_phase_rgb(spectrum))
         phase_map.set_resampling_algorithm(RESAMPLING_ALGORITHMS["bilinear"])
         phase_map.set_width(3.05).move_to(LEFT * 4.65 + UP * 2.25)
         phase_border = Rectangle(
@@ -852,11 +852,11 @@ class S06DFTButterflies(DiscoveryScene):
         )
         self.add_fixed_in_frame_mobjects(phase_map, phase_border, phase_label)
 
-        def make_frequency_surface(x_coordinates: np.ndarray) -> Surface:
+        def make_frequency_surface(frequency_coordinates: np.ndarray) -> Surface:
             result = _surface_from_grid(
-                x_coordinates,
                 time_bins,
-                magnitude,
+                frequency_coordinates,
+                magnitude.T,
                 scale_z=2.2,
                 resolution=(32, 24),
             )
@@ -973,7 +973,7 @@ class S06DFTButterflies(DiscoveryScene):
             color=VIOLET,
             font_size=28,
         ).arrange(RIGHT, buff=0.10).to_edge(DOWN, buff=0.23)
-        magnitude_image = ImageMobject(_heat_rgb(magnitude))
+        magnitude_image = ImageMobject(_heat_rgb(np.abs(spectrum)))
         magnitude_image.set_resampling_algorithm(RESAMPLING_ALGORITHMS["bilinear"])
         magnitude_image.set_width(6.0).move_to(LEFT * 1.25 + DOWN * 0.55)
         self.play(
@@ -1038,7 +1038,7 @@ class S06AuxiliaryCamera(MovingCameraScene):
             boundary=None,
             padded=False,
         )
-        phase_image = ImageMobject(_phase_rgb(spectrum.T))
+        phase_image = ImageMobject(_phase_rgb(spectrum))
         phase_image.set_resampling_algorithm(RESAMPLING_ALGORITHMS["bilinear"])
         phase_image.set_width(9.6).move_to(ORIGIN)
         frame = Rectangle(
