@@ -138,3 +138,32 @@ def test_dpss_eigenvalue_transition_occurs_near_two_nw() -> None:
     eigenvalues, _ = dpss_eigensystem(64, 4.0)
     assert np.all(eigenvalues[:7] > 0.9)
     assert eigenvalues[7] < 0.75
+
+
+def test_unequal_bilateral_pair_has_non_degenerate_ellipse() -> None:
+    c_positive = 3.0 * np.exp(1j * np.deg2rad(50.0))
+    c_negative = 1.2 * np.exp(-1j * np.deg2rad(30.0))
+    semimajor, semiminor, orientation = bilateral_pair_ellipse_parameters(
+        c_positive,
+        c_negative,
+    )
+    assert semimajor == pytest.approx(4.2)
+    assert semiminor == pytest.approx(1.8)
+    assert np.rad2deg(orientation) == pytest.approx(10.0)
+
+
+def test_equal_bilateral_magnitudes_collapse_to_a_segment() -> None:
+    c_positive = 2.0 * np.exp(1j * 0.7)
+    c_negative = 2.0 * np.exp(-1j * 0.2)
+    _, semiminor, _ = bilateral_pair_ellipse_parameters(
+        c_positive,
+        c_negative,
+    )
+    assert semiminor == pytest.approx(0.0, abs=1e-14)
+
+
+def test_bilateral_pair_reconstruction_uses_both_signed_frequencies() -> None:
+    parameter = np.array([0.0, np.pi / 2.0, np.pi])
+    actual = bilateral_harmonic_pair(parameter, 3.0 + 0j, 1.0 + 0j)
+    expected = np.array([4.0 + 0j, 0.0 + 2.0j, -4.0 + 0j])
+    np.testing.assert_allclose(actual, expected, atol=1e-12)
