@@ -13,7 +13,6 @@ from io import BytesIO
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 from manim import (
     Arrow,
     Axes,
@@ -39,13 +38,14 @@ from manim import (
     Transform,
     UP,
     UR,
-    VGroup,
     ValueTracker,
+    VGroup,
     VMobject,
     WHITE,
     always_redraw,
     linear,
 )
+from PIL import Image
 
 from dft_studio.production.v4_4_models import (
     alias_frequency_hz,
