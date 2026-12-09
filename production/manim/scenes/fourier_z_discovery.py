@@ -32,7 +32,6 @@ from manim import (
     LaggedStart,
     Line,
     MathTex,
-    ParametricFunction,
     Rectangle,
     Sphere,
     Surface,
@@ -60,6 +59,7 @@ from dft_studio.cinema.fourier_z_discovery import (
     build_unitary_dft_model,
 )
 from dft_studio.mathematics.complex_domain import ComplexPlaneGrid
+from dft_studio.mathematics.complex_projection import complex_projection_frame
 from dft_studio.mathematics.gibbs import GibbsPhenomenon
 
 BG = "#070B13"
@@ -70,9 +70,7 @@ AMBER = "#F1B866"
 VIOLET = "#A99CEB"
 RED = "#EF6A70"
 GREEN = "#7FD4A6"
-BLUE = "#668FEA"
 PREVIEW = os.environ.get("DFT_STUDIO_DISCOVERY_PREVIEW", "0") == "1"
-DEVICE = os.environ.get("DFT_STUDIO_DEVICE", "cuda").strip().lower()
 
 
 def _rt(seconds: float) -> float:
@@ -114,7 +112,6 @@ def _complex_curve(
 def _phase_rgb(values: np.ndarray) -> np.ndarray:
     phase = (np.angle(np.asarray(values, dtype=np.complex128)) + np.pi) / (2.0 * np.pi)
     hue = 2.0 * np.pi * phase
-    saturation = np.ones_like(hue)
     brightness = np.ones_like(hue)
     red = brightness * (0.5 + 0.5 * np.cos(hue))
     green = brightness * (0.5 + 0.5 * np.cos(hue - 2.0 * np.pi / 3.0))
@@ -297,20 +294,50 @@ class S03CauchyLaurentResidues(DiscoveryScene):
         z = torch.complex(xx, yy)
         field = 1.0 / ((z - 1j) * (z - 1.0 - 1j))
         field_np = np.asarray(to_numpy(field), dtype=np.complex128)
-        x_np = np.asarray(to_numpy(x), dtype=np.float64)
-        y_np = np.asarray(to_numpy(y), dtype=np.float64)
         phase_image = ImageMobject(_phase_rgb(field_np)).set_resampling_algorithm("bilinear")
         phase_image.set_width(6.5).move_to(LEFT * 2.6)
-        magnitude = np.log1p(np.abs(field_np))
-        magnitude_surface = _surface_from_grid(
-            x_np,
-            y_np,
-            magnitude,
-            scale_z=0.65,
-            resolution=(34, 30),
-        ).shift(RIGHT * 3.1 + DOWN * 0.05)
+        projection_grid = ComplexPlaneGrid(
+            real_min=-1.5,
+            real_max=1.5,
+            imag_min=-1.25,
+            imag_max=1.25,
+            columns=80 if PREVIEW else 128,
+            rows=64 if PREVIEW else 96,
+        )
+        projected_frame = complex_projection_frame(
+            "complex_residues",
+            projection_grid,
+            0.35,
+        )
+        projected = projected_frame.projection3d
+        coordinates = projected_frame.coordinates
+        projection_x = coordinates.real[0, :]
+        projection_y = coordinates.imag[:, 0]
+        projection_interpolator = RegularGridInterpolator(
+            (projection_y, projection_x),
+            projected,
+            bounds_error=False,
+            fill_value=None,
+        )
+
+        def projected_point(u: float, v: float) -> np.ndarray:
+            x_value = projection_x[0] + u * (projection_x[-1] - projection_x[0])
+            y_value = projection_y[0] + v * (projection_y[-1] - projection_y[0])
+            point = projection_interpolator(np.asarray([[y_value, x_value]]))[0]
+            return 1.8 * point + np.asarray([3.0, 0.0, 0.0])
+
+        projection_surface = Surface(
+            projected_point,
+            u_range=[0.0, 1.0],
+            v_range=[0.0, 1.0],
+            resolution=(28, 24),
+            checkerboard_colors=False,
+            fill_opacity=0.88,
+            stroke_color="#10192A",
+            stroke_width=0.12,
+        )
         self.set_camera_orientation(phi=68 * DEGREES, theta=-48 * DEGREES, zoom=0.94)
-        self.play(FadeIn(phase_image), Create(magnitude_surface), run_time=_rt(7.0))
+        self.play(FadeIn(phase_image), Create(projection_surface), run_time=_rt(7.0))
 
         plane = ComplexPlane(
             x_range=[-2.5, 2.5, 1.0],
@@ -330,7 +357,8 @@ class S03CauchyLaurentResidues(DiscoveryScene):
             r"u_x=v_y,\qquad u_y=-v_x",
             r"\oint_C F(z)\,dz=2\pi i\sum_k\operatorname{Res}(F,z_k)",
             r"\operatorname{Res}(F,z_k)=b_{-1}",
-            font_size=34,
+            r"\mathcal E_4(z)=(\Re z,\Im z,\Re X(z),\Im X(z))\in\mathbb R^4",
+            font_size=32,
         )
         self.add(plane, poles, loops, contour)
         self.play(Write(formula), Create(contour), run_time=_rt(3.0))
