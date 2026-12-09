@@ -38,7 +38,10 @@ from dft_studio.mathematics.regular_homotopy import (
     guide_corrugation_displacement,
     turning_number,
 )
-from dft_studio.mathematics.temporal_functions import temporal_coordinate
+from dft_studio.mathematics.temporal_functions import (
+    inverse_temporal_coordinate,
+    temporal_coordinate,
+)
 from dft_studio.mathematics.thurston_eversion import (
     ThurstonEversionParameters,
     evaluate_surface,
@@ -360,11 +363,15 @@ class OutsideInEversion(ThreeDScene):
         )
         self.play(FadeIn(geometry), Write(equation), run_time=self._duration(2.0, 0.4))
 
+        wall_time = lambda phase: inverse_temporal_coordinate(
+            phase,
+            self._time_law,
+        )
         phase_moves = (
-            (0.10, 70.0, -48.0, self._duration(16.0, 1.0)),
-            (0.23, 17.0, -35.0, self._duration(20.0, 1.0)),
-            (0.60, 43.0, 125.0, self._duration(34.0, 1.5)),
-            (0.93, 76.0, 208.0, self._duration(17.0, 1.0)),
+            (wall_time(0.10), 70.0, -48.0, self._duration(16.0, 1.0)),
+            (wall_time(0.23), 17.0, -35.0, self._duration(20.0, 1.0)),
+            (wall_time(0.60), 43.0, 125.0, self._duration(34.0, 1.5)),
+            (wall_time(0.93), 76.0, 208.0, self._duration(17.0, 1.0)),
             (1.00, 18.0, 280.0, self._duration(19.0, 1.1)),
         )
         for target, phi, theta, duration in phase_moves:
