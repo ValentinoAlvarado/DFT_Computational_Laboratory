@@ -79,23 +79,40 @@ class OutsideInEversion(ThreeDScene):
     def _duration(self, full: float, preview: float) -> float:
         return preview if self._preview else full
 
-    def _equation(self, expression: str, *, font_size: float = 31) -> MathTex:
+    def _equation(self, expression: str, *, font_size: float = 40) -> MathTex:
+        """Place one legible, frame-fixed equation in the lower safe area."""
         equation = MathTex(expression, font_size=font_size, color=WHITE)
-        if equation.width > 11.6:
-            equation.scale_to_fit_width(11.6)
-        if equation.height > 0.72:
-            equation.scale_to_fit_height(0.72)
-        equation.to_edge(DOWN, buff=0.22)
+        if equation.width > 12.2:
+            equation.scale_to_fit_width(12.2)
+        equation.to_edge(DOWN, buff=0.34)
         self.add_fixed_in_frame_mobjects(equation)
         return equation
 
-    def _remove_equation(self, equation: MathTex) -> None:
+    def _equation_block(
+        self,
+        *expressions: str,
+        font_size: float = 42,
+        line_buff: float = 0.14,
+    ) -> VGroup:
+        """Arrange a multi-line conclusion without shrinking it to fit one line."""
+        lines = VGroup(
+            *(MathTex(expression, font_size=font_size, color=WHITE) for expression in expressions)
+        )
+        for line in lines:
+            if line.width > 12.2:
+                line.scale_to_fit_width(12.2)
+        lines.arrange(DOWN, buff=line_buff)
+        lines.to_edge(DOWN, buff=0.30)
+        self.add_fixed_in_frame_mobjects(lines)
+        return lines
+
+    def _remove_equation(self, equation: MathTex | VGroup) -> None:
         self.play(FadeOut(equation), run_time=0.35)
         self.remove_fixed_in_frame_mobjects(equation)
 
     def _animate_intro(self) -> None:
         self.set_camera_orientation(phi=68 * DEGREES, theta=-42 * DEGREES, zoom=0.9)
-        equation = self._equation(r"S^2=\{p\in\mathbb R^3:\|p\|=1\}")
+        equation = self._equation(r"S^2=\{p\in\mathbb R^3:\|p\|=1\}", font_size=44)
         self.play(Write(equation), run_time=self._duration(2.0, 0.4))
         self.wait(self._duration(7.0, 0.8))
         self._remove_equation(equation)
@@ -145,7 +162,8 @@ class OutsideInEversion(ThreeDScene):
         equation = self._equation(
             r"\operatorname{rot}(\gamma_+)=+1"
             r"\qquad"
-            r"\operatorname{rot}(\gamma_-)=-1"
+            r"\operatorname{rot}(\gamma_-)=-1",
+            font_size=40,
         )
         self.play(Create(positive), Create(negative), run_time=self._duration(1.0, 0.35))
         self.add(positive_dot, negative_dot, positive_arrow, negative_arrow)
@@ -203,7 +221,8 @@ class OutsideInEversion(ThreeDScene):
         tangent_arrow.add_updater(lambda m: m.put_start_and_end_on(*state()))
         equation = self._equation(
             rf"N=\operatorname{{rot}}(\gamma)={rotation}"
-            r"=\frac{1}{2\pi}\Delta\arg\gamma'(s)"
+            r"=\frac{1}{2\pi}\Delta\arg\gamma'(s)",
+            font_size=37,
         )
         self.play(Create(path), run_time=self._duration(3.0, 0.55))
         self.add(marker, tangent_arrow)
@@ -246,7 +265,8 @@ class OutsideInEversion(ThreeDScene):
         )
         equation = self._equation(
             r"\delta(s,t)=h(t)e^{i\alpha(t)}"
-            r"\left[-\sin(4\pi ns)+2i\sin(2\pi ns)\right]"
+            r"\left[-\sin(4\pi ns)+2i\sin(2\pi ns)\right]",
+            font_size=36,
         )
         self.add(guides, curve)
         self.play(
@@ -399,7 +419,8 @@ class OutsideInEversion(ThreeDScene):
         self.add(geometry)
         equation = self._equation(
             r"F_t:S^2\to\mathbb R^3,"
-            r"\qquad \operatorname{rank}(dF_t)=2"
+            r"\qquad \operatorname{rank}(dF_t)=2",
+            font_size=40,
         )
         self.play(FadeIn(geometry), Write(equation), run_time=self._duration(2.0, 0.4))
 
@@ -429,7 +450,8 @@ class OutsideInEversion(ThreeDScene):
         final_equation = self._equation(
             r"F_1(p)=-F_0(p)"
             r"\qquad"
-            r"\deg(\nu_t)=1"
+            r"\deg(\nu_t)=1",
+            font_size=40,
         )
         self.wait(self._duration(3.0, 0.8))
         self._remove_equation(final_equation)
@@ -438,10 +460,11 @@ class OutsideInEversion(ThreeDScene):
     def _animate_conclusion(self) -> None:
         self.set_camera_orientation(phi=72 * DEGREES, theta=-42 * DEGREES, zoom=0.9)
         geometry = self._surface_group(1.0)
-        equation = self._equation(
-            r"F_0(p)=p,"
-            r"\\qquad F_1(p)=-p,"
-            r"\\qquad \\deg(\\nu_t)=1"
+        equation = self._equation_block(
+            r"F_0(p)=p,\qquad F_1(p)=-p",
+            r"\deg(\nu_t)=1",
+            font_size=44,
+            line_buff=0.12,
         )
         self.add(geometry)
         self.play(
