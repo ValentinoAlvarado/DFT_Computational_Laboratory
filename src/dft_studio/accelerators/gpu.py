@@ -36,10 +36,7 @@ def get_device():
     if requested == "cpu":
         return torch.device("cpu")
     if requested != "cuda":
-        raise ValueError(
-            "DFT_STUDIO_DEVICE must be 'cuda' or 'cpu'; "
-            f"received {requested!r}."
-        )
+        raise ValueError(f"DFT_STUDIO_DEVICE must be 'cuda' or 'cpu'; received {requested!r}.")
     if not torch.cuda.is_available():
         raise RuntimeError(
             "DFT-STUDIO is configured for CUDA, but torch.cuda.is_available() "
