@@ -240,3 +240,73 @@ def sobol_complex_integral(
         replicates=int(replicates),
         domain_area=float(area),
     )
+
+
+def scalar_contour_lines(
+    values: NDArray[np.float64],
+    x: NDArray[np.float64],
+    y: NDArray[np.float64],
+    levels: tuple[float, ...] | list[float],
+    *,
+    valid: NDArray[np.bool_] | None = None,
+    minimum_vertices: int = 5,
+) -> dict[float, tuple[NDArray[np.float64], ...]]:
+    """Extract isolines with ContourPy, the engine used by Matplotlib.
+
+    The field is sampled on a rectilinear complex-plane grid:
+    values[j, i] corresponds to x[i] + 1j*y[j]. Returned curves contain
+    (Re(z), Im(z)) columns.
+    """
+    from contourpy import contour_generator
+
+    field = np.asarray(values, dtype=np.float64)
+    x_values = np.asarray(x, dtype=np.float64)
+    y_values = np.asarray(y, dtype=np.float64)
+    level_values = np.asarray(levels, dtype=np.float64)
+
+    if field.ndim != 2 or field.shape != (y_values.size, x_values.size):
+        raise ValueError("Scalar field shape must be (len(y), len(x)).")
+    if x_values.ndim != 1 or y_values.ndim != 1:
+        raise ValueError("Contour axes must be one-dimensional.")
+    if x_values.size < 2 or y_values.size < 2:
+        raise ValueError("Contour axes require at least two coordinates each.")
+    if not np.isfinite(x_values).all() or not np.isfinite(y_values).all():
+        raise ValueError("Contour axes must be finite.")
+    if not np.all(np.diff(x_values) > 0.0) or not np.all(np.diff(y_values) > 0.0):
+        raise ValueError("Contour axes must be strictly increasing.")
+    if level_values.ndim != 1 or not np.isfinite(level_values).all():
+        raise ValueError("Contour levels must be a finite one-dimensional array.")
+    if isinstance(minimum_vertices, bool) or int(minimum_vertices) != minimum_vertices:
+        raise ValueError("minimum_vertices must be an integer.")
+    if minimum_vertices < 2:
+        raise ValueError("minimum_vertices must be at least two.")
+
+    mask = np.zeros(field.shape, dtype=bool)
+    if valid is not None:
+        mask = ~np.asarray(valid, dtype=bool)
+        if mask.shape != field.shape:
+            raise ValueError("Contour validity mask must match the scalar field.")
+    mask |= ~np.isfinite(field)
+    masked_field = np.where(mask, 0.0, field)
+    generator = contour_generator(
+        x=x_values,
+        y=y_values,
+        z=masked_field,
+        mask=mask,
+        name="serial",
+        corner_mask=False,
+    )
+
+    result: dict[float, tuple[NDArray[np.float64], ...]] = {}
+    for level in np.unique(level_values):
+        lines = generator.lines(float(level))
+        retained = tuple(
+            np.asarray(line, dtype=np.float64)
+            for line in lines
+            if line.ndim == 2
+            and line.shape[0] >= int(minimum_vertices)
+            and line.shape[1] == 2
+            and np.isfinite(line).all()
+        )
+        result[float(level)] = retained
+    return result
