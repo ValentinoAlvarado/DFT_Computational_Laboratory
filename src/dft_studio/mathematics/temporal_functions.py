@@ -70,6 +70,7 @@ _FAMILY_LAWS = {
     "medical_industrial_imaging": "chirp",
     "cdi_rasm": "weierstrass",
     "epistemic_gap_inventory": "weierstrass",
+    "orbital_synthesis": "quasiperiodic",
 }
 
 
