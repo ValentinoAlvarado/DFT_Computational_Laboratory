@@ -131,6 +131,7 @@ def z_transform(samples: ComplexArray, q: ComplexArray) -> ComplexArray:
     result = torch.sum(sequence.reshape((-1,) + (1,) * locations.ndim) * inverse_powers, dim=0)
     return np.asarray(to_numpy(result), dtype=np.complex128)
 
+
 @lru_cache(maxsize=1)
 def _complex_residue_evaluator():
     """Build and cache the exact SymPy meromorphic model and its residue proof."""
@@ -328,16 +329,10 @@ def _family_signal_tensor(
         signal = torch.zeros(count, dtype=torch.float64, device=device)
         for mode in range(1, 8):
             signal = signal + (
-                torch.sin(mode * phase + 0.13 * mode)
-                * torch.exp(-0.15 * mode**2 * t)
-                / mode
+                torch.sin(mode * phase + 0.13 * mode) * torch.exp(-0.15 * mode**2 * t) / mode
             )
     elif family in {"fourier_series", "gibbs_convergence"}:
-        harmonic_count = (
-            2 + int(26 * t)
-            if family == "gibbs_convergence"
-            else 1 + int(10 * t)
-        )
+        harmonic_count = 2 + int(26 * t) if family == "gibbs_convergence" else 1 + int(10 * t)
         signal = torch.zeros(count, dtype=torch.float64, device=device)
         for harmonic in range(1, 2 * harmonic_count, 2):
             signal = signal + 4.0 / torch.pi * torch.sin(harmonic * phase) / harmonic
@@ -346,10 +341,7 @@ def _family_signal_tensor(
         "continuous_fourier_limit",
         "plancherel_distributions",
     }:
-        signal = (
-            torch.exp(-(0.15 + t) * torch.abs(torch.sin(phase / 2.0)))
-            * torch.cos(3.0 * phase)
-        )
+        signal = torch.exp(-(0.15 + t) * torch.abs(torch.sin(phase / 2.0))) * torch.cos(3.0 * phase)
     elif family == "orthogonal_projection":
         signal = torch.exp(1j * phase) + 0.55 * torch.exp(-2j * phase)
     elif family == "bessel_parseval":
@@ -362,24 +354,15 @@ def _family_signal_tensor(
         )
         order_tensor = torch.as_tensor(orders, dtype=torch.float64, device=device)
         signal = torch.sum(
-            coefficients[:, None]
-            * torch.exp(1j * order_tensor[:, None] * phase[None, :]),
+            coefficients[:, None] * torch.exp(1j * order_tensor[:, None] * phase[None, :]),
             dim=0,
         )
     elif family == "complex_phasors":
         coefficient_a = 1.48 * np.exp(0.35j)
-        coefficient_b = (
-            1.02 * np.exp(1.10j) * t
-            + np.conjugate(coefficient_a) * (1.0 - t)
-        )
-        signal = (
-            coefficient_a * torch.exp(1j * phase)
-            + coefficient_b * torch.exp(-1j * phase)
-        )
+        coefficient_b = 1.02 * np.exp(1.10j) * t + np.conjugate(coefficient_a) * (1.0 - t)
+        signal = coefficient_a * torch.exp(1j * phase) + coefficient_b * torch.exp(-1j * phase)
     elif family == "complex_residues":
-        signal = torch.exp(-0.14 * n) * torch.exp(
-            1j * (0.31 * n + 0.02 * n.square() * t)
-        )
+        signal = torch.exp(-0.14 * n) * torch.exp(1j * (0.31 * n + 0.02 * n.square() * t))
     elif family in {
         "epicycle_reconstruction",
         "nautilus_source_boundary",
@@ -435,18 +418,13 @@ def _family_signal_tensor(
             dtype=torch.float64,
             device=device,
         )
-        signal = window * (
-            torch.exp(1j * 4.0 * phase)
-            + 0.45 * torch.exp(-1j * 7.0 * phase)
-        )
+        signal = window * (torch.exp(1j * 4.0 * phase) + 0.45 * torch.exp(-1j * 7.0 * phase))
     elif family == "dirac_sampling_comb":
         signal = torch.zeros(count, dtype=torch.complex128, device=device)
         impulse_index = int(t * (count - 1)) % count
         signal[impulse_index] = 1.0
     elif family == "nyquist_aliasing":
-        signal = torch.exp(
-            1j * (count / 2.0 - 1.0 + 3.0 * t) * phase
-        )
+        signal = torch.exp(1j * (count / 2.0 - 1.0 + 3.0 * t) * phase)
     elif family in {
         "laplace_z_mapping",
         "roc_bibo",
@@ -472,18 +450,12 @@ def _family_signal_tensor(
         x = torch.linspace(-3.0, 3.0, count, dtype=torch.float64, device=device)
         sigma = 0.28 + 0.95 * t
         carrier = 2.5 + 2.0 * t
-        signal = torch.exp(-x.square() / (2.0 * sigma**2)) * torch.exp(
-            1j * carrier * x
-        )
+        signal = torch.exp(-x.square() / (2.0 * sigma**2)) * torch.exp(1j * carrier * x)
     elif family == "drude_von_neumann":
-        signal = torch.exp(-(0.08 + 1.8 * t) * n / count) * torch.exp(
-            1j * 0.6 * phase
-        )
+        signal = torch.exp(-(0.08 + 1.8 * t) * n / count) * torch.exp(1j * 0.6 * phase)
     elif family == "directed_graph_fourier_hilbert":
         signal = (
-            torch.exp(1j * phase)
-            + 0.72 * torch.exp(-3j * phase)
-            + 0.24 * torch.exp(7j * phase)
+            torch.exp(1j * phase) + 0.72 * torch.exp(-3j * phase) + 0.24 * torch.exp(7j * phase)
         )
     elif family == "quaternion_bearings":
         signal = torch.cos(phase) + 1j * (0.75 * torch.sin(phase + 0.8 * t))
@@ -499,23 +471,18 @@ def _family_signal_tensor(
             + 0.15 * torch.exp(1j * (12.0 + 2.0 * t) * phase)
         )
     elif family in {"ssvep_bci", "one_bit_psd"}:
-        signal = torch.sign(torch.sin((7.0 + 2.0 * t) * phase)) + (
-            0.2j * torch.sin(2.0 * phase)
-        )
+        signal = torch.sign(torch.sin((7.0 + 2.0 * t) * phase)) + (0.2j * torch.sin(2.0 * phase))
     elif family in {
         "vehicle_mr_suspension",
         "medical_industrial_imaging",
         "cdi_rasm",
     }:
         signal = torch.exp(-0.12 * n / count) * (
-            torch.sin(2.0 * phase)
-            + 1j * torch.cos(4.0 * phase + t)
+            torch.sin(2.0 * phase) + 1j * torch.cos(4.0 * phase + t)
         )
     elif family == "epistemic_gap_inventory":
         signal = (
-            torch.exp(1j * phase)
-            - 0.75 * torch.exp(-2j * phase)
-            + 0.25 * torch.exp(5j * phase)
+            torch.exp(1j * phase) - 0.75 * torch.exp(-2j * phase) + 0.25 * torch.exp(5j * phase)
         )
     elif family == "orbital_synthesis":
         eccentricity = 0.22 + 0.07 * torch.sin(2.0 * torch.pi * t)
@@ -544,9 +511,7 @@ def _family_signal_tensor(
     result = signal.to(torch.complex128)
     if result.shape != (count,):
         raise ValueError(f"Family {family!r} returned an invalid sample shape.")
-    if not bool(torch.isfinite(result.real).all()) or not bool(
-        torch.isfinite(result.imag).all()
-    ):
+    if not bool(torch.isfinite(result.real).all()) or not bool(torch.isfinite(result.imag).all()):
         raise ValueError(f"Family {family!r} produced a non-finite signal.")
     return result
 
@@ -581,6 +546,7 @@ def givens_rotation4(progress: float) -> NDArray[np.float64]:
     """Construct a smooth proper orthogonal SO(4) rotation on the accelerator."""
     return np.asarray(to_numpy(_givens_rotation4_tensor(progress, get_device())), dtype=np.float64)
 
+
 def _orthogonal_projection_matrices_tensor(progress: float, device) -> dict[str, object]:
     torch = get_torch()
     rotation = _givens_rotation4_tensor(progress, device)
@@ -611,8 +577,7 @@ def orthogonal_projection_matrices(
     """Return orthogonal coordinate planes computed on the accelerator."""
     matrices = _orthogonal_projection_matrices_tensor(progress, get_device())
     return {
-        name: np.asarray(to_numpy(matrix), dtype=np.float64)
-        for name, matrix in matrices.items()
+        name: np.asarray(to_numpy(matrix), dtype=np.float64) for name, matrix in matrices.items()
     }
 
 def _julia_escape_texture_tensor(
@@ -667,6 +632,7 @@ def julia_escape_texture(
         raise ValueError("Julia coordinates must be a finite 2D complex array.")
     texture = _julia_escape_texture_tensor(points, progress, iterations=int(iterations))
     return np.asarray(to_numpy(texture), dtype=np.float64)
+
 
 def complex_projection_frame(
     family: str,
@@ -761,6 +727,7 @@ def complex_projection_frame(
         fractal_texture=np.asarray(to_numpy(fractal_t), dtype=np.float64),
         valid=np.asarray(to_numpy(valid_t), dtype=np.bool_),
     )
+
 
 def validate_complex_projection(
     frame: ComplexProjectionFrame,
