@@ -48,6 +48,7 @@ from manim import (
     smooth,
 )
 from scipy.interpolate import RegularGridInterpolator
+from scipy.signal import stft
 
 from dft_studio.accelerators.gpu import get_device, get_torch, to_numpy
 from dft_studio.cinema.fourier_z_discovery import (
@@ -714,7 +715,7 @@ class S05MobiusDPSS(DiscoveryScene):
 
 
 class S06DFTButterflies(DiscoveryScene):
-    """A unitary Fourier matrix factors into the radix-2 butterfly network."""
+    """The DFT as a unitary operator, FFT factorization and time-frequency geometry."""
 
     def construct(self) -> None:
         matrix, residual = build_unitary_dft_model(8)
@@ -786,10 +787,8 @@ class S06DFTButterflies(DiscoveryScene):
             r"X[k]=E[k]+W_N^kO[k]",
             r"X[k+N/2]=E[k]-W_N^kO[k]",
             r"\mathcal O(N^2)\longrightarrow\mathcal O(N\log_2N)",
-            r"\Delta f_M=\frac{f_s}{M},\qquad \Delta f_N=\frac{f_s}{N}",
-            r"\gamma=\frac12\arctan\!\left(\frac{A_{2f_1}}{A_{2f_2}}\right)-\frac{\pi}{8}",
-            r"\mathrm{ITR}_{\mathrm{SSVEP}}\in\{167.36,198.64\}\ \mathrm{bit/min}",
-            font_size=30,
+            r"\Delta f=\frac{f_s}{N},\qquad f_k=\frac{kf_s}{N}",
+            font_size=31,
         )
         self.play(Create(edges), FadeIn(network), run_time=_rt(7.0))
         self.play(Write(fft_formula), run_time=_rt(3.0))
@@ -800,8 +799,8 @@ class S06DFTButterflies(DiscoveryScene):
         )
         self.add(pulses)
         pulse_indices = list(range(8))
-        sweep_seconds = (195.1 - 2.0) / 12.0
-        for direction in (1, -1, 1, -1):
+        pulse_sweep = (96.55 - 2.0) / 6.0
+        for direction in (1, -1):
             stages = range(3) if direction > 0 else range(2, -1, -1)
             for stage in stages:
                 next_indices = [index ^ (1 << stage) for index in pulse_indices]
@@ -812,13 +811,204 @@ class S06DFTButterflies(DiscoveryScene):
                         )
                         for pulse, next_index in zip(pulses, next_indices, strict=True)
                     ],
-                    run_time=_rt(sweep_seconds),
+                    run_time=_rt(pulse_sweep),
                     rate_func=linear,
                 )
                 pulse_indices = next_indices
         self.play(FadeOut(pulses), run_time=_rt(2.0))
         self.remove_formula(fft_formula)
         self.play(FadeOut(Group(edges, network)), run_time=_rt(1.5))
+
+        # Short-time Fourier transform: a chirp exposes frequency as a function of time.
+        sample_rate = 64.0
+        sample_time = np.arange(0.0, 4.0, 1.0 / sample_rate)
+        chirp_signal = (
+            np.cos(2.0 * np.pi * (3.0 * sample_time + 0.5 * 5.0 * sample_time**2))
+            + 0.28 * np.cos(2.0 * np.pi * 17.0 * sample_time)
+        )
+        frequencies, time_bins, spectrum = stft(
+            chirp_signal,
+            fs=sample_rate,
+            window="hann",
+            nperseg=32,
+            noverlap=28,
+            boundary=None,
+            padded=False,
+        )
+        magnitude = np.abs(spectrum).T
+        magnitude /= max(float(np.max(magnitude)), np.finfo(float).eps)
+        phase_map = ImageMobject(_phase_rgb(spectrum.T))
+        phase_map.set_resampling_algorithm(RESAMPLING_ALGORITHMS["bilinear"])
+        phase_map.set_width(3.05).move_to(LEFT * 4.65 + UP * 2.25)
+        phase_border = Rectangle(
+            width=phase_map.width + 0.14,
+            height=phase_map.height + 0.14,
+            stroke_color=CYAN,
+            stroke_width=1.1,
+        ).move_to(phase_map.get_center())
+        phase_label = MathTex(r"\arg X(t,f)", color=CYAN, font_size=24).next_to(
+            phase_border, DOWN, buff=0.08
+        )
+        self.add_fixed_in_frame_mobjects(phase_map, phase_border, phase_label)
+
+        def make_frequency_surface(x_coordinates: np.ndarray) -> Surface:
+            result = _surface_from_grid(
+                x_coordinates,
+                time_bins,
+                magnitude,
+                scale_z=2.2,
+                resolution=(32, 24),
+            )
+            result.set_fill(CYAN, opacity=0.78)
+            result.set_stroke("#111A2B", opacity=0.34, width=0.08)
+            return result.shift(LEFT * 1.25 + DOWN * 0.55)
+
+        linear_frequency = frequencies / max(float(frequencies[-1]), 1.0) * 6.0
+        logarithmic_frequency = np.log1p(frequencies) / np.log1p(
+            max(float(frequencies[-1]), 1.0)
+        ) * 6.0
+        doubled_sample_rate = frequencies / max(float(frequencies[-1]), 1.0) * 12.0
+        surface = make_frequency_surface(linear_frequency)
+        log_surface = make_frequency_surface(logarithmic_frequency)
+        doubled_surface = make_frequency_surface(doubled_sample_rate)
+
+        theorem_panel = Rectangle(
+            width=4.45,
+            height=3.9,
+            stroke_color="#31445B",
+            stroke_width=1.2,
+            fill_color=BG,
+            fill_opacity=0.96,
+        ).move_to(RIGHT * 4.75 + DOWN * 0.08)
+        theorem_lines = VGroup(
+            MathTex(r"\mathrm{PARSEVAL}", color=AMBER, font_size=24),
+            MathTex(r"\|\mathbf U_Nx\|_2^2=\|x\|_2^2", color=INK, font_size=22),
+            MathTex(r"\mathrm{CORRIMIENTO}", color=AMBER, font_size=24),
+            MathTex(r"\mathbf U_NT_mx=\mathbf D_m\mathbf U_Nx", color=INK, font_size=21),
+            MathTex(r"\mathrm{CONVOLUCI\acute ON\ CIRCULAR}", color=AMBER, font_size=21),
+            MathTex(
+                r"\mathbf U_N(x\circledast_Ny)="
+                r"\sqrt N(\mathbf U_Nx)\odot(\mathbf U_Ny)",
+                color=INK,
+                font_size=19,
+            ),
+        ).arrange(DOWN, buff=0.18)
+        for line in theorem_lines:
+            if line.width > 3.95:
+                line.scale_to_fit_width(3.95)
+        theorem_lines.move_to(theorem_panel.get_center())
+        theorem_sidebar = VGroup(theorem_panel, theorem_lines)
+        self.add_fixed_in_frame_mobjects(theorem_sidebar)
+
+        frequency_header = MathTex(
+            r"\mathcal S_x(t,f)=|X(t,f)|",
+            color=INK,
+            font_size=31,
+        ).to_edge(UP, buff=0.28)
+        self.add_fixed_in_frame_mobjects(frequency_header)
+        self.play(
+            FadeIn(phase_map, phase_border, phase_label),
+            Write(frequency_header),
+            run_time=_rt(6.0),
+        )
+        self.play(Create(surface), run_time=_rt(8.0))
+        self.move_camera(
+            phi=69 * DEGREES,
+            theta=-48 * DEGREES,
+            zoom=0.9,
+            run_time=_rt(12.0),
+            rate_func=smooth,
+        )
+
+        scale_caption = MathTex(
+            r"f_{\mathrm{lin}}=f",
+            r"\qquad",
+            r"f_{\log}=\log(1+f/f_0)",
+            color=AMBER,
+            font_size=26,
+        ).arrange(RIGHT, buff=0.08).to_edge(DOWN, buff=0.23)
+        self.add_fixed_in_frame_mobjects(scale_caption)
+        self.move_camera(
+            phi=58 * DEGREES,
+            theta=-66 * DEGREES,
+            zoom=0.84,
+            run_time=_rt(17.0),
+            rate_func=smooth,
+            added_anims=[Transform(surface, log_surface)],
+        )
+
+        sample_rate_caption = MathTex(
+            r"f_s:64\\,\\mathrm{Hz}\\longrightarrow128\\,\\mathrm{Hz}",
+            r"\qquad",
+            r"\Delta f=f_s/N",
+            color=GREEN,
+            font_size=27,
+        ).arrange(RIGHT, buff=0.08).to_edge(DOWN, buff=0.23)
+        self.play(
+            Transform(surface, doubled_surface),
+            Transform(scale_caption, sample_rate_caption),
+            run_time=_rt(17.0),
+            rate_func=smooth,
+        )
+        self.move_camera(
+            phi=76 * DEGREES,
+            theta=-32 * DEGREES,
+            zoom=0.78,
+            run_time=_rt(10.0),
+            rate_func=smooth,
+        )
+
+        # The same complex STFT is a four-real-coordinate object; magnitude is a
+        # 3-D projection and phase survives in the synchronized auxiliary view.
+        projection_caption = MathTex(
+            r"(t,f,\Re X,\Im X)\in\mathbb R^4",
+            r"\xrightarrow{\ \pi\ }",
+            r"(t,f,|X|)\in\mathbb R^3",
+            color=VIOLET,
+            font_size=28,
+        ).arrange(RIGHT, buff=0.10).to_edge(DOWN, buff=0.23)
+        magnitude_image = ImageMobject(_heat_rgb(magnitude))
+        magnitude_image.set_resampling_algorithm(RESAMPLING_ALGORITHMS["bilinear"])
+        magnitude_image.set_width(6.0).move_to(LEFT * 1.25 + DOWN * 0.55)
+        self.play(
+            FadeOut(phase_map, phase_border, phase_label),
+            FadeIn(magnitude_image),
+            Transform(scale_caption, projection_caption),
+            run_time=_rt(8.0),
+        )
+        self.move_camera(
+            phi=0.01 * DEGREES,
+            theta=-90 * DEGREES,
+            zoom=1.0,
+            run_time=_rt(12.0),
+            rate_func=smooth,
+        )
+
+        frequency_cursor = ValueTracker(0.0)
+        cursor = always_redraw(
+            lambda: Line(
+                magnitude_image.get_left()
+                + RIGHT * magnitude_image.width * frequency_cursor.get_value()
+                + UP * magnitude_image.height * 0.5,
+                magnitude_image.get_left()
+                + RIGHT * magnitude_image.width * frequency_cursor.get_value()
+                + DOWN * magnitude_image.height * 0.5,
+                color=AMBER,
+                stroke_width=2.6,
+            )
+        )
+        self.add(cursor)
+        self.play(
+            frequency_cursor.animate.set_value(1.0),
+            run_time=_rt(8.0),
+            rate_func=linear,
+        )
+        self.remove(cursor)
+        self.remove_fixed_in_frame_mobjects(theorem_sidebar, frequency_header, scale_caption)
+        self.play(
+            FadeOut(magnitude_image),
+            run_time=_rt(1.5),
+        )
 
 
 class S07ZPlaneMAF(DiscoveryScene):
