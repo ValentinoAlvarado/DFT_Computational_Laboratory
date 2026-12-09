@@ -252,7 +252,7 @@ class V4_M1_4_FunctionalNorms(Scene):
     def construct(self) -> None:
         title = _title("M1.4", "L², L∞ ESENCIAL Y GIBBS")
         left = Axes(
-            x_range=[-np.pi, np.pi, np.pi], y_range=[0, 1.15, 0.25],
+            x_range=[-np.pi, np.pi, np.pi], y_range=[0, 1.75, 0.5],
             x_length=5.45, y_length=3.15, tips=False,
         ).move_to(np.array([-3.1, -0.45, 0]))
         right = Axes(
@@ -304,7 +304,7 @@ class V4_M1_4_FunctionalNorms(Scene):
                 Line(right.c2p(0, 0), right.c2p(0, 1), color=ORANGE, stroke_width=5),
                 Line(right.c2p(0, 0), right.c2p(0, -1), color=ORANGE, stroke_width=5),
             )
-            bound_label = MathTex(r"|\\Delta|/2=1", color=ORANGE).scale(0.45)
+            bound_label = MathTex(r"|\Delta|/2=1", color=ORANGE).scale(0.45)
             bound_label.next_to(mid_bound, np.array([1, 0, 0]), buff=0.05)
             peak_x, _ = square_wave_gibbs_peak(n, samples=18_000)
             peak_y = float(square_wave_partial_sum(np.array([peak_x]), n)[0])
