@@ -25,9 +25,8 @@ from manim import (
     VGroup,
     VMobject,
     Write,
+    interpolate_color,
 )
-
-from manim.utils.color import interpolate_color
 from production.manim.v4.models import (
     dft_matrix,
     dft_operation_counts,
