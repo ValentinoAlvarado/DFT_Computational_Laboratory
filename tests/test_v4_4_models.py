@@ -167,3 +167,36 @@ def test_bilateral_pair_reconstruction_uses_both_signed_frequencies() -> None:
     actual = bilateral_harmonic_pair(parameter, 3.0 + 0j, 1.0 + 0j)
     expected = np.array([4.0 + 0j, 0.0 + 2.0j, -4.0 + 0j])
     np.testing.assert_allclose(actual, expected, atol=1e-12)
+
+
+def test_symmetric_fir_has_linear_phase_after_delay_removal() -> None:
+    omega = np.linspace(0.0, np.pi, 201)
+    response = fir_frequency_response(
+        np.array([0.25, 0.5, 0.25]),
+        omega,
+    )
+    delay_removed = response * np.exp(1j * omega)
+    np.testing.assert_allclose(delay_removed.imag, 0.0, atol=2e-14)
+
+
+def test_first_order_iir_frequency_response_matches_closed_form() -> None:
+    omega = np.array([0.0, np.pi / 2.0, np.pi])
+    response = iir_frequency_response(
+        np.array([0.3]),
+        np.array([1.0, -0.7]),
+        omega,
+    )
+    expected = 0.3 / (1.0 - 0.7 * np.exp(-1j * omega))
+    np.testing.assert_allclose(response, expected, atol=1e-14)
+    assert abs(response[0]) == pytest.approx(1.0)
+
+
+def test_moving_average_has_dc_unity_gain_and_unit_circle_zeros() -> None:
+    n_taps = 12
+    zero_frequencies = 2.0 * np.pi * np.arange(1, n_taps) / n_taps
+    response = moving_average_frequency_response(n_taps, zero_frequencies)
+    assert abs(moving_average_frequency_response(n_taps, np.array([0.0]))[0]) == pytest.approx(1.0)
+    np.testing.assert_allclose(response, 0.0, atol=3e-16)
+    zeros = moving_average_zeros(n_taps)
+    np.testing.assert_allclose(np.abs(zeros), 1.0, atol=1e-14)
+    assert not np.any(np.isclose(zeros, 1.0))
