@@ -253,3 +253,57 @@ def moving_average_zeros(n_taps: int) -> NDArray[np.complex128]:
     _positive_integer(n_taps, "n_taps")
     indices = np.arange(1, n_taps, dtype=np.float64)
     return np.exp(2j * np.pi * indices / n_taps)
+
+
+
+def uniform_quantize(
+    signal: NDArray[np.floating],
+    bits: int,
+    full_scale: float = 1.0,
+) -> tuple[FloatArray, float]:
+    """Mid-tread uniform quantization with symmetric full-scale bounds."""
+    _positive_integer(bits, "bits")
+    values = np.asarray(signal, dtype=np.float64)
+    if values.ndim != 1 or not np.all(np.isfinite(values)):
+        raise ValueError("signal must be a finite one-dimensional vector.")
+    if not np.isfinite(full_scale) or full_scale <= 0.0:
+        raise ValueError("full_scale must be positive and finite.")
+    step = 2.0 * full_scale / (2**bits)
+    quantized = np.clip(
+        np.round(values / step) * step,
+        -full_scale,
+        full_scale - step,
+    )
+    return quantized.astype(np.float64), float(step)
+
+
+def theoretical_sine_sqnr_db(bits: int) -> float:
+    """Ideal SQNR in dB for a full-scale sinusoid and a uniform B-bit quantizer."""
+    _positive_integer(bits, "bits")
+    return float(6.02 * bits + 1.76)
+
+
+def windowed_spectrum_db(
+    signal: NDArray[np.floating],
+    window: NDArray[np.floating],
+    n_fft: int,
+) -> tuple[FloatArray, FloatArray]:
+    """Return normalized one-sided magnitude spectrum in dB after zero-padding."""
+    values = np.asarray(signal, dtype=np.float64)
+    taper = np.asarray(window, dtype=np.float64)
+    _positive_integer(n_fft, "n_fft")
+    if values.ndim != 1 or values.size == 0 or not np.all(np.isfinite(values)):
+        raise ValueError("signal must be a non-empty finite vector.")
+    if taper.shape != values.shape or not np.all(np.isfinite(taper)):
+        raise ValueError("window must be finite and match the signal shape.")
+    if n_fft < values.size:
+        raise ValueError("n_fft must be greater than or equal to signal length.")
+
+    spectrum = np.fft.rfft(values * taper, n=n_fft)
+    magnitude = np.abs(spectrum)
+    peak = float(np.max(magnitude))
+    if peak == 0.0:
+        raise ValueError("windowed signal has zero spectral magnitude.")
+    magnitude_db = 20.0 * np.log10(np.maximum(magnitude / peak, 1e-12))
+    frequency = np.fft.rfftfreq(n_fft)
+    return frequency.astype(np.float64), magnitude_db.astype(np.float64)
