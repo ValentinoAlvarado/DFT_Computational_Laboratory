@@ -1,4 +1,4 @@
-"""Reusable models and coordinate grids for the complex plane."""
+"""Reusable GPU-backed models and coordinate grids for the complex plane."""
 
 from __future__ import annotations
 
@@ -6,6 +6,8 @@ from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
+
+from dft_studio.accelerators.gpu import get_device, get_torch, to_numpy
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,26 +30,29 @@ class ComplexPlaneGrid:
             raise ValueError("A complex grid requires at least two samples per axis.")
 
     def coordinates(self) -> NDArray[np.complex128]:
-        """Return a complex mesh Z = X + iY, shaped (rows, columns)."""
-        real = np.linspace(self.real_min, self.real_max, self.columns)
-        imag = np.linspace(self.imag_min, self.imag_max, self.rows)
-        x, y = np.meshgrid(real, imag, indexing="xy")
-        return np.asarray(x + 1j * y, dtype=np.complex128)
+        """Return a complex mesh Z=X+iY, generated on the configured accelerator."""
+        torch = get_torch()
+        device = get_device()
+        real = torch.linspace(self.real_min, self.real_max, self.columns, dtype=torch.float64, device=device)
+        imag = torch.linspace(self.imag_min, self.imag_max, self.rows, dtype=torch.float64, device=device)
+        x, y = torch.meshgrid(real, imag, indexing="xy")
+        return np.asarray(to_numpy(torch.complex(x, y)), dtype=np.complex128)
 
     def axes(self) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
-        """Return the real and imaginary coordinate axes."""
+        """Return the real and imaginary axes generated on the configured accelerator."""
+        torch = get_torch()
+        device = get_device()
+        real = torch.linspace(self.real_min, self.real_max, self.columns, dtype=torch.float64, device=device)
+        imag = torch.linspace(self.imag_min, self.imag_max, self.rows, dtype=torch.float64, device=device)
         return (
-            np.linspace(self.real_min, self.real_max, self.columns, dtype=np.float64),
-            np.linspace(self.imag_min, self.imag_max, self.rows, dtype=np.float64),
+            np.asarray(to_numpy(real), dtype=np.float64),
+            np.asarray(to_numpy(imag), dtype=np.float64),
         )
 
 
 @dataclass(frozen=True, slots=True)
 class ComplexPolynomial:
-    """Polynomial p(z) = a_0 + a_1 z + ... + a_n z^n.
-
-    Coefficients use ascending-power order to match NumPy's polynomial API.
-    """
+    """Polynomial p(z)=a_0+a_1 z+...+a_n z^n with ascending coefficients."""
 
     coefficients_ascending: tuple[complex, ...]
 
@@ -68,17 +73,32 @@ class ComplexPolynomial:
         self,
         z: NDArray[np.complexfloating] | complex,
     ) -> NDArray[np.complex128] | np.complex128:
-        values = np.asarray(z, dtype=np.complex128)
-        result = np.polynomial.polynomial.polyval(
-            values, np.asarray(self.coefficients_ascending, dtype=np.complex128)
+        raw = np.asarray(z, dtype=np.complex128)
+        torch = get_torch()
+        values = torch.as_tensor(raw, dtype=torch.complex128, device=get_device())
+        coefficients = torch.as_tensor(
+            self.coefficients_ascending, dtype=torch.complex128, device=values.device
         )
-        return np.asarray(result, dtype=np.complex128)
+        result = torch.zeros_like(values)
+        for coefficient in reversed(coefficients):
+            result = result * values + coefficient
+        host = np.asarray(to_numpy(result), dtype=np.complex128)
+        return np.complex128(host.item()) if raw.ndim == 0 else host
 
     def roots(self) -> NDArray[np.complex128]:
-        """Return roots in the complex plane using ascending coefficients."""
+        """Return polynomial roots as companion-matrix eigenvalues on the accelerator."""
         coefficients = np.asarray(self.coefficients_ascending, dtype=np.complex128)
         while coefficients.size > 1 and coefficients[-1] == 0:
             coefficients = coefficients[:-1]
-        if coefficients.size <= 1:
+        degree = coefficients.size - 1
+        if degree <= 0:
             return np.empty(0, dtype=np.complex128)
-        return np.asarray(np.polynomial.polynomial.polyroots(coefficients), dtype=np.complex128)
+        torch = get_torch()
+        device = get_device()
+        values = torch.as_tensor(coefficients, dtype=torch.complex128, device=device)
+        companion = torch.zeros((degree, degree), dtype=torch.complex128, device=device)
+        if degree > 1:
+            companion[1:, :-1] = torch.eye(degree - 1, dtype=torch.complex128, device=device)
+        companion[:, -1] = -values[:-1] / values[-1]
+        roots = torch.linalg.eigvals(companion)
+        return np.asarray(to_numpy(roots), dtype=np.complex128)
