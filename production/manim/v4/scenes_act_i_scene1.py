@@ -38,8 +38,11 @@ from manim import (
 )
 
 from production.manim.v4.models import (
-    conjugate_harmonic_pair, heat_modal_amplitudes, heat_solution,
-    square_wave_gibbs_peak, square_wave_partial_sum,
+    conjugate_harmonic_pair,
+    heat_modal_amplitudes,
+    heat_solution,
+    square_wave_gibbs_peak,
+    square_wave_partial_sum,
 )
 
 
