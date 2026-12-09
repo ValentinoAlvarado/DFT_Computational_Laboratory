@@ -37,9 +37,15 @@ def complex_phasor_vectors(
     negative_value = negative_coefficient * torch.exp(-1j * angle)
 
     def as_vector(value):
-        return torch.stack((value.real, value.imag, torch.zeros((), dtype=torch.float64, device=device)))
+        return torch.stack(
+            (value.real, value.imag, torch.zeros((), dtype=torch.float64, device=device))
+        )
 
-    vectors = (as_vector(positive_value), as_vector(negative_value), as_vector(positive_value + negative_value))
+    vectors = (
+        as_vector(positive_value),
+        as_vector(negative_value),
+        as_vector(positive_value + negative_value),
+    )
     return tuple(np.asarray(to_numpy(value), dtype=np.float64) for value in vectors)
 
 
@@ -57,7 +63,10 @@ def complex_phasor_locus(
     negative_coefficient = _finite_complex(negative_coefficient, "negative_coefficient")
     torch = get_torch()
     angles = torch.as_tensor(raw_angles, dtype=torch.float64, device=get_device())
-    values = positive_coefficient * torch.exp(1j * angles) + negative_coefficient * torch.exp(-1j * angles)
+    values = (
+        positive_coefficient * torch.exp(1j * angles)
+        + negative_coefficient * torch.exp(-1j * angles)
+    )
     points = torch.stack((values.real, values.imag, torch.zeros_like(values.real)), dim=-1)
     return np.asarray(to_numpy(points), dtype=np.float64)
 
