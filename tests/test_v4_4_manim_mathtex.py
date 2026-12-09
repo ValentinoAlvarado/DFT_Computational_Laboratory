@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import ast
-from pathlib import Path
 import re
 import unicodedata
+from pathlib import Path
 
 
 SCENE_SOURCE = (
