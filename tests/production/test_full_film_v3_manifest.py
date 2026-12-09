@@ -161,14 +161,16 @@ def test_frame_rate_validation_rejects_real_drift_and_invalid_values() -> None:
 
 def test_scene_reserves_a_safe_latex_band_and_keeps_artwork_out_of_overlays() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
-    assert "if equation.width > 11.8:" in source
-    assert "if equation.height > 1.38:" in source
-    assert "font_size=30" in source
-    assert "art.scale_to_fit_height(4.45)" in source
-    assert "art.move_to(UP * 0.34)" in source
-    assert "title = None" in source
-    assert "title_text = (shot.get(\"title\") or \"\").strip()" in source
-    assert "return art.animate" in source
+    shot_renderer = source[source.index("def _render_shot"):source.index("def _complex_projection_visual")]
+    assert "font_size=31" in shot_renderer
+    assert "if equation.height > 1.45:" in shot_renderer
+    assert "art.get_bottom()[1] <= equation.get_top()[1] + 0.20" in shot_renderer
+    assert "shot_mark" not in shot_renderer
+    assert "page_label" not in shot_renderer
+    assert "evidence_label" not in shot_renderer
+    assert "title_text" not in shot_renderer
+    assert "MathTex" in shot_renderer
+    assert "Tex(" not in shot_renderer
     assert "frame.animate" not in source
 
 
@@ -225,8 +227,7 @@ def test_bessel_and_parseval_are_distinguished_visually() -> None:
 
 def test_artwork_and_equation_bands_are_runtime_checked() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
-    assert "art.get_bottom()[1] <= equation.get_top()[1] + 0.12" in source
-    assert "title.get_bottom()[1] <= art.get_top()[1] + 0.12" in source
+    assert "art.get_bottom()[1] <= equation.get_top()[1] + 0.20" in source
 
 def test_all_previously_static_film_families_have_live_visual_updates() -> None:
     source = SCENE_PATH.read_text(encoding="utf-8")
@@ -266,3 +267,32 @@ def test_render_fingerprint_tracks_render_inputs_not_pipeline_orchestration_file
     assert "shot_math_v3.json" in fingerprint
     assert "CATALOG" in fingerprint
     assert "Path(__file__).resolve()" not in fingerprint
+
+
+
+def test_every_shot_uses_the_shared_4d_projection_renderer_and_math_only_overlay() -> None:
+    source = SCENE_PATH.read_text(encoding="utf-8")
+    shot_renderer = source[source.index("def _render_shot"):source.index("def _complex_projection_visual")]
+    assert "self._complex_projection_visual(shot, tracker)" in shot_renderer
+    assert "MathTex(" in shot_renderer
+    assert "Tex(" not in shot_renderer
+    assert "Text(" not in shot_renderer
+    assert "shot_mark" not in shot_renderer
+    assert "page_label" not in shot_renderer
+    assert "evidence_label" not in shot_renderer
+
+
+def test_every_shot_contains_the_4d_and_two_orthogonal_projection_views() -> None:
+    source = SCENE_PATH.read_text(encoding="utf-8")
+    assert '("4d", r"\\Pi_{\\mathbb R^4\\to\\mathbb R^2}")' in source
+    assert '("xy", r"\\Pi_{xy}")' in source
+    assert '("re_im", r"\\Pi_{\\Re X,\\Im X}")' in source
+    assert "complex_projection_frame(family, grid, tracker.get_value())" in source
+
+
+def test_renderer_runs_mathematical_preflight_before_any_act_candidate() -> None:
+    renderer = (ROOT / "production" / "manim" / "render_full_film_v3.py").read_text(encoding="utf-8")
+    assert "def validate_complex_math_models()" in renderer
+    assert 'validate_projection_suite(catalog["shots"])' in renderer
+    assert '"math_validation_status": math_report["status"]' in renderer
+    assert '"math_validation_sha256": sha256(math_report_path)' in renderer
