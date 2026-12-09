@@ -348,3 +348,22 @@ def test_preflight_rejects_legacy_text_and_requires_3d_surface_renderer() -> Non
     assert '"Surface", "ThreeDAxes", "ThreeDScene"' in validator
     assert "def _build_visual(" not in source
     assert "scalar_contour_lines(" in source
+
+
+
+def test_windows_python_environment_probe_reports_each_render_dependency() -> None:
+    probe = (ROOT / "scripts" / "cinema" / "probe_render_environment.py").read_text(encoding="utf-8")
+    powershell_helper = (ROOT / "scripts" / "cinema" / "Invoke-RenderPythonProbe.ps1").read_text(encoding="utf-8")
+    assert '"numpy"' in probe
+    assert '"scipy"' in probe
+    assert '"matplotlib"' in probe
+    assert '"sympy"' in probe
+    assert '"contourpy"' in probe
+    assert '"manimpango"' in probe
+    assert '"cairo"' in probe
+    assert '"manim"' in probe
+    assert "traceback.print_exc(file=sys.stdout)" in probe
+    assert "ThreeDAxes" in probe and "ThreeDScene" in probe and "Surface" in probe
+    assert "NativeCommandError" in powershell_helper
+    assert "$ErrorActionPreference = 'Continue'" in powershell_helper
+    assert "$LASTEXITCODE" in powershell_helper
