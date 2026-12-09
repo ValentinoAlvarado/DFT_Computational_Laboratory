@@ -22,9 +22,26 @@ M1.1 now distinguishes Dirichlet heat modes from temporal Fourier harmonics and 
 - `production/manifests/dft_studio_v4_52shot.json` (V4.2 transcription): machine-readable equivalent.
 - `docs/production/DFT_STUDIO_V4_AUDIT_AND_PRODUCTION_GATES.md`: inventory, timing calculations, source gaps and release gates.
 
-The V2 49-plan manifest and the recovery-decision record are retained for provenance. V4.2 supersedes V4 as the active script source;
-Validate the V4 shot list and timing metadata with:\n\n```powershell\npython production/manim/validate_v4_production_manifest.py\npytest tests/production/test_v4_production_manifest.py -q\n```\n they are no longer the active editorial source. The V4 shot list deliberately leaves timecodes, demonstration allocations, sound design and render classes unresolved where the PDF provides no per-shot specification.
+The V2 49-plan manifest and recovery-decision record are retained for provenance. V4.2 supersedes V4 as the active editorial source. The V4.2 shot list leaves timecodes, demonstration allocations and sound design unresolved where the PDF provides no per-shot specification.
 
+Validate the source transcription and production metadata with:
+
+```powershell
+python production/manim/validate_v4_production_manifest.py
+pytest tests/production/test_v4_production_manifest.py -q
+```
+
+### First Manim implementation
+
+The V4.2 Manim package currently implements **M1.1–M1.4** (heat equation, conjugate harmonics, Gibbs convergence and functional norms). The other 48 shots remain pending. Run an individual low-quality preview from the repository root with:
+
+```powershell
+python production/manim/v4/render_shot.py --list
+python production/manim/v4/render_shot.py --validate-only
+python production/manim/v4/render_shot.py --shot M1.1 --quality l
+```
+
+This is a first-scene implementation, not a complete film render or scientific approval.
 ## Legacy: Fourier/Z discovery v1
 
 The following twelve-scene discovery cut is retained for reproducibility only. It is
