@@ -961,9 +961,9 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING.",
+      "scientific_review_flags": "La fase lineal FIR requiere respuesta impulsional simétrica o antisimétrica; los polos en z=0 solo garantizan estabilidad. Los polos de H(z) coinciden con autovalores de A únicamente en una realización mínima (controlable y observable). La extensión de minimalidad se marca como laguna parcial del corpus."
     },
     {
       "shot_id": "M8.4",
@@ -989,9 +989,9 @@
       "transition_duration_s": "",
       "timecode_in": "",
       "timecode_out": "",
-      "render_class": "TBD; determinar por necesidad matemática (2D/3D/diagrama/visualización de datos).",
-      "production_status": "PROVISIONAL_FROM_V4_3_PDF; no implementado/renderizado/validado.",
-      "scientific_review_flags": ""
+      "render_class": "MANIM_2D_ANALYTICAL",
+      "production_status": "PROVISIONAL_FROM_V4_3_PDF; MANIM_SOURCE_IMPLEMENTED; PREVIEW_RENDER_PENDING; VISUAL_QA_PENDING; SCIENTIFIC_APPROVAL_PENDING.",
+      "scientific_review_flags": "La cascada MAF se representa dentro de ST-DFT y True-RMS, sin PLL/FLL. Distinguir muescas de armónicos demodulados (<−190 dB según el artículo) de lóbulos laterales de orden alto (<−150 dB); la curva de escena es respuesta idealizada de ventanas rectangulares, no reproducción numérica exacta del paper."
     },
     {
       "shot_id": "M9.1",
