@@ -44,6 +44,7 @@ from dft_studio.production.v4_4_models import (
     bilateral_harmonic_pair,
     bilateral_pair_ellipse_parameters,
     dpss_eigensystem,
+    discrete_fourier_transform,
     fir_frequency_response,
     heat_equation_profile,
     iir_frequency_response,
@@ -52,6 +53,7 @@ from dft_studio.production.v4_4_models import (
     square_wave_fourier,
     theoretical_sine_sqnr_db,
     uniform_quantize,
+    unitary_dft_matrix,
     windowed_spectrum_db,
 )
 
@@ -1225,6 +1227,150 @@ class M64SpectralLeakageWindows(MovingCameraScene):
             run_time=1.8,
         )
         self.play(FadeIn(rayleigh), FadeIn(zero_padding), FadeIn(note), run_time=0.8)
+        self.wait(0.6)
+
+
+class M61DftConjugateSymmetry(MovingCameraScene):
+    """M6.1 — sample the unit circle and expose conjugate DFT bins for real data."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        size = 16
+        harmonic = 3
+        sample_index = np.arange(size)
+        sequence = np.cos(2.0 * np.pi * harmonic * sample_index / size)
+        spectrum = discrete_fourier_transform(sequence)
+
+        title = Text(
+            "M6.1  |  DFT Y SIMETRÍA CONJUGADA",
+            font_size=24,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        circle_axes = Axes(
+            x_range=[-1.4, 1.4, 1],
+            y_range=[-1.4, 1.4, 1],
+            x_length=4.5,
+            y_length=4.5,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-3.0, 0.0, 0])
+        unit_circle = Circle(radius=1.55, color=GRID, stroke_width=1.5)
+        roots = VGroup()
+        for k in range(size):
+            angle = 2.0 * np.pi * k / size
+            color = THERMAL if k in (harmonic, size - harmonic) else AXIS
+            roots.add(
+                Dot(
+                    [1.55 * np.cos(angle) - 3.0, 1.55 * np.sin(angle), 0],
+                    radius=0.055 if k in (harmonic, size - harmonic) else 0.032,
+                    color=color,
+                )
+            )
+        bins_label = MathTex(
+            r"\\Omega_k=\\frac{2\\pi k}{N}",
+            color=SIGNAL,
+        ).scale(0.58).move_to([-3.0, -2.55, 0])
+
+        spectrum_axes = Axes(
+            x_range=[0, size - 1, 2],
+            y_range=[0, 1.1, 0.25],
+            x_length=5.4,
+            y_length=3.25,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([3.0, 0.0, 0])
+        bars = VGroup()
+        for k, value in enumerate(spectrum):
+            magnitude = abs(value) / (size / 2.0)
+            x0 = float(k)
+            x1 = x0 + 0.58
+            color = GEM_COLOR if k == harmonic else THERMAL if k == size - harmonic else GRID
+            bars.add(
+                Polygon(
+                    spectrum_axes.c2p(x0, 0.0),
+                    spectrum_axes.c2p(x1, 0.0),
+                    spectrum_axes.c2p(x1, float(magnitude)),
+                    spectrum_axes.c2p(x0, float(magnitude)),
+                    stroke_width=0.4,
+                    stroke_color=BG,
+                    fill_color=color,
+                    fill_opacity=0.9,
+                )
+            )
+        symmetry = MathTex(
+            r"x[n]\\in\\mathbb R\\Rightarrow X[N-k]=\\overline{X[k]}",
+            color=SIGNAL,
+        ).scale(0.62).move_to([0.0, -3.05, 0])
+        note = Text(
+            "N = 16 · tono coherente k = 3 · los bins 3 y 13 son conjugados",
+            font_size=14,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.12)
+        self.add(title, circle_axes, unit_circle, roots, spectrum_axes)
+        self.play(*[FadeIn(bar) for bar in bars], run_time=1.0)
+        self.play(FadeIn(bins_label), FadeIn(symmetry), FadeIn(note), run_time=0.7)
+        self.wait(0.6)
+
+
+class M62UnitaryFourierMatrix(MovingCameraScene):
+    """M6.2 — the normalized DFT matrix is unitary and preserves Euclidean energy."""
+
+    def construct(self) -> None:
+        self.camera.background_color = BG
+        size = 4
+        matrix = unitary_dft_matrix(size)
+        signal = np.array([1.0, 2.0, 0.0, -1.0])
+        transformed = matrix @ signal
+        residual = float(np.linalg.norm(matrix.conj().T @ matrix - np.eye(size)))
+        input_energy = float(np.vdot(signal, signal).real)
+        output_energy = float(np.vdot(transformed, transformed).real)
+
+        title = Text(
+            "M6.2  |  MATRIZ DE FOURIER Y UNITARIEDAD",
+            font_size=24,
+            color=SIGNAL,
+        ).to_edge(UP, buff=0.25)
+        matrix_equation = MathTex(
+            r"U_4=\\frac12\\begin{bmatrix}"
+            r"1&1&1&1\\\\"
+            r"1&-i&-1&i\\\\"
+            r"1&-1&1&-1\\\\"
+            r"1&i&-1&-i"
+            r"\\end{bmatrix}",
+            color=SIGNAL,
+        ).scale(0.75).move_to([-2.4, 0.25, 0])
+        unitary_condition = MathTex(
+            r"U_4^HU_4=I_4",
+            color=GEM_COLOR,
+        ).scale(0.78).move_to([2.6, 1.0, 0])
+        residual_label = MathTex(
+            rf"\\|U_4^HU_4-I_4\\|_F={residual:.1e}",
+            color=AXIS,
+        ).scale(0.55).move_to([2.6, 0.15, 0])
+        vector_equation = MathTex(
+            r"x=[1,2,0,-1]^T",
+            r"\\quad U_4x=[1,\\frac{1-3i}{2},0,\\frac{1+3i}{2}]^T",
+            color=SIGNAL,
+        ).scale(0.52).move_to([0.0, -1.55, 0])
+        parseval = MathTex(
+            rf"\\|x\\|_2^2={input_energy:.0f}"
+            rf"\\qquad \\|U_4x\\|_2^2={output_energy:.0f}",
+            color=THERMAL,
+        ).scale(0.75).move_to([0.0, -2.55, 0])
+        note = Text(
+            "La normalización por √N convierte la DFT en un operador unitario.",
+            font_size=14,
+            color=AXIS,
+        ).to_edge(DOWN, buff=0.15)
+        self.play(FadeIn(title), FadeIn(matrix_equation), run_time=0.9)
+        self.play(
+            FadeIn(unitary_condition),
+            FadeIn(residual_label),
+            FadeIn(vector_equation),
+            FadeIn(parseval),
+            FadeIn(note),
+            run_time=1.0,
+        )
         self.wait(0.6)
 
 
