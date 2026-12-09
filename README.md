@@ -24,6 +24,11 @@ git pull --ff-only
 .\scripts\cinema\render_fourier_z_discovery.ps1 -Preview -Scene All
 ```
 
+`-Preview` is a fast visual-inspection pass: each scene runs at 6% of its nominal
+scene duration (1280×720/24 fps). For example, S02 is about 9.4 seconds and S03
+about 12.1 seconds in preview. This compression does not apply to the production
+render, which retains the approximately 40:43 scene timeline at 1920×1080/60 fps.
+
 After human review of the global contact sheet and all twelve clips, render the
 1080p60 picture master:
 
