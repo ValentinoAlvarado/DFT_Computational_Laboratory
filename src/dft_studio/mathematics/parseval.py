@@ -86,7 +86,7 @@ class ParsevalEnergyModel:
         torch = get_torch()
         device = get_device()
         time_tensor = torch.as_tensor(time, dtype=torch.float64, device=device)
-        modes_tensor = torch.as_tensor(modes, dtype=torch.float64, device=device)
+        modes_tensor = torch.tensor(modes, dtype=torch.float64, device=device)
         coefficients_tensor = torch.as_tensor(
             coefficients,
             dtype=torch.complex128,
