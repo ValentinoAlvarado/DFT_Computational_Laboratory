@@ -117,6 +117,6 @@ python -m manim checkhealth
 
 The scene uses `MathTex`, so a working LaTeX distribution is required. On Windows, the Manim Community installation guide recommends MiKTeX; `latex` and `dvisvgm` must be available to the active environment. Install FFmpeg with both `ffmpeg` and `ffprobe` on `PATH` for render assembly and QA. See the [Manim Community Windows installation guide](https://docs.manim.community/en/stable/installation/windows.html).
 
-The preview workflow runs the sampled geometry gates, then renders 1280×720 at 24 fps. After rendering, run the QA exporter against the produced MP4. It writes a compact CSV, metadata manifest and contact sheet. The CSV and contact sheet support review; neither substitutes for watching the complete MP4.
+The preview workflow performs non-interactive import and executable checks for Manim, LaTeX, dvisvgm, FFmpeg and ffprobe, runs the sampled geometry gates, then renders 1280×720 at 24 fps. After rendering, run the QA exporter against the produced MP4. It writes a compact CSV, metadata manifest and contact sheet. The CSV and contact sheet support review; neither substitutes for watching the complete MP4.
 
 A successful numerical preflight is not a formal proof of regularity between sample points, and successful rendering is not visual approval. Do not authorize a 1920×1080 / 60 fps master until the corrected refinement report and the full preview have been reviewed.
