@@ -939,9 +939,7 @@ class S11InverseKSpace(DiscoveryScene):
             size=128 if not PREVIEW else 64,
             beamstop_width=15 if not PREVIEW else 9,
         )
-        object_image = ImageMobject(_heat_rgb(model.object_image)).set_resampling_algorithm(
-            "nearest"
-        )
+        object_image = ImageMobject(_heat_rgb(model.object_image)).set_resampling_algorithm(RESAMPLING_ALGORITHMS["nearest"])
         full_spectrum = ImageMobject(
             _heat_rgb(np.log1p(model.kspace_magnitude))
         ).set_resampling_algorithm(RESAMPLING_ALGORITHMS["nearest"])
