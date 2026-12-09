@@ -37,6 +37,8 @@
 - **M6.3 — `M63CooleyTukeyButterfly`:** three radix-2 butterfly stages and the direct-versus-FFT operation-count comparison at `N=2²⁰`.
 - **M6.6 — `M66DPSSMultitaper`:** computes the sinc-kernel prolate matrix with the exact diagonal `B[n,n]=2W`, solves its eigensystem using `numpy.linalg.eigh`, and plots the actual leading tapers and concentration eigenvalues.
 - **M8.2 — `M82RocBiboCrossing`:** moves a causal pole through the unit circle and tests the strict inclusion condition for BIBO stability.
+- **M8.3 — `M83BodeFirIirStateSpace`:** compares the Bode magnitude of a symmetric FIR example and a stable first-order IIR example, with the latter's minimal state-space realization. All numeric coefficients are explicitly S1 illustrative choices.
+- **M8.4 — `M84MovingAverageCascade`:** three cascaded MAF blocks, unit-circle roots and the exact DC pole-zero cancellation, with the ST-DFT / True-RMS architecture and no PLL/FLL.
 - A dedicated GitHub Actions workflow installs Manim, runs lint/tests/manifest validation, renders low-quality previews and uploads MP4s/contact sheets. Render success is not visual approval.
 
 ## Not yet implemented or approved
