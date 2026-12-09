@@ -11,7 +11,9 @@ from __future__ import annotations
 import numpy as np
 
 from dft_studio.production.v4_4_models import (
+    alias_frequency_hz,
     heat_equation_profile,
+    radix2_nontrivial_complex_multiplications,
     square_wave_fourier,
 )
 from manim import (
@@ -381,7 +383,8 @@ class M52SamplingAliasing(MovingCameraScene):
         sample_index = np.arange(0, 11, dtype=float)
         dense_index = np.linspace(0.0, 10.0, 1800)
         original = np.cos(2.0 * np.pi * 0.7 * dense_index)
-        alias = np.cos(2.0 * np.pi * 0.3 * dense_index)
+        alias_cycles_per_sample = alias_frequency_hz(7000.0, 10000.0) / 10000.0
+        alias = np.cos(2.0 * np.pi * alias_cycles_per_sample * dense_index)
         sampled = np.cos(2.0 * np.pi * 0.7 * sample_index)
 
         title = Text(
@@ -423,7 +426,10 @@ class M52SamplingAliasing(MovingCameraScene):
         legend = VGroup(
             MathTex(r"x(t)=\\cos(2\\pi\\,7\\mathrm{kHz}\\,t)", color=THERMAL).scale(0.57),
             MathTex(r"x[n]=\\cos(2\\pi\\,0.7n)=\\cos(2\\pi\\,0.3n)", color=WHITE).scale(0.57),
-            MathTex(r"f_a=|7-10|=3\\ \\mathrm{kHz}", color=GEM_COLOR).scale(0.62),
+            MathTex(
+                rf"f_a={alias_frequency_hz(7000.0, 10000.0) / 1000.0:.0f}\\ \\mathrm{{kHz}}",
+                color=GEM_COLOR,
+            ).scale(0.62),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.16).move_to([0.0, -2.25, 0])
         sample_label = MathTex(r"f_s=10\\ \\mathrm{kHz}", color=AXIS).scale(0.52).move_to([4.65, 1.45, 0])
         sinc_note = MathTex(
@@ -513,9 +519,13 @@ class M63CooleyTukeyButterfly(MovingCameraScene):
 
         butterfly = VGroup(title, wires, stages, labels)
         self.add(butterfly)
+        fft_products = radix2_nontrivial_complex_multiplications(2**20)
         complexity = VGroup(
             MathTex(r"N^2\\approx1.10\\times10^{12}", color=THERMAL).scale(0.75),
-            MathTex(r"\\frac{N}{2}\\log_2N\\approx1.05\\times10^7", color=GEM_COLOR).scale(0.75),
+            MathTex(
+                rf"\\frac{{N}}{{2}}\\log_2N={fft_products:,}".replace(",", r"\\,"),
+                color=GEM_COLOR,
+            ).scale(0.75),
             Text("N = 2²⁰ = 1 048 576 muestras", font_size=19, color=AXIS),
         ).arrange(DOWN, buff=0.18).move_to([0.0, -2.55, 0])
         self.play(FadeIn(complexity), run_time=0.8)
