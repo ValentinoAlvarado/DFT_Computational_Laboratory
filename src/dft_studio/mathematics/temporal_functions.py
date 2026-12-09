@@ -136,9 +136,7 @@ def temporal_velocity(progress: float, law: str) -> float:
         raise ValueError("progress must be finite and in [0, 1].")
     samples, clock = _clock_table(law)
     index = int(np.clip(round(value * (len(samples) - 1)), 1, len(samples) - 2))
-    derivative = (clock[index + 1] - clock[index - 1]) / (
-        samples[index + 1] - samples[index - 1]
-    )
+    derivative = (clock[index + 1] - clock[index - 1]) / (samples[index + 1] - samples[index - 1])
     return float(derivative)
 
 
