@@ -124,7 +124,7 @@ class V4_M5_1_DiracSamplingComb(Scene):
                     )
                 )
         frequency_label = Text(
-            "Réplicas de X(ω) separadas por fₛ",
+            "Réplicas espectrales en f (Hz), separadas por fₛ",
             font_size=16,
             color=TEAL,
         ).move_to(np.array([0, -2.62, 0]))
@@ -135,7 +135,7 @@ class V4_M5_1_DiracSamplingComb(Scene):
         ).scale(0.48).move_to(np.array([0, -3.12, 0]))
         replicas_formula = MathTex(
             r"X_s(\omega)=\frac{1}{T_s}\sum_{k\in\mathbb Z}X(\omega-k\omega_s)"
-        ).scale(0.57).move_to(np.array([0, -3.62, 0]))
+        ).scale(0.54).move_to(np.array([0, -3.48, 0]))
 
         self.play(Write(title), Create(time_axes), Create(time_curve), run_time=1.4)
         self.play(
@@ -237,18 +237,18 @@ class V4_M5_2_AliasingAndReconstruction(Scene):
             dash_length=0.10,
         )
         frequency_note = Text(
-            "Banda base 0–5 kHz  |  tono de 7 kHz fuera del corte anti-alias",
+            "Nyquist: 5 kHz  |  filtro analógico anti-alias antes del ADC",
             font_size=16,
-        ).move_to(np.array([0, -2.82, 0]))
+        ).move_to(np.array([0, -2.72, 0]))
 
         alias_formula = MathTex(
             r"f_a=|f_0-f_s|=|7-10|=3\;\mathrm{kHz},"
             r"\qquad f_s=10\;\mathrm{kHz}<2f_0"
-        ).scale(0.56).move_to(np.array([0, -3.22, 0]))
+        ).scale(0.56).move_to(np.array([0, -3.12, 0]))
         sinc_formula = MathTex(
             r"x_{\mathrm{rec}}(t)=\sum_{n\in\mathbb Z}x[n]"
             r"\,\mathrm{sinc}\!\left(\frac{t-nT_s}{T_s}\right)"
-        ).scale(0.54).move_to(np.array([0, -3.66, 0]))
+        ).scale(0.52).move_to(np.array([0, -3.54, 0]))
 
         self.play(
             Write(title), Create(time_axis), Create(original_curve),
