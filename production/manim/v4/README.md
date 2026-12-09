@@ -1,6 +1,6 @@
-# DFT-STUDIO V4.3 — Manim
+# DFT-STUDIO V4.3 source / V4.4 working corrections — Manim
 
-Implementación parcial de Acto I (Escenas 1 y 2) y Acto III (Escena 5), basada en `DFT-STUDIO_Guion_Definitivo_v4_3.pdf`.
+Implementación parcial de Acto I (Escenas 1 y 2), Acto III (Escenas 5 y 6), Acto IV (Escena 8) y Acto V (Escena 9), basada en `DFT-STUDIO_Guion_Definitivo_v4_3.pdf`.
 
 | Plano | Implementación |
 |---|---|
@@ -24,6 +24,12 @@ Implementación parcial de Acto I (Escenas 1 y 2) y Acto III (Escena 5), basada 
 | M6.6 | Matriz prolata, autovalores DPSS y compromiso de ancho de banda multitaper |
 | M8.3 | Geometría polo-cero, fase lineal FIR y minimalidad de realizaciones en espacio de estados |
 | M8.4 | Cascada MAF en ST-DFT/True-RMS sin PLL/FLL; muescas y lóbulos laterales separados |
+| M9.1 | MPM tradicional frente a ST-FFT adaptada por autovalores (S-TPAS) y L-TPAS con tres MAF |
+| M9.2 | Cinco picos MSE, ventana rectangular/top-hat y corrección mediante núcleo sinc |
+| M9.3 | Concordia/QFT, Stokes con factor 2 y bandas laterales 46.55/53.45 Hz |
+| M9.4 | FBG en generador de 370 MVA; red 60 Hz y sub-bandas en segmentos de un minuto |
+| M9.5 | Chirp PMSM, muestreo 10 kHz, PWM 10 kHz y filtro de 500 Hz |
+| M9.6 | Espectro eólico -5/3 y dos polos de cavidad RF en la suma de residuos |
 ## Ejecutar desde la raíz
 
     python production/manim/v4/render_shot.py --list
@@ -48,6 +54,12 @@ Implementación parcial de Acto I (Escenas 1 y 2) y Acto III (Escena 5), basada 
     python production/manim/v4/render_shot.py --shot M6.6 --quality l
     python production/manim/v4/render_shot.py --shot M8.3 --quality l
     python production/manim/v4/render_shot.py --shot M8.4 --quality l
+    python production/manim/v4/render_shot.py --shot M9.6 --quality l
+    python production/manim/v4/render_shot.py --shot M9.5 --quality l
+    python production/manim/v4/render_shot.py --shot M9.4 --quality l
+    python production/manim/v4/render_shot.py --shot M9.3 --quality l
+    python production/manim/v4/render_shot.py --shot M9.2 --quality l
+    python production/manim/v4/render_shot.py --shot M9.1 --quality l
 
 La calidad `l` genera previews de baja resolución. No equivale al render final. Los MP4 se guardan bajo `media/videos/`.
 
@@ -64,4 +76,4 @@ La calidad `l` genera previews de baja resolución. No equivale al render final.
 
 ## Estado y límites
 
-Veinte de 52 planos tienen fuente Manim implementada: M1.1–M1.4, M2.1–M2.5, M5.1–M5.3 y M6.1–M6.4/M6.6. Los otros 32 permanecen pendientes. Los estados de preview, QA visual y aprobación científica son independientes: el código fuente no equivale a aprobación. M2.3 y M2.5 cuentan con dictamen matemático V4.3, pero sus escenas Manim todavía están pendientes. Timecodes, demostraciones, sonido y locución grabada siguen pendientes.
+Veintiséis de 52 planos tienen fuente Manim implementada; los otros 26 permanecen pendientes. M9.1–M9.6 corresponden a la capa de corrección de trabajo V4.4, mientras que los campos de transcripción original conservan V4.3. Los estados de preview, QA visual y aprobación científica son independientes: el código fuente no equivale a aprobación. M2.3 y M2.5 cuentan con escenas Manim y pruebas numéricas; QA visual y aprobación científica siguen pendientes. Timecodes, demostraciones, sonido y locución grabada siguen pendientes.
