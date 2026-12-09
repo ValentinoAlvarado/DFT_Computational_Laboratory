@@ -1,7 +1,7 @@
-# DFT-STUDIO — Auditoría y puertas de producción del guion maestro V4.2
+# DFT-STUDIO — Auditoría y puertas de producción del guion maestro V4.3
 
-**Fuente:** `DFT-STUDIO_Guion_Definitivo_v4_2.pdf` (22 páginas).  
-**SHA-256:** `1f36dea37896a54569d54fe614458651c8f5b74455fb33a020ee26e19233d7f6`  
+**Fuente activa:** `DFT-STUDIO_Guion_Definitivo_v4_3.pdf` (23 páginas).  
+**SHA-256:** `5c5309756ed7163ab9dddb68f54a6fbfe872df9b660226ad00c9e992dc7e3f93`  
 **Estado:** transcripción estructurada y auditoría preliminar; NO es aprobación científica, narrativa ni audiovisual.
 
 ## Inventario comprobado
@@ -12,7 +12,7 @@
 
 ## Conteo de locución y duración
 
-- Declarado en portada/auditoría del PDF: **6,012 palabras**.
+- Declarado en portada/auditoría del PDF: **6,222 palabras**.
 - Conteo reproducible de los 52 bloques `Locución:` por separación de espacios: **6,012 palabras**, coincidente con el total declarado en el PDF.
 - Un tokenizador léxico Unicode devuelve **6,093 unidades** porque segmenta de otra forma números, símbolos y compuestos; no es un recuento editorial comparable.
 - El recuento por separación de espacios se usa como métrica editorial reproducible; el total extraído se contrasta con las 6,012 palabras declaradas.
@@ -42,7 +42,7 @@ No recomiendo aplicar ese recorte antes de grabar una lectura cronometrada y asi
 1. **Trazabilidad no equivale a verificación completa:** el guion reconoce lagunas del corpus y datos del usuario. Mantener la distinción entre fuente del cuaderno, teoría externa y datos aportados.
 2. **Delta de inventario mal explicado:** las altas explícitas y desdoblamientos de la matriz implican nueve IDs nuevos; la condensación del Nautilus elimina seis. El neto es +3 (49 → 52), pero el texto habla de siete planos técnicos añadidos. Publicar una tabla puente que explique cada alta, split y fusión.
 3. **Trazabilidad del bloque 4.3 inconsistente:** la matriz agrupa v2 `4.3` → M4.1–M4.3; las fichas citan `4.3a`, `4.3b`, `4.3c`. Resolver con los encabezados reales del PDF v2 y documentar cualquier ID creado editorialmente.
-4. **M1.1 — actualizado en V4.2:** separa modos espaciales Dirichlet y armónicos temporales, fija energía por período y aplica el factor T₀ en Parseval. El bloque sigue siendo un puente pedagógico externo al corpus para la ecuación del calor.
+4. **M1.1 — actualizado en V4.3:** separa modos espaciales Dirichlet y armónicos temporales, fija energía por período y aplica el factor T₀ en Parseval. El bloque sigue siendo un puente pedagógico externo al corpus para la ecuación del calor.
 5. **M1.4 — tasa de error:** la convergencia L² para todo L² sigue la completitud de la base; la tasa cuadrática O(1/N) requiere hipótesis adicionales de regularidad a trozos con saltos. La cota esencial debe mantener |Δ|/2.
 6. **M2.1 — espacios funcionales:** L¹ no es un espacio de Hilbert en general. Enmarcar como integrabilidad L¹ frente a energía L² y estructura de Hilbert de L².
 7. **M2.3 — potencia:** la integral de tensión al cuadrado dividida por R sobre un período es energía disipada; la potencia media requiere dividir entre T₀.
