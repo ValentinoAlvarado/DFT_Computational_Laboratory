@@ -1,13 +1,14 @@
-"""Time-dependent 4D embeddings of complex fields and orthogonal projections.
+"""CUDA-backed 4D embeddings of complex fields and orthogonal projections.
 
-NumPy/SciPy perform the numerical work; Matplotlib supplies cyclic domain-color
-maps. The discrete Fourier transform is computed by NumPy's FFT. Its samples
-are evaluated as the Z-transform on a complex annulus q = exp(z).
+PyTorch performs the DFT, finite Z-transform, complex-field evaluation,
+SO(4) rotations, projections, Julia escape-time texture and domain coloring on
+the configured accelerator. SciPy special-function source samples and exact
+SymPy residue proofs remain CPU stages; ContourPy extracts isolines on CPU.
 
 Each domain sample is embedded in R^4 as
     (Re(z), Im(z), Re(X(q)), Im(X(q)))
-and projected with orthonormal 2x4 / 2x4 coordinate-plane operators.
-Time evolution uses products of Givens rotations in SO(4).
+and projected with orthonormal coordinate-plane operators. Public frame arrays
+are transferred to NumPy only at the Manim/ContourPy interface boundary.
 """
 
 from __future__ import annotations
