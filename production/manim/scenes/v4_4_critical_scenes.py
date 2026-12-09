@@ -109,11 +109,11 @@ class M25BilateralEllipses(MovingCameraScene):
         axes = Axes(
             x_range=[-5.0, 5.0, 2.0],
             y_range=[-4.0, 4.0, 2.0],
-            x_length=7.4,
+            x_length=6.6,
             y_length=5.2,
             tips=False,
             axis_config={"color": AXIS, "stroke_width": 1.2, "include_numbers": False},
-        ).move_to([-1.2, -0.05, 0])
+        ).move_to([-1.8, -0.05, 0])
         ellipse = _curve(
             axes,
             curve_values.real,
