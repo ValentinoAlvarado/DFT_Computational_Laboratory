@@ -66,7 +66,7 @@ No recomiendo aplicar ese recorte antes de grabar una lectura cronometrada y asi
 
 - Una fila por plano (52 filas), con acto/escena, título, trazabilidad, categorías epistemológicas, visualización, ecuaciones/datos, locución íntegra, recuentos, tiempos teóricos de locución a 130/140/145/150 pal/min, assets citados y banderas de revisión.
 - Los campos de sonorización, demos, transiciones y timecodes quedan vacíos o explícitamente `TBD`; el PDF no define esos valores por plano.
-- No se ha asignado clase 2D/3D ni se ha afirmado que ningún plano esté implementado o renderizado.
+- M1.1–M1.4 tienen clase `MANIM_2D_ANALYTICAL` y fuente Manim implementada; su render de preview, QA visual y aprobación científica siguen pendientes. Los otros 48 planos permanecen sin clase/implementación asignada.
 
 ## Referencia de inspección visual
 
