@@ -116,4 +116,10 @@ def test_v4_3_marks_only_the_twenty_six_registered_shots_as_source_implemented()
         "M9.4",
         "M9.5",
         "M9.6",
+        "M10.1",
+        "M10.2",
+        "M10.3",
+        "M10.4",
+        "M10.5",
+        "M10.6",
     ]
