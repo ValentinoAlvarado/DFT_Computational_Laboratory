@@ -1,10 +1,13 @@
-"""Deterministic camera paths sampled on the absolute film timeline."""
+"""CUDA-backed deterministic camera paths sampled on the absolute film timeline."""
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
+
+from dft_studio.accelerators.gpu import get_device, get_torch, to_numpy
 
 
 @dataclass(frozen=True, slots=True)
@@ -17,19 +20,19 @@ class CameraKeyframe:
     field_of_view_degrees: float = 35.0
 
     def __post_init__(self) -> None:
-        if self.time_seconds < 0:
-            raise ValueError("Camera keyframe time must be non-negative.")
-        if not 1.0 <= self.field_of_view_degrees <= 170.0:
+        if not math.isfinite(self.time_seconds) or self.time_seconds < 0:
+            raise ValueError("Camera keyframe time must be finite and non-negative.")
+        if not math.isfinite(self.field_of_view_degrees) or not (
+            1.0 <= self.field_of_view_degrees <= 170.0
+        ):
             raise ValueError("Camera field of view must lie in [1, 170] degrees.")
 
 
 class KeyframedCameraRig:
     """Interpolate camera poses continuously without depending on a render engine.
 
-    Render backends convert the sampled world-space pose into their native camera
-    representation. Cubic smoothstep interpolation provides zero velocity at
-    keyframe boundaries; dense render QA remains responsible for checking the
-    perceived camera trajectory between keys.
+    Timeline interval selection is scalar control flow; pose interpolation runs
+    through PyTorch on the configured accelerator.
     """
 
     def __init__(self, keyframes: tuple[CameraKeyframe, ...]) -> None:
@@ -48,45 +51,69 @@ class KeyframedCameraRig:
 
     def sample(self, time_seconds: float) -> dict[str, object]:
         """Sample position, target and field of view at absolute timeline time."""
+        if not math.isfinite(time_seconds):
+            raise ValueError("Camera sample time must be finite.")
         if time_seconds < self._keyframes[0].time_seconds:
             raise ValueError("Camera sample precedes the first keyframe.")
         if time_seconds > self._keyframes[-1].time_seconds:
             raise ValueError("Camera sample exceeds the last keyframe.")
 
-        times = [key.time_seconds for key in self._keyframes]
-        right_index = int(np.searchsorted(times, time_seconds, side="right"))
+        torch = get_torch()
+        device = get_device()
+        times = torch.tensor(
+            [key.time_seconds for key in self._keyframes],
+            dtype=torch.float64,
+            device=device,
+        )
+        query = torch.tensor(time_seconds, dtype=torch.float64, device=device)
+        right_index = int(torch.searchsorted(times, query, right=True).item())
         if right_index == 0:
             left = right = self._keyframes[0]
-            progress = 0.0
+            progress = torch.zeros((), dtype=torch.float64, device=device)
         elif right_index >= len(self._keyframes):
             left = right = self._keyframes[-1]
-            progress = 0.0
+            progress = torch.zeros((), dtype=torch.float64, device=device)
         else:
             left = self._keyframes[right_index - 1]
             right = self._keyframes[right_index]
-            duration = right.time_seconds - left.time_seconds
-            progress = (time_seconds - left.time_seconds) / duration
+            progress = (query - times[right_index - 1]) / (
+                times[right_index] - times[right_index - 1]
+            )
 
-        eased = progress * progress * (3.0 - 2.0 * progress)
+        eased = progress.square() * (3.0 - 2.0 * progress)
         position = _lerp_tuple(left.position, right.position, eased)
         target = _lerp_tuple(left.target, right.target, eased)
-        fov = left.field_of_view_degrees + (
-            right.field_of_view_degrees - left.field_of_view_degrees
-        ) * eased
+        left_fov = torch.tensor(
+            left.field_of_view_degrees,
+            dtype=torch.float64,
+            device=device,
+        )
+        right_fov = torch.tensor(
+            right.field_of_view_degrees,
+            dtype=torch.float64,
+            device=device,
+        )
+        fov = left_fov + (right_fov - left_fov) * eased
 
         return {
             "time_seconds": float(time_seconds),
             "position": position,
             "target": target,
-            "field_of_view_degrees": float(fov),
+            "field_of_view_degrees": float(fov.item()),
         }
 
 
 def _lerp_tuple(
     start: tuple[float, ...],
     end: tuple[float, ...],
-    alpha: float,
+    alpha,
 ) -> tuple[float, ...]:
     if len(start) != len(end):
         raise ValueError("Camera vectors must have matching dimensions.")
-    return tuple(float(a + (b - a) * alpha) for a, b in zip(start, end, strict=True))
+    torch = get_torch()
+    device = get_device()
+    start_t = torch.tensor(start, dtype=torch.float64, device=device)
+    end_t = torch.tensor(end, dtype=torch.float64, device=device)
+    alpha_t = torch.as_tensor(alpha, dtype=torch.float64, device=device)
+    result = start_t + (end_t - start_t) * alpha_t
+    return tuple(float(value) for value in to_numpy(result).tolist())
