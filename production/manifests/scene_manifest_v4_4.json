@@ -38,9 +38,9 @@
     "screen_policy": "mathematical_objects_only",
     "narration_policy": "independent_voiceover_track",
     "timing_policy": "The PDF specifies aggregate runtimes and aggregate demo/transition budgets only. Per-shot timing remains unassigned until the production shot list is approved.",
-    "production_state": "V4.4 specification ingested; 14 prototype scenes implemented; render and visual review pending; 38 shots not implemented.",
-    "implemented_prototype_count": 14,
-    "not_implemented_count": 38,
+    "production_state": "V4.4 specification ingested; 17 prototype scenes implemented; render and visual review pending; 35 shots not implemented.",
+    "implemented_prototype_count": 17,
+    "not_implemented_count": 35,
     "rendered_count": 0
   },
   "acts": [
@@ -110,18 +110,18 @@
         {
           "id": "M1.2",
           "title": "Serie Trigonométrica Real vs. Serie Exponencial Compleja",
-          "implementation_status": "not_implemented",
-          "prototype_class": null,
-          "render_status": "not_applicable",
-          "visual_review_status": "not_started"
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_computational_demonstration",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         },
         {
           "id": "M1.3",
           "title": "Criterio Suficiente de Dirichlet y Fenómeno de Gibbs",
-          "implementation_status": "not_implemented",
-          "prototype_class": null,
-          "render_status": "not_applicable",
-          "visual_review_status": "not_started"
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_computational_demonstration",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         },
         {
           "id": "M1.4",
@@ -165,10 +165,10 @@
         {
           "id": "M2.4",
           "title": "Anatomía del Fasor c_k e^{ikω₀t} y Cadena Articulada",
-          "implementation_status": "not_implemented",
-          "prototype_class": null,
-          "render_status": "not_applicable",
-          "visual_review_status": "not_started"
+          "implementation_status": "prototype_implemented",
+          "prototype_class": "S1_qualitative",
+          "render_status": "not_rendered",
+          "visual_review_status": "pending"
         },
         {
           "id": "M2.5",
@@ -611,20 +611,20 @@
       "scene_id": "SC01",
       "act_id": "ACT-1",
       "title": "Serie Trigonométrica Real vs. Serie Exponencial Compleja",
-      "implementation_status": "not_implemented",
-      "prototype_class": null,
-      "render_status": "not_applicable",
-      "visual_review_status": "not_started"
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_computational_demonstration",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M1.3",
       "scene_id": "SC01",
       "act_id": "ACT-1",
       "title": "Criterio Suficiente de Dirichlet y Fenómeno de Gibbs",
-      "implementation_status": "not_implemented",
-      "prototype_class": null,
-      "render_status": "not_applicable",
-      "visual_review_status": "not_started"
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_computational_demonstration",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M1.4",
@@ -671,10 +671,10 @@
       "scene_id": "SC02",
       "act_id": "ACT-1",
       "title": "Anatomía del Fasor c_k e^{ikω₀t} y Cadena Articulada",
-      "implementation_status": "not_implemented",
-      "prototype_class": null,
-      "render_status": "not_applicable",
-      "visual_review_status": "not_started"
+      "implementation_status": "prototype_implemented",
+      "prototype_class": "S1_qualitative",
+      "render_status": "not_rendered",
+      "visual_review_status": "pending"
     },
     {
       "id": "M2.5",
