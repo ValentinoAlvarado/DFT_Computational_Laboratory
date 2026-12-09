@@ -11,6 +11,7 @@ from __future__ import annotations
 import base64
 from io import BytesIO
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from manim import (
@@ -40,11 +41,11 @@ from manim import (
     UR,
     VGroup,
     ValueTracker,
-    VMobject,
     WHITE,
     always_redraw,
     linear,
 )
+from manim.mobject.utils import get_vectorized_mobject_class
 from PIL import Image
 
 from dft_studio.production.v4_4_models import (
@@ -103,9 +104,9 @@ GEM_COLOR = "#45C8DF"
 SEM_COLOR = "#FF7A8A"
 
 
-def _curve(axes: Axes, x_values: np.ndarray, y_values: np.ndarray, color: str, width: float = 2.6) -> VMobject:
+def _curve(axes: Axes, x_values: np.ndarray, y_values: np.ndarray, color: str, width: float = 2.6) -> Any:
     points = [axes.c2p(float(x), float(y)) for x, y in zip(x_values, y_values, strict=True)]
-    result = VMobject()
+    result = get_vectorized_mobject_class()()
     result.set_points_as_corners(points)
     result.set_stroke(color=color, width=width, opacity=0.98)
     return result
@@ -435,7 +436,7 @@ class M14GibbsL2LInf(MovingCameraScene):
             Line(right_axes.c2p(0, 1), right_axes.c2p(0.20, 1), color=AXIS, stroke_width=1.7),
         )
 
-        def left_data(n: int) -> tuple[VMobject, Polygon, float]:
+        def left_data(n: int) -> tuple[Any, Polygon, float]:
             partial = _square_partial(left_x, n)
             error = ideal_left - partial
             squared_error = float(np.sum(error**2) * (left_x[1] - left_x[0]))
@@ -445,7 +446,7 @@ class M14GibbsL2LInf(MovingCameraScene):
                 squared_error,
             )
 
-        def right_data(n: int) -> tuple[VMobject, float]:
+        def right_data(n: int) -> tuple[Any, float]:
             partial = _square_partial(right_x, n)
             local_max = float(partial[(right_x > 0.0) & (right_x < 0.18)].max())
             return _curve(right_axes, right_x, partial, SIGNAL, 2.3), local_max
@@ -2257,7 +2258,7 @@ def _nautilus_curve(
     width: float = 2.0,
     center: tuple[float, float] = (-3.1, 0.0),
     scale_width: float = 5.9,
-) -> VMobject:
+) -> Any:
     scene_points = _nautilus_map_points(
         points,
         center=center,
@@ -2265,7 +2266,7 @@ def _nautilus_curve(
     )
     if len(scene_points) and not np.allclose(scene_points[0], scene_points[-1]):
         scene_points = np.vstack([scene_points, scene_points[0]])
-    curve = VMobject()
+    curve = get_vectorized_mobject_class()()
     curve.set_points_as_corners(scene_points)
     curve.set_stroke(color=color, width=width, opacity=0.95)
     return curve
@@ -2459,7 +2460,7 @@ class M74NautilusBilateralFourierReconstruction(MovingCameraScene):
             errors.append(rmse)
         current_order = ValueTracker(1.0)
 
-        def reconstructed_curve() -> VMobject:
+        def reconstructed_curve() -> Any:
             order = int(current_order.get_value())
             selected = {
                 harmonic: value
