@@ -38,3 +38,10 @@ def test_nautilus_is_only_an_illustrative_epicycle_case_study() -> None:
     assert len(report["nautilus_plan_ids"]) == 10
     assert report["nautilus_plan_ids"][0] == "7.1"
     assert report["nautilus_plan_ids"][-1] == "7.6"
+
+
+def test_nautilus_case_study_is_not_the_narrative_protagonist() -> None:
+    report = _load_validator().validate_manifest()
+    assert report["act_three_title"] == (
+        "Aplicación geométrica: un contorno cerrado como ejemplo de epiciclos"
+    )
