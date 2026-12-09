@@ -60,6 +60,7 @@ from dft_studio.mathematics.fourier_contour import (
     fourier_partial_sum,
 )
 from dft_studio.mathematics.complex_domain import ComplexPlaneGrid
+from dft_studio.mathematics.complex_projection import complex_projection_frame
 from dft_studio.mathematics.complex_visualization import (
     domain_coloring,
     sample_complex_field,
@@ -219,133 +220,39 @@ class FullFilmAct(MovingCameraScene):
             self._render_shot(shot, formulas[shot["shot_id"]])
 
     def _render_shot(self, shot: dict, formula: str) -> None:
-        shot_id = shot["shot_id"]
         preview_mode = os.environ.get("DFT_STUDIO_PREVIEW") == "1"
         if preview_mode:
             duration = 14.0
         else:
-            duration = float(shot["timing_estimate"]["estimated_narration_seconds_at_165_wpm"])
-            duration += float(shot["timing_estimate"]["contemplative_pause_seconds"])
-            duration += float(shot["timing_estimate"]["allocated_transition_seconds"])
+            timing = shot["timing_estimate"]
+            duration = (
+                float(timing["estimated_narration_seconds_at_165_wpm"])
+                + float(timing["contemplative_pause_seconds"])
+                + float(timing["allocated_transition_seconds"])
+            )
             duration = max(12.0, duration)
 
         tracker = ValueTracker(0.0)
+        equation = MathTex(_responsive_formula(formula), font_size=31, color=WHITE)
+        if equation.width > 12.5:
+            equation.scale_to_fit_width(12.5)
+        if equation.height > 1.45:
+            equation.scale_to_fit_height(1.45)
+        equation.to_edge(DOWN, buff=0.24)
 
-        # The title is optional in the source screenplay. Do not create an empty
-        # Tex object: it has a zero-sized bounding box and used to misplace shot IDs.
-        title = None
-        title_text = (shot.get("title") or "").strip()
-        if title_text:
-            title = Tex(r"\text{" + _escape_tex_text(title_text) + "}", font_size=25, color=INK)
-            if title.width > 9.6:
-                title.scale_to_fit_width(9.6)
-            title.to_edge(UP, buff=0.22)
-
-        shot_mark = MathTex(r"\mathrm{" + shot_id.replace(".", r"\,.\,") + r"}", font_size=18, color=COEF)
-        shot_mark.to_corner(UP + LEFT, buff=0.32).shift(DOWN * 0.18)
-
-        page_label = Tex(
-            r"\text{PDF p.\ " + str(shot["source_pdf_page"]) + r"}",
-            font_size=12,
-            color=MUTED,
-        ).to_corner(UP + RIGHT, buff=0.32).shift(DOWN * 0.18)
-
-        evidence_tags = shot.get("evidence_tags", [])
-        evidence_label = None
-        if evidence_tags:
-            evidence_label = Tex(
-                r"\text{" + _escape_tex_text(
-                    evidence_tags[0].strip("[]").replace("LAGUNA DEL CORPUS", "LAGUNA")
-                ) + "}",
-                font_size=12,
-                color=COEF if "DEMOSTRACIÓN" not in evidence_tags[0] else MUTED,
-            )
-            evidence_label.next_to(shot_mark, DOWN, buff=0.08).align_to(shot_mark, LEFT)
-
-        # Typography has its own protected lower band. Fit down only: short
-        # expressions must never be enlarged to fill the screen width.
-        equation = MathTex(_responsive_formula(formula), font_size=30, color=WHITE)
-        if equation.width > 11.8:
-            equation.scale_to_fit_width(11.8)
-        if equation.height > 1.38:
-            equation.scale_to_fit_height(1.38)
-        equation.to_edge(DOWN, buff=0.28)
-
-        art = self._build_visual(shot, tracker)
-        if not isinstance(art, VGroup):
-            art = VGroup(art)
-        # Fit the actual Manim geometry between the screenplay overlays.
-        # Scale only through Manim's aspect-preserving Mobject API; the safe
-        # rectangle is derived from the rendered title/equation bounding boxes.
-        top_candidates = [
-            float(self.camera.frame.get_top()[1]) - 0.55,
-            float(shot_mark.get_bottom()[1]) - 0.12,
-        ]
-        if title is not None:
-            top_candidates.append(float(title.get_bottom()[1]) - 0.12)
-        if evidence_label is not None:
-            top_candidates.append(float(evidence_label.get_bottom()[1]) - 0.12)
-        top_limit = min(top_candidates)
-        bottom_limit = float(equation.get_top()[1]) + 0.12
-        left_limit = float(self.camera.frame.get_left()[0]) + 0.65
-        right_limit = float(self.camera.frame.get_right()[0]) - 0.65
-        available_height = top_limit - bottom_limit
-        available_width = right_limit - left_limit
-        if available_height <= 0 or available_width <= 0:
-            raise RuntimeError(f"Shot {shot_id}: screenplay overlays leave no safe visual area.")
-        if art.height > available_height:
-            art.scale_to_fit_height(available_height)
-        if art.width > available_width:
-            art.scale_to_fit_width(available_width)
-        art.move_to(
-            np.array(
-                [
-                    (left_limit + right_limit) / 2.0,
-                    (top_limit + bottom_limit) / 2.0,
-                    0.0,
-                ],
-                dtype=np.float64,
-            )
-        )
-
-        # Fail early rather than exporting a frame where art collides with maths.
-        if art.get_bottom()[1] <= equation.get_top()[1] + 0.12:
+        # Every shot uses the same complex 4D field renderer. The only visible
+        # typography is the source equation and the projection operators.
+        art = self._complex_projection_visual(shot, tracker)
+        if art.get_bottom()[1] <= equation.get_top()[1] + 0.20:
             raise RuntimeError(
-                f"Shot {shot_id}: artwork intrudes into the reserved LaTeX equation band."
+                f"Shot {shot['shot_id']}: 4D projected geometry collides with its equation."
             )
-        if title is not None and title.get_bottom()[1] <= art.get_top()[1] + 0.12:
-            raise RuntimeError(
-                f"Shot {shot_id}: title overlaps the artwork safe area."
-            )
+        visual_bundle = VGroup(art, equation)
 
-        overlays = [shot_mark, page_label, equation]
-        if title is not None:
-            overlays.append(title)
-        if evidence_label is not None:
-            overlays.append(evidence_label)
-        visual_bundle = VGroup(art, *overlays)
-
-        entrance = [
-            FadeIn(shot_mark),
-            FadeIn(page_label),
-            FadeIn(art),
-            Write(equation),
-        ]
-        if title is not None:
-            entrance.append(FadeIn(title))
-        if evidence_label is not None:
-            entrance.append(FadeIn(evidence_label))
-
-        intro_duration = 1.20
-        exit_duration = 0.45
-        # The parameter must evolve for the entire shot, including narration time.
-        # There is no static hold after a short opening move.
+        intro_duration = 1.0
+        exit_duration = 0.4
         motion_duration = max(1.0, duration - intro_duration - exit_duration)
-
-        self.play(*entrance, run_time=intro_duration)
-        # Keep the camera and mathematical coordinate frame fixed. All
-        # visible motion comes from the parameterized model, not decorative
-        # per-shot shifts, rotations or scale animations.
+        self.play(FadeIn(art), Write(equation), run_time=intro_duration)
         self.play(
             tracker.animate.set_value(1.0),
             run_time=motion_duration,
@@ -353,6 +260,94 @@ class FullFilmAct(MovingCameraScene):
         )
         self.play(FadeOut(visual_bundle), run_time=exit_duration)
         self.camera.frame.set(width=14.222).move_to(ORIGIN)
+
+    def _complex_projection_visual(
+        self,
+        shot: dict,
+        tracker: ValueTracker,
+    ) -> VGroup:
+        """Render one animated R^4 complex graph and two orthogonal 2D views."""
+        family = str(shot["visual_family"])
+        grid = ComplexPlaneGrid(
+            real_min=-0.8,
+            real_max=0.8,
+            imag_min=-np.pi,
+            imag_max=np.pi,
+            columns=29,
+            rows=19,
+        )
+
+        def hex_color(rgba: np.ndarray) -> str:
+            channels = np.asarray(np.clip(rgba[:3], 0.0, 1.0) * 255.0, dtype=np.uint8)
+            return "#" + "".join(f"{int(channel):02X}" for channel in channels)
+
+        def panel_mesh(points: np.ndarray, valid: np.ndarray, rgba: np.ndarray) -> VGroup:
+            mesh = VGroup()
+            row_indices = np.unique(
+                np.linspace(0, points.shape[0] - 1, min(13, points.shape[0]), dtype=int)
+            )
+            col_indices = np.unique(
+                np.linspace(0, points.shape[1] - 1, min(17, points.shape[1]), dtype=int)
+            )
+            mesh_scale = 1.15
+
+            def add_runs(coordinates: np.ndarray, mask: np.ndarray, color: str) -> None:
+                indices = np.flatnonzero(mask)
+                if indices.size < 2:
+                    return
+                split_at = np.flatnonzero(np.diff(indices) > 1) + 1
+                for run_indices in np.split(indices, split_at):
+                    if run_indices.size < 2:
+                        continue
+                    run_points = coordinates[run_indices] * mesh_scale
+                    points_3d = np.column_stack(
+                        (run_points, np.zeros(run_points.shape[0], dtype=np.float64))
+                    )
+                    line = VMobject()
+                    line.set_points_as_corners(points_3d)
+                    line.set_stroke(color=color, width=1.05, opacity=0.90)
+                    mesh.add(line)
+
+            for row in row_indices:
+                add_runs(
+                    points[row, col_indices, :],
+                    valid[row, col_indices],
+                    hex_color(rgba[row, points.shape[1] // 2]),
+                )
+            for col in col_indices:
+                add_runs(
+                    points[row_indices, col, :],
+                    valid[row_indices, col],
+                    hex_color(rgba[points.shape[0] // 2, col]),
+                )
+            return mesh
+
+        def build() -> VGroup:
+            frame = complex_projection_frame(family, grid, tracker.get_value())
+            view_specs = (
+                ("4d", r"\Pi_{\mathbb R^4\to\mathbb R^2}"),
+                ("xy", r"\Pi_{xy}"),
+                ("re_im", r"\Pi_{\Re X,\Im X}"),
+            )
+            panels = VGroup()
+            for view_name, symbol in view_specs:
+                mesh = panel_mesh(
+                    frame.projections[view_name],
+                    frame.valid,
+                    frame.rgba,
+                )
+                operator = MathTex(symbol, font_size=18, color=WHITE)
+                operator.next_to(mesh, UP, buff=0.06)
+                panels.add(VGroup(mesh, operator))
+            panels.arrange(RIGHT, buff=0.38, aligned_edge=UP)
+            if panels.width > 12.9:
+                panels.scale_to_fit_width(12.9)
+            if panels.height > 5.05:
+                panels.scale_to_fit_height(5.05)
+            panels.move_to(UP * 0.48)
+            return panels
+
+        return always_redraw(build)
 
     def _build_visual(self, shot: dict, tracker: ValueTracker) -> VGroup:
         family = shot["visual_family"]
