@@ -23,7 +23,7 @@ and transitions. Do not pad the timeline.
 24 fps; PCM 48 kHz / 24-bit stereo; −16 LUFS integrated and true peak ≤ −1.5 dBTP.
 The report recommends family-specific 2D/3D scenes, `.npz` precomputation, at most
 two synchronized views (except the short synthesis mosaic in 10.5), and mathematical
-typography ≥28 pt at 1080p. The Nautilus remains a strictly 2D photographic contour.
+typography ≥28 pt at 1080p. The Nautilus is only an illustrative closed 2D contour for explaining Fourier epicycles, not the film protagonist; no inferred 3D anatomy or unsupported mask measurements.
 
 Validate the source transcription:
 
