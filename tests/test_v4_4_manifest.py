@@ -17,7 +17,16 @@ def valid_manifest() -> dict:
         {
             "id": "SC01",
             "act_id": "ACT-1",
-            "shots": [{"id": "M1.1", "title": "Shot"}],
+            "shots": [
+                {
+                    "id": "M1.1",
+                    "title": "Shot",
+                    "implementation_status": "prototype_implemented",
+                    "prototype_class": "S1_computational_demonstration",
+                    "render_status": "not_rendered",
+                    "visual_review_status": "pending",
+                }
+            ],
         }
     ]
     shots = [
@@ -26,11 +35,18 @@ def valid_manifest() -> dict:
             "scene_id": "SC01",
             "act_id": "ACT-1",
             "title": "Shot",
+            "implementation_status": "prototype_implemented",
+            "prototype_class": "S1_computational_demonstration",
+            "render_status": "not_rendered",
+            "visual_review_status": "pending",
         }
     ]
     return {
         "work": {
             "act_count": 1,
+            "implemented_prototype_count": 1,
+            "not_implemented_count": 0,
+            "rendered_count": 0,
             "scene_count": 1,
             "shot_count": 1,
             "dense_narration_words": 140,
