@@ -16,6 +16,7 @@ SCENE_FILES = {
     "scene5": Path(__file__).with_name("scenes_act_iii_scene5.py"),
     "scene6": Path(__file__).with_name("scenes_act_iii_scene6.py"),
     "scene8": Path(__file__).with_name("scenes_act_iv_scene8.py"),
+    "scene9": Path(__file__).with_name("scenes_act_v_scene9.py"),
 }
 IMPLEMENTED_SHOTS = {
     "M1.1": ("scene1", "V4_M1_1_HeatEquation"),
@@ -38,6 +39,12 @@ IMPLEMENTED_SHOTS = {
     "M6.6": ("scene6", "V4_M6_6_DpssMultitaper"),
     "M8.3": ("scene8", "V4_M8_3_BodeFIRAndStateSpace"),
     "M8.4": ("scene8", "V4_M8_4_MAFCascadeWithoutPLL"),
+    "M9.1": ("scene9", "V4_M9_1_AdaptiveSTFFTForNavalMicrogrids"),
+    "M9.2": ("scene9", "V4_M9_2_MSEFivePeakSincCorrection"),
+    "M9.3": ("scene9", "V4_M9_3_ConcordiaStokesBearingDiagnosis"),
+    "M9.4": ("scene9", "V4_M9_4_FBGGeneratorMonitoring"),
+    "M9.5": ("scene9", "V4_M9_5_PMSMChirpFrequencyIdentification"),
+    "M9.6": ("scene9", "V4_M9_6_WindSpectrumAndRFCavityPoles"),
 }
 EXPECTED_SOURCE = "DFT-STUDIO_Guion_Definitivo_v4_3.pdf"
 EXPECTED_SHA256 = "5c5309756ed7163ab9dddb68f54a6fbfe872df9b660226ad00c9e992dc7e3f93"
@@ -60,7 +67,7 @@ def validate_coverage() -> dict:
         raise ValueError("The V4.3 source manifest must contain 52 unique shot IDs.")
     missing = sorted(set(IMPLEMENTED_SHOTS) - set(plan_ids))
     if missing:
-        raise ValueError(f"Implemented shot IDs absent from the V4.2 manifest: {missing}")
+        raise ValueError(f"Implemented shot IDs absent from the V4.3 manifest: {missing}")
     return {
         "status": "PASS",
         "source_pdf": EXPECTED_SOURCE,
@@ -98,7 +105,7 @@ def main() -> int:
         f"-q{args.quality}",
         "--disable_caching",
         "-o",
-        f"DFT_STUDIO_V4_2_{args.shot.replace('.', '_')}_preview",
+        f"DFT_STUDIO_{args.shot.replace('.', '_')}_preview",
         str(SCENE_FILES[scene_id]),
         scene_name,
     ]
