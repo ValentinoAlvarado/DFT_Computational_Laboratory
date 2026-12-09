@@ -435,6 +435,7 @@ def validate_projection_suite(
     shots: list[dict[str, object]],
     *,
     progress_values: tuple[float, ...] = (0.0, 0.5, 1.0),
+    contour_samples: ComplexArray | None = None,
 ) -> dict[str, object]:
     """Exercise every screenplay family at multiple times before rendering."""
     grid = ComplexPlaneGrid(
@@ -450,7 +451,12 @@ def validate_projection_suite(
         family = str(shot["visual_family"])
         shot_id = str(shot["shot_id"])
         for progress in progress_values:
-            frame = complex_projection_frame(family, grid, float(progress))
+            frame = complex_projection_frame(
+                family,
+                grid,
+                float(progress),
+                contour_samples=contour_samples,
+            )
             result = validate_complex_projection(frame)
             results.append({"shot_id": shot_id, **result})
     failed = [item for item in results if item["status"] != "PASS"]
