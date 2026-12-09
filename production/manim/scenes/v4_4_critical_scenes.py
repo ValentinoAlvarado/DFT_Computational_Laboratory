@@ -1099,10 +1099,10 @@ class M53QuantizationSqnrDtft(MovingCameraScene):
                 )
             )
         formulas = VGroup(
-            MathTex(r"\\Delta=\\frac{2V_{FS}}{2^B}", color=SIGNAL).scale(0.55),
-            MathTex(r"P_e=\\frac{\\Delta^2}{12}", color=THERMAL).scale(0.55),
+            MathTex(r"\Delta=\frac{2V_{FS}}{2^B}", color=SIGNAL).scale(0.55),
+            MathTex(r"P_e=\frac{\Delta^2}{12}", color=THERMAL).scale(0.55),
             MathTex(
-                rf"\\mathrm{{SQNR}}\\approx6.02B+1.76={sqnr:.2f}\\,\\mathrm{{dB}}",
+                rf"\mathrm{{SQNR}}\approx6.02B+1.76={sqnr:.2f}\,\mathrm{{dB}}",
                 color=GEM_COLOR,
             ).scale(0.55),
         ).arrange(RIGHT, buff=0.35).move_to([0.0, -2.10, 0])
@@ -1112,7 +1112,7 @@ class M53QuantizationSqnrDtft(MovingCameraScene):
             color=AXIS,
         ).move_to([0.0, -2.70, 0])
         dtft = MathTex(
-            r"X(e^{i\\Omega})=\\sum_{n\\in\\mathbb Z}x[n]e^{-i\\Omega n}",
+            r"X(e^{i\Omega})=\sum_{n\in\mathbb Z}x[n]e^{-i\Omega n}",
             color=SIGNAL,
         ).scale(0.55).move_to([0.0, -3.28, 0])
         self.add(title, axes, original_curve)
@@ -1198,7 +1198,7 @@ class M64SpectralLeakageWindows(MovingCameraScene):
             color=GEM_COLOR,
         ).move_to([2.85, 1.55, 0])
         rayleigh = MathTex(
-            r"\\Delta f_{Rayleigh}=\\frac{f_s}{N}",
+            r"\Delta f_{Rayleigh}=\frac{f_s}{N}",
             color=SIGNAL,
         ).scale(0.60).move_to([0.0, -2.20, 0])
         zero_padding = Text(
