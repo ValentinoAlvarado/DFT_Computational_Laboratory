@@ -209,7 +209,9 @@ def write_assets(shots: list[dict[str, Any]], output: Path, speech_rate: float) 
         ])
 
     (output / "v4_4_narration_master.md").write_text("\n".join(markdown), encoding="utf-8")
-    (output / "v4_4_narration_estimated.srt").write_text("\n".join(subtitle_cues), encoding="utf-8-sig")
+    (output / "v4_4_narration_estimated.srt").write_text(
+        "\n".join(subtitle_cues), encoding="utf-8-sig"
+    )
 
     timeline = {
         "schema_version": "1.0.0-draft",
@@ -317,8 +319,8 @@ async def synthesize(shots: list[dict[str, Any]], output: Path, voice: str, rate
             chunk = tokens[offset:offset + 12]
             cue_duration = duration * len(chunk) / total_words
             actual_subtitles.append(
-                f"{cue_number}\\n{srt_time(local_cursor)} --> {srt_time(local_cursor + cue_duration)}\\n"
-                f"{wrap_words(chunk)}\\n"
+                f"{cue_number}\n{srt_time(local_cursor)} --> {srt_time(local_cursor + cue_duration)}\n"
+                f"{wrap_words(chunk)}\n"
             )
             local_cursor += cue_duration
             cue_number += 1
@@ -333,7 +335,10 @@ async def synthesize(shots: list[dict[str, Any]], output: Path, voice: str, rate
         "ffprobe duration measured per shot; subtitle cues proportionally "
         "distributed by word count, not forced-aligned"
     )
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
     (output / "v4_4_narration_actual_estimated.srt").write_text(
         "\\n".join(actual_subtitles), encoding="utf-8-sig"
     )
