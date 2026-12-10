@@ -75,17 +75,41 @@ def test_each_scene_produces_finite_stereo_audio(scene_number: int) -> None:
 def test_preview_builds_twelve_scene_stems_and_one_continuous_master(
     tmp_path: Path,
 ) -> None:
+    timeline = json.loads(TIMELINE_PATH.read_text(encoding="utf-8"))
+    source_manifest_path = tmp_path / "source_shots.json"
+    source_manifest_path.write_text(
+        json.dumps(
+            {
+                "shots": [
+                    {
+                        "shot_id": shot["shot_id"],
+                        "source_page": 1,
+                        "visual_direction": f"Visual direction for {shot['shot_id']}",
+                        "equations_and_verified_data": (
+                            f"Equation and data for {shot['shot_id']}"
+                        ),
+                    }
+                    for shot in timeline["shots"]
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
     manifest = render_sonification(
         tmp_path,
         mode="preview",
         timeline_path=TIMELINE_PATH,
         profiles_path=PROFILE_PATH,
+        source_shot_manifest_path=source_manifest_path,
         preview_seconds_per_scene=0.10,
         chunk_seconds=0.05,
     )
     assert len(manifest["scene_durations"]) == 12
     assert manifest["shot_mapping"]
     assert len(manifest["shot_mapping"]) == 52
+    assert all(item["source_pdf_page"] == 1 for item in manifest["shot_mapping"])
+    assert all(item["source_visual_direction"] for item in manifest["shot_mapping"])
+    assert all(item["source_equations_and_verified_data"] for item in manifest["shot_mapping"])
     master = tmp_path / "V4_4_PARAMETRIC_SONIFICATION_MASTER.wav"
     assert master.is_file()
     with wave.open(str(master), "rb") as wav:
