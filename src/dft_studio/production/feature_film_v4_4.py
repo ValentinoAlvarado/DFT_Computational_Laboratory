@@ -314,6 +314,10 @@ def validate_feature_assets(
             )
         if int(audio.get("sample_rate", 0)) != SAMPLE_RATE:
             raise ProductionError(f"{name} stem must be 48 kHz.")
+        if int(audio.get("channels", 0)) != 2:
+            raise ProductionError(f"{name} stem must be stereo.")
+        if audio.get("codec_name") != "pcm_s24le":
+            raise ProductionError(f"{name} stem must be 24-bit PCM WAV.")
         resolved_stems[name] = stem_path
 
     foley = []
@@ -576,6 +580,22 @@ def render_feature_film(
             f"Final master duration is {final_probe['duration_seconds']:.3f}s, "
             f"expected {TARGET_SECONDS:.3f}s."
         )
+    final_video = next(
+        stream for stream in final_probe["streams"]
+        if stream.get("codec_type") == "video"
+    )
+    final_audio = _audio_stream(final_probe, master_path)
+    if (
+        final_video.get("width") != 1920
+        or final_video.get("height") != 1080
+        or final_video.get("r_frame_rate") != "60/1"
+    ):
+        raise ProductionError("Final MP4 is not 1920x1080 at 60 fps.")
+    if (
+        int(final_audio.get("sample_rate", 0)) != SAMPLE_RATE
+        or int(final_audio.get("channels", 0)) != 2
+    ):
+        raise ProductionError("Final MP4 audio is not 48 kHz stereo.")
     return {
         "picture_master": str(picture_path),
         "audio_master": str(audio_path),
@@ -668,7 +688,7 @@ def main() -> None:
         "resolution": "1920x1080",
         "outputs": outputs,
         "visual_review_status": "REQUIRED",
-        "audio_qc_status": "REQUIRED",
+        "audio_technical_qc_status": "duration_and_format_verified; critical_listening_required",
     }
     args.output_dir.mkdir(parents=True, exist_ok=True)
     (args.output_dir / "feature_film_manifest.json").write_text(
