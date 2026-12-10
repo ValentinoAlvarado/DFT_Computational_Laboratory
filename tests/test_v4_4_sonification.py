@@ -301,3 +301,65 @@ def test_audio_architecture_requires_stems_and_boundary_quality_control() -> Non
     assert "abrupt discontinuities" in architecture["validation_gates"][1]
     assert architecture["sound_design"]["master_bus"].startswith("voiceover + sonification")
     assert "crossfades and bridges" in architecture["sound_design"]["music"]
+
+
+def test_full_programme_requires_approved_measured_edl(tmp_path: Path) -> None:
+    import json
+
+    from dft_studio.production.sonification_v4_4 import load_approved_scene_durations
+
+    invalid_edl = tmp_path / "unapproved.json"
+    invalid_edl.write_text(json.dumps({"approved": False, "shots": []}), encoding="utf-8")
+    with pytest.raises(ValueError, match="must be approved"):
+        load_approved_scene_durations(invalid_edl)
+
+
+def test_approved_edl_duration_loader_requires_52_measured_shots(tmp_path: Path) -> None:
+    import json
+
+    from dft_studio.production.sonification_v4_4 import load_approved_scene_durations
+
+    edl = {"approved": True, "shots": [
+        {
+            "shot_id": f"M{i}.1",
+            "scene_id": f"SC{i:02d}",
+            "duration_seconds": 10.0,
+            "timing_source": "MEASURED_MEDIA",
+        }
+        for i in range(1, 13)
+    ]}
+    path = tmp_path / "short_edl.json"
+    path.write_text(json.dumps(edl), encoding="utf-8")
+    with pytest.raises(ValueError, match="exactly 52"):
+        load_approved_scene_durations(path)
+
+
+def test_approved_edl_duration_loader_sums_measured_shots_per_scene(tmp_path: Path) -> None:
+    import json
+
+    from dft_studio.production.sonification_v4_4 import load_approved_scene_durations
+
+    edl = {
+        "approved": True,
+        "shots": [
+            {
+                "shot_id": shot_id,
+                "scene_id": scene_id,
+                "duration_seconds": 12.5,
+                "timing_source": "MEASURED_MEDIA",
+            }
+            for scene_number in range(1, 13)
+            for shot_id, scene_id in (
+                (f"M{scene_number}.1", f"SC{scene_number:02d}"),
+                (f"M{scene_number}.2", f"SC{scene_number:02d}"),
+                (f"M{scene_number}.3", f"SC{scene_number:02d}"),
+                (f"M{scene_number}.4", f"SC{scene_number:02d}"),
+            )[: (4 if scene_number == 1 else 4)]
+        ]
+    }
+    edl["shots"] = edl["shots"][:52]
+    path = tmp_path / "approved_edl.json"
+    path.write_text(json.dumps(edl), encoding="utf-8")
+    durations = load_approved_scene_durations(path)
+    assert len(durations) == 12
+    assert sum(durations.values()) == pytest.approx(52 * 12.5)
