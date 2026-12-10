@@ -640,7 +640,9 @@ def load_approved_scene_durations(
         raise ValueError("The approved EDL must contain exactly the canonical 52 shot records.")
     actual = [(shot.get("shot_id"), shot.get("scene_id")) for shot in shots]
     if actual != expected:
-        raise ValueError("EDL shot IDs, order and scene IDs must match the canonical V4.4 timeline.")
+        raise ValueError(
+            "EDL shot IDs, order and scene IDs must match the canonical V4.4 timeline."
+        )
     result = {f"SC{index:02d}": 0.0 for index in range(1, 13)}
     for shot in shots:
         shot_id = shot["shot_id"]
