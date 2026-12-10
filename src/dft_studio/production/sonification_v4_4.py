@@ -187,8 +187,11 @@ def _scene_complex_signal(
         alias_hz = np.maximum(
             20.0, fold_alias_frequency(base_f_hz, sampling_hz)
         )
-        alias_phase = _integrate_block_frequency(alias_hz, sample_rate_hz)
-        z = 0.48 * np.exp(1j * base_phase_rad) + 0.34 * np.exp(1j * alias_phase)
+        alias_energy = np.clip(alias_hz / (sampling_hz / 2.0), 0.0, 1.0)
+        z = (
+            0.48 * np.exp(1j * base_phase_rad)
+            + 0.28 * alias_energy * np.exp(1j * (base_phase_rad + np.pi / 2.0))
+        )
         # The pair has equal phase at t=n/fs: exp(j*2*pi*7000*n/fs)
         # equals exp(j*2*pi*3000*n/fs) because their difference is exactly fs.
         phase_7k = 2.0 * np.pi * 7000.0 * t
@@ -220,10 +223,11 @@ def _scene_complex_signal(
         )
         curvature_u = _safe_normalize(np.log1p(curvature))
         curvature_f = logarithmic_frequency(curvature_u)
-        curvature_phase = _integrate_block_frequency(curvature_f, sample_rate_hz)
         tangent_angle = theta + np.arctan2(dr, r)
         z *= 0.42 + 0.58 * _safe_normalize(curvature)
-        z += 0.23 * np.exp(1j * (curvature_phase + tangent_angle))
+        z += 0.23 * np.exp(
+            1j * (base_phase_rad + tangent_angle + 0.20 * (curvature_u - 0.5))
+        )
 
     elif scene_id == "S08":
         # Bode sonification: complex FIR and IIR responses at digital Omega (rad/sample).
@@ -257,7 +261,7 @@ def _scene_complex_signal(
         eeg_rate_hz = 8.0 + 32.0 * u
         transposed_u = (eeg_rate_hz - 8.0) / 32.0
         transposed_hz = logarithmic_frequency(transposed_u)
-        eeg_phase = _integrate_block_frequency(transposed_hz, sample_rate_hz)
+        eeg_phase = base_phase_rad
         alpha_peak = np.exp(-0.5 * ((eeg_rate_hz - 10.0) / 2.2) ** 2)
         beta_peak = np.exp(-0.5 * ((eeg_rate_hz - 22.0) / 5.0) ** 2)
         z = (
@@ -273,7 +277,7 @@ def _scene_complex_signal(
         beta = 0.035
         dispersion_omega = np.sqrt((c_wave * k) ** 2 + beta * k**4)
         dispersion_f = logarithmic_frequency(_safe_normalize(dispersion_omega))
-        dispersion_phase = _integrate_block_frequency(dispersion_f, sample_rate_hz)
+        dispersion_phase = base_phase_rad + 0.75 * k
         soliton_envelope = 1.0 / np.cosh(3.5 * (u - 0.5))
         z = (
             0.28 * np.exp(1j * base_phase_rad)
@@ -444,6 +448,20 @@ def render_sonification(
     if profile_ids != [f"S{i:02d}" for i in range(1, 13)]:
         raise ValueError("The sound profile manifest must contain S01-S12 in order.")
 
+    timeline_data = json.loads(timeline_path.read_text(encoding="utf-8"))
+    shots = timeline_data["shots"]
+    shot_mapping = [
+        {
+            "shot_id": shot["shot_id"],
+            "scene_id": shot["scene_id"],
+            "manim_class": shot["manim_class"],
+            "visual_title": shot["title"],
+            "sonification_profile": shot["scene_id"].replace("SC", "S"),
+            "audio_mapping_status": "PARAMETERIZED_BY_SCENE_PROFILE",
+        }
+        for shot in shots
+    ]
+
     if mode == "preview":
         durations = {f"SC{i:02d}": preview_seconds_per_scene for i in range(1, 13)}
         allocation_status = "12 x preview duration; not film runtime"
@@ -516,6 +534,7 @@ def render_sonification(
         ),
         "allocation_status": allocation_status,
         "scene_durations": scene_files,
+        "shot_mapping": shot_mapping,
         "voiceover_included": False,
         "music_included": False,
         "final_mix": False,
