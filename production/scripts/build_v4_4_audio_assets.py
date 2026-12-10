@@ -105,7 +105,7 @@ def extract_shots(pdf_path: Path) -> list[dict[str, Any]]:
         scene_match = next(
             (
                 scene
-                for scene in scene_headings
+                for scene in reversed(scene_headings)
                 if scene.start() < match.start()
             ),
             None,
