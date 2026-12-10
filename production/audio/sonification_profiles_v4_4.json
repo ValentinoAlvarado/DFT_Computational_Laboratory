@@ -48,6 +48,11 @@
         "mode_index": "log-spaced audible partial index",
         "diffusion_time": "global scene progress u",
         "mode_amplitude": "heat-mode exponential decay"
+      },
+      "parameter_provenance": {
+        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
+        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
+        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
       }
     },
     {
@@ -69,6 +74,11 @@
         "harmonic_index": "log-spaced audible partial index",
         "coefficient_magnitude": "partial amplitude",
         "phasor_argument_rad": "phase"
+      },
+      "parameter_provenance": {
+        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
+        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
+        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
       }
     },
     {
@@ -90,6 +100,11 @@
         "omega_rad_s": "omega=2*pi*f_hz",
         "gaussian_transform_magnitude": "sweep amplitude",
         "arg_H_rad": "phase offset"
+      },
+      "parameter_provenance": {
+        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
+        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
+        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
       }
     },
     {
@@ -110,6 +125,11 @@
         "pole_location": "resonant frequency in Hz",
         "Q": "resonance sharpness",
         "residue": "amplitude and phase"
+      },
+      "parameter_provenance": {
+        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
+        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
+        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
       }
     },
     {
@@ -131,6 +151,11 @@
         "f_alias_hz": "folded output carrier",
         "fs_hz": "sampling rate",
         "quantization_error": "residual amplitude"
+      },
+      "parameter_provenance": {
+        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
+        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
+        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
       }
     },
     {
@@ -156,6 +181,11 @@
         "abs_Xk": "partial gain",
         "arg_Xk": "phase",
         "concentration_eigenvalue": "band concentration"
+      },
+      "parameter_provenance": {
+        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
+        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
+        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
       }
     },
     {
@@ -177,6 +207,11 @@
         "arc_length_s": "time parameter",
         "curvature_kappa": "logarithmic frequency map",
         "tangent_angle_rad": "phase"
+      },
+      "parameter_provenance": {
+        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
+        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
+        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
       }
     },
     {
@@ -200,6 +235,11 @@
         "Omega_rad_sample": "digital angular frequency",
         "abs_H": "gain",
         "arg_H_rad": "phase"
+      },
+      "parameter_provenance": {
+        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
+        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
+        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
       }
     },
     {
@@ -224,6 +264,11 @@
         "harmonic_order": "mapped spectral order",
         "Stokes_S0": "energy/gain",
         "Stokes_S1_S3": "stereo balance and phase"
+      },
+      "parameter_provenance": {
+        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
+        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
+        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
       }
     },
     {
@@ -248,6 +293,11 @@
         "transposed_frequency_hz": "audible representation",
         "threshold_crossings": "pulse density",
         "k_space_phase": "phase"
+      },
+      "parameter_provenance": {
+        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
+        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
+        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
       }
     },
     {
@@ -270,6 +320,11 @@
         "dispersion_omega_rad_s": "angular frequency",
         "abs_psi": "amplitude envelope",
         "arg_psi": "phase"
+      },
+      "parameter_provenance": {
+        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
+        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
+        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
       }
     },
     {
@@ -291,6 +346,11 @@
         "sigma_t_s": "time localization",
         "sigma_f_hz": "frequency spread",
         "phase_rad": "complex phase"
+      },
+      "parameter_provenance": {
+        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
+        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
+        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
       }
     }
   ],
@@ -302,5 +362,18 @@
     "allocation_status": "PROVISIONAL_EQUAL_SCENE_SPLIT_FOR_AUDIO_BED_ONLY",
     "voiceover": "not included; independent recorded track",
     "final_mix": "not included"
+  },
+  "global_parameter_policy": {
+    "no_unverified_measurements": true,
+    "source_formula_vs_audio_mapping": "Keep the source equation intact. Apply a clearly documented monotone perceptual mapping only where the source variable is not an audible frequency.",
+    "physical_frequency_units": "f in Hz; omega=2*pi*f in rad/s; digital Omega=2*pi*f/Fs in rad/sample.",
+    "constants_to_verify": [
+      "S04 pole/resonance Hz and Q values",
+      "S08 FIR taps and IIR pole",
+      "S09 Stokes modulation scalars",
+      "S11 dimensionless c, beta and k range",
+      "S12 sigma_t range"
+    ],
+    "final_mix_gate": "No scene is approved until the sonification profile's numerical parameters are traceable to the exact graph, equation, dataset or visualization."
   }
 }
