@@ -222,7 +222,6 @@ def _scene_complex_signal(
             / np.maximum((r * r + dr * dr) ** 1.5, 1e-12)
         )
         curvature_u = _safe_normalize(np.log1p(curvature))
-        curvature_f = logarithmic_frequency(curvature_u)
         tangent_angle = theta + np.arctan2(dr, r)
         z *= 0.42 + 0.58 * _safe_normalize(curvature)
         z += 0.23 * np.exp(
@@ -260,7 +259,6 @@ def _scene_complex_signal(
         # EEG/SSVEP 8-40 Hz is transposed monotonically to 20 Hz-20 kHz.
         eeg_rate_hz = 8.0 + 32.0 * u
         transposed_u = (eeg_rate_hz - 8.0) / 32.0
-        transposed_hz = logarithmic_frequency(transposed_u)
         eeg_phase = base_phase_rad
         alpha_peak = np.exp(-0.5 * ((eeg_rate_hz - 10.0) / 2.2) ** 2)
         beta_peak = np.exp(-0.5 * ((eeg_rate_hz - 22.0) / 5.0) ** 2)
@@ -276,7 +274,6 @@ def _scene_complex_signal(
         c_wave = 1.0
         beta = 0.035
         dispersion_omega = np.sqrt((c_wave * k) ** 2 + beta * k**4)
-        dispersion_f = logarithmic_frequency(_safe_normalize(dispersion_omega))
         dispersion_phase = base_phase_rad + 0.75 * k
         soliton_envelope = 1.0 / np.cosh(3.5 * (u - 0.5))
         z = (
