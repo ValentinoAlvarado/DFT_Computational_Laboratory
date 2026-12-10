@@ -880,7 +880,6 @@ class M63CooleyTukeyButterfly(MovingCameraScene):
                         )
                     )
 
-        butterfly = VGroup(title, wires, stages, labels)
         fft_products = radix2_nontrivial_complex_multiplications(2**20)
         complexity = VGroup(
             MathTex(r"N^2\approx1.10\times10^{12}", color=THERMAL).scale(0.75),
