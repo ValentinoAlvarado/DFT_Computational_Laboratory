@@ -380,7 +380,10 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
-          import subprocess
+
+          import cv2
+          import numpy as np
+          from PIL import Image, ImageDraw
 
           video_root = Path("outputs/v4_4_media/videos")
           contact_root = Path("outputs/v4_4_media/contact_sheets")
@@ -392,21 +395,62 @@ jobs:
           if not videos:
               raise SystemExit("No rendered MP4 files found for contact-sheet generation")
 
+          columns, rows = 4, 3
+          frame_width, frame_height = 480, 270
+          label_height, margin = 28, 12
+          sheet_width = margin + columns * (frame_width + margin)
+          sheet_height = margin + rows * (frame_height + label_height + margin)
+
           for video in videos:
-              if not video.is_file() or video.stat().st_size == 0:
-                  raise SystemExit(f"Missing or empty rendered video: {video}")
+              capture = cv2.VideoCapture(str(video))
+              if not capture.isOpened():
+                  raise SystemExit(f"Cannot open rendered video: {video}")
+              frame_count = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
+              fps = float(capture.get(cv2.CAP_PROP_FPS))
+              if frame_count < 1 or not np.isfinite(fps) or fps <= 0:
+                  capture.release()
+                  raise SystemExit(f"Invalid video metadata: {video}")
+
+              frame_indices = np.unique(
+                  np.linspace(0, frame_count - 1, num=min(12, frame_count), dtype=int)
+              )
+              sheet = Image.new("RGB", (sheet_width, sheet_height), "#07111D")
+              draw = ImageDraw.Draw(sheet)
+
+              for position, frame_index in enumerate(frame_indices):
+                  capture.set(cv2.CAP_PROP_POS_FRAMES, int(frame_index))
+                  success, frame = capture.read()
+                  if not success:
+                      capture.release()
+                      raise SystemExit(
+                          f"Could not read frame {frame_index} from {video}"
+                      )
+                  rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+                  thumbnail = Image.fromarray(rgb).resize(
+                      (frame_width, frame_height),
+                      Image.Resampling.LANCZOS,
+                  )
+                  column, row = position % columns, position // columns
+                  x = margin + column * (frame_width + margin)
+                  y = margin + row * (frame_height + label_height + margin)
+                  sheet.paste(thumbnail, (x, y))
+                  timestamp = frame_index / fps
+                  draw.text(
+                      (x + 4, y + frame_height + 4),
+                      f"{timestamp:.2f}s  |  frame {frame_index}",
+                      fill="#E9F6FA",
+                  )
+
+              capture.release()
               output = contact_root / f"{video.stem}.png"
-              command = [
-                  "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-                  "-i", str(video),
-                  "-vf", "fps=2,scale=480:-1:flags=lanczos,tile=4x3:padding=12:margin=12",
-                  "-frames:v", "1", str(output),
-              ]
-              subprocess.run(command, check=True)
+              sheet.save(output, format="PNG")
               if not output.is_file() or output.stat().st_size == 0:
                   raise SystemExit(f"Contact sheet missing or empty: {output}")
 
-          print(f"Generated {len(videos)} contact sheets in {contact_root}")
+          print(
+              f"Generated {len(videos)} full-duration contact sheets "
+              "using up to 12 evenly spaced frames per clip."
+          )
           PY
 
       - name: Validate render coverage
@@ -435,6 +479,7 @@ jobs:
               "rendered": len(rendered),
               "missing_classes": missing,
               "contact_sheets": len(contact_sheets),
+              "contact_sheet_sampling": "up to 12 evenly spaced frames including first and last",
               "missing_contact_sheets": missing_contact_sheets,
               "rendered_classes": sorted(rendered),
           }
