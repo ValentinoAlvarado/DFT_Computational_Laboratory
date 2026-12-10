@@ -12,8 +12,8 @@ from dft_studio.production.sonification_v4_4 import (
     AUDIBLE_MIN_HZ,
     fold_alias_frequency,
     folded_log_sweep_phase,
-    logarithmic_frequency,
     log_sweep_phase,
+    logarithmic_frequency,
     render_sonification,
     synthesize_scene_chunk,
 )
