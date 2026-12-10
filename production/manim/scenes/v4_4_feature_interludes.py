@@ -19,20 +19,74 @@ from manim import (
     GREEN_C,
     Line,
     MathTex,
+    MoveAlongPath,
     Scene,
     TAU,
     TEAL_C,
+    TracedPath,
     Transform,
     UP,
     VGroup,
     VMobject,
     WHITE,
     YELLOW_C,
+    linear,
 )
 
 BACKGROUND = "#07111D"
 TRANSITION_DURATION_SECONDS = 10.0
 DEMONSTRATION_DURATION_SECONDS = 48.0
+
+
+def _trace_path(scene: Scene, path: VMobject, seconds: float, color: str) -> None:
+    """Animate a marker along a mathematical trajectory and retain a short trail."""
+    marker = Dot(path.point_from_proportion(0.0), radius=0.065, color=color)
+    trail = TracedPath(
+        marker.get_center,
+        dissipating_time=2.2,
+        stroke_color=color,
+        stroke_width=2.8,
+    )
+    scene.add(trail, marker)
+    scene.play(
+        MoveAlongPath(marker, path, rate_func=linear),
+        run_time=seconds,
+        rate_func=linear,
+    )
+    scene.remove(marker, trail)
+
+
+def _trace_paths(
+    scene: Scene,
+    paths: tuple[VMobject, ...],
+    seconds: float,
+    color: str,
+) -> None:
+    """Animate independent FFT branches simultaneously, preserving their geometry."""
+    markers = [
+        Dot(path.point_from_proportion(0.0), radius=0.05, color=color)
+        for path in paths
+    ]
+    trails = [
+        TracedPath(
+            marker.get_center,
+            dissipating_time=1.8,
+            stroke_color=color,
+            stroke_width=2.2,
+        )
+        for marker in markers
+    ]
+    scene.add(*markers, *trails)
+    scene.play(
+        *[
+            MoveAlongPath(marker, path, rate_func=linear)
+            for marker, path in zip(markers, paths, strict=True)
+        ],
+        run_time=seconds,
+        rate_func=linear,
+    )
+    scene.remove(*markers, *trails)
+
 
 INTERLUDE_SPECS = (
     ("D01FourierPartialSums", "demonstration", 48.0),
@@ -180,7 +234,7 @@ class D01FourierPartialSums(Scene):
                 color=TEAL_C,
             )
             self.play(Transform(curve, next_curve), run_time=8.0)
-        self.wait(10.0)
+        _trace_path(self, curve, 10.0, YELLOW_C)
 
 
 class D02FftButterfly(Scene):
@@ -203,6 +257,7 @@ class D02FftButterfly(Scene):
             for column in range(4)
         ]
         self.play(FadeIn(formula), FadeIn(VGroup(*columns[0])), run_time=3.0)
+        stage_paths: list[tuple[VMobject, ...]] = []
 
         for stage, shift in enumerate((1, 2, 4)):
             edges = VGroup()
@@ -222,8 +277,12 @@ class D02FftButterfly(Scene):
                 FadeIn(VGroup(*columns[stage + 1])),
                 run_time=2.0,
             )
-            self.wait(5.0)
-        self.wait(24.0)
+            selected = tuple(edges[index] for index in (0, 2, 4))
+            stage_paths.append(selected)
+            _trace_path(self, selected[0], 5.0, YELLOW_C)
+
+        for paths in stage_paths:
+            _trace_paths(self, paths, 8.0, GREEN_C)
 
 
 class D03PoleCrossing(Scene):
@@ -255,7 +314,10 @@ class D03PoleCrossing(Scene):
         self.play(pole.animate.move_to(plane.n2p(0.95 + 0j)), run_time=16.0)
         self.play(pole.animate.move_to(plane.n2p(1.05 + 0j)), run_time=2.0)
         self.play(pole.animate.move_to(plane.n2p(1.25 + 0j)), run_time=16.0)
-        self.wait(10.0)
+        exterior_orbit = Circle(radius=1.25 * radius, color=YELLOW_C, stroke_opacity=0.35)
+        exterior_orbit.move_to(center)
+        self.add(exterior_orbit)
+        _trace_path(self, exterior_orbit, 10.0, YELLOW_C)
 
 
 class D04DispersiveWavePacket(Scene):
@@ -302,7 +364,7 @@ class D04DispersiveWavePacket(Scene):
                 color=TEAL_C,
             )
             self.play(Transform(curve, next_curve), run_time=8.0)
-        self.wait(10.0)
+        _trace_path(self, curve, 10.0, YELLOW_C)
 
 
 class D05ProgressiveReconstruction(Scene):
@@ -349,4 +411,4 @@ class D05ProgressiveReconstruction(Scene):
         self.play(Create(curve), run_time=3.0)
         for terms in (2, 3, 4, 5):
             self.play(Transform(curve, contour(terms)), run_time=8.0)
-        self.wait(10.0)
+        _trace_path(self, curve, 10.0, YELLOW_C)
