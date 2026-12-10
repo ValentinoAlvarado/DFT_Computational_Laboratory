@@ -52,6 +52,7 @@ from PIL import Image
 from dft_studio.production.manim_pacing_v4_4 import (
     install_timed_scene_pacing,
 )
+from dft_studio.production.manim_performance_v4_4 import perform_analytic_scene
 
 from dft_studio.production.v4_4_models import (
     alias_frequency_hz,
@@ -2422,8 +2423,12 @@ class M34LtiComplexEigenfunction(MovingCameraScene):
             font_size=13,
             color=AXIS,
         ).to_edge(DOWN, buff=0.1)
-        self.add(title, axes, input_curve, output_curve, impulse_response, eigen_relation, transfer, labels, note)
-        self.wait(0.7)
+        perform_analytic_scene(
+            self, "M3.4", title=title, axes=(axes,),
+            paths=(input_curve, output_curve),
+            equations=(impulse_response, eigen_relation, transfer),
+            labels=(labels,), notes=(note,), accent=GEM_COLOR,
+        )
 
 
 
@@ -2508,8 +2513,11 @@ class M71NautilusMaskBoundary(MovingCameraScene):
             font_size=12,
             color=THERMAL,
         ).to_edge(DOWN, buff=0.12)
-        self.add(title, photo, silhouette, labels, epistemic, asset_note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M7.1", title=title, paths=(silhouette,),
+            visuals=(photo,), equations=(labels, epistemic),
+            notes=(asset_note,), accent=GEM_COLOR,
+        )
 
 
 class M72NautilusCentroidsArcLength(MovingCameraScene):
@@ -3103,8 +3111,12 @@ class M41LaurentHolomorphy(MovingCameraScene):
             font_size=13,
             color=AXIS,
         ).to_edge(DOWN, buff=0.12)
-        self.add(title, axes, outer, inner, pole, region, f1, inner_series, outer_series, cauchy, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M4.1", title=title, axes=(axes,),
+            paths=(outer, inner), visuals=(pole,),
+            equations=(region, f1, inner_series, outer_series, cauchy),
+            notes=(note,), accent=THERMAL,
+        )
 
 
 class M42JordanLemmaContours(MovingCameraScene):
@@ -3202,8 +3214,11 @@ class M91NavalMicrogridAdaptiveSpectrum(MovingCameraScene):
             font_size=12,
             color=AXIS,
         ).to_edge(DOWN, buff=0.12)
-        self.add(title, axes, window_grid, drift, metrics, contrast, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M9.1", title=title, axes=(axes,),
+            paths=(drift,), visuals=(window_grid,),
+            equations=(metrics, contrast), notes=(note,), accent=THERMAL,
+        )
 
 
 class M92MseSincLeakageCorrection(MovingCameraScene):
@@ -3247,8 +3262,11 @@ class M92MseSincLeakageCorrection(MovingCameraScene):
             font_size=11,
             color=AXIS,
         ).to_edge(DOWN, buff=0.12)
-        self.add(title, axes, sinc_curve, peak_labels, params, gamma, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M9.2", title=title, axes=(axes,),
+            paths=(sinc_curve,), equations=(params, gamma),
+            labels=(peak_labels,), notes=(note,), accent=GEM_COLOR,
+        )
 
 
 class M93QuaternionStokesBearingDiagnosis(MovingCameraScene):
@@ -3301,8 +3319,11 @@ class M93QuaternionStokesBearingDiagnosis(MovingCameraScene):
             font_size=12,
             color=AXIS,
         ).to_edge(DOWN, buff=0.12)
-        self.add(title, axes, orbit, orbit_center, stokes, values, meta, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M9.3", title=title, axes=(axes,),
+            paths=(orbit,), visuals=(orbit_center,),
+            equations=(stokes, values, meta), notes=(note,), accent=GEM_COLOR,
+        )
 
 
 class M94FbgGeneratorSubbandMonitoring(MovingCameraScene):
@@ -3363,8 +3384,11 @@ class M94FbgGeneratorSubbandMonitoring(MovingCameraScene):
             MathTex(r"2\,\mathrm{Hz}:\ 2-21\,\mathrm{Hz}", color=GEM_COLOR).scale(0.55),
             MathTex(r"f_s=1000\,\mathrm{Hz},\quad \mathrm{segmento}=1\,\mathrm{min}", color=SIGNAL).scale(0.50),
         ).arrange(DOWN, buff=0.18).move_to([1.7, -1.65, 0])
-        self.add(title, body, fbg_lines, labels, band_axes, broad_band, narrow_band, mains, subband_labels)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M9.4", title=title, axes=(band_axes,),
+            paths=(broad_band, narrow_band), visuals=(body, fbg_lines, mains),
+            equations=(labels, subband_labels), accent=THERMAL,
+        )
 
 
 class M95PmsmChirpIdentification(MovingCameraScene):
@@ -3405,8 +3429,11 @@ class M95PmsmChirpIdentification(MovingCameraScene):
             font_size=12,
             color=AXIS,
         ).to_edge(DOWN, buff=0.12)
-        self.add(title, axes, curve, params, objective, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M9.5", title=title, axes=(axes,),
+            paths=(curve,), equations=(params, objective),
+            notes=(note,), accent=GEM_COLOR,
+        )
 
 
 class M96WindSpectrumAndRfWakeFields(MovingCameraScene):
@@ -3468,8 +3495,12 @@ class M96WindSpectrumAndRfWakeFields(MovingCameraScene):
             font_size=12,
             color=AXIS,
         ).to_edge(DOWN, buff=0.1)
-        self.add(title, wind_axes, wind_curve, wind_formula, plane, roots, cavity_formula, cavity_params, wind_power, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M9.6", title=title, axes=(wind_axes, plane),
+            paths=(wind_curve,), visuals=(roots,),
+            equations=(wind_formula, cavity_formula, cavity_params, wind_power),
+            notes=(note,), accent=GEM_COLOR,
+        )
 
 
 class M101BciEegSchrodingerWavelets(MovingCameraScene):
@@ -3529,8 +3560,11 @@ class M101BciEegSchrodingerWavelets(MovingCameraScene):
             font_size=11,
             color=AXIS,
         ).to_edge(DOWN, buff=0.1)
-        self.add(title, ssvep_axes, eeg_axes, spectrum_axes, ssvep_curve, eeg_curve, spectrum_curve, conditions, schrodinger, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M10.1", title=title, axes=(ssvep_axes, eeg_axes, spectrum_axes),
+            paths=(ssvep_curve, eeg_curve, spectrum_curve),
+            equations=(conditions, schrodinger), notes=(note,), accent=THERMAL,
+        )
 
 
 class M102OneBitDitherCrossings(MovingCameraScene):
@@ -3590,8 +3624,12 @@ class M102OneBitDitherCrossings(MovingCameraScene):
             font_size=12,
             color=AXIS,
         ).to_edge(DOWN, buff=0.10)
-        self.add(title, axes, signal_curve, dither_curve, quantized_stems, transitions, formulas, count, note)
-        self.wait(0.7)
+        perform_analytic_scene(
+            self, "M10.2", title=title, axes=(axes,),
+            paths=(signal_curve, dither_curve),
+            visuals=(quantized_stems, transitions),
+            equations=(formulas, count), notes=(note,), accent=GEM_COLOR,
+        )
 
 
 class M103RoadIfftAndMrSuspension(MovingCameraScene):
@@ -3648,8 +3686,11 @@ class M103RoadIfftAndMrSuspension(MovingCameraScene):
             font_size=12,
             color=AXIS,
         ).to_edge(DOWN, buff=0.10)
-        self.add(title, axes, curve20, curve10, road_formula, modal_axes, body_peak, wheel_peak, modal_labels, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M10.3", title=title, axes=(axes, modal_axes),
+            paths=(curve20, curve10), visuals=(body_peak, wheel_peak),
+            equations=(road_formula, modal_labels), notes=(note,), accent=THERMAL,
+        )
 
 
 class M104ComplexKSpaceBayesianReconstruction(MovingCameraScene):
@@ -3696,8 +3737,12 @@ class M104ComplexKSpaceBayesianReconstruction(MovingCameraScene):
             font_size=12,
             color=AXIS,
         ).to_edge(DOWN, buff=0.12)
-        self.add(title, grid, kspace_label, arrows, params, photoacoustic, hotelling, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M10.4", title=title, paths=tuple(arrows),
+            visuals=(grid, kspace_label),
+            equations=(params, photoacoustic, hotelling), notes=(note,),
+            accent=THERMAL,
+        )
 
 
 class M105MimoSarTerahertzImaging(MovingCameraScene):
@@ -3752,8 +3797,11 @@ class M105MimoSarTerahertzImaging(MovingCameraScene):
             font_size=11,
             color=AXIS,
         ).to_edge(DOWN, buff=0.1)
-        self.add(title, bands, band_rect, band_label, formula, numeric, methods, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M10.5", title=title, axes=(bands,),
+            paths=(band_rect,), equations=(band_label, formula, numeric, methods),
+            notes=(note,), accent=GEM_COLOR,
+        )
 
 
 class M106CoherentDiffractionRasmOam(MovingCameraScene):
@@ -3796,8 +3844,11 @@ class M106CoherentDiffractionRasmOam(MovingCameraScene):
             font_size=11,
             color=AXIS,
         ).to_edge(DOWN, buff=0.10)
-        self.add(title, axes, singular_curve, cdi_formula, beamstop, comparison, oam, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M10.6", title=title, axes=(axes,),
+            paths=(singular_curve,), visuals=(beamstop,),
+            equations=(cdi_formula, comparison, oam), notes=(note,), accent=RED_C,
+        )
 
 
 class M111NlseTdseFractionalDiffusion(MovingCameraScene):
@@ -3854,8 +3905,11 @@ class M111NlseTdseFractionalDiffusion(MovingCameraScene):
             font_size=12,
             color=AXIS,
         ).to_edge(DOWN, buff=0.11)
-        self.add(title, axes, soliton_curve, nlse, tdse, layers, pml_label, algorithm, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M11.1", title=title, axes=(axes,),
+            paths=(soliton_curve,), visuals=(layers,),
+            equations=(nlse, tdse, pml_label, algorithm), notes=(note,), accent=GEM_COLOR,
+        )
 
 
 class M112DrudeAndVonNeumann(MovingCameraScene):
@@ -3901,8 +3955,12 @@ class M112DrudeAndVonNeumann(MovingCameraScene):
             font_size=11,
             color=AXIS,
         ).to_edge(DOWN, buff=0.10)
-        self.add(title, axes, threshold_curve, interface, eps_left, eps_right, resonance, stability, embedded, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M11.2", title=title, axes=(axes,),
+            paths=(threshold_curve,), visuals=(interface,),
+            equations=(eps_left, eps_right, resonance, stability, embedded),
+            notes=(note,), accent=THERMAL,
+        )
 
 
 class M113ResiduesWaterWavesAndStructures(MovingCameraScene):
@@ -3952,8 +4010,12 @@ class M113ResiduesWaterWavesAndStructures(MovingCameraScene):
             font_size=11,
             color=AXIS,
         ).to_edge(DOWN, buff=0.10)
-        self.add(title, axes, dispersion_curve, dispersion_formula, evanescent, models, real_poles, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M11.3", title=title, axes=(axes,),
+            paths=(dispersion_curve,), visuals=(real_poles,),
+            equations=(dispersion_formula, evanescent, models),
+            notes=(note,), accent=GEM_COLOR,
+        )
 
 
 class M114DirectedGraphFourierPhase(MovingCameraScene):
@@ -4068,8 +4130,12 @@ class M121GaborHeisenberg2DConcentration(MovingCameraScene):
             font_size=11,
             color=AXIS,
         ).to_edge(DOWN, buff=0.10)
-        self.add(title, t_axes, w_axes, t_curve, w_curve, uncertainty, equality, concentration, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M12.1", title=title, axes=(t_axes, w_axes),
+            paths=(t_curve, w_curve),
+            equations=(uncertainty, equality, concentration),
+            notes=(note,), accent=THERMAL,
+        )
 
 
 class M122ScientificTransparencyInventory(MovingCameraScene):
@@ -4127,8 +4193,10 @@ class M122ScientificTransparencyInventory(MovingCameraScene):
             font_size=12,
             color=WHITE,
         ).to_edge(DOWN, buff=0.11)
-        self.add(title, totals, cards, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M12.2", title=title, visuals=(totals, cards),
+            notes=(note,), focus_targets=tuple(cards), accent=RED_C,
+        )
 
 
 class M123UnifiedRepresentationOrbit(MovingCameraScene):
@@ -4196,8 +4264,10 @@ class M123UnifiedRepresentationOrbit(MovingCameraScene):
             r"u(x,t)\sim\sum_n b_ne^{-\alpha(n\pi/L)^2t}",
             color=THERMAL,
         ).scale(0.50).move_to([0.0, -3.25, 0])
-        self.add(title, edges, nodes, return_arrow, core, heat)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M12.3", title=title, paths=tuple(edges),
+            visuals=(nodes, return_arrow), equations=(core, heat), accent=THERMAL,
+        )
 
 
 class M43SEMGEMStoryboard(MovingCameraScene):
