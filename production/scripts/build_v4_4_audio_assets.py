@@ -74,21 +74,13 @@ def extract_shots(pdf_path: Path) -> list[dict[str, Any]]:
 
     shots: list[dict[str, Any]] = []
     for index, match in enumerate(headings):
-        end = (
-            headings[index + 1].start()
-            if index + 1 < len(headings)
-            else len(full_text)
-        )
+        end = headings[index + 1].start() if index + 1 < len(headings) else len(full_text)
         block = full_text[match.start() : end]
         locution_field = get_field(block, "Locución:")
         opening = locution_field.find("«")
-        closing = (
-            locution_field.find("»", opening + 1) if opening >= 0 else -1
-        )
+        closing = locution_field.find("»", opening + 1) if opening >= 0 else -1
         if opening < 0 or closing < 0:
-            raise ValueError(
-                f"Could not extract exact quoted narration for {match.group(1)}."
-            )
+            raise ValueError(f"Could not extract exact quoted narration for {match.group(1)}.")
 
         narration = clean(locution_field[opening + 1 : closing])
         if not narration:
@@ -103,11 +95,7 @@ def extract_shots(pdf_path: Path) -> list[dict[str, Any]]:
             None,
         )
         scene_match = next(
-            (
-                scene
-                for scene in reversed(scene_headings)
-                if scene.start() < match.start()
-            ),
+            (scene for scene in reversed(scene_headings) if scene.start() < match.start()),
             None,
         )
         if scene_match is None:
@@ -166,9 +154,7 @@ def make_srt(shots: list[dict[str, Any]], speech_rate: float) -> str:
             cue_duration = shot_duration * len(chunk) / max(1, len(tokens))
             text = textwrap.fill(" ".join(chunk), width=42)
             cues.append(
-                f"{cue_number}\n"
-                f"{srt_time(cursor)} --> {srt_time(cursor + cue_duration)}\n"
-                f"{text}\n"
+                f"{cue_number}\n{srt_time(cursor)} --> {srt_time(cursor + cue_duration)}\n{text}\n"
             )
             cursor += cue_duration
             cue_number += 1
