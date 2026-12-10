@@ -581,6 +581,7 @@ def render_sonification(
         ),
         "allocation_status": allocation_status,
         "scene_durations": scene_files,
+        "scene_parameter_profiles": profiles["scene_profiles"],
         "shot_mapping": shot_mapping,
         "voiceover_included": False,
         "music_included": False,
