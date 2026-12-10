@@ -685,6 +685,11 @@ def render_sonification(
     for shot in shots:
         source_shot = source_by_id[shot["shot_id"]]
         scene_id = shot["scene_id"].replace("SC", "S")
+        if source_shot.get("scene_id") != scene_id:
+            raise ValueError(
+                f"PDF scene {source_shot.get('scene_id')} does not match "
+                f"timeline scene {shot['scene_id']} for {shot['shot_id']}."
+            )
         if scene_id not in profile_ids:
             raise ValueError(
                 f"No mathematical sonification profile exists for {shot['shot_id']}."
@@ -693,6 +698,7 @@ def render_sonification(
             {
                 "shot_id": shot["shot_id"],
                 "scene_id": shot["scene_id"],
+                "source_scene_id": source_shot["scene_id"],
                 "manim_class": shot["manim_class"],
                 "visual_title": shot["title"],
                 "source_pdf_page": source_shot["source_page"],
