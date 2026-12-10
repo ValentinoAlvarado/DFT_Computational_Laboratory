@@ -93,12 +93,15 @@ def fold_alias_frequency(
                   - sampling_frequency_hz / 2.0)
 
 
-def _safe_normalize(values: FloatArray) -> FloatArray:
-    low = float(np.min(values))
-    high = float(np.max(values))
-    if high - low < 1e-12:
-        return np.full_like(values, 0.5)
-    return np.clip((values - low) / (high - low), 0.0, 1.0)
+def _normalize_fixed_range(
+    values: FloatArray,
+    minimum: float,
+    maximum: float,
+) -> FloatArray:
+    """Normalize against a declared scene-wide range, never a render chunk."""
+    if not np.isfinite(minimum) or not np.isfinite(maximum) or maximum <= minimum:
+        raise ValueError("Normalization bounds must be finite and increasing.")
+    return np.clip((values - minimum) / (maximum - minimum), 0.0, 1.0)
 
 
 def _integrate_block_frequency(
@@ -130,12 +133,14 @@ def _scene_complex_signal(
         # Heat equation: rectangular initial profile Fourier-sine coefficients,
         # with each mode decaying as exp(-alpha*n^2*tau).
         modal = np.zeros_like(u)
+        modal_reference = 0.0
         for n in range(1, 10):
             coefficient = 2.0 / (n * np.pi) * (
                 np.cos(n * np.pi / 3.0) - np.cos(2.0 * n * np.pi / 3.0)
             )
+            modal_reference += abs(coefficient)
             modal += abs(coefficient) * np.exp(-(n * n) * u)
-        modal /= max(float(modal.max()), 1e-12)
+        modal /= max(modal_reference, 1e-12)
         z *= 0.24 + 0.76 * modal
         for n in range(1, 7):
             coefficient = 2.0 / (n * np.pi) * (
@@ -163,7 +168,10 @@ def _scene_complex_signal(
         gaussian = np.exp(-0.5 * ((u - 0.5) / sigma_u) ** 2)
         a_per_s = 3.0
         H = 1.0 / (a_per_s + 1j * omega_rad_s)
-        z *= 0.12 + 0.88 * gaussian * np.abs(H) / max(float(np.abs(H).max()), 1e-12)
+        H_reference = 1.0 / np.sqrt(
+            a_per_s**2 + (2.0 * np.pi * AUDIBLE_MIN_HZ) ** 2
+        )
+        z *= 0.12 + 0.88 * gaussian * np.abs(H) / H_reference
         z *= np.exp(1j * np.angle(H))
         z += 0.10 * np.exp(-0.5 * ((u - 0.5) / 0.12) ** 2) * np.exp(
             1j * (base_phase_rad + np.pi / 2.0)
@@ -186,7 +194,7 @@ def _scene_complex_signal(
             )
             mode_phase = 2.0 * np.pi * frequency_hz * t + sem_indices[index] * 0.17
             response += mode_weight * np.exp(1j * mode_phase)
-        response /= max(float(np.abs(response).max()), 1e-12)
+        response /= 18.0
         z *= 0.18 + 0.82 * response
 
     elif scene_id == "S05":
@@ -236,7 +244,11 @@ def _scene_complex_signal(
             np.linspace(0.0, 1.0, 6),
             np.array([161.28, 37.80, 10.28, 4.08, 1.75, 0.78]),
         )
-        curvature_u = _safe_normalize(np.log(curvature_p95_px_inv))
+        curvature_u = _normalize_fixed_range(
+            np.log(curvature_p95_px_inv),
+            np.log(0.1949),
+            np.log(0.3694),
+        )
         rms_gain = np.clip(rms_error_px / 161.28, 0.0, 1.0)
         contour_progress = 2.0 * np.pi * u
         z *= 0.25 + 0.75 * rms_gain
@@ -320,7 +332,7 @@ def _scene_complex_signal(
             * rf_u
             / (1j * quality_factor * (rf_u - r_plus) * (rf_u - r_minus))
         )
-        rf_gain = _safe_normalize(np.abs(rf_impedance))
+        rf_gain = np.clip(np.abs(rf_impedance) / 50_000.0, 0.0, 1.0)
         z += 0.06 * rf_gain * np.exp(
             1j * (base_phase_rad + np.angle(rf_impedance))
         )
@@ -356,7 +368,13 @@ def _scene_complex_signal(
         dispersion_shape = np.sqrt(
             kh_dimensionless * np.tanh(kh_dimensionless)
         )
-        dispersion_deviation = _safe_normalize(dispersion_shape)
+        dispersion_min = np.sqrt(0.08 * np.tanh(0.08))
+        dispersion_max = np.sqrt(18.0 * np.tanh(18.0))
+        dispersion_deviation = _normalize_fixed_range(
+            dispersion_shape,
+            dispersion_min,
+            dispersion_max,
+        )
         dispersion_phase = (
             base_phase_rad + 0.75 * kh_dimensionless + 0.25 * np.pi * dispersion_deviation
         )
@@ -376,7 +394,11 @@ def _scene_complex_signal(
         # sigma_t_norm is a dimensionless visual parameter, not recording seconds.
         sigma_t_norm = 0.08 + 0.18 * (0.5 + 0.5 * np.sin(2.0 * np.pi * u))
         sigma_omega_norm = 1.0 / (2.0 * sigma_t_norm)
-        normalized_spread = _safe_normalize(sigma_omega_norm)
+        normalized_spread = _normalize_fixed_range(
+            sigma_omega_norm,
+            1.0 / (2.0 * 0.26),
+            1.0 / (2.0 * 0.08),
+        )
         gabor_envelope = 0.40 + 0.60 * np.exp(
             -0.5 * ((u - 0.5) / (0.20 + 0.12 * normalized_spread)) ** 2
         )
