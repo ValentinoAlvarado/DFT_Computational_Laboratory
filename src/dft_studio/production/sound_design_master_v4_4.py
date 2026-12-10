@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -252,8 +251,14 @@ def render_sound_design_master(
         "notes": [
             "This is the complete-duration audiovisual sound-design cut, without spoken narration.",
             "Its 51:36 timing follows the provisional picture EDL, not measured voice recordings.",
-            "The procedural score is original sound design; its pitches and gains are not measured source data.",
-            "The narrated final master remains gated on 52 recorded voiceovers and an approved audio EDL.",
+            (
+                "The procedural score is original sound design; its pitches and gains "
+                "are not measured source data."
+            ),
+            (
+                "The narrated final master remains gated on 52 recorded voiceovers "
+                "and an approved audio EDL."
+            ),
         ],
     }
     manifest_path = output_dir / "sound_design_master_manifest.json"
