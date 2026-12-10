@@ -511,9 +511,6 @@ def render_feature_film(
         f"atrim=duration={TARGET_SECONDS},asetpts=PTS-STARTPTS[master]"
     )
 
-    for path in audio_inputs:
-        # All inputs are WAV/MP3/FLAC supported by ffmpeg; validation already probed them.
-        pass
     audio_filter.write_text(";\n".join(audio_filters), encoding="utf-8")
     audio_command = [ffmpeg, "-hide_banner", "-y"]
     for path in audio_inputs:
