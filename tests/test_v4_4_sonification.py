@@ -281,3 +281,23 @@ def test_complex_7khz_alias_is_negative_3khz_at_10khz_sample_instants() -> None:
     )
     np.testing.assert_allclose(input_tone, complex_alias, atol=1e-12)
     np.testing.assert_allclose(input_tone.real, complex_alias.real, atol=1e-12)
+
+
+def test_full_runtime_target_and_voiceover_manifest_are_explicit() -> None:
+    timeline = json.loads(TIMELINE_PATH.read_text(encoding="utf-8"))
+    architecture = timeline["production_audio_architecture"]
+    assert architecture["programme_target_seconds"] == 3096
+    assert architecture["programme_target_timecode"] == "51:36"
+    assert architecture["voiceover"]["tracks"] == 52
+    assert len(timeline["shots"]) == 52
+    assert all(shot["voiceover_status"] == "NOT_RECORDED" for shot in timeline["shots"])
+    assert timeline["totals"]["actual_audio_duration_s"] is None
+
+
+def test_audio_architecture_requires_stems_and_boundary_quality_control() -> None:
+    timeline = json.loads(TIMELINE_PATH.read_text(encoding="utf-8"))
+    architecture = timeline["production_audio_architecture"]
+    assert {"voiceover", "sound_design", "deliverables", "validation_gates"} <= set(architecture)
+    assert "abrupt discontinuities" in architecture["validation_gates"][1]
+    assert architecture["sound_design"]["master_bus"].startswith("voiceover + sonification")
+    assert "crossfades and bridges" in architecture["sound_design"]["music"]
