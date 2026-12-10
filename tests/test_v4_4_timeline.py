@@ -41,13 +41,9 @@ def test_extracted_word_count_discrepancy_is_preserved(timeline: dict) -> None:
 
 def test_scene_transitions_have_10_seconds_for_all_12_scenes(timeline: dict) -> None:
     shots = timeline["shots"]
-    transition_shots = [
-        shot for shot in shots if shot["scene_transition_after_s"] > 0
-    ]
+    transition_shots = [shot for shot in shots if shot["scene_transition_after_s"] > 0]
     assert len(transition_shots) == 12
-    assert {shot["scene_id"] for shot in transition_shots} == {
-        shot["scene_id"] for shot in shots
-    }
+    assert {shot["scene_id"] for shot in transition_shots} == {shot["scene_id"] for shot in shots}
     assert sum(shot["scene_transition_after_s"] for shot in shots) == 120
 
 
