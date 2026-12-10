@@ -31,7 +31,7 @@ The imaginary component contributes phase-related stereo width. A mono fold-down
 | Scene | Visual/mathematical source | Audible parameterization |
 |---|---|---|
 | S01 | Heat equation, Fourier-sine coefficients, Gibbs | Mode amplitudes decay as `exp(-alpha*n^2*u)`; mode index selects log-audible partials. |
-| S02 | Complex Fourier coefficients, Hilbert projection, Parseval, phasor chain | Coefficient magnitude controls partial level; signed mode and phasor argument control phase. |
+| S02 | Complex Fourier coefficients, Hilbert projection, Parseval, phasor chain and ellipse condition | Paired +k/-k phasors begin as a degenerate segment and open into an ellipse as their magnitudes become unequal; signed mode and phase control rotation. Numeric gains/phases are audio-mapping controls, not measured c_k values. |
 | S03 | Gaussian transform, Plancherel, LTI eigenfunction | Gaussian spectral envelope controls gain; `H(j omega)` controls response magnitude and phase. |
 | S04 | Laurent poles, residues, SEM/GEM resonance | Pole frequencies are specified in Hz; Q controls bandwidth; residues control magnitude and phase. |
 | S05 | Sampling comb, Nyquist-Shannon, aliasing, quantization | Input sweep is folded at `fs=10000 Hz`; the 7 kHz / 3 kHz pair is phase-coherent at sample instants. |
@@ -43,7 +43,7 @@ The imaginary component contributes phase-related stereo width. A mono fold-down
 | S11 | NLSE/TDSE, dispersion, Drude and wave propagation | Dispersion relation and wavepacket envelope control frequency trajectory, gain and phase. |
 | S12 | Gabor-Heisenberg uncertainty and concentration | Gabor center frequency follows the global sweep; time/frequency widths control the envelope and spectral concentration. |
 
-Full formulas, parameters and data-source descriptions are machine-readable in `production/audio/sonification_profiles_v4_4.json`.
+Full formulas, source pages and numeric data are machine-readable in `production/audio/sonification_profiles_v4_4.json`. A separate `sonification_normalization` block identifies audio-only gains, phase offsets, normalized coordinate ranges and placeholder window sizes; these must never be cited as measurements from the PDF.
 
 ## Physical Hz versus perceptual transposition
 
@@ -79,3 +79,9 @@ The twelve profiles carry `parameter_provenance`. Several numeric values in the 
 ## Continuous S01-S12 boundary behaviour
 
 The complex carrier's integrated phase is evaluated against absolute programme time. At each 50 ms scene boundary the scene-specific modulation returns smoothly to the same global carrier, rather than fading to silence and restarting. Only the beginning and end of the complete programme receive a programme-level fade. The tests assert this boundary condition.
+
+## Sub-audio variables and quantization transparency
+
+Physical rates below the nominal audible threshold (for example 12 Hz SSVEP, 1.64 Hz vehicle-body resonance, and 10–15 Hz unsprung-mass modes) modulate the audible carrier envelope. Their rates remain in the physical equations and are heard as sidebands/tremolo around an audible carrier; they are not emitted as low-frequency pure tones.
+
+M5.3 provides the symbolic quantization equations (\Delta=V_{FSR}/2^B), (P_e=\Delta^2/12) and (SQNR\approx6.02B+1.76\,\mathrm{dB}). The source does not specify (B) or (V_{FSR}), so the sonification does not invent a quantization-noise floor or bit-depth sound.
