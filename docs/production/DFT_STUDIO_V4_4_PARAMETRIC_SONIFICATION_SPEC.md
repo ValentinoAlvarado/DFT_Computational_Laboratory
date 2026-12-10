@@ -68,3 +68,14 @@ Full mode provisionally distributes the global 240-second demonstration budget a
 - `sonification_manifest.json`: frequencies, sample format, scene durations and shot-to-scene mapping.
 
 The master is a mathematical sound-design stem, not narration, music, or a final mix. Voice is recorded separately. It replaces the old generic 12 x 10-second effects as the primary sound-design concept; do not layer those old generic effects over these stems by default.
+
+
+## Source traceability and provisional constants
+
+Every shot mapping in `sonification_manifest.json` must be joined by `shot_id` to the PDF extraction manifest. It carries the source page, the PDF's visual/camera direction and the PDF's verified equation/data field. This gives the audio mapping an explicit link to the actual visual material rather than only to a scene title.
+
+The twelve profiles carry `parameter_provenance`. Several numeric values in the first implementation (resonance centers/Q values in S04, FIR/IIR coefficients in S08, illustrative Stokes modulation in S09, normalized dispersion constants in S11 and the Gabor window range in S12) are **provisional sonification parameters**, not claimed measurements from the PDF. They must be replaced or confirmed against the exact figure/equation/data and recorded in the profile before final approval. Do not present mapped or illustrative Hz as measured source frequencies.
+
+## Continuous S01-S12 boundary behaviour
+
+The complex carrier's integrated phase is evaluated against absolute programme time. At each 50 ms scene boundary the scene-specific modulation returns smoothly to the same global carrier, rather than fading to silence and restarting. Only the beginning and end of the complete programme receive a programme-level fade. The tests assert this boundary condition.
