@@ -132,14 +132,16 @@
       "sonification_normalization": {
         "status": "AUDIO_MAPPING_ONLY_NOT_SOURCE_DATA",
         "items": {
-          "partial_count": 9,
-          "coefficient_envelope": "0.07/k",
-          "mode_phase_offset_rad": "0.37*k",
-          "projection_residual_gain_range": [
+          "phasor_count_per_sign": 9,
+          "base_coefficient_envelope": "0.07/k; illustrative normalization, not measured c_k values.",
+          "ellipse_imbalance_progress": "0 at start (degenerate segment), rising linearly to 0.40 at the end (proper ellipse).",
+          "positive_mode_phase_offset_rad": "0.37*k (illustrative phase initialization)",
+          "negative_mode_phase_offset_rad": "-0.21*k (illustrative phase initialization)",
+          "residual_projection_gain_range": [
             0.12,
             0.28
           ],
-          "note": "The PDF gives c_k and phase geometry symbolically; the 1/k gain profile is illustrative, not a measured coefficient set."
+          "note": "The PDF defines the exact geometric relation and condition |c_+k| != |c_-k| but supplies no numeric coefficient set for this demonstration. Numeric gains and phases are sound-design controls."
         }
       }
     },
@@ -290,17 +292,22 @@
         "input_tone_hz": 7000,
         "alias_tone_hz": 3000,
         "alias_relation": "abs(7 kHz - 10 kHz)=3 kHz",
-        "reconstruction": "x(t)=sum x[n]*sinc((t-n*T_s)/T_s)"
+        "reconstruction": "x(t)=sum x[n]*sinc((t-n*T_s)/T_s)",
+        "quantization": {
+          "quantization_step": "Delta=V_FSR/2^B",
+          "quantization_error_power": "P_e=Delta^2/12",
+          "full_scale_sine_sqnr_db": "6.02*B+1.76 dB",
+          "numeric_B_and_V_FSR": "not specified in the scene source"
+        }
       },
-      "audible_mapping": "7 kHz and 3 kHz components remain literal audio Hz. Their phases are coherent at sample instants n/f_s. The 20 Hz-20 kHz complex carrier continues through the scene.",
+      "audible_mapping": "7 kHz and 3 kHz remain literal audio Hz and their alias phases are integrated globally from the Nyquist-folded logarithmic sweep. M5.3 quantization parameters remain symbolic because the PDF does not provide B or V_FSR; no invented noise tone is added.",
       "sonification_normalization": {
         "status": "AUDIO_MIX_ONLY_NOT_SOURCE_DATA",
         "items": {
           "complex_carrier_gain": 0.48,
           "folded_alias_gain": 0.28,
           "explicit_7khz_and_3khz_pair_gain": 0.1,
-          "quantization_residual_gain": 0.025,
-          "note": "7 kHz, 3 kHz and fs=10 kHz are exact source data. Gains are fixed mix levels."
+          "quantization_audio_noise": "NOT_SYNTHESIZED: bit depth B and full-scale range V_FSR are not numerically specified in the PDF."
         }
       }
     },
