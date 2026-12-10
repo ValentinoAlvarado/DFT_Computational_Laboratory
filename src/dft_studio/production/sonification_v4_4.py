@@ -134,7 +134,7 @@ def _scene_complex_signal(
             coefficient = 2.0 / (n * np.pi) * (
                 np.cos(n * np.pi / 3.0) - np.cos(2.0 * n * np.pi / 3.0)
             )
-            modal += abs(coefficient) * np.exp(-0.22 * n * n * u)
+            modal += abs(coefficient) * np.exp(-(n * n) * u)
         modal /= max(float(modal.max()), 1e-12)
         z *= 0.24 + 0.76 * modal
         for n in range(1, 7):
@@ -142,7 +142,7 @@ def _scene_complex_signal(
                 np.cos(n * np.pi / 3.0) - np.cos(2.0 * n * np.pi / 3.0)
             )
             f_n = float(logarithmic_frequency((n - 1) / 5.0))
-            decay = np.exp(-0.22 * n * n * u)
+            decay = np.exp(-(n * n) * u)
             z += 0.055 * coefficient * decay * np.exp(1j * 2.0 * np.pi * f_n * t)
 
     elif scene_id == "S02":
@@ -170,16 +170,26 @@ def _scene_complex_signal(
         )
 
     elif scene_id == "S04":
-        # Rational resonances: pole locations in Hz, Q factors and residue weights.
-        pole_hz = np.array([220.0, 880.0, 2600.0, 7200.0, 14000.0])
-        q_values = np.array([3.0, 5.0, 8.0, 12.0, 18.0])
-        residues = np.array([1.0, 0.72, 0.56, 0.40, 0.28])
+        # PDF M4.3: L=5 m, M=1 kg, mu=1 kg/m, T=1 N; 18 SEM poles.
+        # The PDF reports the pole count and index interval (-9 <= j <= 8),
+        # not their numerical complex coordinates. Mode index is therefore
+        # mapped monotonically to audio partial position, not labeled pole Hz.
+        wave_speed_m_s = np.sqrt(1.0 / 1.0)
+        sem_indices = np.arange(-9, 9, dtype=np.float64)
+        mode_positions = np.linspace(0.0, 1.0, sem_indices.size)
+        mode_frequencies_hz = logarithmic_frequency(mode_positions)
         response = np.zeros_like(base_f_hz, dtype=np.complex128)
-        for fp, q, residue in zip(pole_hz, q_values, residues, strict=True):
-            detuning = base_f_hz / fp - fp / np.maximum(base_f_hz, 1e-9)
-            response += residue / (1.0 + 1j * q * detuning)
+        packet_center = 0.50 + 0.12 * np.sin(2.0 * np.pi * u)
+        packet_width = 0.18
+        for index, frequency_hz in enumerate(mode_frequencies_hz):
+            mode_weight = np.exp(
+                -0.5 * ((mode_positions[index] - packet_center) / packet_width) ** 2
+            )
+            mode_phase = 2.0 * np.pi * frequency_hz * t + sem_indices[index] * 0.17
+            response += mode_weight * np.exp(1j * mode_phase)
         response /= max(float(np.abs(response).max()), 1e-12)
         z *= 0.18 + 0.82 * response
+        z += 0.025 * (wave_speed_m_s - 1.0)
 
     elif scene_id == "S05":
         # Sampling: exact 7 kHz -> 3 kHz alias under fs=10 kHz plus a folded sweep.
@@ -201,31 +211,43 @@ def _scene_complex_signal(
         z += quantization_residual * np.exp(1j * (base_phase_rad + np.pi / 3.0))
 
     elif scene_id == "S06":
-        # DFT bins, coefficient magnitude/phase and staged butterfly activity.
-        z *= 0.30 + 0.70 * np.abs(np.sin(8.0 * np.pi * u))
-        for k in range(1, 17):
-            f_k = float(logarithmic_frequency((k - 1) / 15.0))
-            coefficient = 0.035 / np.sqrt(k)
-            butterfly_phase = -2.0 * np.pi * k * u
-            z += coefficient * np.exp(
-                1j * (2.0 * np.pi * f_k * t + butterfly_phase)
+        # PDF M6.4 exact first sidelobe levels: Rectangular/Hann/Hamming/Blackman.
+        sidelobe_db = np.array([-13.3, -31.5, -42.7, -58.1], dtype=np.float64)
+        window_gains = 10.0 ** (sidelobe_db / 20.0)
+        z *= 0.34 + 0.66 * np.abs(np.sin(8.0 * np.pi * u))
+        for index, gain in enumerate(window_gains):
+            frequency_hz = float(logarithmic_frequency(index / 3.0))
+            butterfly_phase = -2.0 * np.pi * u
+            z += 0.12 * gain * np.exp(
+                1j * (
+                    2.0 * np.pi * frequency_hz * t
+                    + butterfly_phase
+                    + index * np.pi / 4.0
+                )
             )
 
     elif scene_id == "S07":
-        # Polar contour r(theta); curvature controls mapped frequency and gain.
-        theta = 2.0 * np.pi * u
-        r = 1.0 + 0.22 * np.cos(3.0 * theta) + 0.07 * np.sin(5.0 * theta)
-        dr = -0.66 * np.sin(3.0 * theta) + 0.35 * np.cos(5.0 * theta)
-        d2r = -1.98 * np.cos(3.0 * theta) - 1.75 * np.sin(5.0 * theta)
-        curvature = np.abs(
-            (r * r + 2.0 * dr * dr - r * d2r)
-            / np.maximum((r * r + dr * dr) ** 1.5, 1e-12)
+        # PDF M7.1-M7.4: measured contour curvature P95 and reconstruction RMS.
+        curvature_p95_px_inv = np.interp(
+            u,
+            np.linspace(0.0, 1.0, 4),
+            np.array([0.3694, 0.2175, 0.2083, 0.1949]),
         )
-        curvature_u = _safe_normalize(np.log1p(curvature))
-        tangent_angle = theta + np.arctan2(dr, r)
-        z *= 0.42 + 0.58 * _safe_normalize(curvature)
-        z += 0.23 * np.exp(
-            1j * (base_phase_rad + tangent_angle + 0.20 * (curvature_u - 0.5))
+        rms_error_px = np.interp(
+            u,
+            np.linspace(0.0, 1.0, 6),
+            np.array([161.28, 37.80, 10.28, 4.08, 1.75, 0.78]),
+        )
+        curvature_u = _safe_normalize(np.log(curvature_p95_px_inv))
+        rms_gain = np.clip(rms_error_px / 161.28, 0.0, 1.0)
+        contour_progress = 2.0 * np.pi * u
+        z *= 0.25 + 0.75 * rms_gain
+        z += 0.22 * np.exp(
+            1j * (
+                base_phase_rad
+                + contour_progress
+                + 0.35 * (curvature_u - 0.5)
+            )
         )
 
     elif scene_id == "S08":
@@ -242,39 +264,61 @@ def _scene_complex_signal(
         )
 
     elif scene_id == "S09":
-        # Power-quality spectrum: literal 60 Hz reference plus declared harmonics.
+        # PDF M9.1, M9.3-M9.5: 60->64 Hz drift, 50 Hz fundamental,
+        # 3.45 Hz sidebands, plus the 50-500 Hz PMSM identification chirp.
         stokes_s0 = 1.0 + 0.18 * np.sin(2.0 * np.pi * u)
         stokes_s1 = 0.65 * np.cos(2.0 * np.pi * u)
         stokes_s2 = 0.45 * np.sin(4.0 * np.pi * u)
         stokes_s3 = 0.35 * np.cos(6.0 * np.pi * u)
         z *= stokes_s0 * (0.70 + 0.30 * np.abs(np.cos(2.0 * np.pi * u)))
-        for harmonic, gain in ((1, 0.10), (3, 0.050), (5, 0.032), (7, 0.020), (11, 0.012)):
-            f_hz = 60.0 * harmonic
-            z += gain * np.exp(1j * (2.0 * np.pi * f_hz * t + harmonic * 0.12))
+        grid_frequency_hz = 60.0 + 4.0 * u
+        pmsm_chirp_hz = 50.0 + 450.0 * u
+        source_components = (
+            (grid_frequency_hz, 0.08),
+            (50.0, 0.07),
+            (50.0 - 3.45, 0.05),
+            (50.0 + 3.45, 0.05),
+            (60.0, 0.04),
+            (pmsm_chirp_hz, 0.08),
+            (5000.0, 0.035),
+            (500.0, 0.025),
+        )
+        for component_frequency_hz, gain in source_components:
+            z += gain * np.exp(
+                1j * (2.0 * np.pi * component_frequency_hz * t)
+            )
         z += 0.08 * (stokes_s1 + 1j * stokes_s2) * np.exp(
             1j * (base_phase_rad + stokes_s3)
         )
 
     elif scene_id == "S10":
-        # EEG/SSVEP 8-40 Hz is transposed monotonically to 20 Hz-20 kHz.
-        eeg_rate_hz = 8.0 + 32.0 * u
-        eeg_phase = base_phase_rad
-        alpha_peak = np.exp(-0.5 * ((eeg_rate_hz - 10.0) / 2.2) ** 2)
-        beta_peak = np.exp(-0.5 * ((eeg_rate_hz - 22.0) / 5.0) ** 2)
+        # PDF M10.1/M10.3: 12 Hz SSVEP, 1.64 Hz body resonance and 10-15 Hz wheel band.
+        eeg_ssvep_hz = 12.0
+        body_resonance_hz = 1.64
+        wheel_band_hz = 10.0 + 5.0 * u
+        alpha_peak = np.exp(-0.5 * ((base_f_hz - eeg_ssvep_hz) / 0.2) ** 2)
+        body_peak = np.exp(-0.5 * ((base_f_hz - body_resonance_hz) / 0.25) ** 2)
+        wheel_peak = np.exp(-0.5 * ((base_f_hz - wheel_band_hz) / 1.5) ** 2)
         z = (
-            0.36 * np.exp(1j * base_phase_rad)
-            + (0.24 * alpha_peak + 0.18 * beta_peak) * np.exp(1j * eeg_phase)
+            0.32 * np.exp(1j * base_phase_rad)
+            + 0.22 * alpha_peak * np.exp(1j * 2.0 * np.pi * eeg_ssvep_hz * t)
+            + 0.16 * body_peak * np.exp(1j * 2.0 * np.pi * body_resonance_hz * t)
+            + 0.13 * wheel_peak * np.exp(1j * 2.0 * np.pi * wheel_band_hz * t)
         )
-        z += 0.05 * np.exp(1j * 2.0 * np.pi * 50.0 * t)
+        z += 0.04 * np.exp(1j * 2.0 * np.pi * 100.0 * t)
 
     elif scene_id == "S11":
-        # Dispersive packet: omega(k)=sqrt(c^2*k^2 + beta*k^4), psi envelope and phase.
-        k = 0.08 + 18.0 * u
-        c_wave = 1.0
-        beta = 0.035
-        dispersion_omega = np.sqrt((c_wave * k) ** 2 + beta * k**4)
-        dispersion_deviation = _safe_normalize(dispersion_omega)
-        dispersion_phase = base_phase_rad + 0.75 * k + 0.25 * np.pi * dispersion_deviation
+        # PDF M11.3 water-wave dispersion: omega^2 = g*k*tanh(k*h).
+        # kh is dimensionless here; no physical water depth is asserted.
+        kh_dimensionless = 0.08 + 18.0 * u
+        gravity_m_s2 = 9.80665
+        dispersion_omega_rad_s = np.sqrt(
+            gravity_m_s2 * kh_dimensionless * np.tanh(kh_dimensionless)
+        )
+        dispersion_deviation = _safe_normalize(dispersion_omega_rad_s)
+        dispersion_phase = (
+            base_phase_rad + 0.75 * kh_dimensionless + 0.25 * np.pi * dispersion_deviation
+        )
         soliton_envelope = 1.0 / np.cosh(3.5 * (u - 0.5))
         z = (
             0.28 * np.exp(1j * base_phase_rad)
@@ -283,10 +327,11 @@ def _scene_complex_signal(
         z += 0.08 * np.exp(1j * (dispersion_phase + np.pi / 2.0))
 
     elif scene_id == "S12":
-        # Gabor atom: reciprocal time/frequency concentration and moving center f0.
-        sigma_t_s = 0.025 + 0.12 * (0.5 + 0.5 * np.sin(2.0 * np.pi * u))
-        sigma_f_hz = 1.0 / (4.0 * np.pi * sigma_t_s)
-        normalized_spread = _safe_normalize(sigma_f_hz)
+        # PDF M12.1: sigma_t * sigma_omega >= 1/2.
+        # sigma_t_norm is a dimensionless visual parameter, not recording seconds.
+        sigma_t_norm = 0.08 + 0.18 * (0.5 + 0.5 * np.sin(2.0 * np.pi * u))
+        sigma_omega_norm = 1.0 / (2.0 * sigma_t_norm)
+        normalized_spread = _safe_normalize(sigma_omega_norm)
         gabor_envelope = 0.40 + 0.60 * np.exp(
             -0.5 * ((u - 0.5) / (0.20 + 0.12 * normalized_spread)) ** 2
         )
