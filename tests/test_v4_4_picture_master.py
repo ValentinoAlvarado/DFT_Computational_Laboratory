@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import json
+
 from dft_studio.production.picture_master_v4_4 import (
     PROGRAMME_FRAMES,
     PictureMasterError,
     build_picture_edl,
+    load_provisional_picture_scene_durations,
 )
 
 
@@ -136,3 +139,43 @@ def test_picture_edl_rejects_missing_render_inventory() -> None:
         assert "inventory coverage mismatch" in str(exc).lower()
     else:
         raise AssertionError("Missing shot render must be rejected.")
+
+
+
+def test_provisional_picture_edl_provides_twelve_scene_audio_budgets(tmp_path) -> None:
+    timing, timeline, interludes, shot_inventory, interlude_inventory = _fixtures()
+    edl = build_picture_edl(
+        timing, timeline, interludes, shot_inventory, interlude_inventory
+    )
+    edl_path = tmp_path / "provisional_picture_edl.json"
+    timeline_path = tmp_path / "timeline.json"
+    edl_path.write_text(json.dumps(edl), encoding="utf-8")
+    timeline_path.write_text(json.dumps(timeline), encoding="utf-8")
+
+    durations = load_provisional_picture_scene_durations(
+        edl_path,
+        timeline_path=timeline_path,
+    )
+
+    assert tuple(durations) == tuple(f"SC{i:02d}" for i in range(1, 13))
+    assert sum(durations.values()) == 3096.0
+    assert all(duration > 0 for duration in durations.values())
+
+
+def test_provisional_picture_edl_cannot_be_marked_approved(tmp_path) -> None:
+    timing, timeline, interludes, shot_inventory, interlude_inventory = _fixtures()
+    edl = build_picture_edl(
+        timing, timeline, interludes, shot_inventory, interlude_inventory
+    )
+    edl["approved"] = True
+    edl_path = tmp_path / "invalid_picture_edl.json"
+    timeline_path = tmp_path / "timeline.json"
+    edl_path.write_text(json.dumps(edl), encoding="utf-8")
+    timeline_path.write_text(json.dumps(timeline), encoding="utf-8")
+
+    try:
+        load_provisional_picture_scene_durations(edl_path, timeline_path=timeline_path)
+    except PictureMasterError as exc:
+        assert "approved=false" in str(exc)
+    else:
+        raise AssertionError("A provisional EDL must never enter the approved path.")

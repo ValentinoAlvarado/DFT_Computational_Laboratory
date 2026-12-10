@@ -23,6 +23,8 @@ on:
       - "production/scripts/render_and_assemble_v4_4.ps1"
       - "production/scripts/build_v4_4_feature_film.ps1"
       - "production/scripts/assemble_v4_4_picture_master.ps1"
+      - "production/scripts/render_v4_4_sound_design.ps1"
+      - "src/dft_studio/production/sound_design_master_v4_4.py"
       - "src/dft_studio/production/picture_master_v4_4.py"
       - "tests/test_v4_4_picture_master.py"
       - "production/scripts/native_process_v4_4.ps1"
@@ -673,6 +675,7 @@ jobs:
             'production/scripts/build_v4_4_feature_film.ps1',
             'production/scripts/render_v4_4_interludes.ps1',
             'production/scripts/assemble_v4_4_picture_master.ps1',
+            'production/scripts/render_v4_4_sound_design.ps1',
             'production/scripts/native_process_v4_4.ps1'
           )
           $parseFailures = @()

@@ -8,6 +8,7 @@ param(
     [switch]$SkipProceduralAudio,
     [switch]$SkipInterludes,
     [switch]$SkipPictureAssembly,
+    [switch]$SkipProvisionalSoundDesign,
     [switch]$ValidateOnly,
     [switch]$PrepareOnly
 )
@@ -95,6 +96,13 @@ if (-not $SkipInterludes) {
     )
 }
 
+if (-not $SkipNarrationExtraction) {
+    Invoke-External -Description "Extract source-faithful narration and shot mapping" -Command "uv" -Arguments @(
+        "run", "python", "production/scripts/build_v4_4_audio_assets.py",
+        "--source-pdf", $sourcePdf, "--output-dir", "outputs\v4_4_audio_assets"
+    )
+}
+
 if (-not $SkipPictureAssembly) {
     $pictureAssemblyScript = Join-Path $PSScriptRoot "assemble_v4_4_picture_master.ps1"
     Invoke-External -Description "Assemble all 52 shots, 5 demonstrations and 12 transitions into a 51:36 picture master" -Command "powershell" -Arguments @(
@@ -103,18 +111,23 @@ if (-not $SkipPictureAssembly) {
     )
 }
 
-if (-not $SkipNarrationExtraction) {
-    Invoke-External -Description "Extract source-faithful narration and shot mapping" -Command "uv" -Arguments @(
-        "run", "python", "production/scripts/build_v4_4_audio_assets.py",
-        "--source-pdf", $sourcePdf, "--output-dir", "outputs\v4_4_audio_assets"
+if (-not $SkipProvisionalSoundDesign) {
+    if ($SkipPictureAssembly) {
+        throw "Provisional sound design requires the 51:36 picture master; remove -SkipPictureAssembly."
+    }
+    $soundDesignScript = Join-Path $PSScriptRoot "render_v4_4_sound_design.ps1"
+    Invoke-External -Description "Render the complete 51:36 provisional sound-design master without narration" -Command "powershell" -Arguments @(
+        "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $soundDesignScript,
+        "-OutputRoot", $OutputRoot
     )
 }
 
 if ($PrepareOnly) {
     Write-Host ""
-    Write-Host "PREPARATION COMPLETE: 51:36 picture master, 52 shots, 5 demonstrations, 12 transitions and source-faithful narration assets." -ForegroundColor Green
-    Write-Host "Picture master: $OutputRoot\picture_master\DFT_STUDIO_V4_4_PICTURE_MASTER.mp4"
-    Write-Host "Remaining audio lock: measure 52 voiceovers, reconcile the 30-word discrepancy and approve the final audio EDL."
+    Write-Host "PROVISIONAL AV MASTER COMPLETE: 51:36 picture, mathematical sonification, original music and ambience." -ForegroundColor Green
+    Write-Host "Picture: $OutputRoot\picture_master\DFT_STUDIO_V4_4_PICTURE_MASTER.mp4"
+    Write-Host "Audiovisual cut: $OutputRoot\sound_design\DFT_STUDIO_V4_4_SOUND_DESIGN_MASTER.mp4"
+    Write-Host "Narration is not included. Final narrated lock requires 52 recorded takes, measured timings and an approved audio EDL."
     exit 0
 }
 

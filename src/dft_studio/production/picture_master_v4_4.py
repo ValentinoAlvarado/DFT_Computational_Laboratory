@@ -303,6 +303,139 @@ def build_picture_edl(
     }
 
 
+
+def load_provisional_picture_scene_durations(
+    edl_path: Path,
+    *,
+    timeline_path: Path = Path("production/manifests/timeline_v4_4_draft.json"),
+) -> dict[str, float]:
+    """Load only the explicitly provisional 51:36 picture schedule for sound design.
+
+    This loader is deliberately separate from load_approved_scene_durations:
+    a picture-only schedule must never be mistaken for measured narration timing.
+    """
+    edl = _read_json(edl_path, "provisional picture EDL")
+    if edl.get("approved") is not False:
+        raise PictureMasterError("A provisional picture EDL must remain approved=false.")
+    if edl.get("status") != "PROVISIONAL_PICTURE_MASTER_NOT_AUDIO_LOCKED":
+        raise PictureMasterError("The EDL is not the expected provisional picture schedule.")
+    if (
+        edl.get("programme_target_seconds") != PROGRAMME_SECONDS
+        or edl.get("programme_target_frames") != PROGRAMME_FRAMES
+        or edl.get("frame_rate") != FPS
+    ):
+        raise PictureMasterError("The provisional picture EDL must target 51:36 at 60 fps.")
+
+    timeline = _read_json(timeline_path, "canonical V4.4 timeline")
+    expected_shots = [
+        (item.get("shot_id"), item.get("scene_id"))
+        for item in timeline.get("shots", [])
+    ]
+    if len(expected_shots) != EXPECTED_SHOTS:
+        raise PictureMasterError("The canonical timeline must contain exactly 52 shots.")
+
+    segments = edl.get("programme_segments")
+    if not isinstance(segments, list) or len(segments) != 69:
+        raise PictureMasterError("The provisional picture EDL must contain 69 segments.")
+
+    actual_shots = [
+        (item.get("shot_id"), item.get("scene_id"))
+        for item in segments
+        if item.get("kind") == "shot"
+    ]
+    if actual_shots != expected_shots:
+        raise PictureMasterError("Picture EDL shots do not match the canonical 52-shot order.")
+
+    scene_ids = tuple(f"SC{index:02d}" for index in range(1, 13))
+    scene_frames = {scene_id: 0 for scene_id in scene_ids}
+    totals = {"shot": 0, "demonstration": 0, "transition": 0}
+    transition_scenes: set[str] = set()
+    segment_ids: set[str] = set()
+    cursor_frames = 0
+    last_scene_order = 0
+    last_kind_rank = -1
+
+    for segment in segments:
+        segment_id = segment.get("segment_id")
+        kind = segment.get("kind")
+        scene_id = segment.get("scene_id")
+        start_frame = segment.get("start_frame")
+        duration_frames = segment.get("duration_frames")
+        start_seconds = segment.get("start_seconds")
+        duration_seconds = segment.get("duration_seconds")
+
+        if not isinstance(segment_id, str) or not segment_id or segment_id in segment_ids:
+            raise PictureMasterError("Picture EDL segment IDs must be unique and non-empty.")
+        segment_ids.add(segment_id)
+        if kind not in totals or scene_id not in scene_frames:
+            raise PictureMasterError(f"{segment_id} has an unsupported kind or scene.")
+        if (
+            not isinstance(start_frame, int)
+            or isinstance(start_frame, bool)
+            or not isinstance(duration_frames, int)
+            or isinstance(duration_frames, bool)
+            or duration_frames <= 0
+        ):
+            raise PictureMasterError(f"{segment_id} must use positive integer frame values.")
+        if start_frame != cursor_frames:
+            raise PictureMasterError(
+                f"{segment_id} has a frame gap/overlap at {start_frame}; expected {cursor_frames}."
+            )
+        if (
+            not isinstance(start_seconds, (int, float))
+            or isinstance(start_seconds, bool)
+            or not math.isclose(float(start_seconds), cursor_frames / FPS, abs_tol=1e-9)
+            or not isinstance(duration_seconds, (int, float))
+            or isinstance(duration_seconds, bool)
+            or not math.isclose(
+                float(duration_seconds), duration_frames / FPS, abs_tol=1e-9
+            )
+        ):
+            raise PictureMasterError(f"{segment_id} seconds and frame timing disagree.")
+
+        scene_order = int(scene_id[2:])
+        if scene_order < last_scene_order or scene_order > last_scene_order + 1:
+            raise PictureMasterError("Picture EDL scenes must be contiguous and in order.")
+        if scene_order != last_scene_order:
+            last_scene_order = scene_order
+            last_kind_rank = -1
+        kind_rank = {"shot": 0, "demonstration": 1, "transition": 2}[kind]
+        if kind_rank < last_kind_rank:
+            raise PictureMasterError(
+                f"{segment_id} is out of order; transitions must close each scene."
+            )
+        last_kind_rank = kind_rank
+
+        if kind == "transition":
+            if scene_id in transition_scenes:
+                raise PictureMasterError(f"{scene_id} has duplicate transitions.")
+            transition_scenes.add(scene_id)
+        elif kind == "demonstration" and duration_frames != 48 * FPS:
+            raise PictureMasterError(f"{segment_id} must have a 48-second budget.")
+        elif kind == "transition" and duration_frames != 10 * FPS:
+            raise PictureMasterError(f"{segment_id} must have a 10-second budget.")
+
+        scene_frames[scene_id] += duration_frames
+        totals[kind] += duration_frames
+        cursor_frames += duration_frames
+
+    if transition_scenes != set(scene_ids):
+        raise PictureMasterError("Every scene must close with exactly one transition.")
+    if totals != {
+        "shot": SHOT_SECONDS * FPS,
+        "demonstration": DEMONSTRATION_SECONDS * FPS,
+        "transition": TRANSITION_SECONDS * FPS,
+    }:
+        raise PictureMasterError("Provisional picture EDL budgets do not conserve 51:36.")
+    if cursor_frames != PROGRAMME_FRAMES:
+        raise PictureMasterError("Provisional picture EDL does not total 185,760 frames.")
+
+    return {
+        scene_id: scene_frames[scene_id] / FPS
+        for scene_id in scene_ids
+    }
+
+
 def probe_video(
     path: Path,
     *,
