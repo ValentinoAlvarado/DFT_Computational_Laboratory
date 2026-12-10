@@ -270,20 +270,39 @@ def _scene_complex_signal(
         # B and V_FSR are unspecified, so no fictitious numeric noise tone is synthesized.
 
     elif scene_id == "S06":
+        # PDF M6.3: N=2^20, direct DFT 1.10e12 vs FFT 1.05e7 products.
+        fft_length = 2**20
+        direct_products = 1.10e12
+        fft_products = 1.05e7
+        complexity_decades = np.log10(direct_products / fft_products)
+        operation_progress = np.clip(u, 0.0, 1.0)
+        z *= 0.34 + 0.66 * operation_progress
+
+        # Twenty Cooley-Tukey butterfly stages enter over the scene.
+        fft_stages = int(np.log2(fft_length))
+        for stage in range(1, fft_stages + 1):
+            stage_fraction = (stage - 1) / (fft_stages - 1)
+            stage_progress = np.clip(fft_stages * u - (stage - 1), 0.0, 1.0)
+            frequency_hz = float(logarithmic_frequency(stage_fraction))
+            stage_phase = (
+                2.0 * np.pi * frequency_hz * t
+                - 2.0 * np.pi * stage * u
+                + 2.0 * np.pi * complexity_decades * u
+            )
+            z += (
+                0.018
+                * stage_progress
+                / np.sqrt(stage)
+                * np.exp(1j * stage_phase)
+            )
+
         # PDF M6.4 exact first sidelobe levels: Rectangular/Hann/Hamming/Blackman.
         sidelobe_db = np.array([-13.3, -31.5, -42.7, -58.1], dtype=np.float64)
         window_gains = 10.0 ** (sidelobe_db / 20.0)
-        z *= 0.34 + 0.66 * np.abs(np.sin(8.0 * np.pi * u))
         for index, gain in enumerate(window_gains):
             frequency_hz = float(logarithmic_frequency(index / 3.0))
-            butterfly_phase = -2.0 * np.pi * u
-            z += 0.12 * gain * np.exp(
-                1j * (
-                    2.0 * np.pi * frequency_hz * t
-                    + butterfly_phase
-                    + index * np.pi / 4.0
-                )
-            )
+            window_phase = 2.0 * np.pi * frequency_hz * t + index * np.pi / 4.0
+            z += 0.12 * gain * np.exp(1j * window_phase)
 
     elif scene_id == "S07":
         # PDF M7.1-M7.4: measured contour curvature P95 and reconstruction RMS.
