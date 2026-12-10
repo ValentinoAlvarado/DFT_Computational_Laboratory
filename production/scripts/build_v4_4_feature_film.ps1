@@ -5,7 +5,8 @@ param(
     [switch]$SkipRender,
     [switch]$SkipNarrationExtraction,
     [switch]$SkipSonification,
-    [switch]$ValidateOnly
+    [switch]$ValidateOnly,
+    [switch]$PrepareOnly
 )
 
 $ErrorActionPreference = "Stop"
@@ -41,13 +42,12 @@ $sourcePdf = "docs\source\DFT-STUDIO_Guion_Definitivo_v4_4.pdf"
 if (-not (Test-Path $sourcePdf)) {
     throw "Authoritative source PDF is missing: $sourcePdf"
 }
-if (-not (Test-Path $EdlPath)) {
-    throw "Approved EDL not found: $EdlPath. Copy the example template, complete it, and approve it."
-}
-
 $inventoryPath = Join-Path $OutputRoot "render_inventory.csv"
 
 if ($ValidateOnly) {
+    if (-not (Test-Path $EdlPath)) {
+        throw "Approved EDL not found: $EdlPath"
+    }
     Invoke-External -Description "Validate all feature-film inputs" -Command "uv" -Arguments @(
         "run", "python", "-m", "dft_studio.production.feature_film_v4_4",
         "--edl", $EdlPath, "--inventory", $inventoryPath,
@@ -69,6 +69,17 @@ if (-not $SkipNarrationExtraction) {
         "run", "python", "production/scripts/build_v4_4_audio_assets.py",
         "--source-pdf", $sourcePdf, "--output-dir", "outputs\v4_4_audio_assets"
     )
+}
+
+if ($PrepareOnly) {
+    Write-Host ""
+    Write-Host "PREPARATION COMPLETE. 52 shot renders and source-faithful narration assets are ready." -ForegroundColor Green
+    Write-Host "Next: record/ingest 52 voiceovers, complete the EDL and supply music/ambience/transition media."
+    exit 0
+}
+
+if (-not (Test-Path $EdlPath)) {
+    throw "Approved EDL not found: $EdlPath. Complete production/manifests/approved_edl_v4_4.example.json and save it as approved_edl_v4_4.json."
 }
 
 if (-not $SkipSonification) {
