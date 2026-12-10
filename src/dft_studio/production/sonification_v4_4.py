@@ -189,7 +189,6 @@ def _scene_complex_signal(
             response += mode_weight * np.exp(1j * mode_phase)
         response /= max(float(np.abs(response).max()), 1e-12)
         z *= 0.18 + 0.82 * response
-        z += 0.025 * (wave_speed_m_s - 1.0)
 
     elif scene_id == "S05":
         # Sampling: exact 7 kHz -> 3 kHz alias under fs=10 kHz plus a folded sweep.
@@ -251,16 +250,22 @@ def _scene_complex_signal(
         )
 
     elif scene_id == "S08":
-        # Bode sonification: complex FIR and IIR responses at digital Omega (rad/sample).
+        # PDF M8.3-M8.4: unit-circle Bode response and three cascaded MAFs.
+        # N=16 is an explicitly declared sonification-only window; the PDF does
+        # not provide the hardware MAF length for this general demonstration.
         omega_digital = 2.0 * np.pi * base_f_hz / sample_rate_hz
-        fir_taps = np.array([0.25, 0.50, 0.25])
-        delays = np.arange(fir_taps.size, dtype=np.float64)
-        H_fir = np.exp(-1j * np.outer(omega_digital, delays)) @ fir_taps
-        pole = 0.94
-        H_iir = (1.0 - pole) / (1.0 - pole * np.exp(-1j * omega_digital))
-        z = (
-            0.48 * np.abs(H_fir) * np.exp(1j * (base_phase_rad + np.angle(H_fir)))
-            + 0.48 * np.abs(H_iir) * np.exp(1j * (base_phase_rad + np.angle(H_iir)))
+        maf_length_audio_samples = 16
+        denominator = 1.0 - np.exp(-1j * omega_digital)
+        numerator = (
+            1.0 - np.exp(-1j * maf_length_audio_samples * omega_digital)
+        ) / maf_length_audio_samples
+        H_maf = np.ones_like(omega_digital, dtype=np.complex128)
+        nonzero = np.abs(denominator) > 1e-10
+        H_maf[nonzero] = numerator[nonzero] / denominator[nonzero]
+        H_maf[~nonzero] = 1.0
+        H_cascade = H_maf**3
+        z = np.abs(H_cascade) * np.exp(
+            1j * (base_phase_rad + 3.0 * np.angle(H_maf))
         )
 
     elif scene_id == "S09":
@@ -280,8 +285,6 @@ def _scene_complex_signal(
             (50.0 + 3.45, 0.05),
             (60.0, 0.04),
             (pmsm_chirp_hz, 0.08),
-            (5000.0, 0.035),
-            (500.0, 0.025),
         )
         for component_frequency_hz, gain in source_components:
             z += gain * np.exp(
@@ -305,17 +308,17 @@ def _scene_complex_signal(
             + 0.16 * body_peak * np.exp(1j * 2.0 * np.pi * body_resonance_hz * t)
             + 0.13 * wheel_peak * np.exp(1j * 2.0 * np.pi * wheel_band_hz * t)
         )
-        z += 0.04 * np.exp(1j * 2.0 * np.pi * 100.0 * t)
+        # The PDF's 100 Hz bovine EEG sampling rate is metadata, not a 100 Hz tone.
 
     elif scene_id == "S11":
         # PDF M11.3 water-wave dispersion: omega^2 = g*k*tanh(k*h).
         # kh is dimensionless here; no physical water depth is asserted.
         kh_dimensionless = 0.08 + 18.0 * u
         gravity_m_s2 = 9.80665
-        dispersion_omega_rad_s = np.sqrt(
-            gravity_m_s2 * kh_dimensionless * np.tanh(kh_dimensionless)
+        dispersion_shape = np.sqrt(
+            kh_dimensionless * np.tanh(kh_dimensionless)
         )
-        dispersion_deviation = _safe_normalize(dispersion_omega_rad_s)
+        dispersion_deviation = _safe_normalize(dispersion_shape)
         dispersion_phase = (
             base_phase_rad + 0.75 * kh_dimensionless + 0.25 * np.pi * dispersion_deviation
         )
