@@ -2371,9 +2371,16 @@ class M33FourierOperationalProperties(MovingCameraScene):
             font_size=13,
             color=AXIS,
         ).to_edge(DOWN, buff=0.12)
-        self.add(title, property_summary, panels, note)
-        self.play(*[Create(panel) for panel in panels], run_time=1.6)
-        self.wait(0.6)
+        perform_analytic_scene(
+            self,
+            "M3.3",
+            title=title,
+            visuals=(panels,),
+            equations=(property_summary,),
+            notes=(note,),
+            focus_targets=tuple(panels),
+            accent=GEM_COLOR,
+        )
 
 
 class M34LtiComplexEigenfunction(MovingCameraScene):
