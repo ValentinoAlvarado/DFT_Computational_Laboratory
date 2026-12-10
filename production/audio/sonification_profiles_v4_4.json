@@ -1,0 +1,306 @@
+{
+  "schema_version": "1.0.0",
+  "project": "DFT-STUDIO V4.4",
+  "purpose": "Data-driven mathematical sonification across scenes S01-S12. No decorative one-shot SFX.",
+  "audio_format": {
+    "sample_rate_hz": 48000,
+    "bit_depth": 24,
+    "channels": 2,
+    "container": "WAV PCM",
+    "audible_band_hz": [
+      20,
+      20000
+    ]
+  },
+  "complex_exponential_model": {
+    "complex_signal": "z(t)=A(t) exp(j phi(t))",
+    "instantaneous_frequency": "f_hz(t) in Hz",
+    "angular_frequency": "omega_rad_s(t)=2*pi*f_hz(t)",
+    "phase": "phi(t)=phi_0+2*pi*integral_0^t f_hz(tau) d tau",
+    "audible_sweep": "f_hz(t)=20*(20000/20)^u(t), u(t) is global normalized progress from the first sample of S01 to the last sample of S12.",
+    "stereo_representation": "mid=Re(z); side=0.15*Im(z); L=mid+side; R=mid-side. Mono fold-down preserves Re(z).",
+    "normalization": "common fixed headroom and soft limiter; do not normalize each scene independently."
+  },
+  "mapping_policy": {
+    "physical_frequencies": "Use literal Hz when the source quantity is already an acoustic/electrical/audio frequency and is within the audible domain.",
+    "dimensionless_or_non_audio_variables": "Use a documented monotone logarithmic transposition to 20-20000 Hz. Preserve order and relative variation; never label the transposed frequency as the original physical frequency.",
+    "phase": "Use phase, winding number, argument, or phase response from the visual mathematical object.",
+    "amplitude": "Use coefficients, envelopes, normalized magnitude, energy, curvature, transfer magnitude, or probability density represented in the visual.",
+    "sampling": "48 kHz output means Nyquist is 24 kHz; the 20 kHz upper sweep limit keeps a 4 kHz reconstruction margin.",
+    "perception_note": "20 Hz-20 kHz is a nominal human-audible band, not a guarantee for every listener, playback device, or listening level."
+  },
+  "scene_profiles": [
+    {
+      "scene_id": "S01",
+      "scene_title": "Heat equation and Fourier series",
+      "visual_sources": [
+        "M1.1 heat sine-series profile",
+        "M1.2 exponential Fourier basis",
+        "M1.3-M1.4 Gibbs and convergence norms"
+      ],
+      "mathematical_drivers": [
+        "b_n=(2/(n*pi))*(cos(n*pi/3)-cos(2*n*pi/3))",
+        "A_n(u)=abs(b_n)*exp(-alpha*n^2*u)",
+        "alpha=0.22"
+      ],
+      "sonification": "A continuous logarithmic complex-exponential sweep carries the scene; Fourier sine modes enter as partials with heat-equation exponential decay. Gibbs-related energy redistributes among odd harmonics.",
+      "mapped_variables": {
+        "mode_index": "log-spaced audible partial index",
+        "diffusion_time": "global scene progress u",
+        "mode_amplitude": "heat-mode exponential decay"
+      }
+    },
+    {
+      "scene_id": "S02",
+      "scene_title": "Hilbert spaces, projection, Parseval and phasors",
+      "visual_sources": [
+        "M2.1 L1/L2 spaces",
+        "M2.2 orthogonal projection",
+        "M2.3 Bessel/Parseval energy",
+        "M2.4-M2.5 complex phasor chain and closed curves"
+      ],
+      "mathematical_drivers": [
+        "c_k proportional to 1/k for the illustrative Fourier partial family",
+        "projection residual controls residual amplitude",
+        "phasor argument controls phase"
+      ],
+      "sonification": "Complex Fourier partials are paired; coefficient magnitude controls partial gain, projection residual controls a secondary noise-like residual bed, and phasor argument drives stereo side/phase.",
+      "mapped_variables": {
+        "harmonic_index": "log-spaced audible partial index",
+        "coefficient_magnitude": "partial amplitude",
+        "phasor_argument_rad": "phase"
+      }
+    },
+    {
+      "scene_id": "S03",
+      "scene_title": "Continuous Fourier transform, Plancherel and LTI",
+      "visual_sources": [
+        "M3.1 Riemann-sum limit",
+        "M3.2 Gaussian Fourier transform and Plancherel",
+        "M3.3 operational properties",
+        "M3.4 complex exponentials as LTI eigenfunctions"
+      ],
+      "mathematical_drivers": [
+        "g(t)=exp(-t^2/(2*sigma_t^2))",
+        "G(omega)=sigma_t*sqrt(2*pi)*exp(-sigma_t^2*omega^2/2)",
+        "H(j*omega)=1/(a+j*omega)"
+      ],
+      "sonification": "The Gaussian time envelope and its Fourier-domain dual shape the sweep gain; the LTI eigenvalue contributes magnitude and phase response.",
+      "mapped_variables": {
+        "omega_rad_s": "omega=2*pi*f_hz",
+        "gaussian_transform_magnitude": "sweep amplitude",
+        "arg_H_rad": "phase offset"
+      }
+    },
+    {
+      "scene_id": "S04",
+      "scene_title": "Analytic continuation, residues and resonances",
+      "visual_sources": [
+        "M4.1 Laurent series and Cauchy-Goursat",
+        "M4.2 Jordan lemma and principal value",
+        "M4.3 SEM/GEM resonance poles"
+      ],
+      "mathematical_drivers": [
+        "pole_frequency_hz=[220,880,2600,7200,14000]",
+        "Q=[3,5,8,12,18]",
+        "residue magnitude sets resonant gain; residue argument sets phase"
+      ],
+      "sonification": "Pole locations become resonant centers in Hz. Q controls bandwidth/decay, residue magnitude controls level, residue phase controls the complex component phase.",
+      "mapped_variables": {
+        "pole_location": "resonant frequency in Hz",
+        "Q": "resonance sharpness",
+        "residue": "amplitude and phase"
+      }
+    },
+    {
+      "scene_id": "S05",
+      "scene_title": "Dirac comb, sampling, aliasing and quantization",
+      "visual_sources": [
+        "M5.1 Dirac comb and spectral replicas",
+        "M5.2 7 kHz to 3 kHz alias example at fs=10 kHz",
+        "M5.3 quantization and SQNR"
+      ],
+      "mathematical_drivers": [
+        "f_alias=abs(((f_in+fs/2) mod fs)-fs/2)",
+        "fs_hz=10000",
+        "7 kHz and 3 kHz have identical sample phases at 10 kHz"
+      ],
+      "sonification": "A swept input exponential is paired with its folded alias. The 7 kHz/3 kHz pair is explicitly phase-coherent on the 10 kHz sample instants. Quantization error sets a low-level residual.",
+      "mapped_variables": {
+        "f_input_hz": "input carrier",
+        "f_alias_hz": "folded output carrier",
+        "fs_hz": "sampling rate",
+        "quantization_error": "residual amplitude"
+      }
+    },
+    {
+      "scene_id": "S06",
+      "scene_title": "DFT matrix, FFT, leakage, STFT and DPSS",
+      "visual_sources": [
+        "M6.1 DTFT to DFT",
+        "M6.2 unitary Fourier matrix",
+        "M6.3 Cooley-Tukey butterfly",
+        "M6.4 leakage/windows/Rayleigh",
+        "M6.5 OLA/OLS and STFT",
+        "M6.6 DPSS multitaper"
+      ],
+      "mathematical_drivers": [
+        "X[k]=sum_n x[n] exp(-j*2*pi*k*n/N)",
+        "N=64 illustrative butterfly",
+        "window magnitude controls leakage envelope",
+        "DPSS concentration eigenvalue controls partial gain"
+      ],
+      "sonification": "DFT-bin partials are log-mapped into the audible band. Complex bin coefficients provide magnitude and phase. Butterfly stages determine the sequence of partial entrances; window/DPSS concentration controls spectral spread.",
+      "mapped_variables": {
+        "k_over_N": "log-spaced audible partial position",
+        "abs_Xk": "partial gain",
+        "arg_Xk": "phase",
+        "concentration_eigenvalue": "band concentration"
+      }
+    },
+    {
+      "scene_id": "S07",
+      "scene_title": "Closed contours, arc length and Frenet curvature",
+      "visual_sources": [
+        "M7.1 mask boundary",
+        "M7.2 centroid/inertia/arc length",
+        "M7.3 Frenet curvature",
+        "M7.4 bilateral contour Fourier reconstruction"
+      ],
+      "mathematical_drivers": [
+        "z(s) contour parameter",
+        "kappa(s)=|x'y''-y'x''|/(x'^2+y'^2)^(3/2)",
+        "tangent angle theta(s)"
+      ],
+      "sonification": "Arc length drives temporal progress; normalized curvature selects the instantaneous mapped frequency; tangent angle drives phase and curvature variation controls amplitude.",
+      "mapped_variables": {
+        "arc_length_s": "time parameter",
+        "curvature_kappa": "logarithmic frequency map",
+        "tangent_angle_rad": "phase"
+      }
+    },
+    {
+      "scene_id": "S08",
+      "scene_title": "S-to-Z mapping, ROC, Bode and filters",
+      "visual_sources": [
+        "M8.1 exponential/conformal map",
+        "M8.2 ROC and BIBO stability",
+        "M8.3 Bode/FIR/IIR/state space",
+        "M8.4 pole-zero cancellation and MAF"
+      ],
+      "mathematical_drivers": [
+        "H_FIR(e^jOmega)=sum b_n exp(-j*Omega*n)",
+        "H_IIR(e^jOmega)=B(e^jOmega)/A(e^jOmega)",
+        "Omega_rad_sample=2*pi*f_hz/sample_rate_hz",
+        "abs(H) and arg(H) shape amplitude and phase"
+      ],
+      "sonification": "The logarithmic sweep is filtered through FIR and IIR responses. The FIR response occupies the left component; the IIR response the right component, with gain and phase taken from their transfer functions.",
+      "mapped_variables": {
+        "f_hz": "audio sweep frequency",
+        "Omega_rad_sample": "digital angular frequency",
+        "abs_H": "gain",
+        "arg_H_rad": "phase"
+      }
+    },
+    {
+      "scene_id": "S09",
+      "scene_title": "Power systems, Stokes parameters, machines and wind",
+      "visual_sources": [
+        "M9.1 microgrid power quality",
+        "M9.2 MSE polarimetry",
+        "M9.3 Stokes spectral parameters",
+        "M9.4 FBG synchronous generator",
+        "M9.5 PMSM frequency identification",
+        "M9.6 wind spectra and wake fields"
+      ],
+      "mathematical_drivers": [
+        "f_grid_hz=60 illustrative Peruvian power-system fundamental, not a measured dataset",
+        "harmonic order h gives h*f_grid_hz",
+        "Stokes S0..S3 control energy, polarization balance and phase"
+      ],
+      "sonification": "A literal 60 Hz reference and its harmonics remain at their physical frequencies. A mapped full-band scan is weighted by a declared harmonic/PSD envelope; Stokes components control mid/side balance.",
+      "mapped_variables": {
+        "grid_fundamental_hz": "literal Hz",
+        "harmonic_order": "mapped spectral order",
+        "Stokes_S0": "energy/gain",
+        "Stokes_S1_S3": "stereo balance and phase"
+      }
+    },
+    {
+      "scene_id": "S10",
+      "scene_title": "BCI/EEG, one-bit sampling, vehicle dynamics and imaging",
+      "visual_sources": [
+        "M10.1 EEG/SSVEP",
+        "M10.2 one-bit dither",
+        "M10.3 road IFFT and MR suspension",
+        "M10.4 k-space reconstruction",
+        "M10.5 MIMO-SAR wavenumber",
+        "M10.6 diffraction/OAM"
+      ],
+      "mathematical_drivers": [
+        "EEG alpha/beta and SSVEP source band 8-40 Hz",
+        "one-bit threshold crossings control pulse/residual events",
+        "k-space magnitude and phase control spectral envelope and phase"
+      ],
+      "sonification": "Physiological modulation frequencies are explicitly transposed in logarithmic order to the audible band; crossing density and k-space phase/magnitude shape the audible waveform. Transposed frequencies are not represented as literal EEG Hz.",
+      "mapped_variables": {
+        "EEG_frequency_hz": "source physical modulation rate",
+        "transposed_frequency_hz": "audible representation",
+        "threshold_crossings": "pulse density",
+        "k_space_phase": "phase"
+      }
+    },
+    {
+      "scene_id": "S11",
+      "scene_title": "Dispersive PDEs, quantum waves, Drude media and structures",
+      "visual_sources": [
+        "M11.1 NLSE/TDSE/fractional diffusion",
+        "M11.2 Drude and von Neumann stability",
+        "M11.3 residues and wave propagation",
+        "M11.4 graph Fourier phase"
+      ],
+      "mathematical_drivers": [
+        "omega_dispersion(k)=sqrt(c^2*k^2+beta*k^4)",
+        "psi(x,t)=A(x,t) exp(j*theta(x,t))",
+        "group velocity d omega/d k controls sweep motion"
+      ],
+      "sonification": "The packet envelope controls amplitude; dispersion relation sets instantaneous frequency trajectory; phase gradient and group velocity control phase evolution and stereo motion.",
+      "mapped_variables": {
+        "wave_number_k": "normalized/log-mapped frequency coordinate",
+        "dispersion_omega_rad_s": "angular frequency",
+        "abs_psi": "amplitude envelope",
+        "arg_psi": "phase"
+      }
+    },
+    {
+      "scene_id": "S12",
+      "scene_title": "Gabor-Heisenberg concentration and unified representation",
+      "visual_sources": [
+        "M12.1 time-frequency uncertainty",
+        "M12.2 scientific transparency inventory",
+        "M12.3 unified representation orbit"
+      ],
+      "mathematical_drivers": [
+        "g(t)=exp(-(t-t0)^2/(2*sigma_t^2))*exp(j*2*pi*f0*t)",
+        "sigma_t*sigma_f >= 1/(4*pi)",
+        "time-frequency concentration sets spectral width"
+      ],
+      "sonification": "A Gabor atom moves continuously over the full audible log-frequency range. Time-window width and frequency spread are reciprocal; phase is the complex carrier phase; concentration controls spectral density.",
+      "mapped_variables": {
+        "f0_hz": "center frequency",
+        "sigma_t_s": "time localization",
+        "sigma_f_hz": "frequency spread",
+        "phase_rad": "complex phase"
+      }
+    }
+  ],
+  "runtime_policy": {
+    "preview_seconds_per_scene": 10,
+    "full_timeline_source": "production/manifests/timeline_v4_4_draft.json",
+    "demo_budget_allocation_per_scene_seconds": 20,
+    "transition_budget_per_scene_seconds": 10,
+    "allocation_status": "PROVISIONAL_EQUAL_SCENE_SPLIT_FOR_AUDIO_BED_ONLY",
+    "voiceover": "not included; independent recorded track",
+    "final_mix": "not included"
+  }
+}
