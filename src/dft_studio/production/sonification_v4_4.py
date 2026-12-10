@@ -257,11 +257,13 @@ def _scene_complex_signal(
             0.48 * np.exp(1j * base_phase_rad)
             + 0.28 * alias_energy * np.exp(1j * alias_phase)
         )
-        # The pair has equal phase at t=n/fs: exp(j*2*pi*7000*n/fs)
-        # equals exp(j*2*pi*3000*n/fs) because their difference is exactly fs.
+        # Complex alias sign: 7 kHz at fs=10 kHz maps to -3 kHz.
+        # Its real cosine is indistinguishable from +3 kHz at sample instants.
         phase_7k = 2.0 * np.pi * 7000.0 * t
-        phase_3k = 2.0 * np.pi * 3000.0 * t
-        z += 0.10 * np.exp(1j * phase_7k) + 0.10 * np.exp(1j * phase_3k)
+        phase_alias_minus_3k = -2.0 * np.pi * 3000.0 * t
+        z += 0.10 * np.exp(1j * phase_7k) + 0.10 * np.exp(
+            1j * phase_alias_minus_3k
+        )
         # M5.3 quantization: the PDF gives Pe=Delta^2/12 and SQNR≈6.02B+1.76 dB.
         # B and V_FSR are unspecified, so no fictitious numeric noise tone is synthesized.
 
