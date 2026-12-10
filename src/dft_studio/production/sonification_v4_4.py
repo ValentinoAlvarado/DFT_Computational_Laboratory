@@ -442,6 +442,9 @@ def render_sonification(
     mode: str = "preview",
     timeline_path: Path = Path("production/manifests/timeline_v4_4_draft.json"),
     profiles_path: Path = Path("production/audio/sonification_profiles_v4_4.json"),
+    source_shot_manifest_path: Path = Path(
+        "outputs/v4_4_audio_assets/v4_4_narration_manifest.json"
+    ),
     preview_seconds_per_scene: float = 10.0,
     demo_seconds_per_scene: float = 20.0,
     transition_seconds_per_scene: float = 10.0,
@@ -457,17 +460,38 @@ def render_sonification(
 
     timeline_data = json.loads(timeline_path.read_text(encoding="utf-8"))
     shots = timeline_data["shots"]
-    shot_mapping = [
-        {
-            "shot_id": shot["shot_id"],
-            "scene_id": shot["scene_id"],
-            "manim_class": shot["manim_class"],
-            "visual_title": shot["title"],
-            "sonification_profile": shot["scene_id"].replace("SC", "S"),
-            "audio_mapping_status": "PARAMETERIZED_BY_SCENE_PROFILE",
-        }
-        for shot in shots
-    ]
+    source_data = json.loads(source_shot_manifest_path.read_text(encoding="utf-8"))
+    source_shots = source_data["shots"]
+    if [shot["shot_id"] for shot in shots] != [
+        shot["shot_id"] for shot in source_shots
+    ]:
+        raise ValueError(
+            "The V4.4 timeline and source-PDF extraction must contain the same 52 shots in order."
+        )
+    source_by_id = {shot["shot_id"]: shot for shot in source_shots}
+    shot_mapping = []
+    for shot in shots:
+        source_shot = source_by_id[shot["shot_id"]]
+        scene_id = shot["scene_id"].replace("SC", "S")
+        if scene_id not in profile_ids:
+            raise ValueError(
+                f"No mathematical sonification profile exists for {shot['shot_id']}."
+            )
+        shot_mapping.append(
+            {
+                "shot_id": shot["shot_id"],
+                "scene_id": shot["scene_id"],
+                "manim_class": shot["manim_class"],
+                "visual_title": shot["title"],
+                "source_pdf_page": source_shot["source_page"],
+                "source_visual_direction": source_shot["visual_direction"],
+                "source_equations_and_verified_data": (
+                    source_shot["equations_and_verified_data"]
+                ),
+                "sonification_profile": scene_id,
+                "audio_mapping_status": "SOURCE_LINKED__SCENE_PROFILE_PARAMETERIZED",
+            }
+        )
 
     if mode == "preview":
         durations = {f"SC{i:02d}": preview_seconds_per_scene for i in range(1, 13)}
@@ -592,6 +616,11 @@ def main() -> None:
         type=Path,
         default=Path("production/audio/sonification_profiles_v4_4.json"),
     )
+    parser.add_argument(
+        "--source-shot-manifest",
+        type=Path,
+        default=Path("outputs/v4_4_audio_assets/v4_4_narration_manifest.json"),
+    )
     parser.add_argument("--preview-seconds-per-scene", type=float, default=10.0)
     parser.add_argument("--demo-seconds-per-scene", type=float, default=20.0)
     parser.add_argument("--transition-seconds-per-scene", type=float, default=10.0)
@@ -606,6 +635,7 @@ def main() -> None:
         mode=args.mode,
         timeline_path=args.timeline,
         profiles_path=args.profiles,
+        source_shot_manifest_path=args.source_shot_manifest,
         preview_seconds_per_scene=args.preview_seconds_per_scene,
         demo_seconds_per_scene=args.demo_seconds_per_scene,
         transition_seconds_per_scene=args.transition_seconds_per_scene,
