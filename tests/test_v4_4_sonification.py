@@ -1,0 +1,95 @@
+from __future__ import annotations
+
+import json
+import wave
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from dft_studio.production.sonification_v4_4 import (
+    AUDIBLE_MAX_HZ,
+    AUDIBLE_MIN_HZ,
+    fold_alias_frequency,
+    logarithmic_frequency,
+    log_sweep_phase,
+    render_sonification,
+    synthesize_scene_chunk,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+PROFILE_PATH = ROOT / "production" / "audio" / "sonification_profiles_v4_4.json"
+TIMELINE_PATH = ROOT / "production" / "manifests" / "timeline_v4_4_draft.json"
+
+
+def test_logarithmic_mapping_spans_nominal_human_audible_band() -> None:
+    mapped = logarithmic_frequency(np.array([0.0, 0.5, 1.0]))
+    assert mapped[0] == pytest.approx(AUDIBLE_MIN_HZ)
+    assert mapped[-1] == pytest.approx(AUDIBLE_MAX_HZ)
+    assert np.all(np.diff(mapped) > 0.0)
+
+
+def test_global_complex_exponential_uses_hz_and_integrated_phase() -> None:
+    times = np.array([0.0, 1.0, 2.0])
+    frequency, phase = log_sweep_phase(times, total_duration_seconds=2.0)
+    assert frequency[0] == pytest.approx(20.0)
+    assert frequency[-1] == pytest.approx(20_000.0)
+    assert phase[0] == pytest.approx(0.0)
+    assert np.all(np.diff(phase) > 0.0)
+    assert phase[-1] > 0.0
+
+
+def test_7khz_input_aliases_to_3khz_at_10khz_sampling() -> None:
+    alias = fold_alias_frequency(7000.0, sampling_frequency_hz=10_000.0)
+    assert float(alias) == pytest.approx(3000.0)
+
+
+def test_profiles_cover_twelve_scenes_and_explain_parameters() -> None:
+    profile = json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
+    scenes = profile["scene_profiles"]
+    assert [scene["scene_id"] for scene in scenes] == [
+        f"S{i:02d}" for i in range(1, 13)
+    ]
+    assert all(scene["visual_sources"] for scene in scenes)
+    assert all(scene["mathematical_drivers"] for scene in scenes)
+    assert all(scene["mapped_variables"] for scene in scenes)
+
+
+@pytest.mark.parametrize("scene_number", range(1, 13))
+def test_each_scene_produces_finite_stereo_audio(scene_number: int) -> None:
+    scene_id = f"S{scene_number:02d}"
+    audio = synthesize_scene_chunk(
+        scene_id,
+        global_start_seconds=(scene_number - 1) * 0.1,
+        chunk_start_seconds=0.0,
+        chunk_frames=4096,
+        scene_duration_seconds=0.1,
+        total_duration_seconds=1.2,
+        sample_rate_hz=48_000,
+    )
+    assert audio.shape == (4096, 2)
+    assert np.all(np.isfinite(audio))
+    assert float(np.max(np.abs(audio))) <= 1.0
+
+
+def test_preview_builds_twelve_scene_stems_and_one_continuous_master(
+    tmp_path: Path,
+) -> None:
+    manifest = render_sonification(
+        tmp_path,
+        mode="preview",
+        timeline_path=TIMELINE_PATH,
+        profiles_path=PROFILE_PATH,
+        preview_seconds_per_scene=0.10,
+        chunk_seconds=0.05,
+    )
+    assert len(manifest["scene_durations"]) == 12
+    assert manifest["shot_mapping"]
+    assert len(manifest["shot_mapping"]) == 52
+    master = tmp_path / "V4_4_PARAMETRIC_SONIFICATION_MASTER.wav"
+    assert master.is_file()
+    with wave.open(str(master), "rb") as wav:
+        assert wav.getnchannels() == 2
+        assert wav.getsampwidth() == 3
+        assert wav.getframerate() == 48_000
+        assert wav.getnframes() == 12 * 4800
