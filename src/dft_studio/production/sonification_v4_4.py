@@ -744,6 +744,7 @@ def render_sonification(
     transition_seconds_per_scene: float = 10.0,
     edl_path: Path | None = None,
     provisional_edl_path: Path | None = None,
+    keep_scene_tracks: bool = False,
     sample_rate_hz: int = SAMPLE_RATE_HZ,
     chunk_seconds: float = DEFAULT_CHUNK_SECONDS,
 ) -> dict[str, Any]:
@@ -847,12 +848,25 @@ def render_sonification(
         master.setsampwidth(BIT_DEPTH // 8)
         master.setframerate(sample_rate_hz)
         for row in scene_files:
-            with wave.open(str(output_dir / row["file"]), "rb") as source:
+            scene_path = output_dir / row["file"]
+            with wave.open(str(scene_path), "rb") as source:
                 while True:
                     frames = source.readframes(65_536)
                     if not frames:
                         break
                     master.writeframes(frames)
+            if mode == "provisional" and not keep_scene_tracks:
+                scene_path.unlink(missing_ok=True)
+
+    scene_manifest = []
+    for row in scene_files:
+        item = dict(row)
+        if mode == "provisional" and not keep_scene_tracks:
+            item["generated_file_name"] = item.pop("file")
+            item["file_retained"] = False
+        else:
+            item["file_retained"] = True
+        scene_manifest.append(item)
 
     manifest = {
         "schema_version": "1.0.0",
@@ -879,7 +893,8 @@ def render_sonification(
             "mid=Re(z); side=0.15*Im(z); L=mid+side; R=mid-side"
         ),
         "allocation_status": allocation_status,
-        "scene_durations": scene_files,
+        "scene_durations": scene_manifest,
+        "lossless_scene_tracks_retained": keep_scene_tracks or mode != "provisional",
         "scene_parameter_profiles": profiles["scene_profiles"],
         "shot_mapping": shot_mapping,
         "voiceover_included": False,

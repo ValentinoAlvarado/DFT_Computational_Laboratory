@@ -112,6 +112,7 @@ def render_sound_design_master(
         timeline_path=timeline_path,
         source_shot_manifest_path=source_shot_manifest_path,
         provisional_edl_path=picture_edl,
+        keep_scene_tracks=keep_lossless_stems,
         sample_rate_hz=SAMPLE_RATE_HZ,
         chunk_seconds=chunk_seconds,
     )
