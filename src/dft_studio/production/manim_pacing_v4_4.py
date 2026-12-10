@@ -120,18 +120,26 @@ def _extend_scene_to_target(scene: MovingCameraScene, class_name: str) -> None:
         frame_count = base_frames + (1 if index < extra_frames else 0)
         if frame_count <= 0:
             continue
-        animations = [
-            progress.animate.set_value((index + 1) / beat_count).set_rate_func(linear)
-        ]
+
+        # Highlight the active mathematical object briefly; let the marker
+        # travel for the rest of this beat instead of stretching a pulse out.
+        pulse_frames = min(round(0.85 * FPS), max(1, frame_count // 4))
         if targets:
-            animations.append(
+            scene.play(
                 Indicate(
                     targets[index],
                     color=FOCUS_COLOR,
                     scale_factor=1.035,
-                )
+                ),
+                run_time=pulse_frames / FPS,
             )
-        scene.play(*animations, run_time=frame_count / FPS)
+
+        travel_frames = frame_count - pulse_frames
+        if travel_frames > 0:
+            scene.play(
+                progress.animate.set_value((index + 1) / beat_count).set_rate_func(linear),
+                run_time=travel_frames / FPS,
+            )
 
     final_frames = round(float(scene.time) * FPS)
     if final_frames < target_frames:

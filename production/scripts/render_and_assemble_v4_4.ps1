@@ -360,6 +360,13 @@ $totalClipSeconds = (
     $inventory | Measure-Object -Property duration_s -Sum
 ).Sum
 $masterDuration = ([string]$masterProbe).Trim()
+$masterDurationValue = [double]::Parse(
+    $masterDuration,
+    [Globalization.CultureInfo]::InvariantCulture
+)
+if ([math]::Abs($masterDurationValue - 2736.0) -gt ((1.0 / 60.0) + 0.001)) {
+    throw "Picture-only master is not exactly 45:36; ffprobe measured $masterDuration seconds."
+}
 
 Write-Host ""
 Write-Host "PICTURE-ONLY ASSEMBLY COMPLETE" -ForegroundColor Green
