@@ -49,6 +49,10 @@ from manim import (
 from manim.mobject.utils import get_vectorized_mobject_class
 from PIL import Image
 
+from dft_studio.production.manim_pacing_v4_4 import (
+    install_timed_scene_pacing,
+)
+
 from dft_studio.production.v4_4_models import (
     alias_frequency_hz,
     ideal_antialias_response,
@@ -4315,3 +4319,6 @@ class M43SEMGEMStoryboard(MovingCameraScene):
         for snapshot in (0.0, 5.0, 10.0, 15.0):
             self.play(time.animate.set_value(snapshot), run_time=1.5, rate_func=linear)
             self.wait(0.35)
+
+
+install_timed_scene_pacing(globals())

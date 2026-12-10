@@ -154,7 +154,9 @@ def validate_programme_timing(
             raise ProductionError(f"{segment_id} must map to SC01-SC12.")
         scene_order = int(scene_id[2:])
         if scene_order < last_scene_order or scene_order > last_scene_order + 1:
-            raise ProductionError("Programme segments must follow contiguous SC01-SC12 scene order.")
+            raise ProductionError(
+                "Programme segments must follow contiguous SC01-SC12 scene order."
+            )
         if scene_order != last_scene_order:
             last_kind_rank = -1
             last_scene_order = scene_order
@@ -270,23 +272,22 @@ def validate_feature_assets(
         picture_in = float(segment.get("picture_in_seconds", 0.0))
         duration = float(segment["duration_seconds"])
         fit_mode = segment.get("picture_fit_mode", "strict")
-        if fit_mode not in {"strict", "loop", "freeze_last_frame"}:
+        if fit_mode != "strict":
             raise ProductionError(
-                f"{segment['segment_id']} has unsupported picture_fit_mode {fit_mode!r}."
+                f"{segment['segment_id']} must use picture_fit_mode='strict'. "
+                "Looping and frozen-frame padding are prohibited in the V4.4 feature film."
             )
         available = picture_probe["duration_seconds"] - picture_in
         if not math.isfinite(picture_in) or picture_in < 0 or available <= 0:
             raise ProductionError(
                 f"{segment['segment_id']} has an invalid picture in-point."
             )
-        if (
-            duration > available + FRAME_TOLERANCE
-            and fit_mode == "strict"
-        ):
+        if duration > available + FRAME_TOLERANCE:
             raise ProductionError(
                 f"{segment['segment_id']} needs {duration:.3f}s but only "
-                f"{available:.3f}s are available; use loop or freeze_last_frame "
-                "only when visually approved."
+                f"{available:.3f}s of original visual material are available. "
+                "The source shot must be rendered for the allocated duration; "
+                "the final feature-film pipeline will not loop or freeze it."
             )
         resolved_segments.append(
             {
@@ -419,8 +420,6 @@ def render_feature_film(
 
     video_command = [ffmpeg, "-hide_banner", "-y"]
     for segment in assets["segments"]:
-        if segment["picture_fit_mode"] == "loop":
-            video_command.extend(["-stream_loop", "-1"])
         video_command.extend(["-i", str(segment["picture_path"])])
 
     video_filters = []
@@ -429,8 +428,7 @@ def render_feature_film(
         duration_value = float(segment["duration_seconds"])
         picture_in_value = float(segment.get("picture_in_seconds", 0.0))
         available = float(segment["picture_available_seconds"])
-        source_duration = min(duration_value, available)
-        tail_duration = max(0.0, duration_value - source_duration)
+        source_duration = duration_value
         duration = _format_seconds(duration_value)
         picture_in = _format_seconds(picture_in_value)
         source_duration_text = _format_seconds(source_duration)
@@ -442,13 +440,6 @@ def render_feature_film(
             "pad=1920:1080:(ow-iw)/2:(oh-ih)/2:black,"
             "fps=60"
         )
-        if (
-            segment["picture_fit_mode"] == "freeze_last_frame"
-            and tail_duration > FRAME_TOLERANCE
-        ):
-            filter_chain += (
-                f",tpad=stop_mode=clone:stop_duration={_format_seconds(tail_duration)}"
-            )
         filter_chain += (
             f",trim=duration={duration},setsar=1,format=yuv420p[{label}]"
         )

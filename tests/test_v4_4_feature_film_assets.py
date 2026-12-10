@@ -44,7 +44,7 @@ def build_edl_assets(root: Path) -> tuple[Path, Path]:
                 "duration_seconds": frame_count / 60,
                 "picture_in_seconds": 0.0,
                 "picture_file": None,
-                "picture_fit_mode": "loop",
+                "picture_fit_mode": "strict",
                 "timing_source": "APPROVED_EDL",
             }
             segments.append(segment)
@@ -291,31 +291,28 @@ def test_probe_media_requests_audio_codec_and_bit_depth(
     assert "bits_per_sample" in entries
 
 
-def test_feature_asset_gate_accepts_loop_for_short_manime_clip(
+def test_feature_asset_gate_rejects_loop_for_short_shot(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     edl_path, inventory_path = build_edl_assets(tmp_path)
-    original_probe = fake_probe_media
-
-    def short_probe(path: Path, ffprobe: str = "ffprobe") -> dict[str, Any]:
-        result = original_probe(path, ffprobe)
-        if path.name == "M1_1.mp4":
-            result["duration_seconds"] = 8.0
-        return result
-
-    monkeypatch.setattr(feature, "probe_media", short_probe)
-    assets = feature.validate_feature_assets(
-        edl_path,
-        root=tmp_path,
-        inventory_path=inventory_path,
-        timeline_path=TIMELINE_PATH,
-    )
+    edl = json.loads(edl_path.read_text(encoding="utf-8"))
     first_shot = next(
-        segment for segment in assets["segments"]
+        segment for segment in edl["programme_segments"]
         if segment["segment_id"] == "SHOT-M1.1"
     )
-    assert first_shot["picture_fit_mode"] == "loop"
-    assert first_shot["picture_available_seconds"] == pytest.approx(8.0)
+    first_shot["picture_fit_mode"] = "loop"
+    edl_path.write_text(json.dumps(edl), encoding="utf-8")
+
+    with pytest.raises(
+        feature.ProductionError,
+        match="Looping and frozen-frame padding are prohibited",
+    ):
+        feature.validate_feature_assets(
+            edl_path,
+            root=tmp_path,
+            inventory_path=inventory_path,
+            timeline_path=TIMELINE_PATH,
+        )
 
 
 def test_feature_asset_gate_rejects_short_clip_in_strict_mode(
@@ -338,7 +335,7 @@ def test_feature_asset_gate_rejects_short_clip_in_strict_mode(
         return result
 
     monkeypatch.setattr(feature, "probe_media", short_probe)
-    with pytest.raises(feature.ProductionError, match="loop or freeze_last_frame"):
+    with pytest.raises(feature.ProductionError, match="original visual material"):
         feature.validate_feature_assets(
             edl_path,
             root=tmp_path,
@@ -347,7 +344,7 @@ def test_feature_asset_gate_rejects_short_clip_in_strict_mode(
         )
 
 
-def test_feature_asset_gate_accepts_freeze_last_frame_for_short_clip(
+def test_feature_asset_gate_rejects_frozen_frame_padding(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     edl_path, inventory_path = build_edl_assets(tmp_path)
@@ -358,23 +355,14 @@ def test_feature_asset_gate_accepts_freeze_last_frame_for_short_clip(
     )
     first_shot["picture_fit_mode"] = "freeze_last_frame"
     edl_path.write_text(json.dumps(edl), encoding="utf-8")
-    original_probe = fake_probe_media
 
-    def short_probe(path: Path, ffprobe: str = "ffprobe") -> dict[str, Any]:
-        result = original_probe(path, ffprobe)
-        if path.name == "M1_1.mp4":
-            result["duration_seconds"] = 8.0
-        return result
-
-    monkeypatch.setattr(feature, "probe_media", short_probe)
-    assets = feature.validate_feature_assets(
-        edl_path,
-        root=tmp_path,
-        inventory_path=inventory_path,
-        timeline_path=TIMELINE_PATH,
-    )
-    first_shot = next(
-        segment for segment in assets["segments"]
-        if segment["segment_id"] == "SHOT-M1.1"
-    )
-    assert first_shot["picture_fit_mode"] == "freeze_last_frame"
+    with pytest.raises(
+        feature.ProductionError,
+        match="Looping and frozen-frame padding are prohibited",
+    ):
+        feature.validate_feature_assets(
+            edl_path,
+            root=tmp_path,
+            inventory_path=inventory_path,
+            timeline_path=TIMELINE_PATH,
+        )

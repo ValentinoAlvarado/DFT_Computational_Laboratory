@@ -1,7 +1,8 @@
 [CmdletBinding()]
 param(
     [string]$OutputRoot = "outputs\v4_4_full_production",
-    [switch]$SkipRender
+    [switch]$SkipRender,
+    [string]$OnlyShot = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -12,7 +13,15 @@ Set-Location $repoRoot
 $sceneFile = Join-Path $repoRoot "production\manim\scenes\v4_4_critical_scenes.py"
 $shotList = Join-Path $repoRoot "production\manifests\shot_list_v4_4_render_audit.csv"
 $mediaDir = Join-Path $repoRoot $OutputRoot
-$inventoryPath = Join-Path $mediaDir "render_inventory.csv"
+$renderMediaDir = Join-Path $mediaDir "timed_shots"
+$inventoryName = if ([string]::IsNullOrWhiteSpace($OnlyShot)) {
+    "render_inventory.csv"
+} else {
+    "render_inventory_pilot_$OnlyShot.csv"
+}
+$inventoryPath = Join-Path $mediaDir $inventoryName
+$timingManifestPath = Join-Path $mediaDir "shot_timing_manifest.json"
+$timingCsvPath = Join-Path $repoRoot "production\manifests\timeline_v4_4_draft.csv"
 $concatPath = Join-Path $mediaDir "concat_list.txt"
 $masterPath = Join-Path $mediaDir "DFT_STUDIO_V4_4_picture_only.mp4"
 $logDir = Join-Path $mediaDir "logs"
@@ -26,7 +35,7 @@ foreach ($commandName in @("uv", "ffmpeg", "ffprobe")) {
 $uvPath = (Get-Command "uv" -CommandType Application).Source
 $ffmpegPath = (Get-Command "ffmpeg" -CommandType Application).Source
 $ffprobePath = (Get-Command "ffprobe" -CommandType Application).Source
-New-Item -ItemType Directory -Force -Path $mediaDir, $logDir | Out-Null
+New-Item -ItemType Directory -Force -Path $mediaDir, $renderMediaDir, $logDir | Out-Null
 if (-not (Test-Path $sceneFile)) {
     throw "Manim scene module not found: $sceneFile"
 }
@@ -44,6 +53,42 @@ if (@($shotIds | Select-Object -Unique).Count -ne 52) {
     throw "Shot manifest contains duplicate shot IDs."
 }
 
+if (-not [string]::IsNullOrWhiteSpace($OnlyShot)) {
+    $shots = @($shots | Where-Object { $_.shot_id -eq $OnlyShot })
+    if ($shots.Count -ne 1) {
+        throw "OnlyShot '$OnlyShot' is not present exactly once in the 52-shot manifest."
+    }
+}
+
+$timingArguments = @(
+    "run", "python", "-m", "dft_studio.production.render_timing_v4_4",
+    "--timeline-csv", $timingCsvPath,
+    "--output", $timingManifestPath
+)
+$timingProcessParameters = @{
+    FilePath = $uvPath
+    Arguments = $timingArguments
+    WorkingDirectory = $repoRoot
+    StdOutPath = Join-Path $logDir "timing-manifest.stdout.log"
+    StdErrPath = Join-Path $logDir "timing-manifest.stderr.log"
+}
+$timingResult = Invoke-CapturedNativeProcess @timingProcessParameters
+Show-CapturedNativeOutput -Result $timingResult
+if ($timingResult.ExitCode -ne 0) {
+    throw "Could not build the exact-frame V4.4 shot timing manifest."
+}
+$timingManifest = Get-Content -Raw -Path $timingManifestPath | ConvertFrom-Json
+$timingByShot = @{}
+foreach ($timedShot in $timingManifest.shots) {
+    $timingByShot[[string]$timedShot.shot_id] = $timedShot
+}
+if (
+    $timingManifest.shots.Count -ne 52 -or
+    [math]::Abs([double]$timingManifest.target_shot_duration_seconds - 2736.0) -gt 0.001
+) {
+    throw "Timing manifest must allocate exactly 52 shots and 45:36 of visual material."
+}
+
 $inventory = [System.Collections.Generic.List[object]]::new()
 $index = 0
 
@@ -59,8 +104,15 @@ foreach ($shot in $shots) {
         throw "Missing Manim class for shot $shotId."
     }
 
+    $timing = $timingByShot[$shotId]
+    if ($null -eq $timing) {
+        throw "No target timing was generated for $shotId."
+    }
+    $targetDuration = [double]$timing.target_duration_seconds
+    $targetFrames = [int]$timing.target_frames
+
     $searchParams = @{
-        Path = $mediaDir
+        Path = $renderMediaDir
         Recurse = $true
         File = $true
         Filter = "$className.mp4"
@@ -71,23 +123,48 @@ foreach ($shot in $shots) {
         Sort-Object LastWriteTime -Descending |
         Select-Object -First 1
 
+    if (-not $SkipRender -and $existing) {
+        Remove-Item -LiteralPath $existing.FullName -Force
+        $existing = $null
+    }
+
     if (-not $SkipRender -or -not $existing) {
         Write-Host "[$index/52] Rendering $shotId - $className" -ForegroundColor Cyan
         $logPath = Join-Path $logDir "$shotId.log"
         $manimArguments = @(
             "run", "manim", "-qh", "--fps", "60",
             "--renderer=cairo", "--disable_caching",
-            "--media_dir", $mediaDir, $sceneFile, $className
+            "--media_dir", $renderMediaDir, $sceneFile, $className
         )
         $stderrLogPath = Join-Path $logDir "$shotId.stderr.log"
-        $manimProcessParameters = @{
-            FilePath = $uvPath
-            Arguments = $manimArguments
-            WorkingDirectory = $repoRoot
-            StdOutPath = $logPath
-            StdErrPath = $stderrLogPath
+        $previousShotId = $env:DFT_STUDIO_SHOT_ID
+        $previousTargetDuration = $env:DFT_STUDIO_TARGET_DURATION_SECONDS
+        $env:DFT_STUDIO_SHOT_ID = $shotId
+        $env:DFT_STUDIO_TARGET_DURATION_SECONDS = $targetDuration.ToString(
+            "R", [Globalization.CultureInfo]::InvariantCulture
+        )
+        try {
+            $manimProcessParameters = @{
+                FilePath = $uvPath
+                Arguments = $manimArguments
+                WorkingDirectory = $repoRoot
+                StdOutPath = $logPath
+                StdErrPath = $stderrLogPath
+            }
+            $manimResult = Invoke-CapturedNativeProcess @manimProcessParameters
         }
-        $manimResult = Invoke-CapturedNativeProcess @manimProcessParameters
+        finally {
+            if ($null -eq $previousShotId) {
+                Remove-Item Env:\DFT_STUDIO_SHOT_ID -ErrorAction SilentlyContinue
+            } else {
+                $env:DFT_STUDIO_SHOT_ID = $previousShotId
+            }
+            if ($null -eq $previousTargetDuration) {
+                Remove-Item Env:\DFT_STUDIO_TARGET_DURATION_SECONDS -ErrorAction SilentlyContinue
+            } else {
+                $env:DFT_STUDIO_TARGET_DURATION_SECONDS = $previousTargetDuration
+            }
+        }
         Show-CapturedNativeOutput -Result $manimResult
         $manimExitCode = $manimResult.ExitCode
 
@@ -96,6 +173,9 @@ foreach ($shot in $shots) {
                 shot_id = $shotId
                 manim_class = $className
                 status = "FAILED"
+                target_duration_s = $targetDuration
+                target_frames = $targetFrames
+                duration_error_s = $null
                 duration_s = $null
                 width = $null
                 height = $null
@@ -170,11 +250,22 @@ foreach ($shot in $shots) {
     if ([double]::IsNaN($duration) -or $duration -le 0) {
         throw "Invalid video duration for shot $shotId."
     }
+    $durationError = [math]::Abs($duration - $targetDuration)
+    if ($durationError -gt ((1.0 / 60.0) + 0.001)) {
+        throw (
+            "Duration gate failed for {0}: rendered {1:N3}s; target {2:N3}s " +
+            "({3} frames). The shot will not be looped or frozen to conceal a short render." -f
+            $shotId, $duration, $targetDuration, $targetFrames
+        )
+    }
 
     $inventory.Add([pscustomobject]@{
         shot_id = $shotId
         manim_class = $className
         status = "RENDERED"
+        target_duration_s = $targetDuration
+        target_frames = $targetFrames
+        duration_error_s = $durationError
         duration_s = $duration
         width = $stream.width
         height = $stream.height
@@ -184,9 +275,23 @@ foreach ($shot in $shots) {
     $inventory | Export-Csv -NoTypeInformation -Encoding UTF8 $inventoryPath
 }
 
+if (-not [string]::IsNullOrWhiteSpace($OnlyShot)) {
+    Write-Host ""
+    Write-Host "SINGLE-SHOT TIMING PILOT COMPLETE" -ForegroundColor Green
+    Write-Host ("Shot: {0}; target: {1:N3}s ({2} frames)" -f $OnlyShot, $targetDuration, $targetFrames)
+    Write-Host ("Actual: {0:N3}s; error: {1:N4}s" -f $duration, $durationError)
+    Write-Host "Pilot output: $($existing.FullName)"
+    Write-Host "Pilot inventory: $inventoryPath"
+    exit 0
+}
+
 $failedCount = @($inventory | Where-Object { $_.status -ne "RENDERED" }).Count
 if ($inventory.Count -ne 52 -or $failedCount -gt 0) {
     throw "Render inventory is incomplete. Inspect $inventoryPath."
+}
+$totalTargetFrames = ($inventory | Measure-Object -Property target_frames -Sum).Sum
+if ($totalTargetFrames -ne (2736 * 60)) {
+    throw "Shot inventory does not conserve the 45:36 / 164,160-frame picture budget."
 }
 
 $concatLines = foreach ($item in $inventory) {
@@ -260,11 +365,13 @@ Write-Host ""
 Write-Host "PICTURE-ONLY ASSEMBLY COMPLETE" -ForegroundColor Green
 Write-Host "Clips: 52/52"
 Write-Host ("Sum of clip durations: {0:N2} s" -f $totalClipSeconds)
+Write-Host ("Sum of allocated frames: {0:N0}" -f $totalTargetFrames)
 Write-Host ("Master duration: {0} s" -f $masterDuration)
 Write-Host "Output: $masterPath"
 Write-Host "Inventory: $inventoryPath"
 Write-Warning (
-    "This is a picture-only assembly with hard cuts. It is not the final " +
-    "51:36 film. Narration, demonstrations, transitions, music, subtitles " +
-    "and the final mix are assembled in the subsequent feature-film stage."
+    "This is the 45:36 timed picture sequence for the 52 narrated shots. " +
+    "The complete programme reaches 51:36 only after the 4:00 demonstrations " +
+    "and 2:00 transitions are inserted by the approved EDL. Timing remains " +
+    "provisional until recorded voiceovers are measured and the EDL is approved."
 )

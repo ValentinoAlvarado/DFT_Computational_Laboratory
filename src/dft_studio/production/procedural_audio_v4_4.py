@@ -83,6 +83,7 @@ def synthesize_music_chunk(
         raise ValueError("Invalid sample rate or transition duration.")
 
     durations = _validate_scene_durations(scene_durations)
+    starts = np.concatenate(([0.0], np.cumsum(durations)[:-1]))
     ends = np.cumsum(durations)
     phase_starts, frequencies_start, frequencies_end = _music_phase_starts(
         durations,

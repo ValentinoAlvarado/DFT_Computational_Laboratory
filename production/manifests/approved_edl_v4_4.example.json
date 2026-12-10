@@ -33,7 +33,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M1.2",
@@ -45,7 +45,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M1.3",
@@ -57,7 +57,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M1.4",
@@ -69,7 +69,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M2.1",
@@ -81,7 +81,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M2.2",
@@ -93,7 +93,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M2.3",
@@ -105,7 +105,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M2.4",
@@ -117,7 +117,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M2.5",
@@ -129,7 +129,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M3.1",
@@ -141,7 +141,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M3.2",
@@ -153,7 +153,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M3.3",
@@ -165,7 +165,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M3.4",
@@ -177,7 +177,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M4.1",
@@ -189,7 +189,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M4.2",
@@ -201,7 +201,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M4.3",
@@ -213,7 +213,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M5.1",
@@ -225,7 +225,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M5.2",
@@ -237,7 +237,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M5.3",
@@ -249,7 +249,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M6.1",
@@ -261,7 +261,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M6.2",
@@ -273,7 +273,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M6.3",
@@ -285,7 +285,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M6.4",
@@ -297,7 +297,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M6.5",
@@ -309,7 +309,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M6.6",
@@ -321,7 +321,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M7.1",
@@ -333,7 +333,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M7.2",
@@ -345,7 +345,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M7.3",
@@ -357,7 +357,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M7.4",
@@ -369,7 +369,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M8.1",
@@ -381,7 +381,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M8.2",
@@ -393,7 +393,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M8.3",
@@ -405,7 +405,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M8.4",
@@ -417,7 +417,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M9.1",
@@ -429,7 +429,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M9.2",
@@ -441,7 +441,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M9.3",
@@ -453,7 +453,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M9.4",
@@ -465,7 +465,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M9.5",
@@ -477,7 +477,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M9.6",
@@ -489,7 +489,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M10.1",
@@ -501,7 +501,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M10.2",
@@ -513,7 +513,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M10.3",
@@ -525,7 +525,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M10.4",
@@ -537,7 +537,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M10.5",
@@ -549,7 +549,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M10.6",
@@ -561,7 +561,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M11.1",
@@ -573,7 +573,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M11.2",
@@ -585,7 +585,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M11.3",
@@ -597,7 +597,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M11.4",
@@ -609,7 +609,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M12.1",
@@ -621,7 +621,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M12.2",
@@ -633,7 +633,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "SHOT-M12.3",
@@ -645,7 +645,7 @@
       "picture_in_seconds": 0,
       "picture_file": null,
       "timing_source": "NOT_APPROVED",
-      "picture_fit_mode": "loop"
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "DEMO-01",
