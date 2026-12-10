@@ -7,7 +7,7 @@
 - 6 acts, 12 scenes, 52 shots.
 - 52 Manim scene classes are declared in production/manim/scenes/v4_4_critical_scenes.py.
 - The V4.4 scene manifest records the prototypes as implemented and prior low-quality preview renders as produced, with visual review still pending.
-- The repository does not contain the cited source PDF DFT-STUDIO_Guion_Definitivo_v4_4.pdf.
+- The authoritative 24-page source PDF has been received and verified locally (320,307 bytes; SHA-256 3c2b9e041f731d75b263da60e393e6f7f85ed6134dc1b0e3093093097c1b490d). It is not yet present as a binary blob in the GitHub branch; production/scripts/add_v4_4_source_pdf.ps1 performs a checksum-verified local copy, commit and push.
 - The repository does not contain V4.4 per-shot narration recordings or a complete V4.4 narration script.
 - The existing Fourier Epicycles markdown and SRT describe a separate 72-second pilot, not the V4.4 feature-film narration.
 
