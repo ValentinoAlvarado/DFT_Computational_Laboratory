@@ -339,25 +339,21 @@ def test_approved_edl_duration_loader_sums_measured_shots_per_scene(tmp_path: Pa
 
     from dft_studio.production.sonification_v4_4 import load_approved_scene_durations
 
-    edl = {
-        "approved": True,
-        "shots": [
-            {
-                "shot_id": shot_id,
-                "scene_id": scene_id,
-                "duration_seconds": 12.5,
-                "timing_source": "MEASURED_MEDIA",
-            }
-            for scene_number in range(1, 13)
-            for shot_id, scene_id in (
-                (f"M{scene_number}.1", f"SC{scene_number:02d}"),
-                (f"M{scene_number}.2", f"SC{scene_number:02d}"),
-                (f"M{scene_number}.3", f"SC{scene_number:02d}"),
-                (f"M{scene_number}.4", f"SC{scene_number:02d}"),
-            )[: (4 if scene_number == 1 else 4)]
-        ]
-    }
-    edl["shots"] = edl["shots"][:52]
+    edl_shots = []
+    for scene_number in range(1, 13):
+        scene_id = f"SC{scene_number:02d}"
+        suffixes = (1, 2, 3, 4, 5) if scene_number == 1 else (1, 2, 3, 4)
+        for suffix in suffixes:
+            edl_shots.append(
+                {
+                    "shot_id": f"M{scene_number}.{suffix}",
+                    "scene_id": scene_id,
+                    "duration_seconds": 12.5,
+                    "timing_source": "MEASURED_MEDIA",
+                }
+            )
+    assert len(edl_shots) == 52
+    edl = {"approved": True, "shots": edl_shots}
     path = tmp_path / "approved_edl.json"
     path.write_text(json.dumps(edl), encoding="utf-8")
     durations = load_approved_scene_durations(path)
