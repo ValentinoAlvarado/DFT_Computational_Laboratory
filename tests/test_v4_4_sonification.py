@@ -267,7 +267,7 @@ def test_profile_separates_source_values_from_audio_mapping_controls() -> None:
         "items"
     ]["quantization_audio_noise"]
 
-    assert "AM/sidebands" in scenes["S10"]["audible_mapping"]
+    assert "amplitude modulation/sidebands" in scenes["S10"]["audible_mapping"]
 
 
 def test_complex_7khz_alias_is_negative_3khz_at_10khz_sample_instants() -> None:
