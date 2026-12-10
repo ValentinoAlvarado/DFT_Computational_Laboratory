@@ -361,7 +361,8 @@ def _scene_complex_signal(
         )
 
         # M9.6 RF cavity: source Q=500, fr=500 MHz, Rs=50 kOhm.
-        # The audio sweep coordinate is perceptually mapped to normalized u=omega/omega_r.
+        # The dimensionless resonator coordinate u=omega/omega_r traverses 0..2
+        # perceptually through the scene; fr=500 MHz remains source metadata.
         quality_factor = 500.0
         r_plus = 0.5 * (
             1j / quality_factor
@@ -371,7 +372,7 @@ def _scene_complex_signal(
             1j / quality_factor
             - np.sqrt(4.0 - 1.0 / quality_factor**2)
         )
-        rf_u = np.clip(base_f_hz / AUDIBLE_MAX_HZ, 1e-6, 1.0)
+        rf_u = np.clip(2.0 * u, 1e-6, 2.0)
         rf_impedance = (
             50_000.0
             * rf_u
@@ -386,23 +387,32 @@ def _scene_complex_signal(
         )
 
     elif scene_id == "S10":
-        # PDF M10.1/M10.3: 12 Hz SSVEP, 1.64 Hz body resonance and 10-15 Hz wheel band.
+        # PDF M10.1/M10.3: sub-audio physical rates modulate an audible carrier.
+        # 12 Hz SSVEP, 1.64 Hz body resonance and 10-15 Hz wheel band are AM rates,
+        # not misrepresented as audible pure-tone pitches.
         eeg_ssvep_hz = 12.0
         body_resonance_hz = 1.64
         wheel_band_hz = 10.0 + 5.0 * u
-        alpha_peak = np.exp(-0.5 * ((base_f_hz - eeg_ssvep_hz) / 0.2) ** 2)
-        body_peak = np.exp(-0.5 * ((base_f_hz - body_resonance_hz) / 0.25) ** 2)
-        wheel_peak = np.exp(-0.5 * ((base_f_hz - wheel_band_hz) / 1.5) ** 2)
+        ssvep_modulation = 0.5 + 0.5 * np.sin(
+            2.0 * np.pi * eeg_ssvep_hz * t
+        )
+        body_modulation = 0.5 + 0.5 * np.sin(
+            2.0 * np.pi * body_resonance_hz * t
+        )
+        wheel_modulation = 0.5 + 0.5 * np.sin(
+            2.0 * np.pi * wheel_band_hz * t
+        )
         # M10.4 MRI repetition time TR=1 s drives a pulse envelope, not a tone.
         repetition_time_s = 1.0
         tr_phase_s = np.mod(t, repetition_time_s)
         acquisition_pulse = np.exp(-0.5 * (tr_phase_s / 0.06) ** 2)
-        z = (
-            0.32 * np.exp(1j * base_phase_rad)
-            + 0.22 * alpha_peak * np.exp(1j * 2.0 * np.pi * eeg_ssvep_hz * t)
-            + 0.16 * body_peak * np.exp(1j * 2.0 * np.pi * body_resonance_hz * t)
-            + 0.13 * wheel_peak * np.exp(1j * 2.0 * np.pi * wheel_band_hz * t)
+        modulation_envelope = (
+            0.58
+            + 0.17 * ssvep_modulation
+            + 0.13 * body_modulation
+            + 0.12 * wheel_modulation
         )
+        z = np.exp(1j * base_phase_rad) * modulation_envelope
         z *= 0.88 + 0.12 * acquisition_pulse
         # The PDF's 100 Hz bovine EEG sampling rate is metadata, not a 100 Hz tone.
 
