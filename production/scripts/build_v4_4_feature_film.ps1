@@ -111,7 +111,7 @@ if (-not $SkipPictureAssembly) {
     )
 }
 
-if (-not $SkipProvisionalSoundDesign) {
+if ($PrepareOnly -and -not $SkipProvisionalSoundDesign) {
     if ($SkipPictureAssembly) {
         throw "Provisional sound design requires the 51:36 picture master; remove -SkipPictureAssembly."
     }

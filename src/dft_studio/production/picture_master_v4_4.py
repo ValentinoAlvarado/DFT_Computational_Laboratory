@@ -409,11 +409,12 @@ def load_provisional_picture_scene_durations(
         if kind == "transition":
             if scene_id in transition_scenes:
                 raise PictureMasterError(f"{scene_id} has duplicate transitions.")
+            if duration_frames != 10 * FPS:
+                raise PictureMasterError(f"{segment_id} must have a 10-second budget.")
             transition_scenes.add(scene_id)
-        elif kind == "demonstration" and duration_frames != 48 * FPS:
-            raise PictureMasterError(f"{segment_id} must have a 48-second budget.")
-        elif kind == "transition" and duration_frames != 10 * FPS:
-            raise PictureMasterError(f"{segment_id} must have a 10-second budget.")
+        elif kind == "demonstration":
+            if duration_frames != 48 * FPS:
+                raise PictureMasterError(f"{segment_id} must have a 48-second budget.")
 
         scene_frames[scene_id] += duration_frames
         totals[kind] += duration_frames
@@ -421,6 +422,11 @@ def load_provisional_picture_scene_durations(
 
     if transition_scenes != set(scene_ids):
         raise PictureMasterError("Every scene must close with exactly one transition.")
+    if (
+        sum(1 for item in segments if item["kind"] == "demonstration") != 5
+        or sum(1 for item in segments if item["kind"] == "transition") != 12
+    ):
+        raise PictureMasterError("The picture EDL must contain five demos and twelve transitions.")
     if totals != {
         "shot": SHOT_SECONDS * FPS,
         "demonstration": DEMONSTRATION_SECONDS * FPS,
