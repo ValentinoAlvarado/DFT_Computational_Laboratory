@@ -303,81 +303,129 @@ def test_audio_architecture_requires_stems_and_boundary_quality_control() -> Non
     assert "crossfades and bridges" in architecture["sound_design"]["music"]
 
 
-def test_full_programme_requires_approved_measured_edl(tmp_path: Path) -> None:
-    import json
 
-    from dft_studio.production.sonification_v4_4 import load_approved_scene_durations
+def _approved_feature_edl(timeline: dict) -> dict:
+    segments = []
+    cursor_frames = 0
+    shot_rows = timeline["shots"]
+    for index, shot in enumerate(shot_rows):
+        frame_count = 3157 if index < 51 else 3156
+        duration = frame_count / 60.0
+        segments.append(
+            {
+                "segment_id": f"SHOT-{shot['shot_id']}",
+                "kind": "shot",
+                "shot_id": shot["shot_id"],
+                "scene_id": shot["scene_id"],
+                "start_seconds": cursor_frames / 60.0,
+                "duration_seconds": duration,
+                "timing_source": "APPROVED_EDL",
+            }
+        )
+        cursor_frames += frame_count
 
-    invalid_edl = tmp_path / "unapproved.json"
-    invalid_edl.write_text(json.dumps({"approved": False, "shots": []}), encoding="utf-8")
-    with pytest.raises(ValueError, match="must be approved"):
-        load_approved_scene_durations(invalid_edl)
+    demo_frames = [2880, 2880, 2880, 2880, 2880]
+    demo_scenes = ["SC01", "SC03", "SC06", "SC08", "SC11"]
+    for index, (frame_count, scene_id) in enumerate(zip(demo_frames, demo_scenes, strict=True)):
+        segments.append(
+            {
+                "segment_id": f"DEMO-{index + 1:02d}",
+                "kind": "demonstration",
+                "scene_id": scene_id,
+                "start_seconds": cursor_frames / 60.0,
+                "duration_seconds": frame_count / 60.0,
+                "timing_source": "APPROVED_EDL",
+            }
+        )
+        cursor_frames += frame_count
+
+    for index in range(1, 13):
+        segments.append(
+            {
+                "segment_id": f"TRANSITION-{index:02d}",
+                "kind": "transition",
+                "scene_id": f"SC{index:02d}",
+                "start_seconds": cursor_frames / 60.0,
+                "duration_seconds": 10.0,
+                "timing_source": "APPROVED_EDL",
+            }
+        )
+        cursor_frames += 600
+
+    assert cursor_frames == 3096 * 60
+    return {
+        "approved": True,
+        "programme_target_seconds": 3096,
+        "programme_segments": segments,
+    }
 
 
-def test_approved_edl_duration_loader_requires_52_measured_shots(tmp_path: Path) -> None:
-    import json
-
-    from dft_studio.production.sonification_v4_4 import load_approved_scene_durations
-
-    edl = {"approved": True, "shots": [
-        {
-            "shot_id": f"M{i}.1",
-            "scene_id": f"SC{i:02d}",
-            "duration_seconds": 10.0,
-            "timing_source": "MEASURED_MEDIA",
-        }
-        for i in range(1, 13)
-    ]}
-    path = tmp_path / "short_edl.json"
-    path.write_text(json.dumps(edl), encoding="utf-8")
-    with pytest.raises(ValueError, match="exactly 52"):
-        load_approved_scene_durations(path)
-
-
-def test_approved_edl_duration_loader_sums_measured_shots_per_scene(tmp_path: Path) -> None:
-    import json
-
-    from dft_studio.production.sonification_v4_4 import load_approved_scene_durations
-
-    shot_counts = [4, 5, 4, 3, 3, 6, 4, 4, 6, 6, 4, 3]
-    edl_shots = []
-    for scene_number, shot_count in enumerate(shot_counts, start=1):
-        scene_id = f"SC{scene_number:02d}"
-        for suffix in range(1, shot_count + 1):
-            edl_shots.append(
-                {
-                    "shot_id": f"M{scene_number}.{suffix}",
-                    "scene_id": scene_id,
-                    "duration_seconds": 12.5,
-                    "timing_source": "MEASURED_MEDIA",
-                }
-            )
-    assert len(edl_shots) == 52
-    edl = {"approved": True, "shots": edl_shots}
-    path = tmp_path / "approved_edl.json"
-    path.write_text(json.dumps(edl), encoding="utf-8")
-    durations = load_approved_scene_durations(path, timeline_path=TIMELINE_PATH)
-    assert len(durations) == 12
-    assert sum(durations.values()) == pytest.approx(52 * 12.5)
-
-
-def test_approved_edl_rejects_noncanonical_shot_mapping(tmp_path: Path) -> None:
-    import json
-
+def test_full_programme_requires_approved_edl(tmp_path: Path) -> None:
     from dft_studio.production.sonification_v4_4 import load_approved_scene_durations
 
     timeline = json.loads(TIMELINE_PATH.read_text(encoding="utf-8"))
-    shots = [
-        {
-            "shot_id": shot["shot_id"],
-            "scene_id": shot["scene_id"],
-            "duration_seconds": 10.0,
-            "timing_source": "MEASURED_MEDIA",
-        }
-        for shot in timeline["shots"]
+    edl = _approved_feature_edl(timeline)
+    edl["approved"] = False
+    path = tmp_path / "unapproved.json"
+    path.write_text(json.dumps(edl), encoding="utf-8")
+    with pytest.raises(ValueError, match="must be approved"):
+        load_approved_scene_durations(path, timeline_path=TIMELINE_PATH)
+
+
+def test_full_programme_edl_requires_canonical_52_shots(tmp_path: Path) -> None:
+    from dft_studio.production.sonification_v4_4 import load_approved_scene_durations
+
+    timeline = json.loads(TIMELINE_PATH.read_text(encoding="utf-8"))
+    edl = _approved_feature_edl(timeline)
+    edl["programme_segments"] = [
+        segment
+        for segment in edl["programme_segments"]
+        if segment["kind"] != "shot" or segment["shot_id"] != "M12.3"
     ]
-    shots[0]["scene_id"] = "SC12"
+    path = tmp_path / "short_edl.json"
+    path.write_text(json.dumps(edl), encoding="utf-8")
+    with pytest.raises(ValueError, match="canonical 52"):
+        load_approved_scene_durations(path, timeline_path=TIMELINE_PATH)
+
+
+def test_approved_edl_uses_all_segments_and_sums_to_51m36(tmp_path: Path) -> None:
+    from dft_studio.production.sonification_v4_4 import load_approved_scene_durations
+
+    timeline = json.loads(TIMELINE_PATH.read_text(encoding="utf-8"))
+    edl = _approved_feature_edl(timeline)
+    path = tmp_path / "approved_edl.json"
+    path.write_text(json.dumps(edl), encoding="utf-8")
+
+    durations = load_approved_scene_durations(path, timeline_path=TIMELINE_PATH)
+
+    assert list(durations) == [f"SC{i:02d}" for i in range(1, 13)]
+    assert sum(durations.values()) == pytest.approx(3096.0)
+    assert all(value > 0 for value in durations.values())
+
+
+def test_approved_edl_rejects_noncanonical_scene_mapping(tmp_path: Path) -> None:
+    from dft_studio.production.sonification_v4_4 import load_approved_scene_durations
+
+    timeline = json.loads(TIMELINE_PATH.read_text(encoding="utf-8"))
+    edl = _approved_feature_edl(timeline)
+    edl["programme_segments"][0]["scene_id"] = "SC12"
     path = tmp_path / "wrong_scene_edl.json"
-    path.write_text(json.dumps({"approved": True, "shots": shots}), encoding="utf-8")
-    with pytest.raises(ValueError, match="canonical V4.4 timeline"):
+    path.write_text(json.dumps(edl), encoding="utf-8")
+    with pytest.raises(ValueError, match="canonical 52"):
+        load_approved_scene_durations(path, timeline_path=TIMELINE_PATH)
+
+
+def test_approved_edl_rejects_unallocated_or_incorrect_demo_budget(tmp_path: Path) -> None:
+    from dft_studio.production.sonification_v4_4 import load_approved_scene_durations
+
+    timeline = json.loads(TIMELINE_PATH.read_text(encoding="utf-8"))
+    edl = _approved_feature_edl(timeline)
+    demonstration = next(
+        segment for segment in edl["programme_segments"]
+        if segment["kind"] == "demonstration"
+    )
+    demonstration["duration_seconds"] += 1.0
+    path = tmp_path / "wrong_demo_budget.json"
+    path.write_text(json.dumps(edl), encoding="utf-8")
+    with pytest.raises(ValueError, match="gap or overlap|demonstration segments"):
         load_approved_scene_durations(path, timeline_path=TIMELINE_PATH)
