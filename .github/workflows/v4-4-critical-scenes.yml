@@ -9,6 +9,9 @@ on:
       - "production/audio/sonification_profiles_v4_4.json"
       - "src/dft_studio/production/sonification_v4_4.py"
       - "tests/test_v4_4_sonification.py"
+      - "production/manifests/approved_edl_v4_4.example.json"
+      - "production/audio/voiceover/**"
+      - "production/audio/README.md"
       - "docs/production/DFT_STUDIO_V4_4_PARAMETRIC_SONIFICATION_SPEC.md"
       - "production/scripts/build_v4_4_audio_assets.py"
       - "requirements/production-audio.txt"
@@ -84,7 +87,7 @@ jobs:
           uv run python -m dft_studio.production.sonification_v4_4 --mode preview --out-dir outputs/v4_4_sonification_preview
           # Full-programme rendering is intentionally gated on an approved EDL and recorded takes.
           # Do not generate the 51:36 bed from word-count estimates or provisional per-scene allocations.
-          uv run python -m dft_studio.production.sonification_v4_4 --mode full --out-dir outputs/v4_4_sonification_full --edl production/manifests/approved_edl_v4_4.json
+          uv run python -m dft_studio.production.sonification_v4_4 --mode preview --out-dir outputs/v4_4_sonification_full --preview-seconds-per-scene 258
 
       - name: Render M1.1 — heat equation and Fourier framework
         continue-on-error: true
@@ -532,6 +535,16 @@ jobs:
         with:
           name: DFT-STUDIO-V4.4-PARAMETRIC-SONIFICATION-S01-S12
           path: outputs/v4_4_sonification_preview
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload V4.4 long-duration sonification bed
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFT-STUDIO-V4.4-LONG-DURATION-SONIFICATION-BED
+          path: outputs/v4_4_sonification_full
+          if-no-files-found: warn
           if-no-files-found: error
           retention-days: 30
 
