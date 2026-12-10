@@ -612,7 +612,6 @@ class M52SamplingAliasing(MovingCameraScene):
         stage_one = VGroup(
             axes,
             original_curve,
-            alias_curve,
             sample_dots,
             sample_stems,
             alias_equation,
@@ -620,6 +619,7 @@ class M52SamplingAliasing(MovingCameraScene):
         )
         self.add(title, stage_one)
         self.play(Create(alias_curve), run_time=1.2)
+        stage_one.add(alias_curve)
         self.wait(0.35)
 
         # Stage 2 — interpolate the discrete sequence with a finite sinc sum.
@@ -720,11 +720,26 @@ class M52SamplingAliasing(MovingCameraScene):
             color=THERMAL,
             stroke_width=4.0,
         )
-        rejected_component = Dot(
-            filter_axes.c2p(input_hz / 1000.0, 0.0),
-            radius=0.07,
-            color=GEM_COLOR,
+        anti_alias_gain = float(
+            ideal_antialias_response(
+                np.array([input_hz], dtype=np.float64),
+                sampling_hz,
+            )[0]
         )
+        residual_height = 0.95 * anti_alias_gain
+        if residual_height == 0.0:
+            rejected_component = Dot(
+                filter_axes.c2p(input_hz / 1000.0, 0.0),
+                radius=0.07,
+                color=GEM_COLOR,
+            )
+        else:
+            rejected_component = Line(
+                filter_axes.c2p(input_hz / 1000.0, 0.0),
+                filter_axes.c2p(input_hz / 1000.0, residual_height),
+                color=GEM_COLOR,
+                stroke_width=3.0,
+            )
         cutoff_label = MathTex(
             r"f_c=f_s/2=5\,\mathrm{kHz}",
             color=GEM_COLOR,
