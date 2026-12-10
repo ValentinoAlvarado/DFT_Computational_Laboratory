@@ -42,9 +42,7 @@ def get_field(block: str, label: str, next_label: str | None = None) -> str:
 def extract_shots(pdf_path: Path) -> list[dict[str, Any]]:
     digest = hashlib.sha256(pdf_path.read_bytes()).hexdigest()
     if digest != EXPECTED_SHA256:
-        raise ValueError(
-            f"Source PDF checksum mismatch. Expected {EXPECTED_SHA256}; got {digest}."
-        )
+        raise ValueError(f"Source PDF checksum mismatch. Expected {EXPECTED_SHA256}; got {digest}.")
 
     pdf = fitz.open(pdf_path)
     if len(pdf) != 24:
@@ -63,13 +61,13 @@ def extract_shots(pdf_path: Path) -> list[dict[str, Any]]:
     shots = []
     for index, match in enumerate(headings):
         end = headings[index + 1].start() if index + 1 < len(headings) else len(full_text)
-        block = full_text[match.start():end]
+        block = full_text[match.start() : end]
         locution_field = get_field(block, "Locución:")
         opening = locution_field.find("«")
         closing = locution_field.find("»", opening + 1) if opening >= 0 else -1
         if opening < 0 or closing < 0:
             raise ValueError(f"Could not extract exact quoted narration for {match.group(1)}.")
-        narration = clean(locution_field[opening + 1:closing])
+        narration = clean(locution_field[opening + 1 : closing])
         if not narration:
             raise ValueError(f"Empty narration for {match.group(1)}.")
         page_number = next(
@@ -80,23 +78,25 @@ def extract_shots(pdf_path: Path) -> list[dict[str, Any]]:
             ),
             None,
         )
-        shots.append({
-            "shot_id": match.group(1),
-            "title": clean(match.group(2)),
-            "source_page": page_number,
-            "traceability": get_field(
-                block, "Trazabilidad y Categorías:", "Visualización y Cámara:"
-            ),
-            "visual_direction": get_field(
-                block, "Visualización y Cámara:", "Ecuaciones y Datos Verificados:"
-            ),
-            "equations_and_verified_data": get_field(
-                block, "Ecuaciones y Datos Verificados:", "Locución:"
-            ),
-            "narration": narration,
-            "word_count_whitespace": len(narration.split()),
-            "word_count_lexical": len(WORD_PATTERN.findall(narration)),
-        })
+        shots.append(
+            {
+                "shot_id": match.group(1),
+                "title": clean(match.group(2)),
+                "source_page": page_number,
+                "traceability": get_field(
+                    block, "Trazabilidad y Categorías:", "Visualización y Cámara:"
+                ),
+                "visual_direction": get_field(
+                    block, "Visualización y Cámara:", "Ecuaciones y Datos Verificados:"
+                ),
+                "equations_and_verified_data": get_field(
+                    block, "Ecuaciones y Datos Verificados:", "Locución:"
+                ),
+                "narration": narration,
+                "word_count_whitespace": len(narration.split()),
+                "word_count_lexical": len(WORD_PATTERN.findall(narration)),
+            }
+        )
     return shots
 
 
@@ -140,17 +140,19 @@ def write_assets(shots: list[dict[str, Any]], output: Path, speech_rate: float) 
         duration = shot["word_count_whitespace"] * seconds_per_word
         start = cursor
         end = start + duration
-        manifest_shots.append({
-            **shot,
-            "voiceover_file": f"voiceover_per_shot/{shot['shot_id'].replace('.', '_')}.mp3",
-            "estimated_speech_seconds": round(duration, 3),
-            "estimated_start_seconds": round(start, 3),
-            "estimated_end_seconds": round(end, 3),
-            "audio_status": "NOT_SYNTHESIZED",
-        })
+        manifest_shots.append(
+            {
+                **shot,
+                "voiceover_file": f"voiceover_per_shot/{shot['shot_id'].replace('.', '_')}.wav",
+                "estimated_speech_seconds": round(duration, 3),
+                "estimated_start_seconds": round(start, 3),
+                "estimated_end_seconds": round(end, 3),
+                "audio_status": "NOT_RECORDED",
+            }
+        )
         tokens = shot["narration"].split()
         for offset in range(0, len(tokens), 12):
-            chunk = tokens[offset:offset + 12]
+            chunk = tokens[offset : offset + 12]
             cue_duration = max(1.0, len(chunk) * seconds_per_word)
             subtitle_cues.append(
                 f"{cue_no}\n{srt_time(cursor)} --> {srt_time(cursor + cue_duration)}\n"
@@ -187,26 +189,28 @@ def write_assets(shots: list[dict[str, Any]], output: Path, speech_rate: float) 
         "",
     ]
     for shot in manifest_shots:
-        markdown.extend([
-            f"## {shot['shot_id']} — {shot['title']}",
-            "",
-            f"**Página fuente:** {shot['source_page']}  ",
-            f"**Palabras por espacios:** {shot['word_count_whitespace']}  ",
-            f"**Duración estimada:** {shot['estimated_speech_seconds']:.2f} s",
-            "",
-            "### Trazabilidad y categorías",
-            shot["traceability"],
-            "",
-            "### Visualización y cámara",
-            shot["visual_direction"],
-            "",
-            "### Ecuaciones y datos verificados",
-            shot["equations_and_verified_data"],
-            "",
-            "### Locución exacta del PDF",
-            shot["narration"],
-            "",
-        ])
+        markdown.extend(
+            [
+                f"## {shot['shot_id']} — {shot['title']}",
+                "",
+                f"**Página fuente:** {shot['source_page']}  ",
+                f"**Palabras por espacios:** {shot['word_count_whitespace']}  ",
+                f"**Duración estimada:** {shot['estimated_speech_seconds']:.2f} s",
+                "",
+                "### Trazabilidad y categorías",
+                shot["traceability"],
+                "",
+                "### Visualización y cámara",
+                shot["visual_direction"],
+                "",
+                "### Ecuaciones y datos verificados",
+                shot["equations_and_verified_data"],
+                "",
+                "### Locución exacta del PDF",
+                shot["narration"],
+                "",
+            ]
+        )
 
     (output / "v4_4_narration_master.md").write_text("\n".join(markdown), encoding="utf-8")
     (output / "v4_4_narration_estimated.srt").write_text(
@@ -242,20 +246,31 @@ def write_assets(shots: list[dict[str, Any]], output: Path, speech_rate: float) 
         json.dumps(timeline, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
 
-    with (
-        output / "v4_4_narration_wordcount.csv"
-    ).open("w", newline="", encoding="utf-8-sig") as file:
+    with (output / "v4_4_narration_wordcount.csv").open(
+        "w", newline="", encoding="utf-8-sig"
+    ) as file:
         writer = csv.writer(file)
-        writer.writerow([
-            "shot_id", "title", "source_page", "words_whitespace", "words_lexical",
-            "estimated_speech_seconds_at_rate",
-        ])
+        writer.writerow(
+            [
+                "shot_id",
+                "title",
+                "source_page",
+                "words_whitespace",
+                "words_lexical",
+                "estimated_speech_seconds_at_rate",
+            ]
+        )
         for shot in manifest_shots:
-            writer.writerow([
-                shot["shot_id"], shot["title"], shot["source_page"],
-                shot["word_count_whitespace"], shot["word_count_lexical"],
-                shot["estimated_speech_seconds"],
-            ])
+            writer.writerow(
+                [
+                    shot["shot_id"],
+                    shot["title"],
+                    shot["source_page"],
+                    shot["word_count_whitespace"],
+                    shot["word_count_lexical"],
+                    shot["estimated_speech_seconds"],
+                ]
+            )
 
     return {
         "shots": len(shots),
@@ -343,9 +358,9 @@ async def synthesize(shots: list[dict[str, Any]], output: Path, voice: str, rate
     (output / "v4_4_narration_actual_estimated.srt").write_text(
         "\\n".join(actual_subtitles), encoding="utf-8-sig"
     )
-    with (
-        output / "v4_4_voiceover_durations.csv"
-    ).open("w", newline="", encoding="utf-8-sig") as file:
+    with (output / "v4_4_voiceover_durations.csv").open(
+        "w", newline="", encoding="utf-8-sig"
+    ) as file:
         writer = csv.writer(file)
         writer.writerow(["shot_id", "audio_file", "actual_duration_seconds"])
         writer.writerows(actual_rows)
