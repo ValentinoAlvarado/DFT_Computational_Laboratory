@@ -881,7 +881,6 @@ class M63CooleyTukeyButterfly(MovingCameraScene):
                     )
 
         butterfly = VGroup(title, wires, stages, labels)
-        self.add(butterfly)
         fft_products = radix2_nontrivial_complex_multiplications(2**20)
         complexity = VGroup(
             MathTex(r"N^2\approx1.10\times10^{12}", color=THERMAL).scale(0.75),
@@ -891,8 +890,13 @@ class M63CooleyTukeyButterfly(MovingCameraScene):
             ).scale(0.75),
             Text("N = 2²⁰ = 1 048 576 muestras", font_size=19, color=AXIS),
         ).arrange(DOWN, buff=0.18).move_to([0.0, -2.55, 0])
-        self.play(FadeIn(complexity), run_time=0.8)
-        self.wait(0.6)
+        # Representative DIT branches across the three butterfly stages.
+        representative_wires = tuple(wires[index] for index in (0, 2, 8, 10, 24, 26))
+        perform_analytic_scene(
+            self, "M6.3", title=title, paths=representative_wires,
+            visuals=(stages,), equations=(complexity,), labels=(labels,),
+            accent=GEM_COLOR,
+        )
 
 
 class M66DPSSMultitaper(MovingCameraScene):
@@ -1603,16 +1607,13 @@ class M62UnitaryFourierMatrix(MovingCameraScene):
             font_size=14,
             color=AXIS,
         ).to_edge(DOWN, buff=0.15)
-        self.play(FadeIn(title), FadeIn(matrix_equation), run_time=0.9)
-        self.play(
-            FadeIn(unitary_condition),
-            FadeIn(residual_label),
-            FadeIn(vector_equation),
-            FadeIn(parseval),
-            FadeIn(note),
-            run_time=1.0,
+        perform_analytic_scene(
+            self, "M6.2", title=title,
+            equations=(matrix_equation, unitary_condition, residual_label, vector_equation, parseval),
+            notes=(note,),
+            focus_targets=(matrix_equation, unitary_condition, vector_equation, parseval),
+            accent=GEM_COLOR,
         )
-        self.wait(0.6)
 
 
 class M12RealAndComplexFourier(MovingCameraScene):
