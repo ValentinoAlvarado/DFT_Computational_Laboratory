@@ -104,15 +104,56 @@ def _normalize_fixed_range(
     return np.clip((values - minimum) / (maximum - minimum), 0.0, 1.0)
 
 
-def _integrate_block_frequency(
-    frequency_hz: FloatArray,
-    sample_rate_hz: int,
-    phase0_rad: float = 0.0,
+def folded_log_sweep_phase(
+    absolute_time_seconds: NDArray[np.floating],
+    total_duration_seconds: float,
+    sampling_frequency_hz: float,
+    *,
+    f_min_hz: float = AUDIBLE_MIN_HZ,
+    f_max_hz: float = AUDIBLE_MAX_HZ,
 ) -> FloatArray:
-    if frequency_hz.size == 0:
-        return np.empty(0, dtype=np.float64)
-    times = np.arange(frequency_hz.size, dtype=np.float64) / sample_rate_hz
-    return exponential_phase(times, frequency_hz, phase0_rad=phase0_rad)
+    """Integrate the Nyquist-folded log sweep from programme time zero.
+
+    The triangular alias-frequency trajectory is integrated analytically per
+    Nyquist zone, so the phase does not restart when an audio render is chunked.
+    """
+    times = np.asarray(absolute_time_seconds, dtype=np.float64)
+    if times.ndim != 1 or not np.all(np.isfinite(times)):
+        raise ValueError("absolute_time_seconds must be a finite vector.")
+    if total_duration_seconds <= 0.0:
+        raise ValueError("total_duration_seconds must be positive.")
+    if not np.isfinite(sampling_frequency_hz) or sampling_frequency_hz <= 0.0:
+        raise ValueError("sampling_frequency_hz must be positive and finite.")
+    if np.any(times < 0.0) or np.any(times > total_duration_seconds + 1e-9):
+        raise ValueError("Times must lie within the global programme duration.")
+
+    rate = math.log(f_max_hz / f_min_hz) / total_duration_seconds
+    nyquist_hz = sampling_frequency_hz / 2.0
+    zone_count = int(math.ceil(f_max_hz / nyquist_hz))
+    integrated_alias = np.zeros_like(times)
+
+    for zone in range(zone_count):
+        lower_hz = zone * nyquist_hz
+        upper_hz = min((zone + 1) * nyquist_hz, f_max_hz)
+        if upper_hz <= f_min_hz:
+            continue
+
+        lower_hz = max(lower_hz, f_min_hz)
+        start_time = math.log(lower_hz / f_min_hz) / rate
+        end_time = min(
+            total_duration_seconds,
+            math.log(upper_hz / f_min_hz) / rate,
+        )
+        elapsed = np.clip(times - start_time, 0.0, end_time - start_time)
+        frequency_at_start = f_min_hz * math.exp(rate * start_time)
+        integrated_input = frequency_at_start * np.expm1(rate * elapsed) / rate
+
+        if zone % 2 == 0:
+            integrated_alias += integrated_input - lower_hz * elapsed
+        else:
+            integrated_alias += upper_hz * elapsed - integrated_input
+
+    return 2.0 * np.pi * integrated_alias
 
 
 def _scene_complex_signal(
@@ -121,6 +162,7 @@ def _scene_complex_signal(
     absolute_t: FloatArray,
     base_f_hz: FloatArray,
     base_phase_rad: FloatArray,
+    total_duration_seconds: float,
     sample_rate_hz: int,
 ) -> ComplexArray:
     """Scene-specific complex envelope driven by the PDF's mathematical variables."""
@@ -200,13 +242,16 @@ def _scene_complex_signal(
     elif scene_id == "S05":
         # Sampling: exact 7 kHz -> 3 kHz alias under fs=10 kHz plus a folded sweep.
         sampling_hz = 10_000.0
-        alias_hz = np.maximum(
-            20.0, fold_alias_frequency(base_f_hz, sampling_hz)
-        )
+        alias_hz = fold_alias_frequency(base_f_hz, sampling_hz)
         alias_energy = np.clip(alias_hz / (sampling_hz / 2.0), 0.0, 1.0)
+        alias_phase = folded_log_sweep_phase(
+            absolute_t,
+            total_duration_seconds,
+            sampling_hz,
+        )
         z = (
             0.48 * np.exp(1j * base_phase_rad)
-            + 0.28 * alias_energy * np.exp(1j * (base_phase_rad + np.pi / 2.0))
+            + 0.28 * alias_energy * np.exp(1j * alias_phase)
         )
         # The pair has equal phase at t=n/fs: exp(j*2*pi*7000*n/fs)
         # equals exp(j*2*pi*3000*n/fs) because their difference is exactly fs.
@@ -441,6 +486,7 @@ def synthesize_scene_chunk(
         absolute_time,
         base_frequency,
         base_phase,
+        total_duration_seconds,
         sample_rate_hz,
     )
     # Return to the same continuous complex-exponential carrier at each scene
