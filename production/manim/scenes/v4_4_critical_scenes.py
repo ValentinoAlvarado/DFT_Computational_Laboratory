@@ -606,7 +606,8 @@ class M52SamplingAliasing(MovingCameraScene):
             color=SIGNAL,
         ).scale(0.56).move_to([0.0, -1.42, 0])
         sampling_equation = MathTex(
-            r"f_s=10\,\mathrm{kHz},\quad f_0=7\,\mathrm{kHz},\quad f_a=3\,\mathrm{kHz}",
+            rf"f_s=10\,\mathrm{{kHz}},\quad f_0=7\,\mathrm{{kHz}},"
+            rf"\quad f_a={alias_hz / 1000.0:.0f}\,\mathrm{{kHz}}",
             color=THERMAL,
         ).scale(0.55).move_to([0.0, -2.12, 0])
         stage_one = VGroup(
@@ -762,18 +763,6 @@ class M52SamplingAliasing(MovingCameraScene):
             font_size=14,
             color=AXIS,
         ).move_to([0.0, -3.08, 0])
-        stage_three = VGroup(
-            passband,
-            filter_axes,
-            cutoff_line,
-            input_spike,
-            rejected_component,
-            cutoff_label,
-            input_label,
-            filter_equation,
-            output_equation,
-            filter_note,
-        )
         self.play(FadeIn(passband), Create(filter_axes), Create(cutoff_line), run_time=0.65)
         self.play(Create(input_spike), FadeIn(cutoff_label), FadeIn(input_label), run_time=0.55)
         self.play(
