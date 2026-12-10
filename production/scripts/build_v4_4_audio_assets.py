@@ -319,7 +319,8 @@ async def synthesize(shots: list[dict[str, Any]], output: Path, voice: str, rate
             chunk = tokens[offset:offset + 12]
             cue_duration = duration * len(chunk) / total_words
             actual_subtitles.append(
-                f"{cue_number}\n{srt_time(local_cursor)} --> {srt_time(local_cursor + cue_duration)}\n"
+                f"{cue_number}\n{srt_time(local_cursor)} --> "
+                f"{srt_time(local_cursor + cue_duration)}\n"
                 f"{wrap_words(chunk)}\n"
             )
             local_cursor += cue_duration
