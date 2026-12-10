@@ -50,10 +50,23 @@
         "mode_amplitude": "heat-mode exponential decay"
       },
       "parameter_provenance": {
-        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
-        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
-        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
-      }
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          4
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        4
+      ],
+      "source_values": {
+        "heat_equation": "partial_t u = alpha * partial_xx u",
+        "spatial_modes": "k_n = n*pi/L",
+        "eigenvalues": "lambda_n = k_n^2",
+        "mode_decay": "b_n*exp(-alpha*k_n^2*t)*sin(k_n*x)",
+        "periodic_exponential_basis": "phi_n(t)=exp(j*n*omega_0*t), omega_0=2*pi/T_0"
+      },
+      "audible_mapping": "Mode index is mapped monotonically to log-spaced audible partials. Normalized scene progress substitutes for alpha*k_n^2*t; no physical diffusivity or bar length is invented."
     },
     {
       "scene_id": "S02",
@@ -76,10 +89,29 @@
         "phasor_argument_rad": "phase"
       },
       "parameter_provenance": {
-        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
-        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
-        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
-      }
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "source_values": {
+        "real_complex_series": "x(t)=sum c_n*exp(j*n*omega_0*t)",
+        "coefficient_pair": "c_n=(a_n-j*b_n)/2; c_-n=(a_n+j*b_n)/2",
+        "hermitian_symmetry": "c_-n=conj(c_n) for real x(t)",
+        "phasor_velocity": "n*omega_0 rad/s",
+        "unequal_pair_ellipse": "a_k=|c_+k|+|c_-k|; b_k=||c_+k|-|c_-k||"
+      },
+      "audible_mapping": "Harmonic index maps to an audible partial; source coefficient magnitudes and phase arguments control gain and phase. Current synthetic 1/k envelope is a normalized illustrative excitation, not a measured coefficient set."
     },
     {
       "scene_id": "S03",
@@ -102,10 +134,25 @@
         "arg_H_rad": "phase offset"
       },
       "parameter_provenance": {
-        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
-        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
-        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
-      }
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          7,
+          8
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        7,
+        8
+      ],
+      "source_values": {
+        "fourier_pair": "X(omega)=integral x(t)*exp(-j*omega*t)dt",
+        "energy_spectral_density": "ESD=|X(omega)|^2",
+        "frequency_units": "omega rad/s; nu=omega/(2*pi) Hz",
+        "LTI_eigenfunction": "x(t)=exp(s*t) => y(t)=H(s)*exp(s*t), s in ROC(H)",
+        "frequency_response": "H(j*omega)=F{h}(omega) only when jR is within ROC"
+      },
+      "audible_mapping": "The continuous sweep uses physical Hz and omega=2*pi*f. A normalized Gaussian/LTI envelope shapes the carrier; sigma and a are visualization placeholders until read from the plotted function."
     },
     {
       "scene_id": "S04",
@@ -127,10 +174,36 @@
         "residue": "amplitude and phase"
       },
       "parameter_provenance": {
-        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
-        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
-        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
-      }
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          9,
+          10
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        9,
+        10
+      ],
+      "source_values": {
+        "string_length_m": 5,
+        "point_mass_kg": 1,
+        "linear_density_kg_per_m": 1,
+        "tension_N": 1,
+        "sem_pole_count": 18,
+        "sem_pole_index_range": [
+          -9,
+          8
+        ],
+        "snapshot_times_s": [
+          0,
+          5,
+          10,
+          15
+        ],
+        "radiation_condition": "infinitely many complex poles in the lower half-plane"
+      },
+      "audible_mapping": "The 18 SEM indices are ordered across audible partial positions. The PDF does not provide numerical complex pole coordinates or Q values, so no synthetic pole frequency is reported as measured."
     },
     {
       "scene_id": "S05",
@@ -153,10 +226,23 @@
         "quantization_error": "residual amplitude"
       },
       "parameter_provenance": {
-        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
-        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
-        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
-      }
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          10
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        10
+      ],
+      "source_values": {
+        "sampling_frequency_hz": 10000,
+        "input_tone_hz": 7000,
+        "alias_tone_hz": 3000,
+        "alias_relation": "abs(7 kHz - 10 kHz)=3 kHz",
+        "reconstruction": "x(t)=sum x[n]*sinc((t-n*T_s)/T_s)"
+      },
+      "audible_mapping": "7 kHz and 3 kHz components remain literal audio Hz. Their phases are coherent at sample instants n/f_s. The 20 Hz-20 kHz complex carrier continues through the scene."
     },
     {
       "scene_id": "S06",
@@ -183,10 +269,33 @@
         "concentration_eigenvalue": "band concentration"
       },
       "parameter_provenance": {
-        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
-        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
-        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
-      }
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          11,
+          12,
+          13
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        11,
+        12,
+        13
+      ],
+      "source_values": {
+        "fft_example_N": 1048576,
+        "direct_dft_complex_products_approx": 1100000000000,
+        "fft_complex_products_approx": 10500000,
+        "window_sidelobe_db": {
+          "rectangular": -13.3,
+          "hann": -31.5,
+          "hamming": -42.7,
+          "blackman": -58.1
+        },
+        "dpss_diagonal": "B[n,n]=2W",
+        "dpss_transition_order": "O(log(NW)*log(1/epsilon))"
+      },
+      "audible_mapping": "The four window sidelobe levels are converted from dB to amplitude gains 10^(dB/20) and placed as four audible partials. FFT N=2^20 drives the computational progression; DPSS W remains a symbolic/source parameter."
     },
     {
       "scene_id": "S07",
@@ -209,10 +318,47 @@
         "tangent_angle_rad": "phase"
       },
       "parameter_provenance": {
-        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
-        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
-        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
-      }
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          13,
+          14
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        13,
+        14
+      ],
+      "source_values": {
+        "nautilus_image_px": [
+          1500,
+          1024
+        ],
+        "mask_area_px2": 492381,
+        "contour_vertices": 5985,
+        "perimeter_px": 7028.4,
+        "uniform_samples_N": 4096,
+        "arc_step_px": 1.716,
+        "curvature_P95_px_inverse": [
+          0.3694,
+          0.2175,
+          0.2083,
+          0.1949
+        ],
+        "reconstruction_rms_px": {
+          "K=1": 161.28,
+          "K=8": 37.8,
+          "K=32": 10.28,
+          "K=64": 4.08,
+          "K=128": 1.75,
+          "K=256": 0.78
+        },
+        "ray_cast_multivalued_fraction_percent": {
+          "boundary_centroid": 18.44,
+          "area_centroid": 14
+        }
+      },
+      "audible_mapping": "RMS reconstruction error controls the amplitude envelope; measured curvature P95 controls a normalized log-frequency modulation. Pixel^-1 and pixel values are not mislabeled as Hz."
     },
     {
       "scene_id": "S08",
@@ -237,10 +383,27 @@
         "arg_H_rad": "phase"
       },
       "parameter_provenance": {
-        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
-        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
-        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
-      }
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          14,
+          15
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        14,
+        15
+      ],
+      "source_values": {
+        "conformal_map": "z=exp(s*T_s)",
+        "unit_circle": "s=j*omega maps to |z|=1",
+        "MAF_transfer": "H_MAF(z)=(1/N)*(1-z^(-N))/(1-z^(-1))",
+        "MAF_cascade_count": 3,
+        "reported_notches_below_db": -190,
+        "high_frequency_sidelobes_below_db": -150,
+        "FIR_linear_phase_condition": "h[n]=+/-h[N-1-n]"
+      },
+      "audible_mapping": "Use the exact MAF transfer-function shape on the audio unit circle. N=16 in code is only a sonification discretization because the source does not provide the hardware MAF length in this shot; it is not claimed as source equipment data."
     },
     {
       "scene_id": "S09",
@@ -266,10 +429,58 @@
         "Stokes_S1_S3": "stereo balance and phase"
       },
       "parameter_provenance": {
-        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
-        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
-        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
-      }
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          16,
+          17,
+          18
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        16,
+        17,
+        18
+      ],
+      "source_values": {
+        "M9_1_grid_drift_hz": [
+          60,
+          64
+        ],
+        "M9_1_sampling_hz": 5000,
+        "M9_1_window_seconds": 0.02,
+        "M9_2_sampling_hz": 500000,
+        "M9_2_samples_per_block": 100,
+        "M9_2_response_hz": 5000,
+        "M9_2_lockin_cutoff_hz": 500,
+        "M9_3_fundamental_hz": 50,
+        "M9_3_sampling_hz": 4000,
+        "M9_3_duration_seconds": 60,
+        "M9_3_sideband_offset_hz": 3.45,
+        "M9_4_optical_sampling_hz": 1000,
+        "M9_4_segment_seconds": 60,
+        "M9_4_subbands_hz": [
+          [
+            2,
+            500
+          ],
+          [
+            2,
+            21
+          ]
+        ],
+        "M9_5_sampling_hz": 10000,
+        "M9_5_pmsm_chirp_hz": [
+          50,
+          500
+        ],
+        "M9_5_block_seconds": 0.8192,
+        "M9_6_rf_resonance_hz": 500000000,
+        "M9_6_quality_factor": 500,
+        "M9_6_cavity_gap_m": 0.1,
+        "M9_6_shunt_resistance_ohm": 50000
+      },
+      "audible_mapping": "Actual electrical/mechanical component frequencies remain literal where audible (50-64 Hz, 3.45 Hz offsets, 50-500 Hz). Sampling rates and RF resonance are metadata or explicitly transposed perceptually; they are not added as audio tones."
     },
     {
       "scene_id": "S10",
@@ -295,10 +506,49 @@
         "k_space_phase": "phase"
       },
       "parameter_provenance": {
-        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
-        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
-        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
-      }
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          18,
+          19
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        18,
+        19
+      ],
+      "source_values": {
+        "M10_1_ssvep_hz": 12,
+        "M10_1_sampling_hz": 250,
+        "M10_1_latency_ms": 130,
+        "M10_1_stimulus_frequency_spacing_hz": [
+          0.2,
+          0.5
+        ],
+        "M10_1_window_seconds": [
+          1,
+          0.7
+        ],
+        "M10_1_cattle_eeg_sampling_hz": 100,
+        "M10_2_dither_distribution": "Uniform[-A,A], one-bit sign quantizer",
+        "M10_3_body_resonance_hz": 1.64,
+        "M10_3_wheel_band_hz": [
+          10,
+          15
+        ],
+        "M10_3_spatial_to_temporal_relation": "f=v*n",
+        "M10_4_repetition_time_seconds": 1,
+        "M10_4_total_acquisition_seconds": 510,
+        "M10_4_images_analysed": 490,
+        "M10_5_mimo_sar_band_hz": [
+          75000000000,
+          110000000000
+        ],
+        "M10_5_center_frequency_hz": 100000000000,
+        "M10_6_edof_depth_mm": 20,
+        "M10_6_nanolitography_min_spatial_frequency_per_mm": 0.35
+      },
+      "audible_mapping": "12 Hz, 1.64 Hz and the 10-15 Hz mechanical band are literal source components. Sampling rates, acquisition duration, THz carrier and spatial-frequency values control timing/density or are explicitly perceptually transposed; they are not presented as audible physical Hz."
     },
     {
       "scene_id": "S11",
@@ -322,10 +572,26 @@
         "arg_psi": "phase"
       },
       "parameter_provenance": {
-        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
-        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
-        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
-      }
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          20,
+          21
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        20,
+        21
+      ],
+      "source_values": {
+        "M11_1_nlse": "j*partial_t u + partial_xx u = +/- |u|^2 u",
+        "M11_2_von_neumann_threshold": "sigma >= 1/4 - 1/(4*gamma)",
+        "M11_3_water_wave_dispersion": "omega^2=g*k*tanh(k*h)",
+        "M11_3_evanescent_modes": "omega^2=-g*k_n*tan(k_n*h)",
+        "M11_4_graph_edges_before": 1970,
+        "M11_4_graph_edges_added": 252
+      },
+      "audible_mapping": "The normalized dimensionless kh coordinate follows the source dispersion shape sqrt(kh*tanh(kh)); 1970->2222 directed edges and the stability threshold control density/envelope. No physical depth h is invented."
     },
     {
       "scene_id": "S12",
@@ -348,10 +614,27 @@
         "phase_rad": "complex phase"
       },
       "parameter_provenance": {
-        "status": "FORMULA_MAPPED__NUMERIC_PARAMETERS_PROVISIONAL",
-        "source_policy": "The mathematical relationship is derived from the named scene topic and existing model/visualization logic; illustrative scalar values below are sonification-normalization parameters, not claimed measured source data.",
-        "required_release_check": "Before final master, replace any illustrative numeric constants with values extracted from the authoritative PDF figures/equations or the exact corresponding Manim scene model; record the source page and symbol."
-      }
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          21,
+          22
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        21,
+        22
+      ],
+      "source_values": {
+        "uncertainty_time_angular_frequency": "sigma_t*sigma_omega >= 1/2",
+        "uncertainty_time_frequency": "sigma_t*sigma_f >= 1/(4*pi)",
+        "rayleigh_resolution": "1/(N*T_s)",
+        "dpss_transition": "O(log(NW)*log(1/epsilon))",
+        "source_inventory_pdf_count": 57,
+        "source_inventory_image_count": 4,
+        "source_inventory_total": 61
+      },
+      "audible_mapping": "A normalized Gabor width controls the envelope; sigma_omega is derived from the equality-bound visual reference. Normalized scene width is not presented as measured seconds."
     }
   ],
   "runtime_policy": {
@@ -374,6 +657,26 @@
       "S11 dimensionless c, beta and k range",
       "S12 sigma_t range"
     ],
-    "final_mix_gate": "No scene is approved until the sonification profile's numerical parameters are traceable to the exact graph, equation, dataset or visualization."
+    "final_mix_gate": "No scene is approved until the sonification profile's numerical parameters are traceable to the exact graph, equation, dataset or visualization.",
+    "source_basis": "DFT-STUDIO_Guion_Definitivo_v4_4.pdf, pages 1-24, extracted via Files page text and rendered page images.",
+    "source_page_traceability_required": true,
+    "no_sampling_rate_as_tone": true,
+    "physical_frequency_policy": "Only actual signal/resonance frequencies printed in the source are kept as literal audio Hz; sample rates, windows, spatial frequency, wavenumber and RF carriers are metadata or explicitly transposed.",
+    "exact_values_replaced": [
+      "M4.3 SEM setup and 18-pole index interval",
+      "M6.4 window sidelobe levels",
+      "M7.1-M7.4 Nautilus contour and reconstruction diagnostics",
+      "M9.1-M9.5 source frequencies",
+      "M10.1 and M10.3 signal frequencies",
+      "M11.3 water-wave dispersion relation",
+      "M12.1 uncertainty bounds"
+    ],
+    "values_not_provided_by_source": [
+      "M4.3 complex pole coordinates and Q factors",
+      "M8.4 MAF window length N",
+      "M11.3 water depth h",
+      "M12.1 actual pulse sigma_t"
+    ],
+    "unreported_values_must_not_be_invented": true
   }
 }
