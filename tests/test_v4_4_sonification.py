@@ -309,7 +309,7 @@ def _approved_feature_edl(timeline: dict) -> dict:
     cursor_frames = 0
     shot_rows = timeline["shots"]
     for index, shot in enumerate(shot_rows):
-        frame_count = 3157 if index < 51 else 3156
+        frame_count = 3157 if index < 48 else 3156
         duration = frame_count / 60.0
         segments.append(
             {
