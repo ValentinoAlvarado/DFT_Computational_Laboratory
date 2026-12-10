@@ -23,6 +23,7 @@ from manim import (
     DOWN,
     DashedLine,
     DashedVMobject,
+    DecimalNumber,
     Dot,
     FadeIn,
     FadeOut,
@@ -274,11 +275,19 @@ class M11HeatEquation(MovingCameraScene):
                 3.0,
             )
         )
-        timer = always_redraw(
-            lambda: MathTex(rf"t={time.get_value():.2f}\ \mathrm{{s}}", color=THERMAL)
-            .scale(0.55)
-            .move_to([4.35, 1.52, 0])
-        )
+        timer_value = DecimalNumber(
+            0.0,
+            num_decimal_places=2,
+            include_sign=False,
+            group_with_commas=False,
+            unit=r"\,\mathrm{s}",
+            color=THERMAL,
+        ).scale(0.55)
+        timer = VGroup(
+            MathTex(r"t=", color=THERMAL).scale(0.55),
+            timer_value,
+        ).arrange(RIGHT, buff=0.05).move_to([4.35, 1.52, 0])
+        timer_value.add_updater(lambda mob: mob.set_value(time.get_value()))
 
         modal_heading = Text(
             "MODOS ESPACIALES AMORTIGUADOS",
