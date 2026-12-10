@@ -43,7 +43,7 @@ permissions:
 
 concurrency:
   group: dft-studio-v4-4-critical-scenes-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   validate-and-render:
