@@ -247,8 +247,12 @@ def validate_feature_assets(
             raise ProductionError(f"{picture_path} must be 60 fps.")
         picture_in = float(segment.get("picture_in_seconds", 0.0))
         duration = float(segment["duration_seconds"])
-        if picture_in < 0 or picture_in + duration > (
-            picture_probe["duration_seconds"] + FRAME_TOLERANCE
+        if (
+            not math.isfinite(picture_in)
+            or picture_in < 0
+            or picture_in + duration > (
+                picture_probe["duration_seconds"] + FRAME_TOLERANCE
+            )
         ):
             raise ProductionError(
                 f"{segment['segment_id']} requests {duration:.3f}s at "
@@ -284,7 +288,11 @@ def validate_feature_assets(
         voice_probe = probe_media(voice_path, ffprobe)
         _audio_stream(voice_probe, voice_path)
         start = voice.get("start_seconds")
-        if not isinstance(start, (int, float)) or isinstance(start, bool):
+        if (
+            not isinstance(start, (int, float))
+            or isinstance(start, bool)
+            or not math.isfinite(start)
+        ):
             raise ProductionError(f"{shot_id} voiceover start time is not measured.")
         shot_start, shot_end = shot_bounds[shot_id]
         voice_end = float(start) + voice_probe["duration_seconds"]
@@ -326,7 +334,12 @@ def validate_feature_assets(
         event_probe = probe_media(event_path, ffprobe)
         _audio_stream(event_probe, event_path)
         start = event.get("start_seconds")
-        if not isinstance(start, (int, float)) or start < 0:
+        if (
+            not isinstance(start, (int, float))
+            or isinstance(start, bool)
+            or not math.isfinite(start)
+            or start < 0
+        ):
             raise ProductionError(f"Foley event {index} has invalid start time.")
         if float(start) + event_probe["duration_seconds"] > TARGET_SECONDS + FRAME_TOLERANCE:
             raise ProductionError(f"Foley event {index} extends past programme end.")
@@ -428,7 +441,6 @@ def render_feature_film(
         assets["audio_stems"]["music"],
         assets["audio_stems"]["ambience"],
     ]
-    audio_labels: list[str] = []
     audio_filters: list[str] = []
     stem_names = ("sonification", "music", "ambience")
     for index, name in enumerate(stem_names):
@@ -440,7 +452,6 @@ def render_feature_film(
             f"atrim=duration={TARGET_SECONDS},asetpts=PTS-STARTPTS,"
             f"volume={gain:.8f}[{label}]"
         )
-        audio_labels.append(f"[{label}]")
 
     voice_labels = []
     for index, voice in enumerate(assets["voiceovers"], start=3):
