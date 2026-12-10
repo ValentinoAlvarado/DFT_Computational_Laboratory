@@ -251,14 +251,68 @@ async def synthesize(shots: list[dict[str, Any]], output: Path, voice: str, rate
         await edge_tts.Communicate(shot["narration"], voice=voice, rate=rate).save(str(target))
 
     ffmpeg = shutil.which("ffmpeg")
-    if not ffmpeg:
-        raise RuntimeError("ffmpeg is required to concatenate voiceover clips.")
+    ffprobe = shutil.which("ffprobe")
+    if not ffmpeg or not ffprobe:
+        raise RuntimeError("ffmpeg and ffprobe are required to measure and concatenate voiceover clips.")
+
+    manifest_path = output / "v4_4_narration_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    cursor = 0.0
+    actual_rows = []
+    actual_subtitles = []
+    cue_number = 1
+    for shot, item in zip(shots, manifest["shots"], strict=True):
+        audio_path = audio_dir / f"{shot['shot_id'].replace('.', '_')}.mp3"
+        probe = subprocess.run(
+            [
+                ffprobe, "-v", "error", "-show_entries", "format=duration",
+                "-of", "default=noprint_wrappers=1:nokey=1", str(audio_path),
+            ],
+            capture_output=True, text=True, check=True,
+        )
+        duration = float(probe.stdout.strip())
+        if duration <= 0:
+            raise RuntimeError(f"Invalid audio duration for {shot['shot_id']}: {duration}")
+        item["audio_status"] = "SYNTHESIZED_AND_MEASURED"
+        item["actual_audio_duration_seconds"] = round(duration, 3)
+        item["actual_audio_start_seconds"] = round(cursor, 3)
+        item["actual_audio_end_seconds"] = round(cursor + duration, 3)
+        actual_rows.append((shot["shot_id"], audio_path.name, duration))
+        tokens = shot["narration"].split()
+        total_words = max(1, len(tokens))
+        local_cursor = cursor
+        for offset in range(0, len(tokens), 12):
+            chunk = tokens[offset:offset + 12]
+            cue_duration = duration * len(chunk) / total_words
+            actual_subtitles.append(
+                f"{cue_number}\\n{srt_time(local_cursor)} --> {srt_time(local_cursor + cue_duration)}\\n"
+                f"{wrap_words(chunk)}\\n"
+            )
+            local_cursor += cue_duration
+            cue_number += 1
+        cursor += duration
+
+    manifest["audio_status"] = "ALL_52_SYNTHESIZED_AND_MEASURED"
+    manifest["tts_voice"] = voice
+    manifest["tts_rate"] = rate
+    manifest["actual_voiceover_duration_seconds"] = round(cursor, 3)
+    manifest["actual_voiceover_duration_timecode"] = srt_time(cursor)
+    manifest["actual_audio_timing_basis"] = "ffprobe duration measured per shot; subtitle cues proportionally distributed by word count, not forced-aligned"
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    (output / "v4_4_narration_actual_estimated.srt").write_text(
+        "\\n".join(actual_subtitles), encoding="utf-8-sig"
+    )
+    with (output / "v4_4_voiceover_durations.csv").open("w", newline="", encoding="utf-8-sig") as file:
+        writer = csv.writer(file)
+        writer.writerow(["shot_id", "audio_file", "actual_duration_seconds"])
+        writer.writerows(actual_rows)
+
     concat_list = output / "voiceover_concat.txt"
     concat_list.write_text(
-        "\n".join(
+        "\\n".join(
             f"file '{(audio_dir / (shot['shot_id'].replace('.', '_') + '.mp3')).as_posix()}'"
             for shot in shots
-        ) + "\n",
+        ) + "\\n",
         encoding="utf-8",
     )
     subprocess.run(
