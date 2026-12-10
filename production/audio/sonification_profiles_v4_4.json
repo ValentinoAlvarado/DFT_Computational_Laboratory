@@ -298,9 +298,10 @@
           "quantization_error_power": "P_e=Delta^2/12",
           "full_scale_sine_sqnr_db": "6.02*B+1.76 dB",
           "numeric_B_and_V_FSR": "not specified in the scene source"
-        }
+        },
+        "complex_alias_frequency_hz": -3000
       },
-      "audible_mapping": "7 kHz and 3 kHz remain literal audio Hz and their alias phases are integrated globally from the Nyquist-folded logarithmic sweep. M5.3 quantization parameters remain symbolic because the PDF does not provide B or V_FSR; no invented noise tone is added.",
+      "audible_mapping": "At fs=10 kHz, the 7 kHz complex exponential aliases to -3 kHz (the real cosine is indistinguishable from +3 kHz). The complex phase relation is preserved at every sample n/fs; the folded logarithmic sweep is also integrated globally through Nyquist zones.",
       "sonification_normalization": {
         "status": "AUDIO_MIX_ONLY_NOT_SOURCE_DATA",
         "items": {
