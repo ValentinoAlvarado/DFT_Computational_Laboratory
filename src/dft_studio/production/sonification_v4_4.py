@@ -159,6 +159,7 @@ def folded_log_sweep_phase(
 def _scene_complex_signal(
     scene_id: str,
     local_u: FloatArray,
+    local_time_seconds: FloatArray,
     absolute_t: FloatArray,
     base_f_hz: FloatArray,
     base_phase_rad: FloatArray,
@@ -167,6 +168,7 @@ def _scene_complex_signal(
 ) -> ComplexArray:
     """Scene-specific complex envelope driven by the PDF's mathematical variables."""
     u = np.clip(local_u, 0.0, 1.0)
+    local_t = local_time_seconds
     t = absolute_t
     omega_rad_s = 2.0 * np.pi * base_f_hz
     z = np.exp(1j * base_phase_rad).astype(np.complex128)
@@ -259,8 +261,8 @@ def _scene_complex_signal(
         )
         # Complex alias sign: 7 kHz at fs=10 kHz maps to -3 kHz.
         # Its real cosine is indistinguishable from +3 kHz at sample instants.
-        phase_7k = 2.0 * np.pi * 7000.0 * t
-        phase_alias_minus_3k = -2.0 * np.pi * 3000.0 * t
+        phase_7k = 2.0 * np.pi * 7000.0 * local_t
+        phase_alias_minus_3k = -2.0 * np.pi * 3000.0 * local_t
         z += 0.10 * np.exp(1j * phase_7k) + 0.10 * np.exp(
             1j * phase_alias_minus_3k
         )
@@ -499,6 +501,7 @@ def synthesize_scene_chunk(
     scene_signal = _scene_complex_signal(
         scene_id,
         u_local,
+        local_time,
         absolute_time,
         base_frequency,
         base_phase,
