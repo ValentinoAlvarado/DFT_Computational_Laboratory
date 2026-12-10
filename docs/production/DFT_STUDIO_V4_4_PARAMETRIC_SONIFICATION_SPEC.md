@@ -1,0 +1,70 @@
+# DFT-STUDIO V4.4 — Parametric Mathematical Sonification
+
+## Design correction
+
+The previous twelve generic transition effects are superseded. Sound is now treated as a time-varying mathematical signal coupled to the visual variables in the score, not as decorative ambience.
+
+## Complex-exponential carrier
+
+The continuous carrier follows:
+
+    z(t) = A(t) exp(j phi(t))
+    f_hz(t) = 20 * (20000 / 20) ^ u(t)
+    omega_rad_s(t) = 2*pi*f_hz(t)
+    phi(t) = phi_0 + 2*pi*integral_0^t f_hz(tau) d tau
+
+`f_hz` is always in cycles per second (Hz); `omega_rad_s` is angular frequency in radians per second. Phase is integrated from the instantaneous frequency. The main carrier sweeps once, continuously and logarithmically, from 20 Hz at the beginning of S01 to 20 kHz at the end of S12.
+
+Audio is rendered at 48 kHz / 24-bit / stereo. Its 24 kHz Nyquist limit leaves a 4 kHz guard band above the 20 kHz sweep ceiling.
+
+## Complex signal to stereo
+
+    mid = Re(z)
+    side = 0.15 * Im(z)
+    left = mid + side
+    right = mid - side
+
+The imaginary component contributes phase-related stereo width. A mono fold-down retains the real component because the side channel cancels in the sum.
+
+## Parameterization by scene
+
+| Scene | Visual/mathematical source | Audible parameterization |
+|---|---|---|
+| S01 | Heat equation, Fourier-sine coefficients, Gibbs | Mode amplitudes decay as `exp(-alpha*n^2*u)`; mode index selects log-audible partials. |
+| S02 | Complex Fourier coefficients, Hilbert projection, Parseval, phasor chain | Coefficient magnitude controls partial level; signed mode and phasor argument control phase. |
+| S03 | Gaussian transform, Plancherel, LTI eigenfunction | Gaussian spectral envelope controls gain; `H(j omega)` controls response magnitude and phase. |
+| S04 | Laurent poles, residues, SEM/GEM resonance | Pole frequencies are specified in Hz; Q controls bandwidth; residues control magnitude and phase. |
+| S05 | Sampling comb, Nyquist-Shannon, aliasing, quantization | Input sweep is folded at `fs=10000 Hz`; the 7 kHz / 3 kHz pair is phase-coherent at sample instants. |
+| S06 | DFT bins, unitary matrix, FFT butterfly, windows, DPSS | Bin index maps to log-frequency; coefficient magnitude/argument and window concentration control partials. |
+| S07 | Contour arc length, Frenet frame, curvature | Arc length drives progress; curvature modulates gain; tangent angle modulates phase. |
+| S08 | Bode, FIR/IIR response, ROC and pole-zero structure | Actual complex FIR/IIR responses at `Omega=2*pi*f_hz/Fs` control gain and phase. |
+| S09 | 60 Hz power-system example, harmonics and Stokes parameters | 60 Hz and selected harmonics remain literal Hz; Stokes parameters control energy and quadrature. This is a reference signal, not measured plant data. |
+| S10 | EEG/SSVEP, one-bit crossings, k-space | EEG 8–40 Hz is explicitly transposed in order to 20 Hz–20 kHz; threshold-crossing density and k-space phase modulate the sound. |
+| S11 | NLSE/TDSE, dispersion, Drude and wave propagation | Dispersion relation and wavepacket envelope control frequency trajectory, gain and phase. |
+| S12 | Gabor-Heisenberg uncertainty and concentration | Gabor center frequency follows the global sweep; time/frequency widths control the envelope and spectral concentration. |
+
+Full formulas, parameters and data-source descriptions are machine-readable in `production/audio/sonification_profiles_v4_4.json`.
+
+## Physical Hz versus perceptual transposition
+
+When the visual variable is already a physical or signal frequency in Hz (for example the 60 Hz electrical fundamental or the 7 kHz sampling example), that value is preserved literally. When the visual variable is dimensionless, geometric, spatial, or a rate outside the audible band (for example curvature, EEG band position, wavenumber, or Fourier-bin index), it is monotonically mapped to the audible band. The mapping preserves ordering and progression; the resulting audible Hz must not be misreported as the original physical quantity.
+
+## Generation
+
+Preview all 12 scenes (10 seconds each, with one continuous 120-second sweep):
+
+    uv run python -m dft_studio.production.sonification_v4_4 --mode preview --out-dir outputs/v4_4_sonification_preview
+
+Generate a draft full-duration bed using the current per-shot narration estimates:
+
+    uv run python -m dft_studio.production.sonification_v4_4 --mode full --out-dir outputs/v4_4_sonification_full
+
+Full mode provisionally distributes the global 240-second demonstration budget as 20 seconds per scene and the 120-second transition budget as 10 seconds per scene. This is an explicit engineering placeholder, not an approved creative allocation. The current word-count discrepancy makes the draft runtime 51:48.857 rather than the official 51:36.
+
+## Outputs and scope
+
+- `S01_parametric.wav` through `S12_parametric.wav`: scene stems with globally continuous frequency sweep.
+- `V4_4_PARAMETRIC_SONIFICATION_MASTER.wav`: concatenated sonification bed.
+- `sonification_manifest.json`: frequencies, sample format, scene durations and shot-to-scene mapping.
+
+The master is a mathematical sound-design stem, not narration, music, or a final mix. Voice is recorded separately. It replaces the old generic 12 x 10-second effects as the primary sound-design concept; do not layer those old generic effects over these stems by default.
