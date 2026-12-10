@@ -339,11 +339,11 @@ def test_approved_edl_duration_loader_sums_measured_shots_per_scene(tmp_path: Pa
 
     from dft_studio.production.sonification_v4_4 import load_approved_scene_durations
 
+    shot_counts = [4, 5, 4, 3, 3, 6, 4, 4, 6, 6, 4, 3]
     edl_shots = []
-    for scene_number in range(1, 13):
+    for scene_number, shot_count in enumerate(shot_counts, start=1):
         scene_id = f"SC{scene_number:02d}"
-        suffixes = (1, 2, 3, 4, 5) if scene_number == 1 else (1, 2, 3, 4)
-        for suffix in suffixes:
+        for suffix in range(1, shot_count + 1):
             edl_shots.append(
                 {
                     "shot_id": f"M{scene_number}.{suffix}",
