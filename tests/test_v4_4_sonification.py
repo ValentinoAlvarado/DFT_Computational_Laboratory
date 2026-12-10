@@ -244,3 +244,26 @@ def test_scene_profiles_retain_numeric_values_from_the_v44_pdf() -> None:
     assert scenes["S12"]["source_values"]["uncertainty_time_angular_frequency"] == (
         "sigma_t*sigma_omega >= 1/2"
     )
+
+
+def test_profile_separates_source_values_from_audio_mapping_controls() -> None:
+    profile = json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
+    scenes = {scene["scene_id"]: scene for scene in profile["scene_profiles"]}
+
+    assert scenes["S02"]["sonification_normalization"]["status"] == (
+        "AUDIO_MAPPING_ONLY_NOT_SOURCE_DATA"
+    )
+    assert "degenerate segment" in scenes["S02"]["sonification_normalization"][
+        "items"
+    ]["ellipse_imbalance_progress"]
+
+    quantization = scenes["S05"]["source_values"]["quantization"]
+    assert quantization["quantization_error_power"] == "P_e=Delta^2/12"
+    assert quantization["numeric_B_and_V_FSR"] == (
+        "not specified in the scene source"
+    )
+    assert "NOT_SYNTHESIZED" in scenes["S05"]["sonification_normalization"][
+        "items"
+    ]["quantization_audio_noise"]
+
+    assert "AM/sidebands" in scenes["S10"]["audible_mapping"]
