@@ -370,7 +370,10 @@
           "source_sidelobe_db_values": "Rectangular -13.3; Hann -31.5; Hamming -42.7; Blackman -58.1 dB.",
           "partial_bank_gain": 0.12,
           "carrier_envelope": "0.34 + 0.66*abs(sin(8*pi*u))",
-          "note": "Sidelobe levels are source values; the gain multiplying those amplitudes is a sound-design control."
+          "note": "The 20 FFT stages and the five-decade operation reduction are mapped progressively across S06; partial gain is a sound-design mix level.",
+          "fft_butterfly_stages": 20,
+          "complexity_reduction_decades": "log10(1.10e12/1.05e7)",
+          "butterfly_partial_gain_base": 0.018
         }
       }
     },
