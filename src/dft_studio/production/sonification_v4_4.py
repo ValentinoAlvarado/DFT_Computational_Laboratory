@@ -289,6 +289,41 @@ def _scene_complex_signal(
             z += gain * np.exp(
                 1j * (2.0 * np.pi * component_frequency_hz * t)
             )
+
+        # M9.2/M9.4 source bandwidths shape transfer envelopes; they are not tones.
+        response_5khz = 1.0 / np.sqrt(1.0 + (base_f_hz / 5000.0) ** 2)
+        lockin_500hz = 1.0 / np.sqrt(1.0 + (base_f_hz / 500.0) ** 2)
+        subband_500hz = np.clip((500.0 - base_f_hz) / 500.0, 0.0, 1.0)
+        subband_21hz = np.clip((21.0 - base_f_hz) / 21.0, 0.0, 1.0)
+        z *= (
+            0.65
+            + 0.12 * response_5khz
+            + 0.10 * lockin_500hz
+            + 0.08 * subband_500hz
+            + 0.05 * subband_21hz
+        )
+
+        # M9.6 RF cavity: source Q=500, fr=500 MHz, Rs=50 kOhm.
+        # The audio sweep coordinate is perceptually mapped to normalized u=omega/omega_r.
+        quality_factor = 500.0
+        r_plus = 0.5 * (
+            1j / quality_factor
+            + np.sqrt(4.0 - 1.0 / quality_factor**2)
+        )
+        r_minus = 0.5 * (
+            1j / quality_factor
+            - np.sqrt(4.0 - 1.0 / quality_factor**2)
+        )
+        rf_u = np.clip(base_f_hz / AUDIBLE_MAX_HZ, 1e-6, 1.0)
+        rf_impedance = (
+            50_000.0
+            * rf_u
+            / (1j * quality_factor * (rf_u - r_plus) * (rf_u - r_minus))
+        )
+        rf_gain = _safe_normalize(np.abs(rf_impedance))
+        z += 0.06 * rf_gain * np.exp(
+            1j * (base_phase_rad + np.angle(rf_impedance))
+        )
         z += 0.08 * (stokes_s1 + 1j * stokes_s2) * np.exp(
             1j * (base_phase_rad + stokes_s3)
         )
@@ -301,12 +336,17 @@ def _scene_complex_signal(
         alpha_peak = np.exp(-0.5 * ((base_f_hz - eeg_ssvep_hz) / 0.2) ** 2)
         body_peak = np.exp(-0.5 * ((base_f_hz - body_resonance_hz) / 0.25) ** 2)
         wheel_peak = np.exp(-0.5 * ((base_f_hz - wheel_band_hz) / 1.5) ** 2)
+        # M10.4 MRI repetition time TR=1 s drives a pulse envelope, not a tone.
+        repetition_time_s = 1.0
+        tr_phase_s = np.mod(t, repetition_time_s)
+        acquisition_pulse = np.exp(-0.5 * (tr_phase_s / 0.06) ** 2)
         z = (
             0.32 * np.exp(1j * base_phase_rad)
             + 0.22 * alpha_peak * np.exp(1j * 2.0 * np.pi * eeg_ssvep_hz * t)
             + 0.16 * body_peak * np.exp(1j * 2.0 * np.pi * body_resonance_hz * t)
             + 0.13 * wheel_peak * np.exp(1j * 2.0 * np.pi * wheel_band_hz * t)
         )
+        z *= 0.88 + 0.12 * acquisition_pulse
         # The PDF's 100 Hz bovine EEG sampling rate is metadata, not a 100 Hz tone.
 
     elif scene_id == "S11":
@@ -321,11 +361,15 @@ def _scene_complex_signal(
             base_phase_rad + 0.75 * kh_dimensionless + 0.25 * np.pi * dispersion_deviation
         )
         soliton_envelope = 1.0 / np.cosh(3.5 * (u - 0.5))
+        # M11.4 directed graph: 1,970 existing + 252 added edges.
+        graph_edge_count = 1970.0 + 252.0 * u
+        graph_edge_density = graph_edge_count / 2222.0
         z = (
             0.28 * np.exp(1j * base_phase_rad)
             + 0.62 * soliton_envelope * np.exp(1j * dispersion_phase)
         )
         z += 0.08 * np.exp(1j * (dispersion_phase + np.pi / 2.0))
+        z *= 0.94 + 0.06 * graph_edge_density
 
     elif scene_id == "S12":
         # PDF M12.1: sigma_t * sigma_omega >= 1/2.
