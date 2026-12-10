@@ -84,6 +84,7 @@ def test_preview_builds_twelve_scene_stems_and_one_continuous_master(
                 "shots": [
                     {
                         "shot_id": shot["shot_id"],
+                        "scene_id": shot["scene_id"].replace("SC", "S"),
                         "source_page": 1,
                         "visual_direction": f"Visual direction for {shot['shot_id']}",
                         "equations_and_verified_data": (
