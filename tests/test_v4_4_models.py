@@ -5,6 +5,7 @@ import pytest
 
 from dft_studio.production.v4_4_models import (
     alias_frequency_hz,
+    ideal_antialias_response,
     bilateral_harmonic_pair,
     bilateral_pair_ellipse_parameters,
     bessel_partial_energy,
@@ -40,6 +41,7 @@ from dft_studio.production.v4_4_models import (
     real_trigonometric_to_complex,
     resample_closed_contour_arclength,
     sampled_spectrum_replicas,
+    sinc_interpolate,
     short_time_fourier_transform,
     signed_contour_curvature,
     stokes_spectral_parameters,
@@ -623,3 +625,39 @@ def test_square_wave_n_counts_odd_harmonic_terms() -> None:
     actual = square_wave_fourier(x, n_terms)
     np.testing.assert_allclose(actual, expected, atol=1e-14)
     assert odd[-1] == 9
+
+
+def test_sinc_interpolator_reproduces_all_input_samples() -> None:
+    indices = np.arange(-12, 13, dtype=np.float64)
+    values = np.cos(2.0 * np.pi * 0.7 * indices)
+    reconstructed = sinc_interpolate(indices, values, indices)
+    np.testing.assert_allclose(reconstructed, values, atol=2e-14)
+
+
+def test_finite_sinc_interpolator_approximates_the_aliased_bandlimited_tone() -> None:
+    indices = np.arange(-16, 17, dtype=np.float64)
+    values = np.cos(2.0 * np.pi * 0.7 * indices)
+    query = np.linspace(-6.0, 6.0, 1001)
+    reconstructed = sinc_interpolate(indices, values, query)
+    expected_alias = np.cos(2.0 * np.pi * 0.3 * query)
+    assert float(np.max(np.abs(reconstructed - expected_alias))) < 0.015
+
+
+def test_ideal_antialias_filter_rejects_tones_above_nyquist() -> None:
+    frequencies = np.array([3000.0, 5000.0, 7000.0])
+    response = ideal_antialias_response(frequencies, sampling_hz=10000.0)
+    np.testing.assert_array_equal(response, np.array([1.0, 1.0, 0.0]))
+
+
+def test_sinc_interpolator_rejects_duplicate_sample_indices() -> None:
+    with pytest.raises(ValueError, match="unique"):
+        sinc_interpolate(
+            np.array([0.0, 1.0, 1.0]),
+            np.array([1.0, 0.0, -1.0]),
+            np.array([0.5]),
+        )
+
+
+def test_ideal_antialias_filter_rejects_invalid_sampling_rate() -> None:
+    with pytest.raises(ValueError, match="positive and finite"):
+        ideal_antialias_response(np.array([100.0]), sampling_hz=0.0)
