@@ -133,12 +133,12 @@ def folded_log_sweep_phase(
     integrated_alias = np.zeros_like(times)
 
     for zone in range(zone_count):
-        lower_hz = zone * nyquist_hz
+        zone_lower_hz = zone * nyquist_hz
         upper_hz = min((zone + 1) * nyquist_hz, f_max_hz)
         if upper_hz <= f_min_hz:
             continue
 
-        lower_hz = max(lower_hz, f_min_hz)
+        lower_hz = max(zone_lower_hz, f_min_hz)
         start_time = math.log(lower_hz / f_min_hz) / rate
         end_time = min(
             total_duration_seconds,
@@ -149,7 +149,7 @@ def folded_log_sweep_phase(
         integrated_input = frequency_at_start * np.expm1(rate * elapsed) / rate
 
         if zone % 2 == 0:
-            integrated_alias += integrated_input - lower_hz * elapsed
+            integrated_alias += integrated_input - zone_lower_hz * elapsed
         else:
             integrated_alias += upper_hz * elapsed - integrated_input
 
