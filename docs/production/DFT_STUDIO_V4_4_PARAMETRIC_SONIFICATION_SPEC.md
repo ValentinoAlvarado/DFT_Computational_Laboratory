@@ -34,7 +34,7 @@ The imaginary component contributes phase-related stereo width. A mono fold-down
 | S02 | Complex Fourier coefficients, Hilbert projection, Parseval, phasor chain and ellipse condition | Paired +k/-k phasors begin as a degenerate segment and open into an ellipse as their magnitudes become unequal; signed mode and phase control rotation. Numeric gains/phases are audio-mapping controls, not measured c_k values. |
 | S03 | Gaussian transform, Plancherel, LTI eigenfunction | Gaussian spectral envelope controls gain; `H(j omega)` controls response magnitude and phase. |
 | S04 | Laurent poles, residues, SEM/GEM resonance | Pole frequencies are specified in Hz; Q controls bandwidth; residues control magnitude and phase. |
-| S05 | Sampling comb, Nyquist-Shannon, aliasing, quantization | Input sweep is folded at `fs=10000 Hz`; the 7 kHz / 3 kHz pair is phase-coherent at sample instants. |
+| S05 | Sampling comb, Nyquist-Shannon, aliasing, quantization | Input sweep is folded at `fs=10000 Hz`; the 7 kHz complex exponential aliases to −3 kHz, while its real cosine is indistinguishable from +3 kHz. Their complex phases are coherent at sample instants. |
 | S06 | DFT bins, unitary matrix, FFT butterfly, windows, DPSS | Bin index maps to log-frequency; coefficient magnitude/argument and window concentration control partials. |
 | S07 | Contour arc length, Frenet frame, curvature | Arc length drives progress; curvature modulates gain; tangent angle modulates phase. |
 | S08 | Bode, FIR/IIR response, ROC and pole-zero structure | Actual complex FIR/IIR responses at `Omega=2*pi*f_hz/Fs` control gain and phase. |
@@ -78,7 +78,7 @@ The twelve profiles carry `parameter_provenance`. Several numeric values in the 
 
 ## Continuous S01-S12 boundary behaviour
 
-The complex carrier's integrated phase is evaluated against absolute programme time. At each 50 ms scene boundary the scene-specific modulation returns smoothly to the same global carrier, rather than fading to silence and restarting. Only the beginning and end of the complete programme receive a programme-level fade. The tests assert this boundary condition.
+The complex carrier's integrated phase is evaluated against absolute programme time. For the M5.2 example, the complex alias sign is negative: (e^{j2\pi 7000n/10000}=e^{-j2\pi 3000n/10000}); the real cosine sequence is the same as a 3 kHz cosine. At each 50 ms scene boundary the scene-specific modulation returns smoothly to the same global carrier, rather than fading to silence and restarting. Only the beginning and end of the complete programme receive a programme-level fade. The tests assert this boundary condition.
 
 ## Sub-audio variables and quantization transparency
 
