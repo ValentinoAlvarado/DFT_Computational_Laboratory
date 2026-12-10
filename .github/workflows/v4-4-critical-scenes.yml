@@ -512,8 +512,15 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DFT-STUDIO-V4.4-CRITICAL-SCENES-LOW-QUALITY
-          path: |
-            outputs/v4_4_media
-            outputs/v4_4_audio_assets
+          path: outputs/v4_4_media
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload V4.4 narration source assets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFT-STUDIO-V4.4-NARRATION-SOURCE-ASSETS
+          path: outputs/v4_4_audio_assets
           if-no-files-found: warn
           retention-days: 30
