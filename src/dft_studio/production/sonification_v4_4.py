@@ -624,27 +624,31 @@ def _write_scene(
 
 
 
-def load_approved_scene_durations(edl_path: Path) -> dict[str, float]:
-    """Load measured per-shot durations from an approved EDL JSON."""
+def load_approved_scene_durations(
+    edl_path: Path,
+    *,
+    timeline_path: Path = Path("production/manifests/timeline_v4_4_draft.json"),
+) -> dict[str, float]:
+    """Load measured per-shot durations matching the canonical V4.4 timeline."""
     edl = json.loads(edl_path.read_text(encoding="utf-8"))
     if edl.get("approved") is not True:
         raise ValueError("The EDL must be approved before full-programme rendering.")
     shots = edl.get("shots")
-    if not isinstance(shots, list) or len(shots) != 52:
-        raise ValueError("The approved EDL must contain exactly 52 shot records.")
+    timeline = json.loads(timeline_path.read_text(encoding="utf-8"))
+    expected = [(shot["shot_id"], shot["scene_id"]) for shot in timeline["shots"]]
+    if not isinstance(shots, list) or len(shots) != len(expected) or len(expected) != 52:
+        raise ValueError("The approved EDL must contain exactly the canonical 52 shot records.")
+    actual = [(shot.get("shot_id"), shot.get("scene_id")) for shot in shots]
+    if actual != expected:
+        raise ValueError("EDL shot IDs, order and scene IDs must match the canonical V4.4 timeline.")
     result = {f"SC{index:02d}": 0.0 for index in range(1, 13)}
-    seen: set[str] = set()
     for shot in shots:
-        shot_id = shot.get("shot_id")
-        scene_id = shot.get("scene_id")
+        shot_id = shot["shot_id"]
+        scene_id = shot["scene_id"]
         duration = shot.get("duration_seconds")
-        if not isinstance(shot_id, str) or not shot_id or shot_id in seen:
-            raise ValueError("EDL shot IDs must be non-empty and unique.")
-        seen.add(shot_id)
-        if scene_id not in result:
-            raise ValueError(f"Unknown scene ID in EDL: {scene_id!r}.")
         if (
             not isinstance(duration, (int, float))
+            or isinstance(duration, bool)
             or not math.isfinite(duration)
             or duration <= 0
         ):
@@ -727,7 +731,7 @@ def render_sonification(
                 "Full programme render requires --edl with approved, measured shot durations. "
                 "Use --mode preview for design previews."
             )
-        durations = load_approved_scene_durations(edl_path)
+        durations = load_approved_scene_durations(edl_path, timeline_path=timeline_path)
         allocation_status = "approved EDL with measured media durations"
     else:
         raise ValueError("mode must be 'preview' or 'full'.")
