@@ -1,0 +1,4 @@
+# Optional dependencies for V4.4 narration extraction and synthetic voiceover.
+# Install with: uv pip install -r requirements/production-audio.txt
+PyMuPDF==1.26.7
+edge-tts>=7.2.0,<8.0
