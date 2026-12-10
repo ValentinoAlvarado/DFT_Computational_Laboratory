@@ -57,10 +57,8 @@ def test_active_demo_budget_remains_unallocated(timeline: dict) -> None:
 
 def test_draft_runtime_exposes_the_12_857_second_variance(timeline: dict) -> None:
     totals = timeline["totals"]
-    calculated = (
-        totals["planned_speech_s"]
-        + totals["transition_s"]
-        + totals["active_demo_budget_s"]
+    calculated = sum(
+        (totals["planned_speech_s"], totals["transition_s"], totals["active_demo_budget_s"])
     )
     assert totals["draft_timeline_s"] == pytest.approx(calculated, abs=0.001)
     assert totals["official_target_s"] == 3096
