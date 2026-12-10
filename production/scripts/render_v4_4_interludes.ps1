@@ -15,9 +15,9 @@ $logRoot = Join-Path $OutputRoot "logs"
 if (-not (Test-Path $sceneFile)) {
     throw "Interlude Manim module not found: $sceneFile"
 }
-foreach ($command in @("uv", "ffprobe")) {
-    if (-not (Get-Command $command -ErrorAction SilentlyContinue)) {
-        throw "Required command not found on PATH: $command"
+foreach ($commandName in @("uv", "ffprobe")) {
+    if (-not (Get-Command $commandName -ErrorAction SilentlyContinue)) {
+        throw "Required command not found on PATH: $commandName"
     }
 }
 
@@ -52,28 +52,61 @@ foreach ($item in $specs) {
     $targetPath = Join-Path $OutputRoot $fileName
     $logPath = Join-Path $logRoot "$className.log"
 
-    Write-Host "[$index/17] Rendering $($item.Id) — $className" -ForegroundColor Cyan
-    & uv run manim -qh --fps 60 --renderer=cairo --disable_caching --media_dir $renderRoot $sceneFile $className 2>&1 | Tee-Object -FilePath $logPath
+    Write-Host ("[{0}/17] Rendering {1} - {2}" -f $index, $item.Id, $className) -ForegroundColor Cyan
+    $manimArguments = @(
+        "run", "manim", "-qh", "--fps", "60",
+        "--renderer=cairo", "--disable_caching",
+        "--media_dir", $renderRoot, $sceneFile, $className
+    )
+    & uv @manimArguments 2>&1 | Tee-Object -FilePath $logPath
     if ($LASTEXITCODE -ne 0) {
         throw "Manim failed for $className. See $logPath"
     }
 
-    $rendered = Get-ChildItem $renderRoot -Recurse -File -Filter "$className.mp4" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    $rendered = Get-ChildItem -Path $renderRoot -Recurse -File -Filter "$className.mp4" |
+        Sort-Object LastWriteTime -Descending |
+        Select-Object -First 1
     if (-not $rendered) {
         throw "Rendered MP4 not found for $className."
     }
 
-    $probeJson = & ffprobe -v error -select_streams v:0 -show_entries "stream=width,height,r_frame_rate:format=duration" -of json $rendered.FullName
+    $probeArguments = @(
+        "-v", "error",
+        "-select_streams", "v:0",
+        "-show_entries", "stream=width,height,r_frame_rate:format=duration",
+        "-of", "json",
+        $rendered.FullName
+    )
+    $probeJson = & ffprobe @probeArguments
     if ($LASTEXITCODE -ne 0) {
         throw "ffprobe failed for $($rendered.FullName)"
     }
-    $probe = $probeJson | ConvertFrom-Json
+    $probeText = $probeJson -join [Environment]::NewLine
+    $probe = ConvertFrom-Json -InputObject $probeText
     $stream = $probe.streams | Select-Object -First 1
-    $duration = [double]::Parse($probe.format.duration, [Globalization.CultureInfo]::InvariantCulture)
-    $expectedDuration = [double]$item.Duration
+    if (-not $stream) {
+        throw "No video stream found for $className."
+    }
 
-    if ([math]::Abs($duration - $expectedDuration) -gt (1.0 / 60.0) -or $stream.width -ne 1920 -or $stream.height -ne 1080 -or $stream.r_frame_rate -ne "60/1") {
-        throw "Invalid interlude output for $className. Duration=$duration, format=$($stream.width)x$($stream.height)@$($stream.r_frame_rate)."
+    $duration = [double]::Parse(
+        [string]$probe.format.duration,
+        [Globalization.CultureInfo]::InvariantCulture
+    )
+    $expectedDuration = [double]$item.Duration
+    $frameRate = [string]$stream.r_frame_rate
+    $actualFormat = "{0}x{1} at {2}" -f $stream.width, $stream.height, $frameRate
+
+    if (
+        [math]::Abs($duration - $expectedDuration) -gt (1.0 / 60.0) -or
+        $stream.width -ne 1920 -or
+        $stream.height -ne 1080 -or
+        $frameRate -ne "60/1"
+    ) {
+        throw (
+            "Invalid interlude {0}: duration {1:N3}s, format {2}; " +
+            "expected {3:N3}s and 1920x1080 at 60/1." -f
+            $className, $duration, $actualFormat, $expectedDuration
+        )
     }
 
     Copy-Item -LiteralPath $rendered.FullName -Destination $targetPath -Force
@@ -84,21 +117,33 @@ foreach ($item in $specs) {
         duration_seconds = $duration
         width = $stream.width
         height = $stream.height
-        fps = $stream.r_frame_rate
+        fps = $frameRate
         path = (Resolve-Path $targetPath).Path
     })
     $inventory | Export-Csv -NoTypeInformation -Encoding UTF8 $inventoryPath
 }
 
-$demoSeconds = ($inventory | Where-Object kind -eq "demonstration" | Measure-Object -Property duration_seconds -Sum).Sum
-$transitionSeconds = ($inventory | Where-Object kind -eq "transition" | Measure-Object -Property duration_seconds -Sum).Sum
+$demoSeconds = (
+    $inventory |
+    Where-Object { $_.kind -eq "demonstration" } |
+    Measure-Object -Property duration_seconds -Sum
+).Sum
+$transitionSeconds = (
+    $inventory |
+    Where-Object { $_.kind -eq "transition" } |
+    Measure-Object -Property duration_seconds -Sum
+).Sum
 
-if ($inventory.Count -ne 17 -or [math]::Abs($demoSeconds - 240.0) -gt 0.02 -or [math]::Abs($transitionSeconds - 120.0) -gt 0.02) {
+if (
+    $inventory.Count -ne 17 -or
+    [math]::Abs($demoSeconds - 240.0) -gt 0.02 -or
+    [math]::Abs($transitionSeconds - 120.0) -gt 0.02
+) {
     throw "Interlude inventory or duration budget is incomplete."
 }
 
 Write-Host ""
 Write-Host "INTERLUDES COMPLETE: 5 demonstrations + 12 transitions." -ForegroundColor Green
-Write-Host "Demonstrations: $demoSeconds s; transitions: $transitionSeconds s."
+Write-Host ("Demonstrations: {0:N2} s; transitions: {1:N2} s." -f $demoSeconds, $transitionSeconds)
 Write-Host "Assets: $OutputRoot"
 Write-Host "Inventory: $inventoryPath"
