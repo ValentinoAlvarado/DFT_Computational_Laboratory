@@ -623,25 +623,6 @@ def _write_scene(
     }
 
 
-def load_scene_durations(
-    timeline_path: Path,
-    *,
-    demo_seconds_per_scene: float = 20.0,
-    transition_seconds_per_scene: float = 10.0,
-) -> dict[str, float]:
-    """Return legacy provisional durations for exploratory use only."""
-    timeline = json.loads(timeline_path.read_text(encoding="utf-8"))
-    narration: dict[str, float] = {}
-    for shot in timeline["shots"]:
-        scene_id = shot["scene_id"]
-        duration = float(shot["narration_duration_estimate_s"])
-        narration[scene_id] = narration.get(scene_id, 0.0) + duration
-    return {
-        f"SC{index:02d}": narration.get(f"SC{index:02d}", 0.0)
-        + demo_seconds_per_scene + transition_seconds_per_scene
-        for index in range(1, 13)
-    }
-
 
 def load_approved_scene_durations(edl_path: Path) -> dict[str, float]:
     """Load measured per-shot durations from an approved EDL JSON."""
