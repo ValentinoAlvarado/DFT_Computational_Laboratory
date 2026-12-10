@@ -121,12 +121,12 @@ def test_feature_edl_requires_twelve_ten_second_transitions() -> None:
 def test_feature_edl_rejects_demo_after_scene_transition() -> None:
     edl, expected_shots = build_approved_edl()
     segments = edl["programme_segments"]
-    demo = next(item for item in segments if item["segment_id"] == "DEMO-02")
+    demo = next(item for item in segments if item["segment_id"] == "DEMO-01")
     segments.remove(demo)
     transition_index = next(
         index for index, item in enumerate(segments)
-        if item["segment_id"] == "TRANSITION-02"
+        if item["segment_id"] == "TRANSITION-01"
     )
-    segments.insert(transition_index, demo)
+    segments.insert(transition_index + 1, demo)
     with pytest.raises(ProductionError, match="out of order"):
         validate_programme_timing(edl, expected_shots)

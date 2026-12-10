@@ -252,6 +252,13 @@ def validate_feature_assets(
         else:
             picture_value = segment.get("picture_file")
 
+        fit_mode = segment.get("picture_fit_mode", "strict")
+        if fit_mode != "strict":
+            raise ProductionError(
+                f"{segment['segment_id']} must use picture_fit_mode='strict'. "
+                "Looping and frozen-frame padding are prohibited in the V4.4 feature film."
+            )
+
         picture_path = resolve_path(root, picture_value, segment["segment_id"])
         picture_probe = probe_media(picture_path, ffprobe)
         video_streams = [
@@ -271,12 +278,6 @@ def validate_feature_assets(
             raise ProductionError(f"{picture_path} must be 60 fps.")
         picture_in = float(segment.get("picture_in_seconds", 0.0))
         duration = float(segment["duration_seconds"])
-        fit_mode = segment.get("picture_fit_mode", "strict")
-        if fit_mode != "strict":
-            raise ProductionError(
-                f"{segment['segment_id']} must use picture_fit_mode='strict'. "
-                "Looping and frozen-frame padding are prohibited in the V4.4 feature film."
-            )
         available = picture_probe["duration_seconds"] - picture_in
         if not math.isfinite(picture_in) or picture_in < 0 or available <= 0:
             raise ProductionError(

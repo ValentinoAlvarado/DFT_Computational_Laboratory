@@ -433,13 +433,13 @@ def test_full_programme_edl_rejects_demo_after_scene_transition(tmp_path: Path) 
     timeline = json.loads(TIMELINE_PATH.read_text(encoding="utf-8"))
     edl = _approved_feature_edl(timeline)
     segments = edl["programme_segments"]
-    demo = next(item for item in segments if item["segment_id"] == "DEMO-02")
+    demo = next(item for item in segments if item["segment_id"] == "DEMO-01")
     segments.remove(demo)
     transition_index = next(
         index for index, item in enumerate(segments)
-        if item["segment_id"] == "TRANSITION-02"
+        if item["segment_id"] == "TRANSITION-01"
     )
-    segments.insert(transition_index, demo)
+    segments.insert(transition_index + 1, demo)
     path = tmp_path / "late_demo.json"
     path.write_text(json.dumps(edl), encoding="utf-8")
     with pytest.raises(ValueError, match="out of order"):

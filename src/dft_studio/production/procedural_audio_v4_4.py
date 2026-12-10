@@ -195,7 +195,7 @@ def pcm24_bytes(stereo: FloatArray) -> bytes:
     integer = np.rint(
         np.clip(samples, -1.0, 1.0 - 1.0 / 8_388_608.0) * 8_388_607.0
     ).astype(np.int32)
-    unsigned = integer.view(np.uint32)
+    unsigned = integer.reshape(-1).view(np.uint32)
     packed = np.empty((integer.size, 3), dtype=np.uint8)
     packed[:, 0] = unsigned & 0xFF
     packed[:, 1] = (unsigned >> 8) & 0xFF
