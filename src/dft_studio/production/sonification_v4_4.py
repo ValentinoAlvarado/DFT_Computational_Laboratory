@@ -323,7 +323,7 @@ def synthesize_scene_chunk(
     u_global = np.clip(absolute_time / total_duration_seconds, 0.0, 1.0)
     base_frequency = logarithmic_frequency(u_global)
     _, base_phase = log_sweep_phase(absolute_time, total_duration_seconds)
-    z = _scene_complex_signal(
+    scene_signal = _scene_complex_signal(
         scene_id,
         u_local,
         absolute_time,
@@ -331,19 +331,35 @@ def synthesize_scene_chunk(
         base_phase,
         sample_rate_hz,
     )
+    # Return to the same continuous complex-exponential carrier at each scene
+    # boundary. This prevents 12 independent fade-outs/fade-ins and keeps the
+    # S01-S12 sweep audible without a repeated silence notch.
+    base_carrier = np.exp(1j * base_phase)
+    boundary_window_seconds = 0.050
+    start_blend = np.clip(local_time / boundary_window_seconds, 0.0, 1.0)
+    end_blend = np.clip(
+        (scene_duration_seconds - local_time) / boundary_window_seconds,
+        0.0,
+        1.0,
+    )
+    blend = np.minimum(start_blend, end_blend)
+    blend = blend * blend * (3.0 - 2.0 * blend)
+    z = base_carrier + blend * (scene_signal - base_carrier)
+    # Apply only a programme-level fade at the actual film endpoints. The
+    # complex carrier remains present at every S01-S12 scene boundary.
+    programme_fade_seconds = 0.050
+    programme_in = np.clip(absolute_time / programme_fade_seconds, 0.0, 1.0)
+    programme_out = np.clip(
+        (total_duration_seconds - absolute_time) / programme_fade_seconds,
+        0.0,
+        1.0,
+    )
+    programme_fade = np.minimum(programme_in, programme_out)
+    z *= programme_fade
     # Real component is the mono-compatible mid signal; imaginary component
     # contributes a quieter side signal so phase is audible spatially.
     mid = z.real
     side = QUADRATURE_SIDE_GAIN * z.imag
-    fade_frames = min(int(0.025 * sample_rate_hz), chunk_frames // 2)
-    if fade_frames:
-        if chunk_start_seconds <= 1e-12:
-            mid[:fade_frames] *= np.linspace(0.0, 1.0, fade_frames)
-            side[:fade_frames] *= np.linspace(0.0, 1.0, fade_frames)
-        if chunk_start_seconds + chunk_frames / sample_rate_hz >= scene_duration_seconds:
-            fade = np.linspace(1.0, 0.0, fade_frames)
-            mid[-fade_frames:] *= fade
-            side[-fade_frames:] *= fade
     stereo = np.column_stack((mid + side, mid - side))
     # Fixed gain across all scenes; soft limiting controls peaks without
     # normalizing each track independently and destroying cross-scene dynamics.
