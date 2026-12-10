@@ -51,6 +51,7 @@ from PIL import Image
 
 from dft_studio.production.v4_4_models import (
     alias_frequency_hz,
+    ideal_antialias_response,
     bilateral_harmonic_pair,
     bilateral_pair_ellipse_parameters,
     bessel_partial_energy,
@@ -81,6 +82,7 @@ from dft_studio.production.v4_4_models import (
     real_trigonometric_to_complex,
     resample_closed_contour_arclength,
     sampled_spectrum_replicas,
+    sinc_interpolate,
     short_time_fourier_transform,
     signed_contour_curvature,
     stokes_spectral_parameters,
@@ -543,73 +545,231 @@ class M14GibbsL2LInf(MovingCameraScene):
 
 
 class M52SamplingAliasing(MovingCameraScene):
-    """M5.2 — 7 kHz sampled at 10 kHz is indistinguishable from a 3 kHz alias."""
+    """M5.2 — aliasing, finite sinc reconstruction and ideal anti-alias filtering."""
 
     def construct(self) -> None:
         self.camera.background_color = BG
-        sample_index = np.arange(0, 11, dtype=float)
-        dense_index = np.linspace(0.0, 10.0, 1800)
-        original = np.cos(2.0 * np.pi * 0.7 * dense_index)
-        alias_cycles_per_sample = alias_frequency_hz(7000.0, 10000.0) / 10000.0
-        alias = np.cos(2.0 * np.pi * alias_cycles_per_sample * dense_index)
-        sampled = np.cos(2.0 * np.pi * 0.7 * sample_index)
+        sampling_hz = 10_000.0
+        input_hz = 7_000.0
+        alias_hz = alias_frequency_hz(input_hz, sampling_hz)
+        sample_indices = np.arange(-16, 17, dtype=np.float64)
+        sample_values = np.cos(2.0 * np.pi * input_hz * sample_indices / sampling_hz)
+        visible_indices = np.arange(-8, 9, dtype=np.float64)
 
+        # Stage 1 — the 7 kHz tone and its 3 kHz alias share the same samples.
+        normalized_time = np.linspace(-8.0, 8.0, 1800)
+        original = np.cos(2.0 * np.pi * 0.7 * normalized_time)
+        alias = np.cos(2.0 * np.pi * 0.3 * normalized_time)
         title = Text(
             "M5.2  |  ALIASING: 7 kHz → 3 kHz",
             font_size=25,
             color=SIGNAL,
-        ).to_edge(UP, buff=0.25)
+        ).to_edge(UP, buff=0.22)
         axes = Axes(
-            x_range=[0, 10, 2],
-            y_range=[-1.35, 1.35, 1],
-            x_length=10.3,
-            y_length=3.6,
+            x_range=[-8, 8, 2],
+            y_range=[-1.3, 1.3, 1],
+            x_length=10.4,
+            y_length=2.65,
             tips=False,
-            axis_config={"color": AXIS, "stroke_width": 1.3, "include_numbers": False},
-        ).move_to([0.0, 0.05, 0])
-        high_curve = _curve(axes, dense_index, original, THERMAL, 2.5)
+            axis_config={"color": AXIS, "stroke_width": 1.2, "include_numbers": False},
+        ).move_to([0.0, 0.55, 0])
+        original_curve = _curve(axes, normalized_time, original, THERMAL, 2.4)
         alias_curve = DashedVMobject(
-            _curve(axes, dense_index, alias, GEM_COLOR, 2.0),
-            num_dashes=110,
+            _curve(axes, normalized_time, alias, GEM_COLOR, 2.0),
+            num_dashes=120,
         )
-        dots = VGroup(
+        visible_values = np.cos(2.0 * np.pi * 0.7 * visible_indices)
+        sample_dots = VGroup(
             *[
-                Dot(axes.c2p(float(n), float(value)), radius=0.065, color=WHITE)
-                for n, value in zip(sample_index, sampled, strict=True)
+                Dot(
+                    axes.c2p(float(index), float(value)),
+                    radius=0.045,
+                    color=WHITE,
+                )
+                for index, value in zip(visible_indices, visible_values, strict=True)
             ]
         )
         sample_stems = VGroup(
             *[
                 Line(
-                    axes.c2p(float(n), 0.0),
-                    axes.c2p(float(n), float(value)),
+                    axes.c2p(float(index), 0.0),
+                    axes.c2p(float(index), float(value)),
                     color=WHITE,
-                    stroke_width=1.0,
-                    stroke_opacity=0.6,
+                    stroke_width=0.9,
+                    stroke_opacity=0.55,
                 )
-                for n, value in zip(sample_index, sampled, strict=True)
+                for index, value in zip(visible_indices, visible_values, strict=True)
             ]
         )
-        legend = VGroup(
-            MathTex(r"x(t)=\cos(2\pi\,7\mathrm{kHz}\,t)", color=THERMAL).scale(0.57),
-            MathTex(r"x[n]=\cos(2\pi\,0.7n)=\cos(2\pi\,0.3n)", color=WHITE).scale(0.57),
-            MathTex(
-                rf"f_a={alias_frequency_hz(7000.0, 10000.0) / 1000.0:.0f}\ \mathrm{{kHz}}",
-                color=GEM_COLOR,
-            ).scale(0.62),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.16).move_to([0.0, -2.25, 0])
-        sample_label = MathTex(r"f_s=10\ \mathrm{kHz}", color=AXIS).scale(0.52).move_to([4.65, 1.45, 0])
-        sinc_note = MathTex(
-            r"\mathrm{sinc\ interpolator:}\ \mathrm{noncausal},\ "
-            r"\mathrm{infinite\ support}",
+        alias_equation = MathTex(
+            r"x[n]=\cos(2\pi\,0.7n)=\cos(2\pi\,0.3n)",
+            color=SIGNAL,
+        ).scale(0.56).move_to([0.0, -1.42, 0])
+        sampling_equation = MathTex(
+            r"f_s=10\,\mathrm{kHz},\quad f_0=7\,\mathrm{kHz},\quad f_a=3\,\mathrm{kHz}",
+            color=THERMAL,
+        ).scale(0.55).move_to([0.0, -2.12, 0])
+        stage_one = VGroup(
+            axes,
+            original_curve,
+            alias_curve,
+            sample_dots,
+            sample_stems,
+            alias_equation,
+            sampling_equation,
+        )
+        self.add(title, stage_one)
+        self.play(Create(alias_curve), run_time=1.2)
+        self.wait(0.35)
+
+        # Stage 2 — interpolate the discrete sequence with a finite sinc sum.
+        self.play(FadeOut(stage_one), run_time=0.45)
+        reconstruction_time = np.linspace(-6.0, 6.0, 1800)
+        reconstructed = sinc_interpolate(
+            sample_indices,
+            sample_values,
+            reconstruction_time,
+        )
+        exact_alias = np.cos(2.0 * np.pi * 0.3 * reconstruction_time)
+        reconstruction_axes = Axes(
+            x_range=[-6, 6, 2],
+            y_range=[-1.3, 1.3, 1],
+            x_length=10.4,
+            y_length=2.65,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.2, "include_numbers": False},
+        ).move_to([0.0, 0.55, 0])
+        exact_alias_curve = DashedVMobject(
+            _curve(reconstruction_axes, reconstruction_time, exact_alias, AXIS, 1.5),
+            num_dashes=120,
+        )
+        sinc_curve = _curve(
+            reconstruction_axes,
+            reconstruction_time,
+            reconstructed,
+            GEM_COLOR,
+            2.7,
+        )
+        reconstruction_dots = VGroup(
+            *[
+                Dot(
+                    reconstruction_axes.c2p(float(index), float(value)),
+                    radius=0.042,
+                    color=WHITE,
+                )
+                for index, value in zip(
+                    visible_indices,
+                    visible_values,
+                    strict=True,
+                )
+            ]
+        )
+        sinc_equation = MathTex(
+            r"\hat{x}_{16}(u)=\sum_{n=-16}^{16}x[n]\,\mathrm{sinc}(u-n)",
+            color=SIGNAL,
+        ).scale(0.55).move_to([0.0, -1.55, 0])
+        sinc_definition = MathTex(
+            r"\mathrm{sinc}(u)=\frac{\sin(\pi u)}{\pi u},\quad u=t/T_s",
+            color=THERMAL,
+        ).scale(0.53).move_to([0.0, -2.22, 0])
+        truncation_note = Text(
+            "N = 16  |  suma finita de 33 muestras",
+            font_size=14,
             color=AXIS,
-        ).scale(0.42).to_edge(DOWN, buff=0.16)
+        ).move_to([0.0, -3.05, 0])
+        stage_two = VGroup(
+            reconstruction_axes,
+            exact_alias_curve,
+            sinc_curve,
+            reconstruction_dots,
+            sinc_equation,
+            sinc_definition,
+            truncation_note,
+        )
+        self.play(FadeIn(stage_two), run_time=0.65)
+        self.wait(0.45)
 
-        self.add(title, axes, high_curve, sample_stems, dots, sample_label)
-        self.play(Create(alias_curve), run_time=1.6)
-        self.play(FadeIn(legend), FadeIn(sinc_note), run_time=0.7)
-        self.wait(0.5)
-
+        # Stage 3 — filter before sampling; the ideal LPF rejects the 7 kHz tone.
+        self.play(FadeOut(stage_two), run_time=0.45)
+        filter_axes = Axes(
+            x_range=[0, 10, 2],
+            y_range=[0, 1.2, 0.5],
+            x_length=10.4,
+            y_length=2.65,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.2, "include_numbers": False},
+        ).move_to([0.0, 0.55, 0])
+        passband = Polygon(
+            filter_axes.c2p(0.0, 0.0),
+            filter_axes.c2p(5.0, 0.0),
+            filter_axes.c2p(5.0, 1.0),
+            filter_axes.c2p(0.0, 1.0),
+            stroke_width=0.0,
+            fill_color=GEM_COLOR,
+            fill_opacity=0.16,
+        )
+        cutoff_line = DashedLine(
+            filter_axes.c2p(5.0, 0.0),
+            filter_axes.c2p(5.0, 1.05),
+            color=GEM_COLOR,
+            stroke_width=2.0,
+        )
+        input_spike = Line(
+            filter_axes.c2p(input_hz / 1000.0, 0.0),
+            filter_axes.c2p(input_hz / 1000.0, 0.95),
+            color=THERMAL,
+            stroke_width=4.0,
+        )
+        rejected_component = Dot(
+            filter_axes.c2p(input_hz / 1000.0, 0.0),
+            radius=0.07,
+            color=GEM_COLOR,
+        )
+        cutoff_label = MathTex(
+            r"f_c=f_s/2=5\,\mathrm{kHz}",
+            color=GEM_COLOR,
+        ).scale(0.58).move_to([-2.75, 1.48, 0])
+        input_label = MathTex(
+            r"f_0=7\,\mathrm{kHz}",
+            color=THERMAL,
+        ).scale(0.58).move_to([3.45, 1.48, 0])
+        filter_equation = MathTex(
+            r"H_{\mathrm{AA}}(f)=\operatorname{rect}(f/f_s)",
+            color=SIGNAL,
+        ).scale(0.65).move_to([0.0, -1.55, 0])
+        output_equation = MathTex(
+            r"X_{\mathrm{AA}}(7\,\mathrm{kHz})=0"
+            r"\quad\Rightarrow\quad x_{\mathrm{AA}}[n]=0",
+            color=GEM_COLOR,
+        ).scale(0.58).move_to([0.0, -2.35, 0])
+        filter_note = Text(
+            "Filtro ideal aplicado antes del muestreo",
+            font_size=14,
+            color=AXIS,
+        ).move_to([0.0, -3.08, 0])
+        stage_three = VGroup(
+            passband,
+            filter_axes,
+            cutoff_line,
+            input_spike,
+            rejected_component,
+            cutoff_label,
+            input_label,
+            filter_equation,
+            output_equation,
+            filter_note,
+        )
+        self.play(FadeIn(passband), Create(filter_axes), Create(cutoff_line), run_time=0.65)
+        self.play(Create(input_spike), FadeIn(cutoff_label), FadeIn(input_label), run_time=0.55)
+        self.play(
+            FadeOut(input_spike),
+            FadeIn(rejected_component),
+            FadeIn(filter_equation),
+            FadeIn(output_equation),
+            FadeIn(filter_note),
+            run_time=0.7,
+        )
+        self.wait(0.7)
 
 class M63CooleyTukeyButterfly(MovingCameraScene):
     """M6.3 — three radix-2 butterfly stages and the operation-count comparison."""
