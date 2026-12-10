@@ -130,17 +130,17 @@ def perform_analytic_scene(
                     f"{shot_id} could not traverse mathematical path {index + 1}."
                 ) from exc
     elif focus_targets and left > 0:
-        each, extra = divmod(left, len(focus_targets))
+        circumscribe_frames = round(1.0 * FPS)
+        camera_budget = max(0, left - circumscribe_frames * len(focus_targets))
+        each, extra = divmod(camera_budget, len(focus_targets))
         frame = scene.camera.frame
         for index, target in enumerate(focus_targets):
             frames = each + (1 if index < extra else 0)
-            if frames <= 0:
-                continue
-            scene.play(
-                frame.animate.move_to(target.get_center()).scale(0.96),
-                run_time=frames / FPS, rate_func=smooth,
-            )
-            circumscribe_frames = min(max(1, frames // 4), round(1.2 * FPS))
+            if frames > 0:
+                scene.play(
+                    frame.animate.move_to(target.get_center()).scale(0.96),
+                    run_time=frames / FPS, rate_func=smooth,
+                )
             scene.play(
                 Circumscribe(target, color=accent, fade_out=True),
                 run_time=circumscribe_frames / FPS,
