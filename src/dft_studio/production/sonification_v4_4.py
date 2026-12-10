@@ -258,7 +258,6 @@ def _scene_complex_signal(
     elif scene_id == "S10":
         # EEG/SSVEP 8-40 Hz is transposed monotonically to 20 Hz-20 kHz.
         eeg_rate_hz = 8.0 + 32.0 * u
-        transposed_u = (eeg_rate_hz - 8.0) / 32.0
         eeg_phase = base_phase_rad
         alpha_peak = np.exp(-0.5 * ((eeg_rate_hz - 10.0) / 2.2) ** 2)
         beta_peak = np.exp(-0.5 * ((eeg_rate_hz - 22.0) / 5.0) ** 2)
@@ -274,7 +273,8 @@ def _scene_complex_signal(
         c_wave = 1.0
         beta = 0.035
         dispersion_omega = np.sqrt((c_wave * k) ** 2 + beta * k**4)
-        dispersion_phase = base_phase_rad + 0.75 * k
+        dispersion_deviation = _safe_normalize(dispersion_omega)
+        dispersion_phase = base_phase_rad + 0.75 * k + 0.25 * np.pi * dispersion_deviation
         soliton_envelope = 1.0 / np.cosh(3.5 * (u - 0.5))
         z = (
             0.28 * np.exp(1j * base_phase_rad)
@@ -396,8 +396,18 @@ def _write_scene(
         "channels": CHANNELS,
         "global_start_seconds": round(offset_seconds, 6),
         "global_end_seconds": round(offset_seconds + total_frames / sample_rate_hz, 6),
-        "frequency_start_hz": round(float(logarithmic_frequency(offset_seconds / total_duration_seconds)), 6),
-        "frequency_end_hz": round(float(logarithmic_frequency((offset_seconds + total_frames / sample_rate_hz) / total_duration_seconds)), 6),
+        "frequency_start_hz": round(
+            float(logarithmic_frequency(offset_seconds / total_duration_seconds)), 6
+        ),
+        "frequency_end_hz": round(
+            float(
+                logarithmic_frequency(
+                    (offset_seconds + total_frames / sample_rate_hz)
+                    / total_duration_seconds
+                )
+            ),
+            6,
+        ),
     }
 
 
@@ -538,10 +548,23 @@ def render_sonification(
         "notes": [
             "This is a mathematical sonification bed, not decorative generic SFX.",
             "The main complex exponential sweeps continuously from 20 Hz to 20 kHz over S01-S12.",
-            "Each scene modulates amplitude, instantaneous frequency, phase, harmonics or transfer response from its mathematical subject.",
-            "For non-acoustic source variables, the audible frequency is an explicitly declared monotone transposition, not a claim that the physical variable is already in Hz.",
-            "Full mode uses provisional 20-second demonstration and 10-second transition allocations per scene; these must be revised against the approved edit decision list.",
-            "The master is a sound-design stem without recorded narration and is not the final film mix.",
+            (
+                "Each scene modulates amplitude, instantaneous frequency, phase, harmonics "
+                "or transfer response from its mathematical subject."
+            ),
+            (
+                "For non-acoustic source variables, the audible frequency is an explicitly "
+                "declared monotone transposition, not a claim that the physical variable "
+                "is already in Hz."
+            ),
+            (
+                "Full mode uses provisional 20-second demonstration and 10-second "
+                "transition allocations per scene; revise these against the approved EDL."
+            ),
+            (
+                "The master is a sound-design stem without recorded narration and is not "
+                "the final film mix."
+            ),
         ],
     }
     (output_dir / "sonification_manifest.json").write_text(
