@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dft_studio.production.picture_master_v4_4 import (
     PROGRAMME_FRAMES,
+    PictureMasterError,
     build_picture_edl,
 )
 
@@ -12,24 +13,30 @@ def _fixtures() -> tuple[dict, dict, dict, dict, dict]:
     shot_inventory = {}
     per_scene = 164_160 // 52
     remainder = 164_160 - per_scene * 52
-    for index in range(52):
-        scene_number = 1 + index // 4
-        shot_id = f"M{scene_number}.{1 + index % 4}"
-        scene_id = f"SC{scene_number:02d}"
-        timeline_shots.append(
-            {"shot_id": shot_id, "scene_id": scene_id, "manim_class": f"Scene{index}"}
-        )
-        frames = per_scene + (1 if index < remainder else 0)
-        timed_shots.append(
-            {
-                "shot_id": shot_id,
-                "scene_id": scene_id,
-                "manim_class": f"Scene{index}",
-                "target_frames": frames,
-                "target_duration_seconds": frames / 60,
+    shot_index = 0
+    for scene_number, count in enumerate((4, 5, 4, 3, 3, 6, 4, 4, 6, 6, 4, 3), start=1):
+        for local_index in range(count):
+            index = shot_index
+            shot_index += 1
+            shot_id = f"M{scene_number}.{local_index + 1}"
+            scene_id = f"SC{scene_number:02d}"
+            timeline_shots.append(
+                {"shot_id": shot_id, "scene_id": scene_id, "manim_class": f"Scene{index}"}
+            )
+            frames = per_scene + (1 if index < remainder else 0)
+            timed_shots.append(
+                {
+                    "shot_id": shot_id,
+                    "scene_id": scene_id,
+                    "manim_class": f"Scene{index}",
+                    "target_frames": frames,
+                    "target_duration_seconds": frames / 60,
+                }
+            )
+            shot_inventory[shot_id] = {
+                "path": f"shots/{shot_id}.mp4",
+                "status": "RENDERED",
             }
-        )
-        shot_inventory[shot_id] = {"path": f"shots/{shot_id}.mp4", "status": "RENDERED"}
 
     interlude_assets = []
     interlude_inventory = {}
@@ -125,7 +132,7 @@ def test_picture_edl_rejects_missing_render_inventory() -> None:
         build_picture_edl(
             timing, timeline, interludes, shot_inventory, interlude_inventory
         )
-    except ValueError as exc:
+    except PictureMasterError as exc:
         assert "inventory coverage mismatch" in str(exc).lower()
     else:
         raise AssertionError("Missing shot render must be rejected.")
