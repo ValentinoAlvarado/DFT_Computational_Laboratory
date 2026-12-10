@@ -6,6 +6,8 @@ on:
     paths:
       - ".github/workflows/v4-4-critical-scenes.yml"
       - "production/manifests/scene_manifest_v4_4.json"
+      - "production/scripts/build_v4_4_audio_assets.py"
+      - "requirements/production-audio.txt"
       - "production/manifests/timeline_v4_4_draft.csv"
       - "production/manifests/timeline_v4_4_draft.json"
       - "production/manim/scenes/v4_4_critical_scenes.py"
@@ -62,6 +64,9 @@ jobs:
         run: |
           uv pip install --python .venv/bin/python -r requirements/visual-engineering.txt
 
+      - name: Install V4.4 PDF extraction dependency
+        run: uv pip install --python .venv/bin/python PyMuPDF==1.26.7
+
       - name: Lint, format, test and validate V4.4
         run: |
           uv run ruff check .
@@ -69,6 +74,7 @@ jobs:
           uv run pytest
           uv run python -m dft_studio.production.v4_4_manifest
           uv run python -m compileall -q src/dft_studio production/manim
+          uv run python production/scripts/build_v4_4_audio_assets.py --source-pdf docs/source/DFT-STUDIO_Guion_Definitivo_v4_4.pdf --output-dir outputs/v4_4_audio_assets
 
       - name: Render M1.1 — heat equation and Fourier framework
         continue-on-error: true
@@ -506,6 +512,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DFT-STUDIO-V4.4-CRITICAL-SCENES-LOW-QUALITY
-          path: outputs/v4_4_media
+          path: |
+            outputs/v4_4_media
+            outputs/v4_4_audio_assets
           if-no-files-found: warn
           retention-days: 30
