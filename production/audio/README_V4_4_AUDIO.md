@@ -1,41 +1,39 @@
-# DFT-STUDIO V4.4 — Narration and audio assets
+# DFT-STUDIO V4.4 — Libreto, grabación y efectos
 
-Canonical source: `docs/source/DFT-STUDIO_Guion_Definitivo_v4_4.pdf`.
+Fuente canónica: `docs/source/DFT-STUDIO_Guion_Definitivo_v4_4.pdf`.
 
-## Extract and prepare
+## Extraer el libreto original
 
-Install the optional audio dependencies from the repository root:
+Instalar PyMuPDF:
 
 ```powershell
 uv pip install --python .venv\Scripts\python.exe -r requirements\production-audio.txt
 ```
 
-Generate the exact per-shot narration text, visual direction, equation references, word-count report, JSON manifest and estimated SRT:
+Generar el libreto exacto, directrices visuales, ecuaciones por plano, manifiesto JSON, conteo CSV y SRT estimado:
 
 ```powershell
 uv run python production/scripts/build_v4_4_audio_assets.py
 ```
 
-Outputs are written to `outputs/v4_4_audio_assets/`.
+Los archivos se guardan en `outputs/v4_4_audio_assets/`.
 
-## Optional neural Spanish voiceover
+## Grabación de voz
 
-The default synthetic voice is `es-MX-DaliaNeural`. It requires internet connectivity and the `edge-tts` dependency. Generate 52 per-shot MP3 files, measure their durations with FFprobe and concatenate a narration-only master:
+El extractor no genera ni sintetiza voces. La interpretación y grabación se entregan como pista independiente. Nombrar los archivos `M1_1.wav`, `M1_2.wav`, etc. y colocarlos en `production/audio/voiceover/`.
 
-```powershell
-uv run python production/scripts/build_v4_4_audio_assets.py --tts --voice es-MX-DaliaNeural --rate +0%
-```
+La SRT producida es una estimación por conteo de palabras. Debe alinearse de nuevo contra la grabación real antes de cerrar subtítulos.
 
-Alternative voice: `es-MX-JorgeNeural`.
+## Efectos y transiciones
 
-The generated SRT after synthesis uses measured clip durations but distributes cue timing proportionally by word count; it is not forced-aligned and still requires listening/editing review.
+El paquete de producción incluye 12 efectos originales de 10 segundos, uno por cada cambio de escena. Son efectos no verbales, no música ni locución. El cue sheet contiene además la intención de SFX por cada uno de los 52 planos.
 
-## Runtime constraint
+## Tiempos
 
-The PDF declares 6,384 narration words, 2,736 s of narration at 140 wpm, 240 s of demonstrations, 120 s of transitions, and a 3,096 s (51:36) target. The parser extracts all 52 quoted locutions and reports the raw token counts separately. It does not silently modify narration to force the official aggregate.
+El PDF declara 6,384 palabras de voz, 2,736 s de locución a 140 ppm, 240 s de demostraciones, 120 s de transiciones y un objetivo de 3,096 s (51:36). El extractor preserva el texto del PDF y expone el conteo calculado; no fuerza la duración oficial recortando texto.
 
-The existing V4.4 PDF gives global demonstration/transition budgets rather than an approved per-shot allocation. The generated SRT is a draft timing guide, not a locked EDL.
+El PDF define los presupuestos de demostraciones y transiciones a nivel global; la distribución por plano requiere un EDL revisado.
 
-## Not the final film
+## Alcance
 
-This workflow creates narration source assets and, optionally, synthetic voiceover. It does not render or approve the 52 final visual sequences, allocate the 240 s demonstration budget, design the 12 scene transitions, mix music/effects, or export the final audiovisual master. Those remain separate production gates.
+El libreto y los efectos de transición son activos de preproducción. No constituyen por sí solos la película final: siguen siendo necesarios los renders finales, la revisión de 52 planos, la grabación de voz, el montaje, música/ambientes aprobados, subtítulos alineados, créditos, mezcla y exportación máster.
