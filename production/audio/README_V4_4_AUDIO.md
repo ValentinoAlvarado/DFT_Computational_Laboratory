@@ -13,11 +13,11 @@ La capa principal representa un exponencial complejo continuo:
     omega_rad_s(t) = 2*pi*f_hz(t)
     phi(t) = phi_0 + 2*pi*integral_0^t f_hz(tau) d tau
 
-El barrido logarítmico recorre una sola vez 20 Hz–20 kHz desde S01 hasta S12. Cada escena modifica la amplitud, fase, componentes secundarias o respuesta en frecuencia a partir de las variables matemáticas de su visualización.
+El barrido logarítmico recorre una sola vez 20 Hz–20 kHz desde S01 hasta S12. Cada escena modifica la amplitud, fase, componentes secundarias o respuesta en frecuencia a partir de las variables matemáticas de su visualización. La fase se mantiene global y continua en las fronteras de escena; la modulación de cada perfil retorna suavemente al portador común durante 50 ms, sin insertar una caída a silencio entre escenas.
 
 ## Perfiles por escena
 
-Los 12 perfiles y sus fórmulas están en `sonification_profiles_v4_4.json`. La correspondencia por plano se registra mediante `scene_id` y `manim_class` del manifiesto de producción. Cuando una magnitud fuente no está en Hz, la sonificación la transpone monotónicamente al rango audible y lo declara como transposición perceptual, no como frecuencia física.
+Los 12 perfiles y sus fórmulas están en `sonification_profiles_v4_4.json`. La correspondencia por plano se enlaza con la página fuente, la dirección visual/cámara y las ecuaciones/datos extraídos del PDF. Los valores numéricos provisionales están marcados como tales; no se deben presentar como mediciones del documento hasta verificar cada gráfica y ecuación. Cuando una magnitud fuente no está en Hz, la sonificación la transpone monotónicamente al rango audible y lo declara como transposición perceptual, no como frecuencia física.
 
 ## Generar una vista previa de audio S01-S12
 
