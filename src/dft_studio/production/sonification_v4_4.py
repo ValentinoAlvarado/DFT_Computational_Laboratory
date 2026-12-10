@@ -649,6 +649,12 @@ def load_approved_scene_durations(
     demonstrations = [segment for segment in segments if segment.get("kind") == "demonstration"]
     if len(transitions) != 12:
         raise ValueError("The approved EDL must contain exactly 12 scene transitions.")
+    if any(
+        not isinstance(item.get("duration_seconds"), (int, float))
+        or not math.isclose(float(item["duration_seconds"]), 10.0, abs_tol=1.0 / 60.0)
+        for item in transitions
+    ):
+        raise ValueError("Each approved scene transition must be 10 seconds.")
     result = {f"SC{index:02d}": 0.0 for index in range(1, 13)}
     cursor = 0.0
     totals = {"shot": 0.0, "demonstration": 0.0, "transition": 0.0}
