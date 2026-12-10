@@ -118,6 +118,45 @@ jobs:
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M11HeatEquation
 
+      - name: Verify exact-frame timed pacing for M1.1
+        shell: bash
+        env:
+          DFT_STUDIO_TARGET_DURATION_SECONDS: "18"
+          DFT_STUDIO_SHOT_ID: "M1.1-CI-PACING"
+        run: |
+          uv run manim -ql --fps 15 --disable_caching \
+            --media_dir outputs/v4_4_timed_pacing_ci \
+            production/manim/scenes/v4_4_critical_scenes.py M11HeatEquation
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          root = Path("outputs/v4_4_timed_pacing_ci")
+          candidates = list(root.rglob("M11HeatEquation.mp4"))
+          if not candidates:
+              raise SystemExit("Timed-pacing pilot did not produce an MP4.")
+          rendered = max(candidates, key=lambda path: path.stat().st_mtime)
+          result = subprocess.run(
+              [
+                  "ffprobe", "-v", "error",
+                  "-show_entries", "format=duration:stream=r_frame_rate",
+                  "-of", "json", str(rendered),
+              ],
+              capture_output=True, text=True, check=True,
+          )
+          payload = json.loads(result.stdout)
+          duration = float(payload["format"]["duration"])
+          fps = payload["streams"][0]["r_frame_rate"]
+          if abs(duration - 18.0) > (1.0 / 15.0) + 0.001:
+              raise SystemExit(
+                  f"M1.1 timed pilot rendered {duration:.3f}s; expected 18.000s."
+              )
+          if fps != "15/1":
+              raise SystemExit(f"Timed pilot expected 15/1 fps; got {fps}.")
+          print(f"M1.1 timed-pacing acceptance passed: {duration:.3f}s at {fps}.")
+          PY
+
       - name: Render M1.2 — real and complex Fourier series
         continue-on-error: true
         run: |
