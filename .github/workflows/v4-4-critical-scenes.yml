@@ -22,6 +22,9 @@ on:
       - "production/scripts/render_v4_4_interludes.ps1"
       - "production/scripts/render_and_assemble_v4_4.ps1"
       - "production/scripts/build_v4_4_feature_film.ps1"
+      - "production/scripts/assemble_v4_4_picture_master.ps1"
+      - "src/dft_studio/production/picture_master_v4_4.py"
+      - "tests/test_v4_4_picture_master.py"
       - "production/scripts/native_process_v4_4.ps1"
       - "tests/test_v4_4_interludes.py"
       - "tests/test_v4_4_procedural_audio.py"
@@ -419,6 +422,85 @@ jobs:
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M123UnifiedRepresentationOrbit
 
+      - name: Render and validate five demonstrations and twelve transitions
+        if: success()
+        shell: bash
+        run: |
+          uv run python - <<'PY'
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          scene_file = Path("production/manim/scenes/v4_4_feature_interludes.py")
+          output_root = Path("outputs/v4_4_interludes_ci")
+          specifications = [
+              ("D01FourierPartialSums", 48.0),
+              ("D02FftButterfly", 48.0),
+              ("D03PoleCrossing", 48.0),
+              ("D04DispersiveWavePacket", 48.0),
+              ("D05ProgressiveReconstruction", 48.0),
+              ("T01HeatToHilbert", 10.0),
+              ("T02HilbertToContinuousFourier", 10.0),
+              ("T03LtiToResidues", 10.0),
+              ("T04ResiduesToSampling", 10.0),
+              ("T05SamplingToFft", 10.0),
+              ("T06FftToContour", 10.0),
+              ("T07ContourToZPlane", 10.0),
+              ("T08FiltersToPowerSystems", 10.0),
+              ("T09PowerToBiosignals", 10.0),
+              ("T10ImagingToDispersiveWaves", 10.0),
+              ("T11DispersiveWavesToUncertainty", 10.0),
+              ("T12UncertaintyToUnifiedOrbit", 10.0),
+          ]
+          report = []
+          for class_name, expected_seconds in specifications:
+              command = [
+                  sys.executable, "-m", "manim", "-ql", "--disable_caching",
+                  "--media_dir", str(output_root), str(scene_file), class_name,
+              ]
+              subprocess.run(command, check=True)
+              candidates = list(output_root.rglob(f"{class_name}.mp4"))
+              if not candidates:
+                  raise SystemExit(f"Rendered interlude not found: {class_name}")
+              rendered = max(candidates, key=lambda item: item.stat().st_mtime)
+              probe = subprocess.run(
+                  [
+                      "ffprobe", "-v", "error",
+                      "-show_entries", "format=duration:stream=r_frame_rate",
+                      "-of", "json", str(rendered),
+                  ],
+                  capture_output=True, text=True, check=True,
+              )
+              payload = json.loads(probe.stdout)
+              duration = float(payload["format"]["duration"])
+              fps = payload["streams"][0]["r_frame_rate"]
+              if abs(duration - expected_seconds) > (1.0 / 15.0) + 0.001:
+                  raise SystemExit(
+                      f"{class_name}: {duration:.3f}s; expected {expected_seconds:.3f}s."
+                  )
+              if fps != "15/1":
+                  raise SystemExit(f"{class_name}: expected 15/1 preview fps; got {fps}.")
+              report.append(
+                  {
+                      "class": class_name,
+                      "duration_seconds": duration,
+                      "expected_seconds": expected_seconds,
+                      "preview_fps": fps,
+                      "path": str(rendered),
+                  }
+              )
+          demos = sum(item["expected_seconds"] for item in report if item["expected_seconds"] == 48.0)
+          transitions = sum(item["expected_seconds"] for item in report if item["expected_seconds"] == 10.0)
+          if len(report) != 17 or demos != 240.0 or transitions != 120.0:
+              raise SystemExit("Interlude render coverage or aggregate duration is incomplete.")
+          output_root.mkdir(parents=True, exist_ok=True)
+          (output_root / "interlude_ci_report.json").write_text(
+              json.dumps(report, indent=2) + "\\n", encoding="utf-8"
+          )
+          print(f"Interludes rendered: {len(report)}/17; demos 240s; transitions 120s.")
+          PY
+
       - name: Generate frame contact sheets
         if: success()
         shell: bash
@@ -590,6 +672,7 @@ jobs:
             'production/scripts/render_and_assemble_v4_4.ps1',
             'production/scripts/build_v4_4_feature_film.ps1',
             'production/scripts/render_v4_4_interludes.ps1',
+            'production/scripts/assemble_v4_4_picture_master.ps1',
             'production/scripts/native_process_v4_4.ps1'
           )
           $parseFailures = @()
