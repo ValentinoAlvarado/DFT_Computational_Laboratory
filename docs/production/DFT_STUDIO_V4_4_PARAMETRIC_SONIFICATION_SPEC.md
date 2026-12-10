@@ -85,3 +85,27 @@ The complex carrier's integrated phase is evaluated against absolute programme t
 Physical rates below the nominal audible threshold (for example 12 Hz SSVEP, 1.64 Hz vehicle-body resonance, and 10–15 Hz unsprung-mass modes) modulate the audible carrier envelope. Their rates remain in the physical equations and are heard as sidebands/tremolo around an audible carrier; they are not emitted as low-frequency pure tones.
 
 M5.3 provides the symbolic quantization equations (\Delta=V_{FSR}/2^B), (P_e=\Delta^2/12) and (SQNR\approx6.02B+1.76\,\mathrm{dB}). The source does not specify (B) or (V_{FSR}), so the sonification does not invent a quantization-noise floor or bit-depth sound.
+
+
+## Full-programme audio integration — 51:36 target
+
+The edit is one continuous 3,096-second programme, not twelve isolated sound effects. All stems share one programme timebase and are addressed by shot ID and EDL timecode.
+
+### Dedicated stems
+
+1. **Voiceover:** 52 independent shot-level WAV takes, from \`M1_1.wav\` through \`M12_3.wav\`. The PDF narration text is a script, not a recording. Each take must be recorded or ingested, measured, checked for clipping, true peak and loudness, aligned to picture, and linked to cue-level subtitles. Text-derived duration is never accepted as actual recording duration.
+2. **Mathematical sonification:** retain S01-S12 parametric profiles and globally integrated carrier phase. Source scientific quantities remain distinct from perceptual transposition and sound-design gains.
+3. **Music and ambience:** dedicated continuous stereo stems, with automation and crossfades at scene changes. Do not inject silence or restart the carrier at boundaries.
+4. **Foley and technical effects:** discrete events linked to \`shot_id\` and programme timecode, routed to their own bus.
+5. **Master:** voiceover, sonification, music, ambience, foley and transition bus combined with timecode-based gain, EQ, pan and ducking automation.
+
+### Runtime and acceptance gates
+
+- \`51:36\` (3,096 seconds) is the official target, not a measured completed duration.
+- Reconcile the 6,414-versus-6,384 word discrepancy against the source PDF and approved edit. Do not silently delete, add or time-stretch narration to force the target.
+- Keep the 240-second demonstration budget unallocated until assigned to exact shot IDs in the approved EDL.
+- Keep 12 x 10-second transitions provisional until their actual placement and design are approved.
+- Validate every source WAV, decoded duration, sample continuity, clipping/true peak, loudness, subtitle alignment, picture sync and final \`ffprobe\` duration.
+- Deliver a 48 kHz / 24-bit stereo WAV master, isolated stems, EDL/manifest, QC report and picture-synchronized review encode.
+
+A 120-second sonification preview proves neither a complete 51:36 soundtrack nor picture lock. Existing \`--mode full\` generation is a provisional sound-design-bed render; it is not narration or the finished film mix.
