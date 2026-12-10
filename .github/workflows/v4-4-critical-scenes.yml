@@ -31,6 +31,12 @@ on:
       - "pyproject.toml"
       - "uv.lock"
   workflow_dispatch:
+    inputs:
+      render_long_audio:
+        description: "Generate the 51:36 continuous mathematical sonification bed"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -87,7 +93,11 @@ jobs:
           uv run python -m dft_studio.production.sonification_v4_4 --mode preview --out-dir outputs/v4_4_sonification_preview
           # Full-programme rendering is intentionally gated on an approved EDL and recorded takes.
           # Do not generate the 51:36 bed from word-count estimates or provisional per-scene allocations.
-          uv run python -m dft_studio.production.sonification_v4_4 --mode preview --out-dir outputs/v4_4_sonification_full --preview-seconds-per-scene 258
+          if [[ "${{ inputs.render_long_audio || 'false' }}" == "true" || "${{ github.event_name }}" == "pull_request" ]]; then
+            uv run python -m dft_studio.production.sonification_v4_4 --mode preview --out-dir outputs/v4_4_sonification_full --preview-seconds-per-scene 258
+          else
+            echo "Long-duration render not requested for this manual run."
+          fi
 
       - name: Render M1.1 — heat equation and Fourier framework
         continue-on-error: true
@@ -545,7 +555,6 @@ jobs:
           name: DFT-STUDIO-V4.4-LONG-DURATION-SONIFICATION-BED
           path: outputs/v4_4_sonification_full
           if-no-files-found: warn
-          if-no-files-found: error
           retention-days: 30
 
       - name: Upload V4.4 narration source assets
