@@ -50,6 +50,11 @@ def extract_shots(pdf_path: Path) -> list[dict[str, Any]]:
     if len(pdf) != 24:
         raise ValueError(f"Expected 24 pages; found {len(pdf)}.")
     pages = [page.get_text(sort=True) for page in pdf]
+    page_ranges = []
+    page_offset = 0
+    for page_text in pages:
+        page_ranges.append((page_offset, page_offset + len(page_text)))
+        page_offset += len(page_text) + 1
     full_text = "\n".join(pages)
     headings = list(SHOT_PATTERN.finditer(full_text))
     if len(headings) != 52:
@@ -68,16 +73,26 @@ def extract_shots(pdf_path: Path) -> list[dict[str, Any]]:
         if not narration:
             raise ValueError(f"Empty narration for {match.group(1)}.")
         page_number = next(
-            (i + 1 for i, page_text in enumerate(pages) if match.group(1) in page_text),
+            (
+                i + 1
+                for i, (page_start, page_end) in enumerate(page_ranges)
+                if page_start <= match.start() < page_end
+            ),
             None,
         )
         shots.append({
             "shot_id": match.group(1),
             "title": clean(match.group(2)),
             "source_page": page_number,
-            "traceability": get_field(block, "Trazabilidad y Categorías:", "Visualización y Cámara:"),
-            "visual_direction": get_field(block, "Visualización y Cámara:", "Ecuaciones y Datos Verificados:"),
-            "equations_and_verified_data": get_field(block, "Ecuaciones y Datos Verificados:", "Locución:"),
+            "traceability": get_field(
+                block, "Trazabilidad y Categorías:", "Visualización y Cámara:"
+            ),
+            "visual_direction": get_field(
+                block, "Visualización y Cámara:", "Ecuaciones y Datos Verificados:"
+            ),
+            "equations_and_verified_data": get_field(
+                block, "Ecuaciones y Datos Verificados:", "Locución:"
+            ),
             "narration": narration,
             "word_count_whitespace": len(narration.split()),
             "word_count_lexical": len(WORD_PATTERN.findall(narration)),
@@ -149,17 +164,26 @@ def write_assets(shots: list[dict[str, Any]], output: Path, speech_rate: float) 
     markdown = [
         "# DFT-STUDIO V4.4 — Locución maestra por plano",
         "",
-        "Fuente: PDF maestro V4.4 de 24 páginas. La locución se copia literalmente del texto delimitado por « » en cada plano.",
+        (
+            "Fuente: PDF maestro V4.4 de 24 páginas. La locución se copia literalmente "
+            "del texto delimitado por « » en cada plano."
+        ),
         "",
         f"- Planos: {len(shots)}",
         f"- Conteo declarado por el PDF: {OFFICIAL_WORDS:,} palabras",
         f"- Conteo extraído por separación de espacios: {total_space_words:,}",
         f"- Conteo extraído por tokenización léxica: {total_lexical_words:,}",
-        f"- Diferencia del conteo por espacios frente al total declarado: {total_space_words - OFFICIAL_WORDS:+,}",
+        (
+            "- Diferencia del conteo por espacios frente al total declarado: "
+            f"{total_space_words - OFFICIAL_WORDS:+,}"
+        ),
         f"- Locución estimada a {speech_rate:g} ppm: {cursor:.3f} s ({srt_time(cursor)})",
         f"- Presupuesto oficial de locución: {OFFICIAL_NARRATION_SECONDS:.0f} s (45:36)",
         "- La SRT es una estimación lineal; debe regenerarse/alinearse con el audio real.",
-        "- Los 240 s de demostraciones y 120 s de transiciones son presupuestos agregados del PDF; no se asignan arbitrariamente a planos.",
+        (
+            "- Los 240 s de demostraciones y 120 s de transiciones son presupuestos "
+            "agregados del PDF; no se asignan arbitrariamente a planos."
+        ),
         "",
     ]
     for shot in manifest_shots:
@@ -205,7 +229,9 @@ def write_assets(shots: list[dict[str, Any]], output: Path, speech_rate: float) 
         "official_transition_budget_seconds": TRANSITIONS_SECONDS,
         "transition_allocation_status": "UNALLOCATED_BY_SOURCE_PDF",
         "official_total_target_seconds": TOTAL_TARGET_SECONDS,
-        "estimated_total_if_extracted_speech_and_global_budgets": round(cursor + DEMONSTRATIONS_SECONDS + TRANSITIONS_SECONDS, 3),
+        "estimated_total_if_extracted_speech_and_global_budgets": round(
+            cursor + DEMONSTRATIONS_SECONDS + TRANSITIONS_SECONDS, 3
+        ),
         "actual_audio_duration_seconds": None,
         "final_video_duration_seconds": None,
         "shots": manifest_shots,
@@ -214,7 +240,9 @@ def write_assets(shots: list[dict[str, Any]], output: Path, speech_rate: float) 
         json.dumps(timeline, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
 
-    with (output / "v4_4_narration_wordcount.csv").open("w", newline="", encoding="utf-8-sig") as file:
+    with (
+        output / "v4_4_narration_wordcount.csv"
+    ).open("w", newline="", encoding="utf-8-sig") as file:
         writer = csv.writer(file)
         writer.writerow([
             "shot_id", "title", "source_page", "words_whitespace", "words_lexical",
@@ -233,7 +261,9 @@ def write_assets(shots: list[dict[str, Any]], output: Path, speech_rate: float) 
         "extracted_words_whitespace": total_space_words,
         "extracted_words_lexical": total_lexical_words,
         "narration_seconds_estimated": round(cursor, 3),
-        "estimated_total_with_global_budgets": round(cursor + DEMONSTRATIONS_SECONDS + TRANSITIONS_SECONDS, 3),
+        "estimated_total_with_global_budgets": round(
+            cursor + DEMONSTRATIONS_SECONDS + TRANSITIONS_SECONDS, 3
+        ),
     }
 
 
@@ -253,7 +283,9 @@ async def synthesize(shots: list[dict[str, Any]], output: Path, voice: str, rate
     ffmpeg = shutil.which("ffmpeg")
     ffprobe = shutil.which("ffprobe")
     if not ffmpeg or not ffprobe:
-        raise RuntimeError("ffmpeg and ffprobe are required to measure and concatenate voiceover clips.")
+        raise RuntimeError(
+            "ffmpeg and ffprobe are required to measure and concatenate voiceover clips."
+        )
 
     manifest_path = output / "v4_4_narration_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -297,12 +329,17 @@ async def synthesize(shots: list[dict[str, Any]], output: Path, voice: str, rate
     manifest["tts_rate"] = rate
     manifest["actual_voiceover_duration_seconds"] = round(cursor, 3)
     manifest["actual_voiceover_duration_timecode"] = srt_time(cursor)
-    manifest["actual_audio_timing_basis"] = "ffprobe duration measured per shot; subtitle cues proportionally distributed by word count, not forced-aligned"
+    manifest["actual_audio_timing_basis"] = (
+        "ffprobe duration measured per shot; subtitle cues proportionally "
+        "distributed by word count, not forced-aligned"
+    )
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
     (output / "v4_4_narration_actual_estimated.srt").write_text(
         "\\n".join(actual_subtitles), encoding="utf-8-sig"
     )
-    with (output / "v4_4_voiceover_durations.csv").open("w", newline="", encoding="utf-8-sig") as file:
+    with (
+        output / "v4_4_voiceover_durations.csv"
+    ).open("w", newline="", encoding="utf-8-sig") as file:
         writer = csv.writer(file)
         writer.writerow(["shot_id", "audio_file", "actual_duration_seconds"])
         writer.writerows(actual_rows)
@@ -327,7 +364,11 @@ async def synthesize(shots: list[dict[str, Any]], output: Path, voice: str, rate
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--source-pdf", type=Path, default=Path("docs/source/DFT-STUDIO_Guion_Definitivo_v4_4.pdf"))
+    parser.add_argument(
+        "--source-pdf",
+        type=Path,
+        default=Path("docs/source/DFT-STUDIO_Guion_Definitivo_v4_4.pdf"),
+    )
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/v4_4_audio_assets"))
     parser.add_argument("--speech-rate", type=float, default=140.0)
     parser.add_argument("--tts", action="store_true")
