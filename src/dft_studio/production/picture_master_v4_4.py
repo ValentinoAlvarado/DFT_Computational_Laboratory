@@ -443,7 +443,10 @@ def assemble_picture_master(
         "soundtrack_included": False,
         "source_timing_status": "PROVISIONAL_UNTIL_RECORDED_VOICEOVERS_AND_APPROVED_EDL",
         "notes": [
-            "All 52 shots, five 48-second demonstrations, and twelve 10-second transitions are present.",
+            (
+                "All 52 shots, five 48-second demonstrations, and twelve 10-second "
+                "transitions are present."
+            ),
             "No clip is looped, frozen, or stretched to fill a short source.",
             "The EDL is a provisional picture schedule, not final audio approval.",
         ],
