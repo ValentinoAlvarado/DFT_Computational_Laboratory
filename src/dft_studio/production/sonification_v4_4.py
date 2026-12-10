@@ -629,35 +629,72 @@ def load_approved_scene_durations(
     *,
     timeline_path: Path = Path("production/manifests/timeline_v4_4_draft.json"),
 ) -> dict[str, float]:
-    """Load measured per-shot durations matching the canonical V4.4 timeline."""
+    """Load all scene time, including shot, demonstration and transition segments."""
     edl = json.loads(edl_path.read_text(encoding="utf-8"))
     if edl.get("approved") is not True:
         raise ValueError("The EDL must be approved before full-programme rendering.")
-    shots = edl.get("shots")
+    target_seconds = edl.get("programme_target_seconds")
+    if target_seconds != 3096:
+        raise ValueError("The approved feature EDL must target exactly 3096 seconds (51:36).")
+    segments = edl.get("programme_segments")
+    if not isinstance(segments, list) or not segments:
+        raise ValueError("The approved EDL must contain programme_segments.")
     timeline = json.loads(timeline_path.read_text(encoding="utf-8"))
-    expected = [(shot["shot_id"], shot["scene_id"]) for shot in timeline["shots"]]
-    if not isinstance(shots, list) or len(shots) != len(expected) or len(expected) != 52:
-        raise ValueError("The approved EDL must contain exactly 52 canonical shot records.")
-    actual = [(shot.get("shot_id"), shot.get("scene_id")) for shot in shots]
-    if actual != expected:
-        raise ValueError(
-            "EDL shot IDs, order and scene IDs must match the canonical V4.4 timeline."
-        )
+    expected_shots = [(shot["shot_id"], shot["scene_id"]) for shot in timeline["shots"]]
+    shot_segments = [segment for segment in segments if segment.get("kind") == "shot"]
+    actual_shots = [(segment.get("shot_id"), segment.get("scene_id")) for segment in shot_segments]
+    if len(expected_shots) != 52 or actual_shots != expected_shots:
+        raise ValueError("EDL must contain the canonical 52 shot IDs in source order.")
+    transitions = [segment for segment in segments if segment.get("kind") == "transition"]
+    demonstrations = [segment for segment in segments if segment.get("kind") == "demonstration"]
+    if len(transitions) != 12:
+        raise ValueError("The approved EDL must contain exactly 12 scene transitions.")
     result = {f"SC{index:02d}": 0.0 for index in range(1, 13)}
-    for shot in shots:
-        shot_id = shot["shot_id"]
-        scene_id = shot["scene_id"]
-        duration = shot.get("duration_seconds")
+    cursor = 0.0
+    totals = {"shot": 0.0, "demonstration": 0.0, "transition": 0.0}
+    seen_segment_ids: set[str] = set()
+    for segment in segments:
+        segment_id = segment.get("segment_id")
+        kind = segment.get("kind")
+        scene_id = segment.get("scene_id")
+        start = segment.get("start_seconds")
+        duration = segment.get("duration_seconds")
+        if not isinstance(segment_id, str) or not segment_id or segment_id in seen_segment_ids:
+            raise ValueError("EDL segment IDs must be non-empty and unique.")
+        seen_segment_ids.add(segment_id)
+        if kind not in totals:
+            raise ValueError(f"Unsupported EDL segment kind: {kind!r}.")
+        if scene_id not in result:
+            raise ValueError(f"EDL segment {segment_id} must map to SC01-SC12.")
         if (
-            not isinstance(duration, (int, float))
+            not isinstance(start, (int, float))
+            or isinstance(start, bool)
+            or not math.isfinite(start)
+            or not isinstance(duration, (int, float))
             or isinstance(duration, bool)
             or not math.isfinite(duration)
             or duration <= 0
         ):
-            raise ValueError(f"Invalid measured duration for {shot_id}.")
-        if shot.get("timing_source") != "MEASURED_MEDIA":
-            raise ValueError(f"{shot_id} duration is not measured media.")
+            raise ValueError(f"EDL segment {segment_id} has invalid measured start/duration.")
+        if not math.isclose(float(start), cursor, abs_tol=1.0 / 60.0):
+            raise ValueError(f"EDL segment {segment_id} introduces a gap or overlap at {start}.")
+        if segment.get("timing_source") != "APPROVED_EDL":
+            raise ValueError(f"EDL segment {segment_id} timing is not approved.")
+        frame_duration = float(duration) * 60.0
+        if not math.isclose(frame_duration, round(frame_duration), abs_tol=1e-6):
+            raise ValueError(f"EDL segment {segment_id} duration is not aligned to 60 fps.")
         result[scene_id] += float(duration)
+        totals[kind] += float(duration)
+        cursor += float(duration)
+    tolerance = 1.0 / 60.0
+    if not math.isclose(totals["shot"], 2736.0, abs_tol=tolerance):
+        raise ValueError("Shot segments must total 2736 seconds (45:36).")
+    if not math.isclose(totals["demonstration"], 240.0, abs_tol=tolerance):
+        raise ValueError("Demonstration segments must total 240 seconds (04:00).")
+    if not math.isclose(totals["transition"], 120.0, abs_tol=tolerance):
+        raise ValueError("Transition segments must total 120 seconds (02:00).")
+    if not math.isclose(cursor, float(target_seconds), abs_tol=tolerance):
+        raise ValueError("Programme segments do not total the official 51:36 runtime.")
     return result
 
 def render_sonification(
