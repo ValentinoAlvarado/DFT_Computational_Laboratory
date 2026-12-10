@@ -496,7 +496,7 @@ jobs:
               raise SystemExit("Interlude render coverage or aggregate duration is incomplete.")
           output_root.mkdir(parents=True, exist_ok=True)
           (output_root / "interlude_ci_report.json").write_text(
-              json.dumps(report, indent=2) + "\\n", encoding="utf-8"
+              json.dumps(report, indent=2) + "\n", encoding="utf-8"
           )
           print(f"Interludes rendered: {len(report)}/17; demos 240s; transitions 120s.")
           PY
