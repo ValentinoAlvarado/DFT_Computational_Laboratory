@@ -1,39 +1,56 @@
-# DFT-STUDIO V4.4 — Libreto, grabación y efectos
+# DFT-STUDIO V4.4 — Audio, sonificación y grabación
 
 Fuente canónica: `docs/source/DFT-STUDIO_Guion_Definitivo_v4_4.pdf`.
 
-## Extraer el libreto original
+## Principio de diseño sonoro
 
-Instalar PyMuPDF:
+El sonido se obtiene de los datos de la animación: funciones, curvas, coeficientes, frecuencias, fases, polos, ceros, respuestas de filtros, curvatura, energía y envolventes. No se utiliza una colección de efectos genéricos como adorno.
+
+La capa principal representa un exponencial complejo continuo:
+
+    z(t) = A(t) exp(j phi(t))
+    f_hz(t) = 20 * (20000/20) ^ u(t)
+    omega_rad_s(t) = 2*pi*f_hz(t)
+    phi(t) = phi_0 + 2*pi*integral_0^t f_hz(tau) d tau
+
+El barrido logarítmico recorre una sola vez 20 Hz–20 kHz desde S01 hasta S12. Cada escena modifica la amplitud, fase, componentes secundarias o respuesta en frecuencia a partir de las variables matemáticas de su visualización.
+
+## Perfiles por escena
+
+Los 12 perfiles y sus fórmulas están en `sonification_profiles_v4_4.json`. La correspondencia por plano se registra mediante `scene_id` y `manim_class` del manifiesto de producción. Cuando una magnitud fuente no está en Hz, la sonificación la transpone monotónicamente al rango audible y lo declara como transposición perceptual, no como frecuencia física.
+
+## Generar una vista previa de audio S01-S12
 
 ```powershell
-uv pip install --python .venv\Scripts\python.exe -r requirements\production-audio.txt
+uv run python -m dft_studio.production.sonification_v4_4 --mode preview --out-dir outputs/v4_4_sonification_preview
 ```
 
-Generar el libreto exacto, directrices visuales, ecuaciones por plano, manifiesto JSON, conteo CSV y SRT estimado:
+Produce 12 stems de 10 segundos y un master continuo de 120 segundos para comprobar la evolución de 20 Hz a 20 kHz.
+
+## Generar la capa sonora de duración completa
 
 ```powershell
-uv run python production/scripts/build_v4_4_audio_assets.py
+uv run python -m dft_studio.production.sonification_v4_4 --mode full --out-dir outputs/v4_4_sonification_full
 ```
 
-Los archivos se guardan en `outputs/v4_4_audio_assets/`.
+Usa la línea de tiempo provisional y distribuye temporalmente 20 s de demostración y 10 s de transición por escena. La asignación es provisional; debe reconciliarse con el EDL final. El resultado es una capa sonora matemática, todavía sin voz humana ni música.
 
-## Grabación de voz
+## Formato
 
-El extractor no genera ni sintetiza voces. La interpretación y grabación se entregan como pista independiente. Nombrar los archivos `M1_1.wav`, `M1_2.wav`, etc. y colocarlos en `production/audio/voiceover/`.
+- WAV PCM, 48 kHz, 24 bits, estéreo.
+- `f_hz` se expresa en Hz y `omega_rad_s = 2*pi*f_hz` en rad/s.
+- La fase se integra a partir de la frecuencia instantánea, no se calcula como `2*pi*f(t)*t` para chirps variables.
+- El estéreo representa `Re(z)` como señal central y `Im(z)` como señal lateral a bajo nivel; la suma mono conserva la parte real.
+- El límite superior es 20 kHz, con frecuencia de muestreo de 48 kHz y Nyquist de 24 kHz.
 
-La SRT producida es una estimación por conteo de palabras. Debe alinearse de nuevo contra la grabación real antes de cerrar subtítulos.
+## Locución
 
-## Efectos y transiciones
+La locución se mantiene independiente. Este pipeline no graba, reescribe ni sintetiza la voz. Se recomienda entregar 52 archivos WAV mono, 48 kHz/24-bit, nombrados `M1_1.wav` ... `M12_3.wav`, de acuerdo con la hoja de grabación.
 
-El paquete de producción incluye 12 efectos originales de 10 segundos, uno por cada cambio de escena. Son efectos no verbales, no música ni locución. El cue sheet contiene además la intención de SFX por cada uno de los 52 planos.
+## Advertencia de duración
 
-## Tiempos
+El PDF define 6,384 palabras, 2,736 s de locución a 140 ppm, 240 s de demostraciones, 120 s de transiciones y 3,096 s (51:36) de duración total. El conteo extraído del texto de los planos no coincide todavía con el total declarado. El modo full utiliza el borrador temporal y no debe confundirse con un máster bloqueado.
 
-El PDF declara 6,384 palabras de voz, 2,736 s de locución a 140 ppm, 240 s de demostraciones, 120 s de transiciones y un objetivo de 3,096 s (51:36). El extractor preserva el texto del PDF y expone el conteo calculado; no fuerza la duración oficial recortando texto.
+## Entregable
 
-El PDF define los presupuestos de demostraciones y transiciones a nivel global; la distribución por plano requiere un EDL revisado.
-
-## Alcance
-
-El libreto y los efectos de transición son activos de preproducción. No constituyen por sí solos la película final: siguen siendo necesarios los renders finales, la revisión de 52 planos, la grabación de voz, el montaje, música/ambientes aprobados, subtítulos alineados, créditos, mezcla y exportación máster.
+`V4_4_PARAMETRIC_SONIFICATION_MASTER.wav` es una pista de sonificación matemática. No es música, locución ni mezcla final. Sustituye el enfoque anterior de doce efectos genéricos de transición; no superponer aquellos efectos antiguos por defecto.
