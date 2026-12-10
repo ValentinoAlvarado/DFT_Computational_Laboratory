@@ -58,9 +58,21 @@ foreach ($item in $specs) {
         "--renderer=cairo", "--disable_caching",
         "--media_dir", $renderRoot, $sceneFile, $className
     )
-    & uv @manimArguments 2>&1 | Tee-Object -FilePath $logPath
-    if ($LASTEXITCODE -ne 0) {
-        throw "Manim failed for $className. See $logPath"
+    $stderrLogPath = Join-Path $logRoot "$className.stderr.log"
+    & uv @manimArguments 1> $logPath 2> $stderrLogPath
+    $manimExitCode = $LASTEXITCODE
+
+    if (Test-Path $logPath) {
+        Get-Content -LiteralPath $logPath |
+            ForEach-Object { Write-Host $_ }
+    }
+    if (Test-Path $stderrLogPath) {
+        Get-Content -LiteralPath $stderrLogPath |
+            ForEach-Object { Write-Host $_ -ForegroundColor DarkYellow }
+    }
+
+    if ($manimExitCode -ne 0) {
+        throw "Manim failed for $className, exit code $manimExitCode. See $logPath and $stderrLogPath"
     }
 
     $rendered = Get-ChildItem -Path $renderRoot -Recurse -File -Filter "$className.mp4" |

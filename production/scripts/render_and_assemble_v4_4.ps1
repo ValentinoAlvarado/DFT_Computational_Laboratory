@@ -75,9 +75,20 @@ foreach ($shot in $shots) {
             "--renderer=cairo", "--disable_caching",
             "--media_dir", $mediaDir, $sceneFile, $className
         )
-        & uv @manimArguments 2>&1 | Tee-Object -FilePath $logPath
+        $stderrLogPath = Join-Path $logDir "$shotId.stderr.log"
+        & uv @manimArguments 1> $logPath 2> $stderrLogPath
+        $manimExitCode = $LASTEXITCODE
 
-        if ($LASTEXITCODE -ne 0) {
+        if (Test-Path $logPath) {
+            Get-Content -LiteralPath $logPath |
+                ForEach-Object { Write-Host $_ }
+        }
+        if (Test-Path $stderrLogPath) {
+            Get-Content -LiteralPath $stderrLogPath |
+                ForEach-Object { Write-Host $_ -ForegroundColor DarkYellow }
+        }
+
+        if ($manimExitCode -ne 0) {
             $inventory.Add([pscustomobject]@{
                 shot_id = $shotId
                 manim_class = $className
@@ -89,7 +100,7 @@ foreach ($shot in $shots) {
                 path = $null
             })
             $inventory | Export-Csv -NoTypeInformation -Encoding UTF8 $inventoryPath
-            throw "Manim failed for $shotId ($className). See $logPath"
+            throw "Manim failed for $shotId ($className), exit code $manimExitCode. See $logPath and $stderrLogPath"
         }
 
         $existing = Get-ChildItem @searchParams |
