@@ -193,15 +193,19 @@ def _scene_complex_signal(
             z += 0.055 * coefficient * decay * np.exp(1j * 2.0 * np.pi * f_n * t)
 
     elif scene_id == "S02":
-        # Complex Fourier basis: coefficient magnitude 1/k; signed k changes phase.
+        # PDF M2.4-M2.5: bilateral +k/-k phasors; unequal magnitudes
+        # continuously open a degenerate segment into a proper ellipse.
         projection_residual = 0.12 + 0.16 * np.abs(np.sin(2.0 * np.pi * 3.0 * u))
         z *= 0.62 + 0.38 * np.cos(2.0 * np.pi * u) ** 2
+        ellipse_imbalance = 0.40 * u
         for k in range(1, 10):
             f_k = float(logarithmic_frequency((k - 1) / 8.0))
-            theta_k = 2.0 * np.pi * f_k * t + k * 0.37
-            coefficient = 0.07 / k
-            z += coefficient * (np.cos(theta_k) + 1j * np.sin(theta_k))
-            z += coefficient * (np.cos(-theta_k) + 1j * np.sin(-theta_k))
+            phase_positive = 2.0 * np.pi * f_k * t + k * 0.37
+            phase_negative = -2.0 * np.pi * f_k * t - k * 0.21
+            coefficient_positive = (0.07 / k) * (1.0 + ellipse_imbalance)
+            coefficient_negative = (0.07 / k) * (1.0 - ellipse_imbalance)
+            z += coefficient_positive * np.exp(1j * phase_positive)
+            z += coefficient_negative * np.exp(1j * phase_negative)
         z += projection_residual * np.exp(1j * (base_phase_rad + np.pi / 2.0))
 
     elif scene_id == "S03":
@@ -258,8 +262,8 @@ def _scene_complex_signal(
         phase_7k = 2.0 * np.pi * 7000.0 * t
         phase_3k = 2.0 * np.pi * 3000.0 * t
         z += 0.10 * np.exp(1j * phase_7k) + 0.10 * np.exp(1j * phase_3k)
-        quantization_residual = 0.025 * np.sign(np.sin(2.0 * np.pi * 7000.0 * t))
-        z += quantization_residual * np.exp(1j * (base_phase_rad + np.pi / 3.0))
+        # M5.3 quantization: the PDF gives Pe=Delta^2/12 and SQNR≈6.02B+1.76 dB.
+        # B and V_FSR are unspecified, so no fictitious numeric noise tone is synthesized.
 
     elif scene_id == "S06":
         # PDF M6.4 exact first sidelobe levels: Rectangular/Hann/Hamming/Blackman.
