@@ -145,3 +145,34 @@ def test_scene_boundaries_return_to_continuous_carrier_without_silence() -> None
         sample_rate_hz=48_000,
     )[0]
     np.testing.assert_allclose(first_sample, expected, atol=1e-10)
+
+
+
+@pytest.mark.parametrize("scene_number", range(1, 13))
+def test_sonification_is_independent_of_render_chunk_size(scene_number: int) -> None:
+    scene_id = f"S{scene_number:02d}"
+    whole = synthesize_scene_chunk(
+        scene_id,
+        global_start_seconds=17.0,
+        chunk_start_seconds=1.0,
+        chunk_frames=8192,
+        scene_duration_seconds=10.0,
+        total_duration_seconds=120.0,
+        sample_rate_hz=48_000,
+    )
+    chunks = np.concatenate(
+        [
+            synthesize_scene_chunk(
+                scene_id,
+                global_start_seconds=17.0,
+                chunk_start_seconds=1.0 + offset / 48_000.0,
+                chunk_frames=2048,
+                scene_duration_seconds=10.0,
+                total_duration_seconds=120.0,
+                sample_rate_hz=48_000,
+            )
+            for offset in (0, 2048, 4096, 6144)
+        ],
+        axis=0,
+    )
+    np.testing.assert_allclose(chunks, whole, rtol=1e-11, atol=1e-11)
