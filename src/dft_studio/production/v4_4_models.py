@@ -157,6 +157,42 @@ def dpss_eigensystem(
     return eigenvalues[order], eigenvectors[:, order]
 
 
+def sinc_interpolate(
+    sample_indices: NDArray[np.floating],
+    sample_values: NDArray[np.floating],
+    query_indices: NDArray[np.floating],
+) -> FloatArray:
+    """Evaluate the finite Whittaker-Shannon sinc interpolant on normalized sample time."""
+    indices = np.asarray(sample_indices, dtype=np.float64)
+    values = np.asarray(sample_values, dtype=np.float64)
+    query = np.asarray(query_indices, dtype=np.float64)
+    if indices.ndim != 1 or values.ndim != 1 or query.ndim != 1:
+        raise ValueError("sample_indices, sample_values and query_indices must be vectors.")
+    if indices.size == 0 or values.shape != indices.shape:
+        raise ValueError("sample indices and values must have the same non-empty shape.")
+    if not np.all(np.isfinite(indices)) or not np.all(np.isfinite(values)):
+        raise ValueError("sample indices and values must be finite.")
+    if not np.all(np.isfinite(query)):
+        raise ValueError("query indices must be finite.")
+    if np.unique(indices).size != indices.size:
+        raise ValueError("sample indices must be unique.")
+    kernel = np.sinc(query[:, np.newaxis] - indices[np.newaxis, :])
+    return kernel @ values
+
+
+def ideal_antialias_response(
+    frequency_hz: NDArray[np.floating],
+    sampling_hz: float,
+) -> FloatArray:
+    """Return the ideal brick-wall low-pass response with cutoff at Nyquist."""
+    frequencies = np.asarray(frequency_hz, dtype=np.float64)
+    if not np.isfinite(sampling_hz) or sampling_hz <= 0.0:
+        raise ValueError("sampling_hz must be positive and finite.")
+    if not np.all(np.isfinite(frequencies)):
+        raise ValueError("frequency_hz must contain only finite values.")
+    return (np.abs(frequencies) <= sampling_hz / 2.0).astype(np.float64)
+
+
 def bilateral_harmonic_pair(
     parameter: NDArray[np.floating],
     c_positive: complex,
