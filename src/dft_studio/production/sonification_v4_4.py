@@ -637,7 +637,7 @@ def load_approved_scene_durations(
     timeline = json.loads(timeline_path.read_text(encoding="utf-8"))
     expected = [(shot["shot_id"], shot["scene_id"]) for shot in timeline["shots"]]
     if not isinstance(shots, list) or len(shots) != len(expected) or len(expected) != 52:
-        raise ValueError("The approved EDL must contain exactly the canonical 52 shot records.")
+        raise ValueError("The approved EDL must contain exactly 52 canonical shot records.")
     actual = [(shot.get("shot_id"), shot.get("scene_id")) for shot in shots]
     if actual != expected:
         raise ValueError(
