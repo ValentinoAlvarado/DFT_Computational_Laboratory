@@ -11,6 +11,7 @@ from dft_studio.production.sonification_v4_4 import (
     AUDIBLE_MAX_HZ,
     AUDIBLE_MIN_HZ,
     fold_alias_frequency,
+    folded_log_sweep_phase,
     logarithmic_frequency,
     log_sweep_phase,
     render_sonification,
@@ -176,3 +177,32 @@ def test_sonification_is_independent_of_render_chunk_size(scene_number: int) -> 
         axis=0,
     )
     np.testing.assert_allclose(chunks, whole, rtol=1e-11, atol=1e-11)
+
+
+
+def test_folded_sweep_phase_integrates_alias_frequency_and_stays_continuous() -> None:
+    total_duration = 100.0
+    sampling_hz = 10_000.0
+    times = np.linspace(0.0, total_duration, 100_001)
+    phase = folded_log_sweep_phase(
+        times,
+        total_duration_seconds=total_duration,
+        sampling_frequency_hz=sampling_hz,
+    )
+    derivative_hz = np.diff(phase) / (2.0 * np.pi * np.diff(times))
+    original_hz = logarithmic_frequency(
+        0.5 * (times[1:] + times[:-1]) / total_duration
+    )
+    expected_alias_hz = fold_alias_frequency(original_hz, sampling_hz)
+    # Ignore short neighborhoods of the Nyquist folding cusps.
+    away_from_cusps = np.abs(
+        np.mod(original_hz + sampling_hz / 4.0, sampling_hz / 2.0)
+        - sampling_hz / 4.0
+    ) > 2.0
+    np.testing.assert_allclose(
+        derivative_hz[away_from_cusps],
+        expected_alias_hz[away_from_cusps],
+        rtol=5e-4,
+        atol=0.5,
+    )
+    assert np.all(np.diff(phase) >= -1e-10)
