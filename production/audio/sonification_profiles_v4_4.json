@@ -64,9 +64,14 @@
         "spatial_modes": "k_n = n*pi/L",
         "eigenvalues": "lambda_n = k_n^2",
         "mode_decay": "b_n*exp(-alpha*k_n^2*t)*sin(k_n*x)",
-        "periodic_exponential_basis": "phi_n(t)=exp(j*n*omega_0*t), omega_0=2*pi/T_0"
+        "periodic_exponential_basis": "phi_n(t)=exp(j*n*omega_0*t), omega_0=2*pi/T_0",
+        "model_initial_step_support_fraction": [
+          0.3333333333333333,
+          0.6666666666666666
+        ],
+        "model_note": "The V4.4 PDF specifies a step initial profile but does not give its exact support fractions; [1/3,2/3] is the current Manim heat_sine_series_coefficients default, not an independently measured PDF value."
       },
-      "audible_mapping": "Mode index is mapped monotonically to log-spaced audible partials. Normalized scene progress substitutes for alpha*k_n^2*t; no physical diffusivity or bar length is invented."
+      "audible_mapping": "The heat coefficients follow the current Manim model's rectangular-step support [L/3,2L/3]. Modal damping uses normalized progress as a proxy for alpha*k_n^2*t; no numeric diffusivity or bar length is invented. Mode index maps to log-spaced audible partials."
     },
     {
       "scene_id": "S02",
@@ -152,7 +157,7 @@
         "LTI_eigenfunction": "x(t)=exp(s*t) => y(t)=H(s)*exp(s*t), s in ROC(H)",
         "frequency_response": "H(j*omega)=F{h}(omega) only when jR is within ROC"
       },
-      "audible_mapping": "The continuous sweep uses physical Hz and omega=2*pi*f. A normalized Gaussian/LTI envelope shapes the carrier; sigma and a are visualization placeholders until read from the plotted function."
+      "audible_mapping": "The continuous sweep uses physical Hz and omega=2*pi*f. The Gaussian/LTI envelope is a normalized demonstration; sigma and a are placeholders pending extraction of exact plotted parameters."
     },
     {
       "scene_id": "S04",
@@ -203,7 +208,7 @@
         ],
         "radiation_condition": "infinitely many complex poles in the lower half-plane"
       },
-      "audible_mapping": "The 18 SEM indices are ordered across audible partial positions. The PDF does not provide numerical complex pole coordinates or Q values, so no synthetic pole frequency is reported as measured."
+      "audible_mapping": "The 18 SEM indices (-9..8) are mapped in order across audible partial positions. The PDF does not provide numerical complex pole coordinates or Q values, so no synthetic pole frequency is claimed as measured."
     },
     {
       "scene_id": "S05",
@@ -403,7 +408,7 @@
         "high_frequency_sidelobes_below_db": -150,
         "FIR_linear_phase_condition": "h[n]=+/-h[N-1-n]"
       },
-      "audible_mapping": "Use the exact MAF transfer-function shape on the audio unit circle. N=16 in code is only a sonification discretization because the source does not provide the hardware MAF length in this shot; it is not claimed as source equipment data."
+      "audible_mapping": "Three cascaded MAF responses shape the audible carrier using the exact transfer-function form. N=16 is a disclosed sonification-only discretization because the actual MAF hardware length is not reported in the source."
     },
     {
       "scene_id": "S09",
@@ -480,7 +485,7 @@
         "M9_6_cavity_gap_m": 0.1,
         "M9_6_shunt_resistance_ohm": 50000
       },
-      "audible_mapping": "Actual electrical/mechanical component frequencies remain literal where audible (50-64 Hz, 3.45 Hz offsets, 50-500 Hz). Sampling rates and RF resonance are metadata or explicitly transposed perceptually; they are not added as audio tones."
+      "audible_mapping": "Actual electrical/mechanical components remain in literal audible Hz (60-64 Hz, 50 Hz, 3.45 Hz sidebands, 50-500 Hz chirp). Sampling rates and RF resonance are not rendered as tones. M9.6 dimensionless resonator coordinate u=omega/omega_r is perceptually scanned from 0 to 2 across S09; 500 MHz remains source metadata. Stokes mix coefficients are sound-design controls because a measured Puu/Pvv/Puv time series is not given in the PDF."
     },
     {
       "scene_id": "S10",
@@ -548,7 +553,7 @@
         "M10_6_edof_depth_mm": 20,
         "M10_6_nanolitography_min_spatial_frequency_per_mm": 0.35
       },
-      "audible_mapping": "12 Hz, 1.64 Hz and the 10-15 Hz mechanical band are literal source components. Sampling rates, acquisition duration, THz carrier and spatial-frequency values control timing/density or are explicitly perceptually transposed; they are not presented as audible physical Hz."
+      "audible_mapping": "The 12 Hz SSVEP, 1.64 Hz sprung-mass resonance and 10-15 Hz wheel band are preserved as physical modulation rates on the 20 Hz-20 kHz complex carrier (amplitude modulation/sidebands), not emitted as sub-audio pure tones. TR=1 s shapes an acquisition pulse envelope. Sampling rates remain metadata."
     },
     {
       "scene_id": "S11",
@@ -677,6 +682,8 @@
       "M11.3 water depth h",
       "M12.1 actual pulse sigma_t"
     ],
-    "unreported_values_must_not_be_invented": true
+    "unreported_values_must_not_be_invented": true,
+    "sub_audio_source_rates": "Source rates below 20 Hz are retained as modulation/envelope rates on an audible carrier, not rendered as inaudible pure tones.",
+    "model_defaults": "Distinguish source-PDF parameters from current Manim defaults. In particular, the initial heat-step support [1/3,2/3] is a scene-model default, not a value specified by the PDF."
   }
 }
