@@ -82,7 +82,9 @@ jobs:
           uv run python -m compileall -q src/dft_studio production/manim
           uv run python production/scripts/build_v4_4_audio_assets.py --source-pdf docs/source/DFT-STUDIO_Guion_Definitivo_v4_4.pdf --output-dir outputs/v4_4_audio_assets
           uv run python -m dft_studio.production.sonification_v4_4 --mode preview --out-dir outputs/v4_4_sonification_preview
-          uv run python -m dft_studio.production.sonification_v4_4 --mode full --out-dir outputs/v4_4_sonification_full
+          # Full-programme rendering is intentionally gated on an approved EDL and recorded takes.
+          # Do not generate the 51:36 bed from word-count estimates or provisional per-scene allocations.
+          uv run python -m dft_studio.production.sonification_v4_4 --mode full --out-dir outputs/v4_4_sonification_full --edl production/manifests/approved_edl_v4_4.json
 
       - name: Render M1.1 — heat equation and Fourier framework
         continue-on-error: true
