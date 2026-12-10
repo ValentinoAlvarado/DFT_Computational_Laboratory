@@ -5,6 +5,7 @@ param(
     [switch]$SkipRender,
     [switch]$SkipNarrationExtraction,
     [switch]$SkipSonification,
+    [switch]$SkipProceduralAudio,
     [switch]$SkipInterludes,
     [switch]$ValidateOnly,
     [switch]$PrepareOnly
@@ -97,6 +98,14 @@ if (-not $SkipSonification) {
         "run", "python", "-m", "dft_studio.production.sonification_v4_4",
         "--mode", "full", "--edl", $EdlPath,
         "--out-dir", "outputs\v4_4_sonification_full"
+    )
+}
+
+if (-not $SkipProceduralAudio) {
+    Invoke-External -Description "Generate continuous original music and ambience stems" -Command "uv" -Arguments @(
+        "run", "python", "-m", "dft_studio.production.procedural_audio_v4_4",
+        "--edl", $EdlPath,
+        "--output-dir", "outputs\v4_4_full_production\audio"
     )
 }
 

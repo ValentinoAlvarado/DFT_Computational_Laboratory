@@ -21,6 +21,8 @@ on:
       - "production/manim/scenes/v4_4_feature_interludes.py"
       - "production/scripts/render_v4_4_interludes.ps1"
       - "tests/test_v4_4_interludes.py"
+      - "tests/test_v4_4_procedural_audio.py"
+      - "src/dft_studio/production/procedural_audio_v4_4.py"
       - "src/dft_studio/production/**"
       - "tests/test_v4_4_timeline.py"
       - "tests/test_v4_4_manim_mathtex.py"

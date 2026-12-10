@@ -91,3 +91,15 @@ The assembler refuses to export if shot coverage, media durations, the 51:36 run
 ## Release gate
 
 A successful command means technical assembly and machine checks passed. It does not replace human visual review of all 52 shots, scientific review of the final frames, critical listening, subtitle proofing, rights clearance for music/SFX, and final audio QC.
+
+
+## Continuous procedural music and ambience
+
+The full build creates two additional independent stems from the approved scene clock:
+
+- `V4_4_MUSIC_MASTER.wav`: original harmonic score with smoothly changing scene roots and analytically integrated phase.
+- `V4_4_AMBIENCE_MASTER.wav`: low-level inharmonic air-bed generated directly from absolute programme time.
+
+Both are written in chunks as stereo PCM 48 kHz / 24-bit WAV for the complete 3,096-second programme. This is original sound design, not a transcription of measured physical quantities. The EDL points to these generated files by default; replace either path with an externally composed, length-matched stem when preferred.
+
+The master PowerShell script generates them automatically after the mathematical sonification, unless `-SkipProceduralAudio` is passed.

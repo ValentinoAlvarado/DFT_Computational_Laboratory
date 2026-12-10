@@ -656,6 +656,9 @@ def load_approved_scene_durations(
         raise ValueError("Each approved scene transition must be 10 seconds.")
     result = {f"SC{index:02d}": 0.0 for index in range(1, 13)}
     cursor = 0.0
+    last_scene_order = 0
+    last_kind_rank = -1
+    transition_scenes: set[str] = set()
     totals = {"shot": 0.0, "demonstration": 0.0, "transition": 0.0}
     seen_segment_ids: set[str] = set()
     for segment in segments:
@@ -671,6 +674,25 @@ def load_approved_scene_durations(
             raise ValueError(f"Unsupported EDL segment kind: {kind!r}.")
         if scene_id not in result:
             raise ValueError(f"EDL segment {segment_id} must map to SC01-SC12.")
+        scene_order = int(scene_id[2:])
+        if scene_order < last_scene_order or scene_order > last_scene_order + 1:
+            raise ValueError(
+                "Programme segments must follow contiguous SC01-SC12 scene order."
+            )
+        if scene_order != last_scene_order:
+            last_kind_rank = -1
+            last_scene_order = scene_order
+        kind_rank = {"shot": 0, "demonstration": 1, "transition": 2}[kind]
+        if kind_rank < last_kind_rank:
+            raise ValueError(
+                f"EDL segment {segment_id} is out of order within {scene_id}; "
+                "shots must precede demonstrations, and transitions must close a scene."
+            )
+        last_kind_rank = kind_rank
+        if kind == "transition":
+            if scene_id in transition_scenes:
+                raise ValueError(f"{scene_id} has more than one transition.")
+            transition_scenes.add(scene_id)
         if (
             not isinstance(start, (int, float))
             or isinstance(start, bool)
@@ -691,6 +713,8 @@ def load_approved_scene_durations(
         result[scene_id] += float(duration)
         totals[kind] += float(duration)
         cursor += float(duration)
+    if transition_scenes != set(result):
+        raise ValueError("Each scene SC01-SC12 must end with exactly one transition.")
     tolerance = 1.0 / 60.0
     if not math.isclose(totals["shot"], 2736.0, abs_tol=tolerance):
         raise ValueError("Shot segments must total 2736 seconds (45:36).")

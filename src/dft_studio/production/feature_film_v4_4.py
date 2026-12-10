@@ -133,6 +133,9 @@ def validate_programme_timing(
     scene_durations = {f"SC{index:02d}": 0.0 for index in range(1, 13)}
     totals = {"shot": 0.0, "demonstration": 0.0, "transition": 0.0}
     cursor = 0.0
+    last_scene_order = 0
+    last_kind_rank = -1
+    transition_scenes: set[str] = set()
     seen_ids: set[str] = set()
 
     for segment in segments:
@@ -149,6 +152,23 @@ def validate_programme_timing(
             raise ProductionError(f"Unsupported EDL segment kind: {kind!r}.")
         if scene_id not in scene_durations:
             raise ProductionError(f"{segment_id} must map to SC01-SC12.")
+        scene_order = int(scene_id[2:])
+        if scene_order < last_scene_order or scene_order > last_scene_order + 1:
+            raise ProductionError("Programme segments must follow contiguous SC01-SC12 scene order.")
+        if scene_order != last_scene_order:
+            last_kind_rank = -1
+            last_scene_order = scene_order
+        kind_rank = {"shot": 0, "demonstration": 1, "transition": 2}[kind]
+        if kind_rank < last_kind_rank:
+            raise ProductionError(
+                f"{segment_id} is out of order within {scene_id}; shots, demonstrations, "
+                "then transition are required."
+            )
+        last_kind_rank = kind_rank
+        if kind == "transition":
+            if scene_id in transition_scenes:
+                raise ProductionError(f"{scene_id} has more than one transition.")
+            transition_scenes.add(scene_id)
         if (
             not isinstance(start, (int, float))
             or isinstance(start, bool)
@@ -174,6 +194,8 @@ def validate_programme_timing(
         totals[kind] += float(duration)
         cursor += float(duration)
 
+    if transition_scenes != set(scene_durations):
+        raise ProductionError("Each scene SC01-SC12 must end with exactly one transition.")
     if not math.isclose(totals["shot"], 2736.0, abs_tol=FRAME_TOLERANCE):
         raise ProductionError("Shot segments must total 2736 seconds (45:36).")
     if not math.isclose(
@@ -247,23 +269,32 @@ def validate_feature_assets(
             raise ProductionError(f"{picture_path} must be 60 fps.")
         picture_in = float(segment.get("picture_in_seconds", 0.0))
         duration = float(segment["duration_seconds"])
-        if (
-            not math.isfinite(picture_in)
-            or picture_in < 0
-            or picture_in + duration > (
-                picture_probe["duration_seconds"] + FRAME_TOLERANCE
+        fit_mode = segment.get("picture_fit_mode", "strict")
+        if fit_mode not in {"strict", "loop", "freeze_last_frame"}:
+            raise ProductionError(
+                f"{segment['segment_id']} has unsupported picture_fit_mode {fit_mode!r}."
             )
+        available = picture_probe["duration_seconds"] - picture_in
+        if not math.isfinite(picture_in) or picture_in < 0 or available <= 0:
+            raise ProductionError(
+                f"{segment['segment_id']} has an invalid picture in-point."
+            )
+        if (
+            duration > available + FRAME_TOLERANCE
+            and fit_mode == "strict"
         ):
             raise ProductionError(
-                f"{segment['segment_id']} requests {duration:.3f}s at "
-                f"{picture_in:.3f}s, but the clip is only "
-                f"{picture_probe['duration_seconds']:.3f}s."
+                f"{segment['segment_id']} needs {duration:.3f}s but only "
+                f"{available:.3f}s are available; use loop or freeze_last_frame "
+                "only when visually approved."
             )
         resolved_segments.append(
             {
                 **segment,
                 "picture_path": picture_path,
                 "picture_probe": picture_probe,
+                "picture_fit_mode": fit_mode,
+                "picture_available_seconds": available,
             }
         )
 
@@ -388,22 +419,40 @@ def render_feature_film(
 
     video_command = [ffmpeg, "-hide_banner", "-y"]
     for segment in assets["segments"]:
+        if segment["picture_fit_mode"] == "loop":
+            video_command.extend(["-stream_loop", "-1"])
         video_command.extend(["-i", str(segment["picture_path"])])
 
     video_filters = []
     video_labels = []
     for index, segment in enumerate(assets["segments"]):
-        duration = _format_seconds(float(segment["duration_seconds"]))
-        picture_in = _format_seconds(float(segment.get("picture_in_seconds", 0.0)))
+        duration_value = float(segment["duration_seconds"])
+        picture_in_value = float(segment.get("picture_in_seconds", 0.0))
+        available = float(segment["picture_available_seconds"])
+        source_duration = min(duration_value, available)
+        tail_duration = max(0.0, duration_value - source_duration)
+        duration = _format_seconds(duration_value)
+        picture_in = _format_seconds(picture_in_value)
+        source_duration_text = _format_seconds(source_duration)
         label = f"v{index}"
-        video_filters.append(
-            f"[{index}:v]trim=start={picture_in}:duration={duration},"
+        filter_chain = (
+            f"[{index}:v]trim=start={picture_in}:duration={source_duration_text},"
             "setpts=PTS-STARTPTS,"
             "scale=1920:1080:force_original_aspect_ratio=decrease,"
             "pad=1920:1080:(ow-iw)/2:(oh-ih)/2:black,"
-            "fps=60,setsar=1,format=yuv420p"
-            f"[{label}]"
+            "fps=60"
         )
+        if (
+            segment["picture_fit_mode"] == "freeze_last_frame"
+            and tail_duration > FRAME_TOLERANCE
+        ):
+            filter_chain += (
+                f",tpad=stop_mode=clone:stop_duration={_format_seconds(tail_duration)}"
+            )
+        filter_chain += (
+            f",trim=duration={duration},setsar=1,format=yuv420p[{label}]"
+        )
+        video_filters.append(filter_chain)
         video_labels.append(f"[{label}]")
     video_filters.append(
         "".join(video_labels)

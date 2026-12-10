@@ -21,14 +21,21 @@ def build_edl_assets(root: Path) -> tuple[Path, Path]:
     ]
     segments: list[dict[str, Any]] = []
     cursor_frames = 0
-
-    for index, (shot_id, scene_id) in enumerate(expected_shots):
-        frame_count = 3157 if index < 48 else 3156
-        picture = root / "pictures" / f"{shot_id.replace('.', '_')}.mp4"
-        picture.parent.mkdir(parents=True, exist_ok=True)
-        picture.touch()
-        segments.append(
-            {
+    inventory_rows = []
+    voiceovers = []
+    demo_scenes = {"SC01", "SC03", "SC06", "SC08", "SC11"}
+    demo_index = 0
+    shot_index = 0
+    for scene_number in range(1, 13):
+        scene_id = f"SC{scene_number:02d}"
+        for shot_id, shot_scene_id in expected_shots:
+            if shot_scene_id != scene_id:
+                continue
+            picture = root / "pictures" / f"{shot_id.replace('.', '_')}.mp4"
+            picture.parent.mkdir(parents=True, exist_ok=True)
+            picture.touch()
+            frame_count = 3157 if shot_index < 48 else 3156
+            segment = {
                 "segment_id": f"SHOT-{shot_id}",
                 "kind": "shot",
                 "shot_id": shot_id,
@@ -37,71 +44,71 @@ def build_edl_assets(root: Path) -> tuple[Path, Path]:
                 "duration_seconds": frame_count / 60,
                 "picture_in_seconds": 0.0,
                 "picture_file": None,
+                "picture_fit_mode": "loop",
                 "timing_source": "APPROVED_EDL",
             }
-        )
-        cursor_frames += frame_count
+            segments.append(segment)
+            inventory_rows.append({
+                "shot_id": shot_id,
+                "manim_class": "TestScene",
+                "status": "RENDERED",
+                "duration_s": "100",
+                "width": "1920",
+                "height": "1080",
+                "fps": "60/1",
+                "path": str(picture),
+            })
+            voice_relative = Path("voiceovers") / f"{shot_id.replace('.', '_')}.wav"
+            voice_path = root / voice_relative
+            voice_path.parent.mkdir(parents=True, exist_ok=True)
+            voice_path.touch()
+            voiceovers.append({
+                "shot_id": shot_id,
+                "file": voice_relative.as_posix(),
+                "start_seconds": segment["start_seconds"],
+                "gain_db": 0.0,
+            })
+            cursor_frames += frame_count
+            shot_index += 1
 
-    for index, scene_id in enumerate(
-        ("SC01", "SC03", "SC06", "SC08", "SC11"), start=1
-    ):
-        relative = Path("pictures") / f"DEMO-{index:02d}.mp4"
-        picture = root / relative
-        picture.parent.mkdir(parents=True, exist_ok=True)
-        picture.touch()
-        segments.append(
-            {
-                "segment_id": f"DEMO-{index:02d}",
+        if scene_id in demo_scenes:
+            demo_index += 1
+            relative = Path("pictures") / f"DEMO-{demo_index:02d}.mp4"
+            picture = root / relative
+            picture.parent.mkdir(parents=True, exist_ok=True)
+            picture.touch()
+            segments.append({
+                "segment_id": f"DEMO-{demo_index:02d}",
                 "kind": "demonstration",
                 "scene_id": scene_id,
                 "start_seconds": cursor_frames / 60,
                 "duration_seconds": 48.0,
                 "picture_in_seconds": 0.0,
                 "picture_file": relative.as_posix(),
+                "picture_fit_mode": "strict",
                 "timing_source": "APPROVED_EDL",
-            }
-        )
-        cursor_frames += 48 * 60
+            })
+            cursor_frames += 48 * 60
 
-    for index in range(1, 13):
-        relative = Path("pictures") / f"TRANSITION-{index:02d}.mp4"
+        relative = Path("pictures") / f"TRANSITION-{scene_number:02d}.mp4"
         picture = root / relative
         picture.parent.mkdir(parents=True, exist_ok=True)
         picture.touch()
-        segments.append(
-            {
-                "segment_id": f"TRANSITION-{index:02d}",
-                "kind": "transition",
-                "scene_id": f"SC{index:02d}",
-                "start_seconds": cursor_frames / 60,
-                "duration_seconds": 10.0,
-                "picture_in_seconds": 0.0,
-                "picture_file": relative.as_posix(),
-                "timing_source": "APPROVED_EDL",
-            }
-        )
+        segments.append({
+            "segment_id": f"TRANSITION-{scene_number:02d}",
+            "kind": "transition",
+            "scene_id": scene_id,
+            "start_seconds": cursor_frames / 60,
+            "duration_seconds": 10.0,
+            "picture_in_seconds": 0.0,
+            "picture_file": relative.as_posix(),
+            "picture_fit_mode": "strict",
+            "timing_source": "APPROVED_EDL",
+        })
         cursor_frames += 10 * 60
 
+    assert shot_index == 52
     assert cursor_frames == 3096 * 60
-
-    voiceovers = []
-    for segment in segments:
-        if segment["kind"] != "shot":
-            continue
-        shot_id = segment["shot_id"]
-        relative = Path("voiceovers") / f"{shot_id.replace('.', '_')}.wav"
-        voice_path = root / relative
-        voice_path.parent.mkdir(parents=True, exist_ok=True)
-        voice_path.touch()
-        voiceovers.append(
-            {
-                "shot_id": shot_id,
-                "file": relative.as_posix(),
-                "start_seconds": segment["start_seconds"],
-                "gain_db": 0.0,
-            }
-        )
-
     stems: dict[str, str] = {}
     for name in ("sonification", "music", "ambience"):
         relative = Path("stems") / f"{name}.wav"
@@ -116,7 +123,6 @@ def build_edl_assets(root: Path) -> tuple[Path, Path]:
         "1\n00:00:00,000 --> 00:00:02,000\nPrueba de subtítulos.\n",
         encoding="utf-8",
     )
-
     edl = {
         "approved": True,
         "programme_target_seconds": 3096,
@@ -133,46 +139,17 @@ def build_edl_assets(root: Path) -> tuple[Path, Path]:
         json.dumps(edl, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-
     inventory_path = root / "render_inventory.csv"
-    with inventory_path.open(
-        "w", encoding="utf-8", newline=""
-    ) as handle:
+    with inventory_path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(
             handle,
             fieldnames=[
-                "shot_id",
-                "manim_class",
-                "status",
-                "duration_s",
-                "width",
-                "height",
-                "fps",
-                "path",
+                "shot_id", "manim_class", "status", "duration_s",
+                "width", "height", "fps", "path",
             ],
         )
         writer.writeheader()
-        for segment in segments:
-            if segment["kind"] != "shot":
-                continue
-            picture = (
-                root
-                / "pictures"
-                / f"{segment['shot_id'].replace('.', '_')}.mp4"
-            )
-            writer.writerow(
-                {
-                    "shot_id": segment["shot_id"],
-                    "manim_class": "TestScene",
-                    "status": "RENDERED",
-                    "duration_s": "100",
-                    "width": "1920",
-                    "height": "1080",
-                    "fps": "60/1",
-                    "path": str(picture),
-                }
-            )
-
+        writer.writerows(inventory_rows)
     return edl_path, inventory_path
 
 
@@ -312,3 +289,92 @@ def test_probe_media_requests_audio_codec_and_bit_depth(
     assert result["duration_seconds"] == pytest.approx(3096.0)
     assert "codec_name" in entries
     assert "bits_per_sample" in entries
+
+
+def test_feature_asset_gate_accepts_loop_for_short_manime_clip(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    edl_path, inventory_path = build_edl_assets(tmp_path)
+    original_probe = fake_probe_media
+
+    def short_probe(path: Path, ffprobe: str = "ffprobe") -> dict[str, Any]:
+        result = original_probe(path, ffprobe)
+        if path.name == "M1_1.mp4":
+            result["duration_seconds"] = 8.0
+        return result
+
+    monkeypatch.setattr(feature, "probe_media", short_probe)
+    assets = feature.validate_feature_assets(
+        edl_path,
+        root=tmp_path,
+        inventory_path=inventory_path,
+        timeline_path=TIMELINE_PATH,
+    )
+    first_shot = next(
+        segment for segment in assets["segments"]
+        if segment["segment_id"] == "SHOT-M1.1"
+    )
+    assert first_shot["picture_fit_mode"] == "loop"
+    assert first_shot["picture_available_seconds"] == pytest.approx(8.0)
+
+
+def test_feature_asset_gate_rejects_short_clip_in_strict_mode(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    edl_path, inventory_path = build_edl_assets(tmp_path)
+    edl = json.loads(edl_path.read_text(encoding="utf-8"))
+    first_shot = next(
+        segment for segment in edl["programme_segments"]
+        if segment["segment_id"] == "SHOT-M1.1"
+    )
+    first_shot["picture_fit_mode"] = "strict"
+    edl_path.write_text(json.dumps(edl), encoding="utf-8")
+    original_probe = fake_probe_media
+
+    def short_probe(path: Path, ffprobe: str = "ffprobe") -> dict[str, Any]:
+        result = original_probe(path, ffprobe)
+        if path.name == "M1_1.mp4":
+            result["duration_seconds"] = 8.0
+        return result
+
+    monkeypatch.setattr(feature, "probe_media", short_probe)
+    with pytest.raises(feature.ProductionError, match="loop or freeze_last_frame"):
+        feature.validate_feature_assets(
+            edl_path,
+            root=tmp_path,
+            inventory_path=inventory_path,
+            timeline_path=TIMELINE_PATH,
+        )
+
+
+def test_feature_asset_gate_accepts_freeze_last_frame_for_short_clip(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    edl_path, inventory_path = build_edl_assets(tmp_path)
+    edl = json.loads(edl_path.read_text(encoding="utf-8"))
+    first_shot = next(
+        segment for segment in edl["programme_segments"]
+        if segment["segment_id"] == "SHOT-M1.1"
+    )
+    first_shot["picture_fit_mode"] = "freeze_last_frame"
+    edl_path.write_text(json.dumps(edl), encoding="utf-8")
+    original_probe = fake_probe_media
+
+    def short_probe(path: Path, ffprobe: str = "ffprobe") -> dict[str, Any]:
+        result = original_probe(path, ffprobe)
+        if path.name == "M1_1.mp4":
+            result["duration_seconds"] = 8.0
+        return result
+
+    monkeypatch.setattr(feature, "probe_media", short_probe)
+    assets = feature.validate_feature_assets(
+        edl_path,
+        root=tmp_path,
+        inventory_path=inventory_path,
+        timeline_path=TIMELINE_PATH,
+    )
+    first_shot = next(
+        segment for segment in assets["segments"]
+        if segment["segment_id"] == "SHOT-M1.1"
+    )
+    assert first_shot["picture_fit_mode"] == "freeze_last_frame"

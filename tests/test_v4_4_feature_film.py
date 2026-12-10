@@ -21,11 +21,16 @@ def build_approved_edl() -> tuple[dict, list[tuple[str, str]]]:
     ]
     segments = []
     cursor_frames = 0
-
-    for index, (shot_id, scene_id) in enumerate(expected_shots):
-        frame_count = 3157 if index < 48 else 3156
-        segments.append(
-            {
+    demo_scenes = {"SC01", "SC03", "SC06", "SC08", "SC11"}
+    demo_index = 0
+    shot_index = 0
+    for scene_number in range(1, 13):
+        scene_id = f"SC{scene_number:02d}"
+        for shot_id, shot_scene_id in expected_shots:
+            if shot_scene_id != scene_id:
+                continue
+            frame_count = 3157 if shot_index < 48 else 3156
+            segments.append({
                 "segment_id": f"SHOT-{shot_id}",
                 "kind": "shot",
                 "shot_id": shot_id,
@@ -33,38 +38,30 @@ def build_approved_edl() -> tuple[dict, list[tuple[str, str]]]:
                 "start_seconds": cursor_frames / 60,
                 "duration_seconds": frame_count / 60,
                 "timing_source": "APPROVED_EDL",
-            }
-        )
-        cursor_frames += frame_count
-
-    for index, scene_id in enumerate(
-        ("SC01", "SC03", "SC06", "SC08", "SC11"), start=1
-    ):
-        segments.append(
-            {
-                "segment_id": f"DEMO-{index:02d}",
+            })
+            cursor_frames += frame_count
+            shot_index += 1
+        if scene_id in demo_scenes:
+            demo_index += 1
+            segments.append({
+                "segment_id": f"DEMO-{demo_index:02d}",
                 "kind": "demonstration",
                 "scene_id": scene_id,
                 "start_seconds": cursor_frames / 60,
                 "duration_seconds": 48.0,
                 "timing_source": "APPROVED_EDL",
-            }
-        )
-        cursor_frames += 48 * 60
-
-    for index in range(1, 13):
-        segments.append(
-            {
-                "segment_id": f"TRANSITION-{index:02d}",
-                "kind": "transition",
-                "scene_id": f"SC{index:02d}",
-                "start_seconds": cursor_frames / 60,
-                "duration_seconds": 10.0,
-                "timing_source": "APPROVED_EDL",
-            }
-        )
-        cursor_frames += 10 * 60
-
+            })
+            cursor_frames += 48 * 60
+        segments.append({
+            "segment_id": f"TRANSITION-{scene_number:02d}",
+            "kind": "transition",
+            "scene_id": scene_id,
+            "start_seconds": cursor_frames / 60,
+            "duration_seconds": 10.0,
+            "timing_source": "APPROVED_EDL",
+        })
+        cursor_frames += 600
+    assert shot_index == 52
     assert cursor_frames == 3096 * 60
     return (
         {
@@ -118,4 +115,18 @@ def test_feature_edl_requires_twelve_ten_second_transitions() -> None:
     )
     transition["duration_seconds"] = 9.0
     with pytest.raises(ProductionError, match="10 seconds"):
+        validate_programme_timing(edl, expected_shots)
+
+
+def test_feature_edl_rejects_demo_after_scene_transition() -> None:
+    edl, expected_shots = build_approved_edl()
+    segments = edl["programme_segments"]
+    demo = next(item for item in segments if item["segment_id"] == "DEMO-02")
+    segments.remove(demo)
+    transition_index = next(
+        index for index, item in enumerate(segments)
+        if item["segment_id"] == "TRANSITION-02"
+    )
+    segments.insert(transition_index, demo)
+    with pytest.raises(ProductionError, match="out of order"):
         validate_programme_timing(edl, expected_shots)

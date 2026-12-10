@@ -14,3 +14,12 @@ The official runtime target is 51:36 (3,096 s). The target is not an assertion t
 ## Master delivery
 
 48 kHz / 24-bit stereo PCM WAV, isolated stems, approved EDL, machine-readable manifest, QC report and a picture-synchronized review encode. Check duration and sync against the final picture with ffprobe.
+
+
+## Procedural score and ambience
+
+Generate the original continuous music and ambience stems from the approved 51:36 EDL with:
+
+    uv run python -m dft_studio.production.procedural_audio_v4_4 --edl production/manifests/approved_edl_v4_4.json --output-dir outputs/v4_4_full_production/audio
+
+The output consists of `V4_4_MUSIC_MASTER.wav` and `V4_4_AMBIENCE_MASTER.wav`, each 48 kHz / 24-bit stereo PCM WAV. Scene changes interpolate the harmonic roots without resetting phase. These controls are sound-design choices, not scientific measurements from the source dossier. The stems can be replaced by externally mixed stems by editing the approved EDL paths.

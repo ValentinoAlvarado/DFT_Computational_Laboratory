@@ -32,7 +32,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M1.2",
@@ -43,7 +44,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M1.3",
@@ -54,7 +56,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M1.4",
@@ -65,7 +68,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M2.1",
@@ -76,7 +80,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M2.2",
@@ -87,7 +92,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M2.3",
@@ -98,7 +104,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M2.4",
@@ -109,7 +116,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M2.5",
@@ -120,7 +128,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M3.1",
@@ -131,7 +140,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M3.2",
@@ -142,7 +152,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M3.3",
@@ -153,7 +164,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M3.4",
@@ -164,7 +176,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M4.1",
@@ -175,7 +188,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M4.2",
@@ -186,7 +200,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M4.3",
@@ -197,7 +212,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M5.1",
@@ -208,7 +224,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M5.2",
@@ -219,7 +236,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M5.3",
@@ -230,7 +248,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M6.1",
@@ -241,7 +260,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M6.2",
@@ -252,7 +272,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M6.3",
@@ -263,7 +284,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M6.4",
@@ -274,7 +296,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M6.5",
@@ -285,7 +308,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M6.6",
@@ -296,7 +320,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M7.1",
@@ -307,7 +332,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M7.2",
@@ -318,7 +344,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M7.3",
@@ -329,7 +356,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M7.4",
@@ -340,7 +368,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M8.1",
@@ -351,7 +380,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M8.2",
@@ -362,7 +392,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M8.3",
@@ -373,7 +404,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M8.4",
@@ -384,7 +416,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M9.1",
@@ -395,7 +428,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M9.2",
@@ -406,7 +440,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M9.3",
@@ -417,7 +452,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M9.4",
@@ -428,7 +464,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M9.5",
@@ -439,7 +476,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M9.6",
@@ -450,7 +488,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M10.1",
@@ -461,7 +500,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M10.2",
@@ -472,7 +512,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M10.3",
@@ -483,7 +524,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M10.4",
@@ -494,7 +536,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M10.5",
@@ -505,7 +548,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M10.6",
@@ -516,7 +560,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M11.1",
@@ -527,7 +572,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M11.2",
@@ -538,7 +584,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M11.3",
@@ -549,7 +596,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M11.4",
@@ -560,7 +608,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M12.1",
@@ -571,7 +620,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M12.2",
@@ -582,7 +632,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "SHOT-M12.3",
@@ -593,7 +644,8 @@
       "duration_seconds": null,
       "picture_in_seconds": 0,
       "picture_file": null,
-      "timing_source": "NOT_APPROVED"
+      "timing_source": "NOT_APPROVED",
+      "picture_fit_mode": "loop"
     },
     {
       "segment_id": "DEMO-01",
@@ -605,7 +657,8 @@
       "picture_in_seconds": 0,
       "picture_file": "outputs/v4_4_full_production/interludes/DEMO-01.mp4",
       "timing_source": "PROVISIONAL_DESIGN",
-      "note": "48-second procedural demonstration clip; start time and final allocation require approval."
+      "note": "48-second procedural demonstration clip; start time and final allocation require approval.",
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "DEMO-02",
@@ -617,7 +670,8 @@
       "picture_in_seconds": 0,
       "picture_file": "outputs/v4_4_full_production/interludes/DEMO-02.mp4",
       "timing_source": "PROVISIONAL_DESIGN",
-      "note": "48-second procedural demonstration clip; start time and final allocation require approval."
+      "note": "48-second procedural demonstration clip; start time and final allocation require approval.",
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "DEMO-03",
@@ -629,7 +683,8 @@
       "picture_in_seconds": 0,
       "picture_file": "outputs/v4_4_full_production/interludes/DEMO-03.mp4",
       "timing_source": "PROVISIONAL_DESIGN",
-      "note": "48-second procedural demonstration clip; start time and final allocation require approval."
+      "note": "48-second procedural demonstration clip; start time and final allocation require approval.",
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "DEMO-04",
@@ -641,7 +696,8 @@
       "picture_in_seconds": 0,
       "picture_file": "outputs/v4_4_full_production/interludes/DEMO-04.mp4",
       "timing_source": "PROVISIONAL_DESIGN",
-      "note": "48-second procedural demonstration clip; start time and final allocation require approval."
+      "note": "48-second procedural demonstration clip; start time and final allocation require approval.",
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "DEMO-05",
@@ -653,7 +709,8 @@
       "picture_in_seconds": 0,
       "picture_file": "outputs/v4_4_full_production/interludes/DEMO-05.mp4",
       "timing_source": "PROVISIONAL_DESIGN",
-      "note": "48-second procedural demonstration clip; start time and final allocation require approval."
+      "note": "48-second procedural demonstration clip; start time and final allocation require approval.",
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "TRANSITION-01",
@@ -665,7 +722,8 @@
       "picture_in_seconds": 0,
       "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-01.mp4",
       "timing_source": "PROVISIONAL_DESIGN",
-      "note": "10-second mathematical transition clip; start time and placement require approval."
+      "note": "10-second mathematical transition clip; start time and placement require approval.",
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "TRANSITION-02",
@@ -677,7 +735,8 @@
       "picture_in_seconds": 0,
       "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-02.mp4",
       "timing_source": "PROVISIONAL_DESIGN",
-      "note": "10-second mathematical transition clip; start time and placement require approval."
+      "note": "10-second mathematical transition clip; start time and placement require approval.",
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "TRANSITION-03",
@@ -689,7 +748,8 @@
       "picture_in_seconds": 0,
       "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-03.mp4",
       "timing_source": "PROVISIONAL_DESIGN",
-      "note": "10-second mathematical transition clip; start time and placement require approval."
+      "note": "10-second mathematical transition clip; start time and placement require approval.",
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "TRANSITION-04",
@@ -701,7 +761,8 @@
       "picture_in_seconds": 0,
       "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-04.mp4",
       "timing_source": "PROVISIONAL_DESIGN",
-      "note": "10-second mathematical transition clip; start time and placement require approval."
+      "note": "10-second mathematical transition clip; start time and placement require approval.",
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "TRANSITION-05",
@@ -713,7 +774,8 @@
       "picture_in_seconds": 0,
       "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-05.mp4",
       "timing_source": "PROVISIONAL_DESIGN",
-      "note": "10-second mathematical transition clip; start time and placement require approval."
+      "note": "10-second mathematical transition clip; start time and placement require approval.",
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "TRANSITION-06",
@@ -725,7 +787,8 @@
       "picture_in_seconds": 0,
       "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-06.mp4",
       "timing_source": "PROVISIONAL_DESIGN",
-      "note": "10-second mathematical transition clip; start time and placement require approval."
+      "note": "10-second mathematical transition clip; start time and placement require approval.",
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "TRANSITION-07",
@@ -737,7 +800,8 @@
       "picture_in_seconds": 0,
       "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-07.mp4",
       "timing_source": "PROVISIONAL_DESIGN",
-      "note": "10-second mathematical transition clip; start time and placement require approval."
+      "note": "10-second mathematical transition clip; start time and placement require approval.",
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "TRANSITION-08",
@@ -749,7 +813,8 @@
       "picture_in_seconds": 0,
       "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-08.mp4",
       "timing_source": "PROVISIONAL_DESIGN",
-      "note": "10-second mathematical transition clip; start time and placement require approval."
+      "note": "10-second mathematical transition clip; start time and placement require approval.",
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "TRANSITION-09",
@@ -761,7 +826,8 @@
       "picture_in_seconds": 0,
       "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-09.mp4",
       "timing_source": "PROVISIONAL_DESIGN",
-      "note": "10-second mathematical transition clip; start time and placement require approval."
+      "note": "10-second mathematical transition clip; start time and placement require approval.",
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "TRANSITION-10",
@@ -773,7 +839,8 @@
       "picture_in_seconds": 0,
       "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-10.mp4",
       "timing_source": "PROVISIONAL_DESIGN",
-      "note": "10-second mathematical transition clip; start time and placement require approval."
+      "note": "10-second mathematical transition clip; start time and placement require approval.",
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "TRANSITION-11",
@@ -785,7 +852,8 @@
       "picture_in_seconds": 0,
       "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-11.mp4",
       "timing_source": "PROVISIONAL_DESIGN",
-      "note": "10-second mathematical transition clip; start time and placement require approval."
+      "note": "10-second mathematical transition clip; start time and placement require approval.",
+      "picture_fit_mode": "strict"
     },
     {
       "segment_id": "TRANSITION-12",
@@ -797,7 +865,8 @@
       "picture_in_seconds": 0,
       "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-12.mp4",
       "timing_source": "PROVISIONAL_DESIGN",
-      "note": "10-second mathematical transition clip; start time and placement require approval."
+      "note": "10-second mathematical transition clip; start time and placement require approval.",
+      "picture_fit_mode": "strict"
     }
   ],
   "voiceovers": [
@@ -1168,8 +1237,8 @@
   ],
   "audio_stems": {
     "sonification": "outputs/v4_4_sonification_full/V4_4_PARAMETRIC_SONIFICATION_MASTER.wav",
-    "music": "production/audio/music/music_master.wav",
-    "ambience": "production/audio/ambience/ambience_master.wav"
+    "music": "outputs/v4_4_full_production/audio/V4_4_MUSIC_MASTER.wav",
+    "ambience": "outputs/v4_4_full_production/audio/V4_4_AMBIENCE_MASTER.wav"
   },
   "foley_events": [],
   "subtitles_file": "production/audio/voiceover/subtitles/v4_4_master.srt",

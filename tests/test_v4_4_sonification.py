@@ -307,51 +307,47 @@ def test_audio_architecture_requires_stems_and_boundary_quality_control() -> Non
 def _approved_feature_edl(timeline: dict) -> dict:
     segments = []
     cursor_frames = 0
-    shot_rows = timeline["shots"]
-    for index, shot in enumerate(shot_rows):
-        frame_count = 3157 if index < 48 else 3156
-        duration = frame_count / 60.0
-        segments.append(
-            {
+    demo_scenes = {"SC01", "SC03", "SC06", "SC08", "SC11"}
+    demo_index = 0
+    shot_index = 0
+    for scene_number in range(1, 13):
+        scene_id = f"SC{scene_number:02d}"
+        for shot in timeline["shots"]:
+            if shot["scene_id"] != scene_id:
+                continue
+            frame_count = 3157 if shot_index < 48 else 3156
+            segments.append({
                 "segment_id": f"SHOT-{shot['shot_id']}",
                 "kind": "shot",
                 "shot_id": shot["shot_id"],
-                "scene_id": shot["scene_id"],
-                "start_seconds": cursor_frames / 60.0,
-                "duration_seconds": duration,
-                "timing_source": "APPROVED_EDL",
-            }
-        )
-        cursor_frames += frame_count
-
-    demo_frames = [2880, 2880, 2880, 2880, 2880]
-    demo_scenes = ["SC01", "SC03", "SC06", "SC08", "SC11"]
-    for index, (frame_count, scene_id) in enumerate(zip(demo_frames, demo_scenes, strict=True)):
-        segments.append(
-            {
-                "segment_id": f"DEMO-{index + 1:02d}",
-                "kind": "demonstration",
                 "scene_id": scene_id,
                 "start_seconds": cursor_frames / 60.0,
                 "duration_seconds": frame_count / 60.0,
                 "timing_source": "APPROVED_EDL",
-            }
-        )
-        cursor_frames += frame_count
-
-    for index in range(1, 13):
-        segments.append(
-            {
-                "segment_id": f"TRANSITION-{index:02d}",
-                "kind": "transition",
-                "scene_id": f"SC{index:02d}",
+            })
+            cursor_frames += frame_count
+            shot_index += 1
+        if scene_id in demo_scenes:
+            demo_index += 1
+            segments.append({
+                "segment_id": f"DEMO-{demo_index:02d}",
+                "kind": "demonstration",
+                "scene_id": scene_id,
                 "start_seconds": cursor_frames / 60.0,
-                "duration_seconds": 10.0,
+                "duration_seconds": 48.0,
                 "timing_source": "APPROVED_EDL",
-            }
-        )
+            })
+            cursor_frames += 48 * 60
+        segments.append({
+            "segment_id": f"TRANSITION-{scene_number:02d}",
+            "kind": "transition",
+            "scene_id": scene_id,
+            "start_seconds": cursor_frames / 60.0,
+            "duration_seconds": 10.0,
+            "timing_source": "APPROVED_EDL",
+        })
         cursor_frames += 600
-
+    assert shot_index == 52
     assert cursor_frames == 3096 * 60
     return {
         "approved": True,
@@ -428,4 +424,23 @@ def test_approved_edl_rejects_unallocated_or_incorrect_demo_budget(tmp_path: Pat
     path = tmp_path / "wrong_demo_budget.json"
     path.write_text(json.dumps(edl), encoding="utf-8")
     with pytest.raises(ValueError, match="gap or overlap|demonstration segments"):
+        load_approved_scene_durations(path, timeline_path=TIMELINE_PATH)
+
+
+def test_full_programme_edl_rejects_demo_after_scene_transition(tmp_path: Path) -> None:
+    from dft_studio.production.sonification_v4_4 import load_approved_scene_durations
+
+    timeline = json.loads(TIMELINE_PATH.read_text(encoding="utf-8"))
+    edl = _approved_feature_edl(timeline)
+    segments = edl["programme_segments"]
+    demo = next(item for item in segments if item["segment_id"] == "DEMO-02")
+    segments.remove(demo)
+    transition_index = next(
+        index for index, item in enumerate(segments)
+        if item["segment_id"] == "TRANSITION-02"
+    )
+    segments.insert(transition_index, demo)
+    path = tmp_path / "late_demo.json"
+    path.write_text(json.dumps(edl), encoding="utf-8")
+    with pytest.raises(ValueError, match="out of order"):
         load_approved_scene_durations(path, timeline_path=TIMELINE_PATH)
