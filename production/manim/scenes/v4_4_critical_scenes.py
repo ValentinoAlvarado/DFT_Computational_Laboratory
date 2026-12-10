@@ -11,6 +11,7 @@ from __future__ import annotations
 import base64
 from io import BytesIO
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from manim import (
@@ -22,6 +23,7 @@ from manim import (
     DOWN,
     DashedLine,
     DashedVMobject,
+    DecimalNumber,
     Dot,
     FadeIn,
     FadeOut,
@@ -40,15 +42,21 @@ from manim import (
     UR,
     VGroup,
     ValueTracker,
-    VMobject,
     WHITE,
     always_redraw,
     linear,
 )
+from manim.mobject.utils import get_vectorized_mobject_class
 from PIL import Image
+
+from dft_studio.production.manim_pacing_v4_4 import (
+    install_timed_scene_pacing,
+)
+from dft_studio.production.manim_performance_v4_4 import perform_analytic_scene
 
 from dft_studio.production.v4_4_models import (
     alias_frequency_hz,
+    ideal_antialias_response,
     bilateral_harmonic_pair,
     bilateral_pair_ellipse_parameters,
     bessel_partial_energy,
@@ -79,6 +87,7 @@ from dft_studio.production.v4_4_models import (
     real_trigonometric_to_complex,
     resample_closed_contour_arclength,
     sampled_spectrum_replicas,
+    sinc_interpolate,
     short_time_fourier_transform,
     signed_contour_curvature,
     stokes_spectral_parameters,
@@ -103,9 +112,9 @@ GEM_COLOR = "#45C8DF"
 SEM_COLOR = "#FF7A8A"
 
 
-def _curve(axes: Axes, x_values: np.ndarray, y_values: np.ndarray, color: str, width: float = 2.6) -> VMobject:
+def _curve(axes: Axes, x_values: np.ndarray, y_values: np.ndarray, color: str, width: float = 2.6) -> Any:
     points = [axes.c2p(float(x), float(y)) for x, y in zip(x_values, y_values, strict=True)]
-    result = VMobject()
+    result = get_vectorized_mobject_class()()
     result.set_points_as_corners(points)
     result.set_stroke(color=color, width=width, opacity=0.98)
     return result
@@ -273,11 +282,19 @@ class M11HeatEquation(MovingCameraScene):
                 3.0,
             )
         )
-        timer = always_redraw(
-            lambda: MathTex(rf"t={time.get_value():.2f}\ \mathrm{{s}}", color=THERMAL)
-            .scale(0.55)
-            .move_to([4.35, 1.52, 0])
-        )
+        timer_value = DecimalNumber(
+            0.0,
+            num_decimal_places=2,
+            include_sign=False,
+            group_with_commas=False,
+            unit=r"\,\mathrm{s}",
+            color=THERMAL,
+        ).scale(0.55)
+        timer = VGroup(
+            MathTex(r"t=", color=THERMAL).scale(0.55),
+            timer_value,
+        ).arrange(RIGHT, buff=0.05).move_to([4.35, 1.52, 0])
+        timer_value.add_updater(lambda mob: mob.set_value(time.get_value()))
 
         modal_heading = Text(
             "MODOS ESPACIALES AMORTIGUADOS",
@@ -435,7 +452,7 @@ class M14GibbsL2LInf(MovingCameraScene):
             Line(right_axes.c2p(0, 1), right_axes.c2p(0.20, 1), color=AXIS, stroke_width=1.7),
         )
 
-        def left_data(n: int) -> tuple[VMobject, Polygon, float]:
+        def left_data(n: int) -> tuple[Any, Polygon, float]:
             partial = _square_partial(left_x, n)
             error = ideal_left - partial
             squared_error = float(np.sum(error**2) * (left_x[1] - left_x[0]))
@@ -445,7 +462,7 @@ class M14GibbsL2LInf(MovingCameraScene):
                 squared_error,
             )
 
-        def right_data(n: int) -> tuple[VMobject, float]:
+        def right_data(n: int) -> tuple[Any, float]:
             partial = _square_partial(right_x, n)
             local_max = float(partial[(right_x > 0.0) & (right_x < 0.18)].max())
             return _curve(right_axes, right_x, partial, SIGNAL, 2.3), local_max
@@ -533,73 +550,262 @@ class M14GibbsL2LInf(MovingCameraScene):
 
 
 class M52SamplingAliasing(MovingCameraScene):
-    """M5.2 — 7 kHz sampled at 10 kHz is indistinguishable from a 3 kHz alias."""
+    """M5.2 — aliasing, finite sinc reconstruction and ideal anti-alias filtering."""
 
     def construct(self) -> None:
         self.camera.background_color = BG
-        sample_index = np.arange(0, 11, dtype=float)
-        dense_index = np.linspace(0.0, 10.0, 1800)
-        original = np.cos(2.0 * np.pi * 0.7 * dense_index)
-        alias_cycles_per_sample = alias_frequency_hz(7000.0, 10000.0) / 10000.0
-        alias = np.cos(2.0 * np.pi * alias_cycles_per_sample * dense_index)
-        sampled = np.cos(2.0 * np.pi * 0.7 * sample_index)
+        sampling_hz = 10_000.0
+        input_hz = 7_000.0
+        alias_hz = alias_frequency_hz(input_hz, sampling_hz)
+        sample_indices = np.arange(-16, 17, dtype=np.float64)
+        sample_values = np.cos(2.0 * np.pi * input_hz * sample_indices / sampling_hz)
+        visible_indices = np.arange(-8, 9, dtype=np.float64)
 
+        # Stage 1 — the 7 kHz tone and its 3 kHz alias share the same samples.
+        normalized_time = np.linspace(-8.0, 8.0, 1800)
+        original = np.cos(2.0 * np.pi * 0.7 * normalized_time)
+        alias = np.cos(2.0 * np.pi * 0.3 * normalized_time)
         title = Text(
             "M5.2  |  ALIASING: 7 kHz → 3 kHz",
             font_size=25,
             color=SIGNAL,
-        ).to_edge(UP, buff=0.25)
+        ).to_edge(UP, buff=0.22)
         axes = Axes(
-            x_range=[0, 10, 2],
-            y_range=[-1.35, 1.35, 1],
-            x_length=10.3,
-            y_length=3.6,
+            x_range=[-8, 8, 2],
+            y_range=[-1.3, 1.3, 1],
+            x_length=10.4,
+            y_length=2.65,
             tips=False,
-            axis_config={"color": AXIS, "stroke_width": 1.3, "include_numbers": False},
-        ).move_to([0.0, 0.05, 0])
-        high_curve = _curve(axes, dense_index, original, THERMAL, 2.5)
+            axis_config={"color": AXIS, "stroke_width": 1.2, "include_numbers": False},
+        ).move_to([0.0, 0.55, 0])
+        original_curve = _curve(axes, normalized_time, original, THERMAL, 2.4)
         alias_curve = DashedVMobject(
-            _curve(axes, dense_index, alias, GEM_COLOR, 2.0),
-            num_dashes=110,
+            _curve(axes, normalized_time, alias, GEM_COLOR, 2.0),
+            num_dashes=120,
         )
-        dots = VGroup(
+        visible_values = np.cos(2.0 * np.pi * 0.7 * visible_indices)
+        sample_dots = VGroup(
             *[
-                Dot(axes.c2p(float(n), float(value)), radius=0.065, color=WHITE)
-                for n, value in zip(sample_index, sampled, strict=True)
+                Dot(
+                    axes.c2p(float(index), float(value)),
+                    radius=0.045,
+                    color=WHITE,
+                )
+                for index, value in zip(visible_indices, visible_values, strict=True)
             ]
         )
         sample_stems = VGroup(
             *[
                 Line(
-                    axes.c2p(float(n), 0.0),
-                    axes.c2p(float(n), float(value)),
+                    axes.c2p(float(index), 0.0),
+                    axes.c2p(float(index), float(value)),
                     color=WHITE,
-                    stroke_width=1.0,
-                    stroke_opacity=0.6,
+                    stroke_width=0.9,
+                    stroke_opacity=0.55,
                 )
-                for n, value in zip(sample_index, sampled, strict=True)
+                for index, value in zip(visible_indices, visible_values, strict=True)
             ]
         )
-        legend = VGroup(
-            MathTex(r"x(t)=\cos(2\pi\,7\mathrm{kHz}\,t)", color=THERMAL).scale(0.57),
-            MathTex(r"x[n]=\cos(2\pi\,0.7n)=\cos(2\pi\,0.3n)", color=WHITE).scale(0.57),
-            MathTex(
-                rf"f_a={alias_frequency_hz(7000.0, 10000.0) / 1000.0:.0f}\ \mathrm{{kHz}}",
-                color=GEM_COLOR,
-            ).scale(0.62),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.16).move_to([0.0, -2.25, 0])
-        sample_label = MathTex(r"f_s=10\ \mathrm{kHz}", color=AXIS).scale(0.52).move_to([4.65, 1.45, 0])
-        sinc_note = MathTex(
-            r"\mathrm{sinc\ interpolator:}\ \mathrm{noncausal},\ "
-            r"\mathrm{infinite\ support}",
+        alias_equation = MathTex(
+            r"x[n]=\cos(2\pi\,0.7n)=\cos(2\pi\,0.3n)",
+            color=SIGNAL,
+        ).scale(0.56).move_to([0.0, -1.42, 0])
+        sampling_equation = MathTex(
+            rf"f_s=10\,\mathrm{{kHz}},\quad f_0=7\,\mathrm{{kHz}},"
+            rf"\quad f_a={alias_hz / 1000.0:.0f}\,\mathrm{{kHz}}",
+            color=THERMAL,
+        ).scale(0.55).move_to([0.0, -2.12, 0])
+        stage_one = VGroup(
+            axes,
+            original_curve,
+            sample_dots,
+            sample_stems,
+            alias_equation,
+            sampling_equation,
+        )
+        self.add(title, stage_one)
+        self.play(Create(alias_curve), run_time=1.2)
+        stage_one.add(alias_curve)
+        self.wait(0.35)
+
+        # Stage 2 — interpolate the discrete sequence with a finite sinc sum.
+        self.play(FadeOut(stage_one), run_time=0.45)
+        reconstruction_time = np.linspace(-6.0, 6.0, 1800)
+        exact_alias = np.cos(2.0 * np.pi * 0.3 * reconstruction_time)
+        reconstruction_axes = Axes(
+            x_range=[-6, 6, 2],
+            y_range=[-1.3, 1.3, 1],
+            x_length=10.4,
+            y_length=2.65,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.2, "include_numbers": False},
+        ).move_to([0.0, 0.55, 0])
+        exact_alias_curve = DashedVMobject(
+            _curve(reconstruction_axes, reconstruction_time, exact_alias, AXIS, 1.5),
+            num_dashes=120,
+        )
+        reconstruction_dots = VGroup(
+            *[
+                Dot(
+                    reconstruction_axes.c2p(float(index), float(value)),
+                    radius=0.042,
+                    color=WHITE,
+                )
+                for index, value in zip(
+                    visible_indices,
+                    visible_values,
+                    strict=True,
+                )
+            ]
+        )
+        sinc_equation = MathTex(
+            r"\hat{x}_{16}(u)=\sum_{n=-16}^{16}x[n]\,\mathrm{sinc}(u-n)",
+            color=SIGNAL,
+        ).scale(0.55).move_to([0.0, -1.55, 0])
+        sinc_definition = MathTex(
+            r"\mathrm{sinc}(u)=\frac{\sin(\pi u)}{\pi u},\quad u=t/T_s",
+            color=THERMAL,
+        ).scale(0.53).move_to([0.0, -2.22, 0])
+        truncation_note = Text(
+            "N finito; la interpolación ideal requiere soporte infinito",
+            font_size=13,
             color=AXIS,
-        ).scale(0.42).to_edge(DOWN, buff=0.16)
+        ).move_to([0.0, -3.05, 0])
+        progress_label = Text(
+            "N = 0",
+            font_size=17,
+            color=GEM_COLOR,
+        ).move_to([4.55, 1.45, 0])
+        stage_two_base = VGroup(
+            reconstruction_axes,
+            exact_alias_curve,
+            reconstruction_dots,
+            sinc_equation,
+            sinc_definition,
+            truncation_note,
+            progress_label,
+        )
+        self.play(FadeIn(stage_two_base), run_time=0.65)
 
-        self.add(title, axes, high_curve, sample_stems, dots, sample_label)
-        self.play(Create(alias_curve), run_time=1.6)
-        self.play(FadeIn(legend), FadeIn(sinc_note), run_time=0.7)
-        self.wait(0.5)
+        # Reveal the truncated sinc sum symmetrically: 1, 3, 7, 15 and 33 samples.
+        partial_curve = None
+        for radius in (0, 1, 3, 7, 16):
+            active_samples = np.abs(sample_indices) <= radius
+            partial_values = sinc_interpolate(
+                sample_indices[active_samples],
+                sample_values[active_samples],
+                reconstruction_time,
+            )
+            next_curve = _curve(
+                reconstruction_axes,
+                reconstruction_time,
+                partial_values,
+                GEM_COLOR,
+                2.7,
+            )
+            next_label = Text(
+                f"N = {radius}",
+                font_size=17,
+                color=GEM_COLOR,
+            ).move_to(progress_label.get_center())
+            if partial_curve is None:
+                partial_curve = next_curve
+                self.play(Create(partial_curve), run_time=0.55)
+            else:
+                self.play(
+                    Transform(partial_curve, next_curve),
+                    Transform(progress_label, next_label),
+                    run_time=0.65,
+                )
+            self.wait(0.12)
 
+        stage_two = VGroup(stage_two_base, partial_curve)
+        self.wait(0.35)
+
+        # Stage 3 — filter before sampling; the ideal LPF rejects the 7 kHz tone.
+        self.play(FadeOut(stage_two), run_time=0.45)
+        filter_axes = Axes(
+            x_range=[0, 10, 2],
+            y_range=[0, 1.2, 0.5],
+            x_length=10.4,
+            y_length=2.65,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 1.2, "include_numbers": False},
+        ).move_to([0.0, 0.55, 0])
+        passband = Polygon(
+            filter_axes.c2p(0.0, 0.0),
+            filter_axes.c2p(5.0, 0.0),
+            filter_axes.c2p(5.0, 1.0),
+            filter_axes.c2p(0.0, 1.0),
+            stroke_width=0.0,
+            fill_color=GEM_COLOR,
+            fill_opacity=0.16,
+        )
+        cutoff_line = DashedLine(
+            filter_axes.c2p(5.0, 0.0),
+            filter_axes.c2p(5.0, 1.05),
+            color=GEM_COLOR,
+            stroke_width=2.0,
+        )
+        input_spike = Line(
+            filter_axes.c2p(input_hz / 1000.0, 0.0),
+            filter_axes.c2p(input_hz / 1000.0, 0.95),
+            color=THERMAL,
+            stroke_width=4.0,
+        )
+        anti_alias_gain = float(
+            ideal_antialias_response(
+                np.array([input_hz], dtype=np.float64),
+                sampling_hz,
+            )[0]
+        )
+        residual_height = 0.95 * anti_alias_gain
+        if residual_height == 0.0:
+            rejected_component = Dot(
+                filter_axes.c2p(input_hz / 1000.0, 0.0),
+                radius=0.07,
+                color=GEM_COLOR,
+            )
+        else:
+            rejected_component = Line(
+                filter_axes.c2p(input_hz / 1000.0, 0.0),
+                filter_axes.c2p(input_hz / 1000.0, residual_height),
+                color=GEM_COLOR,
+                stroke_width=3.0,
+            )
+        cutoff_label = MathTex(
+            r"f_c=f_s/2=5\,\mathrm{kHz}",
+            color=GEM_COLOR,
+        ).scale(0.58).move_to([-2.75, 1.48, 0])
+        input_label = MathTex(
+            r"f_0=7\,\mathrm{kHz}",
+            color=THERMAL,
+        ).scale(0.58).move_to([3.45, 1.48, 0])
+        filter_equation = MathTex(
+            r"H_{\mathrm{AA}}(f)=\operatorname{rect}(f/f_s)",
+            color=SIGNAL,
+        ).scale(0.65).move_to([0.0, -1.55, 0])
+        output_equation = MathTex(
+            r"X_{\mathrm{AA}}(7\,\mathrm{kHz})=0"
+            r"\quad\Rightarrow\quad x_{\mathrm{AA}}[n]=0",
+            color=GEM_COLOR,
+        ).scale(0.58).move_to([0.0, -2.35, 0])
+        filter_note = Text(
+            "Filtro ideal aplicado antes del muestreo",
+            font_size=14,
+            color=AXIS,
+        ).move_to([0.0, -3.08, 0])
+        self.play(FadeIn(passband), Create(filter_axes), Create(cutoff_line), run_time=0.65)
+        self.play(Create(input_spike), FadeIn(cutoff_label), FadeIn(input_label), run_time=0.55)
+        self.play(
+            FadeOut(input_spike),
+            FadeIn(rejected_component),
+            FadeIn(filter_equation),
+            FadeIn(output_equation),
+            FadeIn(filter_note),
+            run_time=0.7,
+        )
+        self.wait(0.7)
 
 class M63CooleyTukeyButterfly(MovingCameraScene):
     """M6.3 — three radix-2 butterfly stages and the operation-count comparison."""
@@ -674,8 +880,6 @@ class M63CooleyTukeyButterfly(MovingCameraScene):
                         )
                     )
 
-        butterfly = VGroup(title, wires, stages, labels)
-        self.add(butterfly)
         fft_products = radix2_nontrivial_complex_multiplications(2**20)
         complexity = VGroup(
             MathTex(r"N^2\approx1.10\times10^{12}", color=THERMAL).scale(0.75),
@@ -685,8 +889,13 @@ class M63CooleyTukeyButterfly(MovingCameraScene):
             ).scale(0.75),
             Text("N = 2²⁰ = 1 048 576 muestras", font_size=19, color=AXIS),
         ).arrange(DOWN, buff=0.18).move_to([0.0, -2.55, 0])
-        self.play(FadeIn(complexity), run_time=0.8)
-        self.wait(0.6)
+        # Representative DIT branches across the three butterfly stages.
+        representative_wires = tuple(wires[index] for index in (0, 2, 8, 10, 24, 26))
+        perform_analytic_scene(
+            self, "M6.3", title=title, paths=representative_wires,
+            visuals=(stages,), equations=(complexity,), labels=(labels,),
+            accent=GEM_COLOR,
+        )
 
 
 class M66DPSSMultitaper(MovingCameraScene):
@@ -1397,16 +1606,13 @@ class M62UnitaryFourierMatrix(MovingCameraScene):
             font_size=14,
             color=AXIS,
         ).to_edge(DOWN, buff=0.15)
-        self.play(FadeIn(title), FadeIn(matrix_equation), run_time=0.9)
-        self.play(
-            FadeIn(unitary_condition),
-            FadeIn(residual_label),
-            FadeIn(vector_equation),
-            FadeIn(parseval),
-            FadeIn(note),
-            run_time=1.0,
+        perform_analytic_scene(
+            self, "M6.2", title=title,
+            equations=(matrix_equation, unitary_condition, residual_label, vector_equation, parseval),
+            notes=(note,),
+            focus_targets=(matrix_equation, unitary_condition, vector_equation, parseval),
+            accent=GEM_COLOR,
         )
-        self.wait(0.6)
 
 
 class M12RealAndComplexFourier(MovingCameraScene):
@@ -2165,9 +2371,16 @@ class M33FourierOperationalProperties(MovingCameraScene):
             font_size=13,
             color=AXIS,
         ).to_edge(DOWN, buff=0.12)
-        self.add(title, property_summary, panels, note)
-        self.play(*[Create(panel) for panel in panels], run_time=1.6)
-        self.wait(0.6)
+        perform_analytic_scene(
+            self,
+            "M3.3",
+            title=title,
+            visuals=(panels,),
+            equations=(property_summary,),
+            notes=(note,),
+            focus_targets=tuple(panels),
+            accent=GEM_COLOR,
+        )
 
 
 class M34LtiComplexEigenfunction(MovingCameraScene):
@@ -2217,8 +2430,12 @@ class M34LtiComplexEigenfunction(MovingCameraScene):
             font_size=13,
             color=AXIS,
         ).to_edge(DOWN, buff=0.1)
-        self.add(title, axes, input_curve, output_curve, impulse_response, eigen_relation, transfer, labels, note)
-        self.wait(0.7)
+        perform_analytic_scene(
+            self, "M3.4", title=title, axes=(axes,),
+            paths=(input_curve, output_curve),
+            equations=(impulse_response, eigen_relation, transfer),
+            labels=(labels,), notes=(note,), accent=GEM_COLOR,
+        )
 
 
 
@@ -2257,7 +2474,7 @@ def _nautilus_curve(
     width: float = 2.0,
     center: tuple[float, float] = (-3.1, 0.0),
     scale_width: float = 5.9,
-) -> VMobject:
+) -> Any:
     scene_points = _nautilus_map_points(
         points,
         center=center,
@@ -2265,7 +2482,7 @@ def _nautilus_curve(
     )
     if len(scene_points) and not np.allclose(scene_points[0], scene_points[-1]):
         scene_points = np.vstack([scene_points, scene_points[0]])
-    curve = VMobject()
+    curve = get_vectorized_mobject_class()()
     curve.set_points_as_corners(scene_points)
     curve.set_stroke(color=color, width=width, opacity=0.95)
     return curve
@@ -2303,8 +2520,11 @@ class M71NautilusMaskBoundary(MovingCameraScene):
             font_size=12,
             color=THERMAL,
         ).to_edge(DOWN, buff=0.12)
-        self.add(title, photo, silhouette, labels, epistemic, asset_note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M7.1", title=title, paths=(silhouette,),
+            visuals=(photo,), equations=(labels, epistemic),
+            notes=(asset_note,), accent=GEM_COLOR,
+        )
 
 
 class M72NautilusCentroidsArcLength(MovingCameraScene):
@@ -2459,7 +2679,7 @@ class M74NautilusBilateralFourierReconstruction(MovingCameraScene):
             errors.append(rmse)
         current_order = ValueTracker(1.0)
 
-        def reconstructed_curve() -> VMobject:
+        def reconstructed_curve() -> Any:
             order = int(current_order.get_value())
             selected = {
                 harmonic: value
@@ -2898,8 +3118,12 @@ class M41LaurentHolomorphy(MovingCameraScene):
             font_size=13,
             color=AXIS,
         ).to_edge(DOWN, buff=0.12)
-        self.add(title, axes, outer, inner, pole, region, f1, inner_series, outer_series, cauchy, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M4.1", title=title, axes=(axes,),
+            paths=(outer, inner), visuals=(pole,),
+            equations=(region, f1, inner_series, outer_series, cauchy),
+            notes=(note,), accent=THERMAL,
+        )
 
 
 class M42JordanLemmaContours(MovingCameraScene):
@@ -2997,8 +3221,11 @@ class M91NavalMicrogridAdaptiveSpectrum(MovingCameraScene):
             font_size=12,
             color=AXIS,
         ).to_edge(DOWN, buff=0.12)
-        self.add(title, axes, window_grid, drift, metrics, contrast, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M9.1", title=title, axes=(axes,),
+            paths=(drift,), visuals=(window_grid,),
+            equations=(metrics, contrast), notes=(note,), accent=THERMAL,
+        )
 
 
 class M92MseSincLeakageCorrection(MovingCameraScene):
@@ -3042,8 +3269,11 @@ class M92MseSincLeakageCorrection(MovingCameraScene):
             font_size=11,
             color=AXIS,
         ).to_edge(DOWN, buff=0.12)
-        self.add(title, axes, sinc_curve, peak_labels, params, gamma, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M9.2", title=title, axes=(axes,),
+            paths=(sinc_curve,), equations=(params, gamma),
+            labels=(peak_labels,), notes=(note,), accent=GEM_COLOR,
+        )
 
 
 class M93QuaternionStokesBearingDiagnosis(MovingCameraScene):
@@ -3096,8 +3326,11 @@ class M93QuaternionStokesBearingDiagnosis(MovingCameraScene):
             font_size=12,
             color=AXIS,
         ).to_edge(DOWN, buff=0.12)
-        self.add(title, axes, orbit, orbit_center, stokes, values, meta, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M9.3", title=title, axes=(axes,),
+            paths=(orbit,), visuals=(orbit_center,),
+            equations=(stokes, values, meta), notes=(note,), accent=GEM_COLOR,
+        )
 
 
 class M94FbgGeneratorSubbandMonitoring(MovingCameraScene):
@@ -3158,8 +3391,11 @@ class M94FbgGeneratorSubbandMonitoring(MovingCameraScene):
             MathTex(r"2\,\mathrm{Hz}:\ 2-21\,\mathrm{Hz}", color=GEM_COLOR).scale(0.55),
             MathTex(r"f_s=1000\,\mathrm{Hz},\quad \mathrm{segmento}=1\,\mathrm{min}", color=SIGNAL).scale(0.50),
         ).arrange(DOWN, buff=0.18).move_to([1.7, -1.65, 0])
-        self.add(title, body, fbg_lines, labels, band_axes, broad_band, narrow_band, mains, subband_labels)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M9.4", title=title, axes=(band_axes,),
+            paths=(broad_band, narrow_band), visuals=(body, fbg_lines, mains),
+            equations=(labels, subband_labels), accent=THERMAL,
+        )
 
 
 class M95PmsmChirpIdentification(MovingCameraScene):
@@ -3200,8 +3436,11 @@ class M95PmsmChirpIdentification(MovingCameraScene):
             font_size=12,
             color=AXIS,
         ).to_edge(DOWN, buff=0.12)
-        self.add(title, axes, curve, params, objective, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M9.5", title=title, axes=(axes,),
+            paths=(curve,), equations=(params, objective),
+            notes=(note,), accent=GEM_COLOR,
+        )
 
 
 class M96WindSpectrumAndRfWakeFields(MovingCameraScene):
@@ -3263,8 +3502,12 @@ class M96WindSpectrumAndRfWakeFields(MovingCameraScene):
             font_size=12,
             color=AXIS,
         ).to_edge(DOWN, buff=0.1)
-        self.add(title, wind_axes, wind_curve, wind_formula, plane, roots, cavity_formula, cavity_params, wind_power, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M9.6", title=title, axes=(wind_axes, plane),
+            paths=(wind_curve,), visuals=(roots,),
+            equations=(wind_formula, cavity_formula, cavity_params, wind_power),
+            notes=(note,), accent=GEM_COLOR,
+        )
 
 
 class M101BciEegSchrodingerWavelets(MovingCameraScene):
@@ -3324,8 +3567,11 @@ class M101BciEegSchrodingerWavelets(MovingCameraScene):
             font_size=11,
             color=AXIS,
         ).to_edge(DOWN, buff=0.1)
-        self.add(title, ssvep_axes, eeg_axes, spectrum_axes, ssvep_curve, eeg_curve, spectrum_curve, conditions, schrodinger, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M10.1", title=title, axes=(ssvep_axes, eeg_axes, spectrum_axes),
+            paths=(ssvep_curve, eeg_curve, spectrum_curve),
+            equations=(conditions, schrodinger), notes=(note,), accent=THERMAL,
+        )
 
 
 class M102OneBitDitherCrossings(MovingCameraScene):
@@ -3385,8 +3631,12 @@ class M102OneBitDitherCrossings(MovingCameraScene):
             font_size=12,
             color=AXIS,
         ).to_edge(DOWN, buff=0.10)
-        self.add(title, axes, signal_curve, dither_curve, quantized_stems, transitions, formulas, count, note)
-        self.wait(0.7)
+        perform_analytic_scene(
+            self, "M10.2", title=title, axes=(axes,),
+            paths=(signal_curve, dither_curve),
+            visuals=(quantized_stems, transitions),
+            equations=(formulas, count), notes=(note,), accent=GEM_COLOR,
+        )
 
 
 class M103RoadIfftAndMrSuspension(MovingCameraScene):
@@ -3443,8 +3693,11 @@ class M103RoadIfftAndMrSuspension(MovingCameraScene):
             font_size=12,
             color=AXIS,
         ).to_edge(DOWN, buff=0.10)
-        self.add(title, axes, curve20, curve10, road_formula, modal_axes, body_peak, wheel_peak, modal_labels, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M10.3", title=title, axes=(axes, modal_axes),
+            paths=(curve20, curve10), visuals=(body_peak, wheel_peak),
+            equations=(road_formula, modal_labels), notes=(note,), accent=THERMAL,
+        )
 
 
 class M104ComplexKSpaceBayesianReconstruction(MovingCameraScene):
@@ -3491,8 +3744,12 @@ class M104ComplexKSpaceBayesianReconstruction(MovingCameraScene):
             font_size=12,
             color=AXIS,
         ).to_edge(DOWN, buff=0.12)
-        self.add(title, grid, kspace_label, arrows, params, photoacoustic, hotelling, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M10.4", title=title, paths=tuple(arrows),
+            visuals=(grid, kspace_label),
+            equations=(params, photoacoustic, hotelling), notes=(note,),
+            accent=THERMAL,
+        )
 
 
 class M105MimoSarTerahertzImaging(MovingCameraScene):
@@ -3547,8 +3804,11 @@ class M105MimoSarTerahertzImaging(MovingCameraScene):
             font_size=11,
             color=AXIS,
         ).to_edge(DOWN, buff=0.1)
-        self.add(title, bands, band_rect, band_label, formula, numeric, methods, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M10.5", title=title, axes=(bands,),
+            paths=(band_rect,), equations=(band_label, formula, numeric, methods),
+            notes=(note,), accent=GEM_COLOR,
+        )
 
 
 class M106CoherentDiffractionRasmOam(MovingCameraScene):
@@ -3591,8 +3851,11 @@ class M106CoherentDiffractionRasmOam(MovingCameraScene):
             font_size=11,
             color=AXIS,
         ).to_edge(DOWN, buff=0.10)
-        self.add(title, axes, singular_curve, cdi_formula, beamstop, comparison, oam, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M10.6", title=title, axes=(axes,),
+            paths=(singular_curve,), visuals=(beamstop,),
+            equations=(cdi_formula, comparison, oam), notes=(note,), accent=RED_C,
+        )
 
 
 class M111NlseTdseFractionalDiffusion(MovingCameraScene):
@@ -3649,8 +3912,11 @@ class M111NlseTdseFractionalDiffusion(MovingCameraScene):
             font_size=12,
             color=AXIS,
         ).to_edge(DOWN, buff=0.11)
-        self.add(title, axes, soliton_curve, nlse, tdse, layers, pml_label, algorithm, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M11.1", title=title, axes=(axes,),
+            paths=(soliton_curve,), visuals=(layers,),
+            equations=(nlse, tdse, pml_label, algorithm), notes=(note,), accent=GEM_COLOR,
+        )
 
 
 class M112DrudeAndVonNeumann(MovingCameraScene):
@@ -3696,8 +3962,12 @@ class M112DrudeAndVonNeumann(MovingCameraScene):
             font_size=11,
             color=AXIS,
         ).to_edge(DOWN, buff=0.10)
-        self.add(title, axes, threshold_curve, interface, eps_left, eps_right, resonance, stability, embedded, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M11.2", title=title, axes=(axes,),
+            paths=(threshold_curve,), visuals=(interface,),
+            equations=(eps_left, eps_right, resonance, stability, embedded),
+            notes=(note,), accent=THERMAL,
+        )
 
 
 class M113ResiduesWaterWavesAndStructures(MovingCameraScene):
@@ -3747,8 +4017,12 @@ class M113ResiduesWaterWavesAndStructures(MovingCameraScene):
             font_size=11,
             color=AXIS,
         ).to_edge(DOWN, buff=0.10)
-        self.add(title, axes, dispersion_curve, dispersion_formula, evanescent, models, real_poles, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M11.3", title=title, axes=(axes,),
+            paths=(dispersion_curve,), visuals=(real_poles,),
+            equations=(dispersion_formula, evanescent, models),
+            notes=(note,), accent=GEM_COLOR,
+        )
 
 
 class M114DirectedGraphFourierPhase(MovingCameraScene):
@@ -3863,8 +4137,12 @@ class M121GaborHeisenberg2DConcentration(MovingCameraScene):
             font_size=11,
             color=AXIS,
         ).to_edge(DOWN, buff=0.10)
-        self.add(title, t_axes, w_axes, t_curve, w_curve, uncertainty, equality, concentration, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M12.1", title=title, axes=(t_axes, w_axes),
+            paths=(t_curve, w_curve),
+            equations=(uncertainty, equality, concentration),
+            notes=(note,), accent=THERMAL,
+        )
 
 
 class M122ScientificTransparencyInventory(MovingCameraScene):
@@ -3922,8 +4200,10 @@ class M122ScientificTransparencyInventory(MovingCameraScene):
             font_size=12,
             color=WHITE,
         ).to_edge(DOWN, buff=0.11)
-        self.add(title, totals, cards, note)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M12.2", title=title, visuals=(totals, cards),
+            notes=(note,), focus_targets=tuple(cards), accent=RED_C,
+        )
 
 
 class M123UnifiedRepresentationOrbit(MovingCameraScene):
@@ -3991,8 +4271,10 @@ class M123UnifiedRepresentationOrbit(MovingCameraScene):
             r"u(x,t)\sim\sum_n b_ne^{-\alpha(n\pi/L)^2t}",
             color=THERMAL,
         ).scale(0.50).move_to([0.0, -3.25, 0])
-        self.add(title, edges, nodes, return_arrow, core, heat)
-        self.wait(0.8)
+        perform_analytic_scene(
+            self, "M12.3", title=title, paths=tuple(edges),
+            visuals=(nodes, return_arrow), equations=(core, heat), accent=THERMAL,
+        )
 
 
 class M43SEMGEMStoryboard(MovingCameraScene):
@@ -4114,3 +4396,6 @@ class M43SEMGEMStoryboard(MovingCameraScene):
         for snapshot in (0.0, 5.0, 10.0, 15.0):
             self.play(time.animate.set_value(snapshot), run_time=1.5, rate_func=linear)
             self.wait(0.35)
+
+
+install_timed_scene_pacing(globals())

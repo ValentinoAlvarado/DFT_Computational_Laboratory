@@ -127,7 +127,10 @@ def test_invalid_implementation_status_is_rejected() -> None:
 
 def test_nested_and_flat_render_states_must_match() -> None:
     data = load_manifest()
-    data["scenes"][0]["shots"][0]["render_status"] = "rendered"
+    nested_shot = data["scenes"][0]["shots"][0]
+    nested_shot["render_status"] = (
+        "not_rendered" if nested_shot["render_status"] == "rendered" else "rendered"
+    )
     assert any("render_status mismatch" in error for error in validate_manifest(data))
 
 

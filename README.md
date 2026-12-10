@@ -87,6 +87,11 @@ Python 3.13 is the project target; use the existing project environment.
     uv run pytest
     uv run dft-studio --version
 
+The layout-validation tests also require the optional visual-engineering toolchain:
+
+    uv pip install -r requirements/visual-engineering.txt
+    uv run pytest
+
 Manim is optional:
 
     uv sync --extra dev --extra cinema

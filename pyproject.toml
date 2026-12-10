@@ -44,6 +44,7 @@ select = ["E", "F", "I", "UP", "B"]
 "production/manim/v4/scenes_act_iii_scene5.py" = ["E501", "F401", "I001"]
 "tests/test_v4_4_models.py" = ["I001"]
 "tests/test_v4_4_manim_mathtex.py" = ["I001"]
+"tests/test_v4_4_timeline.py" = ["I001"]
 
 [tool.ruff.format]
 exclude = ["production/manim/**"]

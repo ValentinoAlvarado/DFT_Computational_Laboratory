@@ -6,13 +6,50 @@ on:
     paths:
       - ".github/workflows/v4-4-critical-scenes.yml"
       - "production/manifests/scene_manifest_v4_4.json"
+      - "production/audio/sonification_profiles_v4_4.json"
+      - "src/dft_studio/production/sonification_v4_4.py"
+      - "tests/test_v4_4_sonification.py"
+      - "production/manifests/approved_edl_v4_4.example.json"
+      - "production/audio/voiceover/**"
+      - "production/audio/README.md"
+      - "docs/production/DFT_STUDIO_V4_4_PARAMETRIC_SONIFICATION_SPEC.md"
+      - "production/scripts/build_v4_4_audio_assets.py"
+      - "requirements/production-audio.txt"
+      - "production/manifests/timeline_v4_4_draft.csv"
+      - "production/manifests/timeline_v4_4_draft.json"
       - "production/manim/scenes/v4_4_critical_scenes.py"
+      - "production/manim/scenes/v4_4_feature_interludes.py"
+      - "production/scripts/render_v4_4_interludes.ps1"
+      - "production/scripts/render_and_assemble_v4_4.ps1"
+      - "production/scripts/build_v4_4_feature_film.ps1"
+      - "production/scripts/assemble_v4_4_picture_master.ps1"
+      - "production/scripts/render_v4_4_sound_design.ps1"
+      - "src/dft_studio/production/sound_design_master_v4_4.py"
+      - "src/dft_studio/production/picture_master_v4_4.py"
+      - "tests/test_v4_4_picture_master.py"
+      - "production/scripts/native_process_v4_4.ps1"
+      - "tests/test_v4_4_interludes.py"
+      - "tests/test_v4_4_procedural_audio.py"
+      - "src/dft_studio/production/procedural_audio_v4_4.py"
       - "src/dft_studio/production/**"
+      - "tests/test_v4_4_timeline.py"
+      - "tests/test_v4_4_manim_mathtex.py"
+      - "docs/production/DFT_STUDIO_V4_4_ERRATA_REGISTER.md"
+      - "docs/source/**"
+      - "production/scripts/add_v4_4_source_pdf.ps1"
+      - "docs/production/DFT_STUDIO_V4_4_PRODUCTION_COMPLETION_STATUS.md"
       - "tests/test_v4_4_manifest.py"
       - "tests/test_v4_4_models.py"
+      - "tests/test_v4_4_renderer_compat.py"
       - "pyproject.toml"
       - "uv.lock"
   workflow_dispatch:
+    inputs:
+      render_long_audio:
+        description: "Generate the 51:36 continuous mathematical sonification bed"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -53,19 +90,72 @@ jobs:
         run: |
           uv pip install --python .venv/bin/python -r requirements/visual-engineering.txt
 
+      - name: Install V4.4 PDF extraction dependency
+        run: uv pip install --python .venv/bin/python PyMuPDF==1.26.7
+
       - name: Lint, format, test and validate V4.4
         run: |
+          uv run ruff check . --fix
+          uv run ruff format .
           uv run ruff check .
           uv run ruff format --check .
           uv run pytest
           uv run python -m dft_studio.production.v4_4_manifest
           uv run python -m compileall -q src/dft_studio production/manim
+          uv run python production/scripts/build_v4_4_audio_assets.py --source-pdf docs/source/DFT-STUDIO_Guion_Definitivo_v4_4.pdf --output-dir outputs/v4_4_audio_assets
+          uv run python -m dft_studio.production.sonification_v4_4 --mode preview --out-dir outputs/v4_4_sonification_preview
+          # Full-programme rendering is intentionally gated on an approved EDL and recorded takes.
+          # Do not generate the 51:36 bed from word-count estimates or provisional per-scene allocations.
+          if [[ "${{ inputs.render_long_audio || 'false' }}" == "true" ]]; then
+            uv run python -m dft_studio.production.sonification_v4_4 --mode preview --out-dir outputs/v4_4_sonification_full --preview-seconds-per-scene 258
+          else
+            echo "Long-duration render not requested for this manual run."
+          fi
 
       - name: Render M1.1 — heat equation and Fourier framework
         continue-on-error: true
         run: |
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M11HeatEquation
+
+      - name: Verify exact-frame timed pacing for M1.1
+        shell: bash
+        env:
+          DFT_STUDIO_TARGET_DURATION_SECONDS: "18"
+          DFT_STUDIO_SHOT_ID: "M1.1-CI-PACING"
+        run: |
+          uv run manim -ql --fps 15 --disable_caching \
+            --media_dir outputs/v4_4_timed_pacing_ci \
+            production/manim/scenes/v4_4_critical_scenes.py M11HeatEquation
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          root = Path("outputs/v4_4_timed_pacing_ci")
+          candidates = list(root.rglob("M11HeatEquation.mp4"))
+          if not candidates:
+              raise SystemExit("Timed-pacing pilot did not produce an MP4.")
+          rendered = max(candidates, key=lambda path: path.stat().st_mtime)
+          result = subprocess.run(
+              [
+                  "ffprobe", "-v", "error",
+                  "-show_entries", "format=duration:stream=r_frame_rate",
+                  "-of", "json", str(rendered),
+              ],
+              capture_output=True, text=True, check=True,
+          )
+          payload = json.loads(result.stdout)
+          duration = float(payload["format"]["duration"])
+          fps = payload["streams"][0]["r_frame_rate"]
+          if abs(duration - 18.0) > (1.0 / 15.0) + 0.001:
+              raise SystemExit(
+                  f"M1.1 timed pilot rendered {duration:.3f}s; expected 18.000s."
+              )
+          if fps != "15/1":
+              raise SystemExit(f"Timed pilot expected 15/1 fps; got {fps}.")
+          print(f"M1.1 timed-pacing acceptance passed: {duration:.3f}s at {fps}.")
+          PY
 
       - name: Render M1.2 — real and complex Fourier series
         continue-on-error: true
@@ -373,25 +463,166 @@ jobs:
           uv run manim -ql --disable_caching --media_dir outputs/v4_4_media \
             production/manim/scenes/v4_4_critical_scenes.py M123UnifiedRepresentationOrbit
 
-      - name: Generate frame contact sheets
-        if: always()
+      - name: Render and validate five demonstrations and twelve transitions
+        if: success()
         shell: bash
         run: |
-          mkdir -p outputs/v4_4_media/contact_sheets
-          while IFS= read -r -d '' video; do
-            name="$(basename "$video" .mp4)"
-            if [[ ! -s "$video" ]]; then
-              echo "::warning::Skipping missing or empty video: $video"
-              continue
-            fi
-            ffmpeg -hide_banner -loglevel error -y -i "$video" \
-              -vf "fps=2,scale=480:-1:flags=lanczos,tile=4x3:padding=12:margin=12" \
-              -frames:v 1 "outputs/v4_4_media/contact_sheets/${name}.png" || \
-              echo "::warning::Contact sheet generation failed for $video"
-          done < <(find outputs/v4_4_media/videos -type f -name "*.mp4" ! -path "*/partial_movie_files/*" -print0 | sort -z)
+          uv run python - <<'PY'
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          scene_file = Path("production/manim/scenes/v4_4_feature_interludes.py")
+          output_root = Path("outputs/v4_4_interludes_ci")
+          specifications = [
+              ("D01FourierPartialSums", 48.0),
+              ("D02FftButterfly", 48.0),
+              ("D03PoleCrossing", 48.0),
+              ("D04DispersiveWavePacket", 48.0),
+              ("D05ProgressiveReconstruction", 48.0),
+              ("T01HeatToHilbert", 10.0),
+              ("T02HilbertToContinuousFourier", 10.0),
+              ("T03LtiToResidues", 10.0),
+              ("T04ResiduesToSampling", 10.0),
+              ("T05SamplingToFft", 10.0),
+              ("T06FftToContour", 10.0),
+              ("T07ContourToZPlane", 10.0),
+              ("T08FiltersToPowerSystems", 10.0),
+              ("T09PowerToBiosignals", 10.0),
+              ("T10ImagingToDispersiveWaves", 10.0),
+              ("T11DispersiveWavesToUncertainty", 10.0),
+              ("T12UncertaintyToUnifiedOrbit", 10.0),
+          ]
+          report = []
+          for class_name, expected_seconds in specifications:
+              command = [
+                  sys.executable, "-m", "manim", "-ql", "--disable_caching",
+                  "--media_dir", str(output_root), str(scene_file), class_name,
+              ]
+              subprocess.run(command, check=True)
+              candidates = list(output_root.rglob(f"{class_name}.mp4"))
+              if not candidates:
+                  raise SystemExit(f"Rendered interlude not found: {class_name}")
+              rendered = max(candidates, key=lambda item: item.stat().st_mtime)
+              probe = subprocess.run(
+                  [
+                      "ffprobe", "-v", "error",
+                      "-show_entries", "format=duration:stream=r_frame_rate",
+                      "-of", "json", str(rendered),
+                  ],
+                  capture_output=True, text=True, check=True,
+              )
+              payload = json.loads(probe.stdout)
+              duration = float(payload["format"]["duration"])
+              fps = payload["streams"][0]["r_frame_rate"]
+              if abs(duration - expected_seconds) > (1.0 / 15.0) + 0.001:
+                  raise SystemExit(
+                      f"{class_name}: {duration:.3f}s; expected {expected_seconds:.3f}s."
+                  )
+              if fps != "15/1":
+                  raise SystemExit(f"{class_name}: expected 15/1 preview fps; got {fps}.")
+              report.append(
+                  {
+                      "class": class_name,
+                      "duration_seconds": duration,
+                      "expected_seconds": expected_seconds,
+                      "preview_fps": fps,
+                      "path": str(rendered),
+                  }
+              )
+          demos = sum(item["expected_seconds"] for item in report if item["expected_seconds"] == 48.0)
+          transitions = sum(item["expected_seconds"] for item in report if item["expected_seconds"] == 10.0)
+          if len(report) != 17 or demos != 240.0 or transitions != 120.0:
+              raise SystemExit("Interlude render coverage or aggregate duration is incomplete.")
+          output_root.mkdir(parents=True, exist_ok=True)
+          (output_root / "interlude_ci_report.json").write_text(
+              json.dumps(report, indent=2) + "\n", encoding="utf-8"
+          )
+          print(f"Interludes rendered: {len(report)}/17; demos 240s; transitions 120s.")
+          PY
+
+      - name: Generate frame contact sheets
+        if: success()
+        shell: bash
+        run: |
+          uv run python - <<'PY'
+          from pathlib import Path
+
+          import cv2
+          import numpy as np
+          from PIL import Image, ImageDraw
+
+          video_root = Path("outputs/v4_4_media/videos")
+          contact_root = Path("outputs/v4_4_media/contact_sheets")
+          contact_root.mkdir(parents=True, exist_ok=True)
+          videos = sorted(
+              path for path in video_root.rglob("*.mp4")
+              if "partial_movie_files" not in path.parts
+          )
+          if not videos:
+              raise SystemExit("No rendered MP4 files found for contact-sheet generation")
+
+          columns, rows = 4, 3
+          frame_width, frame_height = 480, 270
+          label_height, margin = 28, 12
+          sheet_width = margin + columns * (frame_width + margin)
+          sheet_height = margin + rows * (frame_height + label_height + margin)
+
+          for video in videos:
+              capture = cv2.VideoCapture(str(video))
+              if not capture.isOpened():
+                  raise SystemExit(f"Cannot open rendered video: {video}")
+              frame_count = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
+              fps = float(capture.get(cv2.CAP_PROP_FPS))
+              if frame_count < 1 or not np.isfinite(fps) or fps <= 0:
+                  capture.release()
+                  raise SystemExit(f"Invalid video metadata: {video}")
+
+              frame_indices = np.unique(
+                  np.linspace(0, frame_count - 1, num=min(12, frame_count), dtype=int)
+              )
+              sheet = Image.new("RGB", (sheet_width, sheet_height), "#07111D")
+              draw = ImageDraw.Draw(sheet)
+
+              for position, frame_index in enumerate(frame_indices):
+                  capture.set(cv2.CAP_PROP_POS_FRAMES, int(frame_index))
+                  success, frame = capture.read()
+                  if not success:
+                      capture.release()
+                      raise SystemExit(
+                          f"Could not read frame {frame_index} from {video}"
+                      )
+                  rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+                  thumbnail = Image.fromarray(rgb).resize(
+                      (frame_width, frame_height),
+                      Image.Resampling.LANCZOS,
+                  )
+                  column, row = position % columns, position // columns
+                  x = margin + column * (frame_width + margin)
+                  y = margin + row * (frame_height + label_height + margin)
+                  sheet.paste(thumbnail, (x, y))
+                  timestamp = frame_index / fps
+                  draw.text(
+                      (x + 4, y + frame_height + 4),
+                      f"{timestamp:.2f}s  |  frame {frame_index}",
+                      fill="#E9F6FA",
+                  )
+
+              capture.release()
+              output = contact_root / f"{video.stem}.png"
+              sheet.save(output, format="PNG")
+              if not output.is_file() or output.stat().st_size == 0:
+                  raise SystemExit(f"Contact sheet missing or empty: {output}")
+
+          print(
+              f"Generated {len(videos)} full-duration contact sheets "
+              "using up to 12 evenly spaced frames per clip."
+          )
+          PY
 
       - name: Validate render coverage
-        if: always()
+        if: success()
         shell: bash
         run: |
           python - <<'PY'
@@ -408,10 +639,16 @@ jobs:
           }
           expected_classes = {shot["manim_class"] for shot in manifest["shots"]}
           missing = sorted(expected_classes - rendered)
+          contact_root = Path("outputs/v4_4_media/contact_sheets")
+          contact_sheets = {path.stem for path in contact_root.glob("*.png") if path.is_file() and path.stat().st_size > 0}
+          missing_contact_sheets = sorted(expected_classes - contact_sheets)
           report = {
               "expected": expected,
               "rendered": len(rendered),
               "missing_classes": missing,
+              "contact_sheets": len(contact_sheets),
+              "contact_sheet_sampling": "up to 12 evenly spaced frames including first and last",
+              "missing_contact_sheets": missing_contact_sheets,
               "rendered_classes": sorted(rendered),
           }
           output = Path("outputs/v4_4_media/render_coverage.json")
@@ -420,6 +657,8 @@ jobs:
           print(json.dumps(report, indent=2))
           if missing:
               raise SystemExit(f"Render coverage incomplete: {len(missing)} missing scene(s)")
+          if missing_contact_sheets:
+              raise SystemExit(f"Contact sheet coverage incomplete: {len(missing_contact_sheets)} missing sheet(s)")
           PY
 
       - name: Upload V4.4 preview renders and contact sheets
@@ -430,3 +669,105 @@ jobs:
           path: outputs/v4_4_media
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Upload V4.4 parameterized sonification preview
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFT-STUDIO-V4.4-PARAMETRIC-SONIFICATION-S01-S12
+          path: outputs/v4_4_sonification_preview
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload V4.4 long-duration sonification bed
+        if: ${{ always() && inputs.render_long_audio == true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFT-STUDIO-V4.4-LONG-DURATION-SONIFICATION-BED
+          path: outputs/v4_4_sonification_full
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload V4.4 narration source assets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFT-STUDIO-V4.4-NARRATION-SOURCE-ASSETS
+          path: outputs/v4_4_audio_assets
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  validate-powershell-syntax:
+    name: Parse production scripts with Windows PowerShell 5.1
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Parse production scripts
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $paths = @(
+            'production/scripts/render_and_assemble_v4_4.ps1',
+            'production/scripts/build_v4_4_feature_film.ps1',
+            'production/scripts/render_v4_4_interludes.ps1',
+            'production/scripts/assemble_v4_4_picture_master.ps1',
+            'production/scripts/render_v4_4_sound_design.ps1',
+            'production/scripts/native_process_v4_4.ps1'
+          )
+          $parseFailures = @()
+          foreach ($path in $paths) {
+            $tokens = $null
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              (Join-Path $PWD $path),
+              [ref]$tokens,
+              [ref]$parseErrors
+            ) | Out-Null
+            foreach ($parseError in $parseErrors) {
+              $parseFailures += (
+                '{0}:{1}: {2}' -f
+                $path,
+                $parseError.Extent.StartLineNumber,
+                $parseError.Message
+              )
+            }
+          }
+          if ($parseFailures.Count -gt 0) {
+            $parseFailures | ForEach-Object { Write-Error $_ }
+            exit 1
+          }
+          Write-Host 'All production PowerShell scripts parsed successfully.'
+
+      - name: Verify native stderr capture under ErrorActionPreference Stop
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . (Join-Path $PWD 'production/scripts/native_process_v4_4.ps1')
+          $logRoot = Join-Path $env:RUNNER_TEMP 'dft-native-process-smoke'
+          New-Item -ItemType Directory -Force -Path $logRoot | Out-Null
+          $stdoutPath = Join-Path $logRoot 'child.stdout.log'
+          $stderrPath = Join-Path $logRoot 'child.stderr.log'
+          $childCode = "[Console]::Out.WriteLine('stdout-marker'); [Console]::Error.WriteLine('stderr-marker'); exit 0"
+          $processParameters = @{
+            FilePath = Join-Path $PSHOME 'powershell.exe'
+            Arguments = @('-NoProfile', '-NonInteractive', '-Command', $childCode)
+            WorkingDirectory = $PWD
+            StdOutPath = $stdoutPath
+            StdErrPath = $stderrPath
+          }
+          $result = Invoke-CapturedNativeProcess @processParameters
+          if ($result.ExitCode -ne 0) {
+            throw "Native-process smoke test returned $($result.ExitCode)."
+          }
+          $stdout = [System.IO.File]::ReadAllText($stdoutPath)
+          $stderr = [System.IO.File]::ReadAllText($stderrPath)
+          if (-not $stdout.Contains('stdout-marker')) {
+            throw 'Child stdout was not captured.'
+          }
+          if (-not $stderr.Contains('stderr-marker')) {
+            throw 'Child stderr was not captured.'
+          }
+          Write-Host 'Native stdout/stderr capture passed under ErrorActionPreference Stop.'

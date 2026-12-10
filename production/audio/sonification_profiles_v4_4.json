@@ -1,0 +1,857 @@
+{
+  "schema_version": "1.0.0",
+  "project": "DFT-STUDIO V4.4",
+  "purpose": "Data-driven mathematical sonification across scenes S01-S12. No decorative one-shot SFX.",
+  "audio_format": {
+    "sample_rate_hz": 48000,
+    "bit_depth": 24,
+    "channels": 2,
+    "container": "WAV PCM",
+    "audible_band_hz": [
+      20,
+      20000
+    ]
+  },
+  "complex_exponential_model": {
+    "complex_signal": "z(t)=A(t) exp(j phi(t))",
+    "instantaneous_frequency": "f_hz(t) in Hz",
+    "angular_frequency": "omega_rad_s(t)=2*pi*f_hz(t)",
+    "phase": "phi(t)=phi_0+2*pi*integral_0^t f_hz(tau) d tau",
+    "audible_sweep": "f_hz(t)=20*(20000/20)^u(t), u(t) is global normalized progress from the first sample of S01 to the last sample of S12.",
+    "stereo_representation": "mid=Re(z); side=0.15*Im(z); L=mid+side; R=mid-side. Mono fold-down preserves Re(z).",
+    "normalization": "common fixed headroom and soft limiter; do not normalize each scene independently."
+  },
+  "mapping_policy": {
+    "physical_frequencies": "Use literal Hz when the source quantity is already an acoustic/electrical/audio frequency and is within the audible domain.",
+    "dimensionless_or_non_audio_variables": "Use a documented monotone logarithmic transposition to 20-20000 Hz. Preserve order and relative variation; never label the transposed frequency as the original physical frequency.",
+    "phase": "Use phase, winding number, argument, or phase response from the visual mathematical object.",
+    "amplitude": "Use coefficients, envelopes, normalized magnitude, energy, curvature, transfer magnitude, or probability density represented in the visual.",
+    "sampling": "48 kHz output means Nyquist is 24 kHz; the 20 kHz upper sweep limit keeps a 4 kHz reconstruction margin.",
+    "perception_note": "20 Hz-20 kHz is a nominal human-audible band, not a guarantee for every listener, playback device, or listening level."
+  },
+  "scene_profiles": [
+    {
+      "scene_id": "S01",
+      "scene_title": "Heat equation and Fourier series",
+      "visual_sources": [
+        "M1.1 heat sine-series profile",
+        "M1.2 exponential Fourier basis",
+        "M1.3-M1.4 Gibbs and convergence norms"
+      ],
+      "mathematical_drivers": [
+        "b_n=(2/(n*pi))*(cos(n*pi/3)-cos(2*n*pi/3))",
+        "A_n(u)=abs(b_n)*exp(-alpha*n^2*u)",
+        "alpha=0.22"
+      ],
+      "sonification": "A continuous logarithmic complex-exponential sweep carries the scene; Fourier sine modes enter as partials with heat-equation exponential decay. Gibbs-related energy redistributes among odd harmonics.",
+      "mapped_variables": {
+        "mode_index": "log-spaced audible partial index",
+        "diffusion_time": "global scene progress u",
+        "mode_amplitude": "heat-mode exponential decay"
+      },
+      "parameter_provenance": {
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          4
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        4
+      ],
+      "source_values": {
+        "heat_equation": "partial_t u = alpha * partial_xx u",
+        "spatial_modes": "k_n = n*pi/L",
+        "eigenvalues": "lambda_n = k_n^2",
+        "mode_decay": "b_n*exp(-alpha*k_n^2*t)*sin(k_n*x)",
+        "periodic_exponential_basis": "phi_n(t)=exp(j*n*omega_0*t), omega_0=2*pi/T_0",
+        "model_initial_step_support_fraction": [
+          0.3333333333333333,
+          0.6666666666666666
+        ],
+        "model_note": "The V4.4 PDF specifies a step initial profile but does not give its exact support fractions; [1/3,2/3] is the current Manim heat_sine_series_coefficients default, not an independently measured PDF value."
+      },
+      "audible_mapping": "The heat coefficients follow the current Manim model's rectangular-step support [L/3,2L/3]. Modal damping uses normalized progress as a proxy for alpha*k_n^2*t; no numeric diffusivity or bar length is invented. Mode index maps to log-spaced audible partials.",
+      "sonification_normalization": {
+        "status": "AUDIO_MAPPING_ONLY_NOT_SOURCE_DATA",
+        "items": {
+          "model_default_initial_step_support_fraction": [
+            0.3333333333333333,
+            0.6666666666666666
+          ],
+          "modal_truncation_for_audio": 9,
+          "audible_partial_count": 6,
+          "normalized_thermal_progress": "u in [0,1] represents alpha*k_n^2*t after normalization; alpha and L are not numerically specified in the source."
+        }
+      }
+    },
+    {
+      "scene_id": "S02",
+      "scene_title": "Hilbert spaces, projection, Parseval and phasors",
+      "visual_sources": [
+        "M2.1 L1/L2 spaces",
+        "M2.2 orthogonal projection",
+        "M2.3 Bessel/Parseval energy",
+        "M2.4-M2.5 complex phasor chain and closed curves"
+      ],
+      "mathematical_drivers": [
+        "c_k proportional to 1/k for the illustrative Fourier partial family",
+        "projection residual controls residual amplitude",
+        "phasor argument controls phase"
+      ],
+      "sonification": "Complex Fourier partials are paired; coefficient magnitude controls partial gain, projection residual controls a secondary noise-like residual bed, and phasor argument drives stereo side/phase.",
+      "mapped_variables": {
+        "harmonic_index": "log-spaced audible partial index",
+        "coefficient_magnitude": "partial amplitude",
+        "phasor_argument_rad": "phase"
+      },
+      "parameter_provenance": {
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "source_values": {
+        "real_complex_series": "x(t)=sum c_n*exp(j*n*omega_0*t)",
+        "coefficient_pair": "c_n=(a_n-j*b_n)/2; c_-n=(a_n+j*b_n)/2",
+        "hermitian_symmetry": "c_-n=conj(c_n) for real x(t)",
+        "phasor_velocity": "n*omega_0 rad/s",
+        "unequal_pair_ellipse": "a_k=|c_+k|+|c_-k|; b_k=||c_+k|-|c_-k||"
+      },
+      "audible_mapping": "Harmonic index maps to an audible partial; source coefficient magnitudes and phase arguments control gain and phase. Current synthetic 1/k envelope is a normalized illustrative excitation, not a measured coefficient set.",
+      "sonification_normalization": {
+        "status": "AUDIO_MAPPING_ONLY_NOT_SOURCE_DATA",
+        "items": {
+          "phasor_count_per_sign": 9,
+          "base_coefficient_envelope": "0.07/k; illustrative normalization, not measured c_k values.",
+          "ellipse_imbalance_progress": "0 at start (degenerate segment), rising linearly to 0.40 at the end (proper ellipse).",
+          "positive_mode_phase_offset_rad": "0.37*k (illustrative phase initialization)",
+          "negative_mode_phase_offset_rad": "-0.21*k (illustrative phase initialization)",
+          "residual_projection_gain_range": [
+            0.12,
+            0.28
+          ],
+          "note": "The PDF defines the exact geometric relation and condition |c_+k| != |c_-k| but supplies no numeric coefficient set for this demonstration. Numeric gains and phases are sound-design controls."
+        }
+      }
+    },
+    {
+      "scene_id": "S03",
+      "scene_title": "Continuous Fourier transform, Plancherel and LTI",
+      "visual_sources": [
+        "M3.1 Riemann-sum limit",
+        "M3.2 Gaussian Fourier transform and Plancherel",
+        "M3.3 operational properties",
+        "M3.4 complex exponentials as LTI eigenfunctions"
+      ],
+      "mathematical_drivers": [
+        "g(t)=exp(-t^2/(2*sigma_t^2))",
+        "G(omega)=sigma_t*sqrt(2*pi)*exp(-sigma_t^2*omega^2/2)",
+        "H(j*omega)=1/(a+j*omega)"
+      ],
+      "sonification": "The Gaussian time envelope and its Fourier-domain dual shape the sweep gain; the LTI eigenvalue contributes magnitude and phase response.",
+      "mapped_variables": {
+        "omega_rad_s": "omega=2*pi*f_hz",
+        "gaussian_transform_magnitude": "sweep amplitude",
+        "arg_H_rad": "phase offset"
+      },
+      "parameter_provenance": {
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          7,
+          8
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        7,
+        8
+      ],
+      "source_values": {
+        "fourier_pair": "X(omega)=integral x(t)*exp(-j*omega*t)dt",
+        "energy_spectral_density": "ESD=|X(omega)|^2",
+        "frequency_units": "omega rad/s; nu=omega/(2*pi) Hz",
+        "LTI_eigenfunction": "x(t)=exp(s*t) => y(t)=H(s)*exp(s*t), s in ROC(H)",
+        "frequency_response": "H(j*omega)=F{h}(omega) only when jR is within ROC"
+      },
+      "audible_mapping": "The continuous sweep uses physical Hz and omega=2*pi*f. The Gaussian/LTI envelope is a normalized demonstration; sigma and a are placeholders pending extraction of exact plotted parameters.",
+      "sonification_normalization": {
+        "status": "AUDIO_MAPPING_ONLY_NOT_SOURCE_DATA",
+        "items": {
+          "gaussian_sigma_scene_units": "0.22 + 0.06*sin(pi*u)^2",
+          "lti_decay_parameter_per_second": 3,
+          "secondary_gaussian_gain": 0.1,
+          "note": "These parameters shape an audible demonstration of the PDF's Gaussian/LTI relations; they are not reported source fit parameters."
+        }
+      }
+    },
+    {
+      "scene_id": "S04",
+      "scene_title": "Analytic continuation, residues and resonances",
+      "visual_sources": [
+        "M4.1 Laurent series and Cauchy-Goursat",
+        "M4.2 Jordan lemma and principal value",
+        "M4.3 SEM/GEM resonance poles"
+      ],
+      "mathematical_drivers": [
+        "pole_frequency_hz=[220,880,2600,7200,14000]",
+        "Q=[3,5,8,12,18]",
+        "residue magnitude sets resonant gain; residue argument sets phase"
+      ],
+      "sonification": "Pole locations become resonant centers in Hz. Q controls bandwidth/decay, residue magnitude controls level, residue phase controls the complex component phase.",
+      "mapped_variables": {
+        "pole_location": "resonant frequency in Hz",
+        "Q": "resonance sharpness",
+        "residue": "amplitude and phase"
+      },
+      "parameter_provenance": {
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          9,
+          10
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        9,
+        10
+      ],
+      "source_values": {
+        "string_length_m": 5,
+        "point_mass_kg": 1,
+        "linear_density_kg_per_m": 1,
+        "tension_N": 1,
+        "sem_pole_count": 18,
+        "sem_pole_index_range": [
+          -9,
+          8
+        ],
+        "snapshot_times_s": [
+          0,
+          5,
+          10,
+          15
+        ],
+        "radiation_condition": "infinitely many complex poles in the lower half-plane"
+      },
+      "audible_mapping": "The 18 SEM indices (-9..8) are mapped in order across audible partial positions. The PDF does not provide numerical complex pole coordinates or Q values, so no synthetic pole frequency is claimed as measured.",
+      "sonification_normalization": {
+        "status": "AUDIO_MAPPING_ONLY_NOT_SOURCE_DATA",
+        "items": {
+          "pole_index_range_source": "-9..8",
+          "sem_modes_source": 18,
+          "audio_packet_center_scene_units": "0.50 + 0.12*sin(2*pi*u)",
+          "audio_packet_width_scene_units": 0.18,
+          "per_mode_phase_offset_rad": "0.17*j",
+          "note": "PDF pole coordinates/Q values are not given; no audio partial is claimed to be a measured SEM pole frequency."
+        }
+      }
+    },
+    {
+      "scene_id": "S05",
+      "scene_title": "Dirac comb, sampling, aliasing and quantization",
+      "visual_sources": [
+        "M5.1 Dirac comb and spectral replicas",
+        "M5.2 7 kHz to 3 kHz alias example at fs=10 kHz",
+        "M5.3 quantization and SQNR"
+      ],
+      "mathematical_drivers": [
+        "f_alias=abs(((f_in+fs/2) mod fs)-fs/2)",
+        "fs_hz=10000",
+        "7 kHz and 3 kHz have identical sample phases at 10 kHz"
+      ],
+      "sonification": "A swept input exponential is paired with its folded alias. The 7 kHz/3 kHz pair is explicitly phase-coherent on the 10 kHz sample instants. Quantization error sets a low-level residual.",
+      "mapped_variables": {
+        "f_input_hz": "input carrier",
+        "f_alias_hz": "folded output carrier",
+        "fs_hz": "sampling rate",
+        "quantization_error": "residual amplitude"
+      },
+      "parameter_provenance": {
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          10
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        10
+      ],
+      "source_values": {
+        "sampling_frequency_hz": 10000,
+        "input_tone_hz": 7000,
+        "alias_tone_hz": 3000,
+        "alias_relation": "abs(7 kHz - 10 kHz)=3 kHz",
+        "reconstruction": "x(t)=sum x[n]*sinc((t-n*T_s)/T_s)",
+        "quantization": {
+          "quantization_step": "Delta=V_FSR/2^B",
+          "quantization_error_power": "P_e=Delta^2/12",
+          "full_scale_sine_sqnr_db": "6.02*B+1.76 dB",
+          "numeric_B_and_V_FSR": "not specified in the scene source"
+        },
+        "complex_alias_frequency_hz": -3000
+      },
+      "audible_mapping": "At fs=10 kHz, the 7 kHz complex exponential aliases to -3 kHz (the real cosine is indistinguishable from +3 kHz). The complex phase relation is preserved at every sample n/fs; the folded logarithmic sweep is also integrated globally through Nyquist zones.",
+      "sonification_normalization": {
+        "status": "AUDIO_MIX_ONLY_NOT_SOURCE_DATA",
+        "items": {
+          "complex_carrier_gain": 0.48,
+          "folded_alias_gain": 0.28,
+          "explicit_7khz_and_3khz_pair_gain": 0.1,
+          "quantization_audio_noise": "NOT_SYNTHESIZED: bit depth B and full-scale range V_FSR are not numerically specified in the PDF."
+        }
+      }
+    },
+    {
+      "scene_id": "S06",
+      "scene_title": "DFT matrix, FFT, leakage, STFT and DPSS",
+      "visual_sources": [
+        "M6.1 DTFT to DFT",
+        "M6.2 unitary Fourier matrix",
+        "M6.3 Cooley-Tukey butterfly",
+        "M6.4 leakage/windows/Rayleigh",
+        "M6.5 OLA/OLS and STFT",
+        "M6.6 DPSS multitaper"
+      ],
+      "mathematical_drivers": [
+        "X[k]=sum_n x[n] exp(-j*2*pi*k*n/N)",
+        "N=64 illustrative butterfly",
+        "window magnitude controls leakage envelope",
+        "DPSS concentration eigenvalue controls partial gain"
+      ],
+      "sonification": "DFT-bin partials are log-mapped into the audible band. Complex bin coefficients provide magnitude and phase. Butterfly stages determine the sequence of partial entrances; window/DPSS concentration controls spectral spread.",
+      "mapped_variables": {
+        "k_over_N": "log-spaced audible partial position",
+        "abs_Xk": "partial gain",
+        "arg_Xk": "phase",
+        "concentration_eigenvalue": "band concentration"
+      },
+      "parameter_provenance": {
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          11,
+          12,
+          13
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        11,
+        12,
+        13
+      ],
+      "source_values": {
+        "fft_example_N": 1048576,
+        "direct_dft_complex_products_approx": 1100000000000,
+        "fft_complex_products_approx": 10500000,
+        "window_sidelobe_db": {
+          "rectangular": -13.3,
+          "hann": -31.5,
+          "hamming": -42.7,
+          "blackman": -58.1
+        },
+        "dpss_diagonal": "B[n,n]=2W",
+        "dpss_transition_order": "O(log(NW)*log(1/epsilon))"
+      },
+      "audible_mapping": "The four window sidelobe levels are converted from dB to amplitude gains 10^(dB/20) and placed as four audible partials. FFT N=2^20 drives the computational progression; DPSS W remains a symbolic/source parameter.",
+      "sonification_normalization": {
+        "status": "AUDIO_MIX_ONLY_NOT_SOURCE_DATA",
+        "items": {
+          "source_sidelobe_db_values": "Rectangular -13.3; Hann -31.5; Hamming -42.7; Blackman -58.1 dB.",
+          "partial_bank_gain": 0.12,
+          "carrier_envelope": "0.34 + 0.66*abs(sin(8*pi*u))",
+          "note": "The 20 FFT stages and the five-decade operation reduction are mapped progressively across S06; partial gain is a sound-design mix level.",
+          "fft_butterfly_stages": 20,
+          "complexity_reduction_decades": "log10(1.10e12/1.05e7)",
+          "butterfly_partial_gain_base": 0.018
+        }
+      }
+    },
+    {
+      "scene_id": "S07",
+      "scene_title": "Closed contours, arc length and Frenet curvature",
+      "visual_sources": [
+        "M7.1 mask boundary",
+        "M7.2 centroid/inertia/arc length",
+        "M7.3 Frenet curvature",
+        "M7.4 bilateral contour Fourier reconstruction"
+      ],
+      "mathematical_drivers": [
+        "z(s) contour parameter",
+        "kappa(s)=|x'y''-y'x''|/(x'^2+y'^2)^(3/2)",
+        "tangent angle theta(s)"
+      ],
+      "sonification": "Arc length drives temporal progress; normalized curvature selects the instantaneous mapped frequency; tangent angle drives phase and curvature variation controls amplitude.",
+      "mapped_variables": {
+        "arc_length_s": "time parameter",
+        "curvature_kappa": "logarithmic frequency map",
+        "tangent_angle_rad": "phase"
+      },
+      "parameter_provenance": {
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          13,
+          14
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        13,
+        14
+      ],
+      "source_values": {
+        "nautilus_image_px": [
+          1500,
+          1024
+        ],
+        "mask_area_px2": 492381,
+        "contour_vertices": 5985,
+        "perimeter_px": 7028.4,
+        "uniform_samples_N": 4096,
+        "arc_step_px": 1.716,
+        "curvature_P95_px_inverse": [
+          0.3694,
+          0.2175,
+          0.2083,
+          0.1949
+        ],
+        "reconstruction_rms_px": {
+          "K=1": 161.28,
+          "K=8": 37.8,
+          "K=32": 10.28,
+          "K=64": 4.08,
+          "K=128": 1.75,
+          "K=256": 0.78
+        },
+        "ray_cast_multivalued_fraction_percent": {
+          "boundary_centroid": 18.44,
+          "area_centroid": 14
+        }
+      },
+      "audible_mapping": "RMS reconstruction error controls the amplitude envelope; measured curvature P95 controls a normalized log-frequency modulation. Pixel^-1 and pixel values are not mislabeled as Hz.",
+      "sonification_normalization": {
+        "status": "AUDIO_MIX_AND_PERCEPTUAL_MAPPING_NOT_SOURCE_DATA",
+        "items": {
+          "source_rms_px": "161.28, 37.80, 10.28, 4.08, 1.75, 0.78 for K=1,8,32,64,128,256.",
+          "source_curvature_p95_px_inverse": "0.3694, 0.2175, 0.2083, 0.1949.",
+          "rms_floor_gain": 0.25,
+          "rms_dynamic_gain": 0.75,
+          "contour_partial_gain": 0.22,
+          "curvature_to_log_audio_frequency": "normalized monotone mapping only; pixel^-1 is not audio Hz."
+        }
+      }
+    },
+    {
+      "scene_id": "S08",
+      "scene_title": "S-to-Z mapping, ROC, Bode and filters",
+      "visual_sources": [
+        "M8.1 exponential/conformal map",
+        "M8.2 ROC and BIBO stability",
+        "M8.3 Bode/FIR/IIR/state space",
+        "M8.4 pole-zero cancellation and MAF"
+      ],
+      "mathematical_drivers": [
+        "H_FIR(e^jOmega)=sum b_n exp(-j*Omega*n)",
+        "H_IIR(e^jOmega)=B(e^jOmega)/A(e^jOmega)",
+        "Omega_rad_sample=2*pi*f_hz/sample_rate_hz",
+        "abs(H) and arg(H) shape amplitude and phase"
+      ],
+      "sonification": "The logarithmic sweep is filtered through FIR and IIR responses. The FIR response occupies the left component; the IIR response the right component, with gain and phase taken from their transfer functions.",
+      "mapped_variables": {
+        "f_hz": "audio sweep frequency",
+        "Omega_rad_sample": "digital angular frequency",
+        "abs_H": "gain",
+        "arg_H_rad": "phase"
+      },
+      "parameter_provenance": {
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          14,
+          15
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        14,
+        15
+      ],
+      "source_values": {
+        "conformal_map": "z=exp(s*T_s)",
+        "unit_circle": "s=j*omega maps to |z|=1",
+        "MAF_transfer": "H_MAF(z)=(1/N)*(1-z^(-N))/(1-z^(-1))",
+        "MAF_cascade_count": 3,
+        "reported_notches_below_db": -190,
+        "high_frequency_sidelobes_below_db": -150,
+        "FIR_linear_phase_condition": "h[n]=+/-h[N-1-n]"
+      },
+      "audible_mapping": "Three cascaded MAF responses shape the audible carrier using the exact transfer-function form. N=16 is a disclosed sonification-only discretization because the actual MAF hardware length is not reported in the source.",
+      "sonification_normalization": {
+        "status": "SOURCE_TRANSFER_FORMULA_PLUS_AUDIO_DISCRETIZATION",
+        "items": {
+          "maf_cascade_count_source": 3,
+          "audio_maf_length_samples": 16,
+          "note": "The PDF does not state the hardware MAF length N for this visual; N=16 is a disclosed audio-render discretization and not the source hardware value."
+        }
+      }
+    },
+    {
+      "scene_id": "S09",
+      "scene_title": "Power systems, Stokes parameters, machines and wind",
+      "visual_sources": [
+        "M9.1 microgrid power quality",
+        "M9.2 MSE polarimetry",
+        "M9.3 Stokes spectral parameters",
+        "M9.4 FBG synchronous generator",
+        "M9.5 PMSM frequency identification",
+        "M9.6 wind spectra and wake fields"
+      ],
+      "mathematical_drivers": [
+        "f_grid_hz=60 illustrative Peruvian power-system fundamental, not a measured dataset",
+        "harmonic order h gives h*f_grid_hz",
+        "Stokes S0..S3 control energy, polarization balance and phase"
+      ],
+      "sonification": "A literal 60 Hz reference and its harmonics remain at their physical frequencies. A mapped full-band scan is weighted by a declared harmonic/PSD envelope; Stokes components control mid/side balance.",
+      "mapped_variables": {
+        "grid_fundamental_hz": "literal Hz",
+        "harmonic_order": "mapped spectral order",
+        "Stokes_S0": "energy/gain",
+        "Stokes_S1_S3": "stereo balance and phase"
+      },
+      "parameter_provenance": {
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          16,
+          17,
+          18
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        16,
+        17,
+        18
+      ],
+      "source_values": {
+        "M9_1_grid_drift_hz": [
+          60,
+          64
+        ],
+        "M9_1_sampling_hz": 5000,
+        "M9_1_window_seconds": 0.02,
+        "M9_2_sampling_hz": 500000,
+        "M9_2_samples_per_block": 100,
+        "M9_2_response_hz": 5000,
+        "M9_2_lockin_cutoff_hz": 500,
+        "M9_3_fundamental_hz": 50,
+        "M9_3_sampling_hz": 4000,
+        "M9_3_duration_seconds": 60,
+        "M9_3_sideband_offset_hz": 3.45,
+        "M9_4_optical_sampling_hz": 1000,
+        "M9_4_segment_seconds": 60,
+        "M9_4_subbands_hz": [
+          [
+            2,
+            500
+          ],
+          [
+            2,
+            21
+          ]
+        ],
+        "M9_5_sampling_hz": 10000,
+        "M9_5_pmsm_chirp_hz": [
+          50,
+          500
+        ],
+        "M9_5_block_seconds": 0.8192,
+        "M9_6_rf_resonance_hz": 500000000,
+        "M9_6_quality_factor": 500,
+        "M9_6_cavity_gap_m": 0.1,
+        "M9_6_shunt_resistance_ohm": 50000
+      },
+      "audible_mapping": "Actual electrical/mechanical components remain in literal audible Hz (60-64 Hz, 50 Hz, 3.45 Hz sidebands, 50-500 Hz chirp). Sampling rates and RF resonance are not rendered as tones. M9.6 dimensionless resonator coordinate u=omega/omega_r is perceptually scanned from 0 to 2 across S09; 500 MHz remains source metadata. Stokes mix coefficients are sound-design controls because a measured Puu/Pvv/Puv time series is not given in the PDF.",
+      "sonification_normalization": {
+        "status": "SOURCE_FREQUENCIES_PLUS_AUDIO_MIX",
+        "items": {
+          "literal_source_components_hz": "60-64 grid drift; 50 Hz fundamental; 50±3.45 Hz sidebands; 50-500 Hz PMSM chirp.",
+          "tone_mix_gains": [
+            0.08,
+            0.07,
+            0.05,
+            0.05,
+            0.04,
+            0.08
+          ],
+          "stokes_modulation_gain": 0.08,
+          "stokes_envelopes": "S0=1+0.18sin(2*pi*u); S1=0.65cos(2*pi*u); S2=0.45sin(4*pi*u); S3=0.35cos(6*pi*u)",
+          "subband_envelope_gains": [
+            0.12,
+            0.1,
+            0.08,
+            0.05
+          ],
+          "rf_resonator_coordinate_range": [
+            0,
+            2
+          ],
+          "rf_resonator_gain": 0.06,
+          "note": "The PDF gives Stokes definitions but not the measured Puu/Pvv/Puv time histories; Stokes variation and component gains are illustrative sound-mix controls."
+        }
+      }
+    },
+    {
+      "scene_id": "S10",
+      "scene_title": "BCI/EEG, one-bit sampling, vehicle dynamics and imaging",
+      "visual_sources": [
+        "M10.1 EEG/SSVEP",
+        "M10.2 one-bit dither",
+        "M10.3 road IFFT and MR suspension",
+        "M10.4 k-space reconstruction",
+        "M10.5 MIMO-SAR wavenumber",
+        "M10.6 diffraction/OAM"
+      ],
+      "mathematical_drivers": [
+        "EEG alpha/beta and SSVEP source band 8-40 Hz",
+        "one-bit threshold crossings control pulse/residual events",
+        "k-space magnitude and phase control spectral envelope and phase"
+      ],
+      "sonification": "Physiological modulation frequencies are explicitly transposed in logarithmic order to the audible band; crossing density and k-space phase/magnitude shape the audible waveform. Transposed frequencies are not represented as literal EEG Hz.",
+      "mapped_variables": {
+        "EEG_frequency_hz": "source physical modulation rate",
+        "transposed_frequency_hz": "audible representation",
+        "threshold_crossings": "pulse density",
+        "k_space_phase": "phase"
+      },
+      "parameter_provenance": {
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          18,
+          19
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        18,
+        19
+      ],
+      "source_values": {
+        "M10_1_ssvep_hz": 12,
+        "M10_1_sampling_hz": 250,
+        "M10_1_latency_ms": 130,
+        "M10_1_stimulus_frequency_spacing_hz": [
+          0.2,
+          0.5
+        ],
+        "M10_1_window_seconds": [
+          1,
+          0.7
+        ],
+        "M10_1_cattle_eeg_sampling_hz": 100,
+        "M10_2_dither_distribution": "Uniform[-A,A], one-bit sign quantizer",
+        "M10_3_body_resonance_hz": 1.64,
+        "M10_3_wheel_band_hz": [
+          10,
+          15
+        ],
+        "M10_3_spatial_to_temporal_relation": "f=v*n",
+        "M10_4_repetition_time_seconds": 1,
+        "M10_4_total_acquisition_seconds": 510,
+        "M10_4_images_analysed": 490,
+        "M10_5_mimo_sar_band_hz": [
+          75000000000,
+          110000000000
+        ],
+        "M10_5_center_frequency_hz": 100000000000,
+        "M10_6_edof_depth_mm": 20,
+        "M10_6_nanolitography_min_spatial_frequency_per_mm": 0.35
+      },
+      "audible_mapping": "The 12 Hz SSVEP, 1.64 Hz sprung-mass resonance and 10-15 Hz wheel band are preserved as physical modulation rates on the 20 Hz-20 kHz complex carrier (amplitude modulation/sidebands), not emitted as sub-audio pure tones. TR=1 s shapes an acquisition pulse envelope. Sampling rates remain metadata.",
+      "sonification_normalization": {
+        "status": "SOURCE_SUBAUDIO_RATES_PLUS_AM_MODULATION",
+        "items": {
+          "source_modulation_rates_hz": "12 Hz SSVEP; 1.64 Hz sprung-mass; 10-15 Hz unsprung-mass band.",
+          "AM_depths": [
+            0.17,
+            0.13,
+            0.12
+          ],
+          "MRI_TR_seconds_source": 1,
+          "MRI_pulse_sigma_seconds_audio_mapping": 0.06,
+          "note": "Sub-20 Hz source rates modulate the audible complex carrier and are not emitted as sub-audio pure tones. AM depths and MRI pulse width are audio mapping parameters."
+        }
+      }
+    },
+    {
+      "scene_id": "S11",
+      "scene_title": "Dispersive PDEs, quantum waves, Drude media and structures",
+      "visual_sources": [
+        "M11.1 NLSE/TDSE/fractional diffusion",
+        "M11.2 Drude and von Neumann stability",
+        "M11.3 residues and wave propagation",
+        "M11.4 graph Fourier phase"
+      ],
+      "mathematical_drivers": [
+        "omega_dispersion(k)=sqrt(c^2*k^2+beta*k^4)",
+        "psi(x,t)=A(x,t) exp(j*theta(x,t))",
+        "group velocity d omega/d k controls sweep motion"
+      ],
+      "sonification": "The packet envelope controls amplitude; dispersion relation sets instantaneous frequency trajectory; phase gradient and group velocity control phase evolution and stereo motion.",
+      "mapped_variables": {
+        "wave_number_k": "normalized/log-mapped frequency coordinate",
+        "dispersion_omega_rad_s": "angular frequency",
+        "abs_psi": "amplitude envelope",
+        "arg_psi": "phase"
+      },
+      "parameter_provenance": {
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          20,
+          21
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        20,
+        21
+      ],
+      "source_values": {
+        "M11_1_nlse": "j*partial_t u + partial_xx u = +/- |u|^2 u",
+        "M11_2_von_neumann_threshold": "sigma >= 1/4 - 1/(4*gamma)",
+        "M11_3_water_wave_dispersion": "omega^2=g*k*tanh(k*h)",
+        "M11_3_evanescent_modes": "omega^2=-g*k_n*tan(k_n*h)",
+        "M11_4_graph_edges_before": 1970,
+        "M11_4_graph_edges_added": 252
+      },
+      "audible_mapping": "The normalized dimensionless kh coordinate follows the source dispersion shape sqrt(kh*tanh(kh)); 1970->2222 directed edges and the stability threshold control density/envelope. No physical depth h is invented.",
+      "sonification_normalization": {
+        "status": "SOURCE_EQUATIONS_PLUS_DIMENSIONLESS_AUDIO_NORMALIZATION",
+        "items": {
+          "dispersion_source": "omega^2=g*k*tanh(k*h)",
+          "dimensionless_kh_audio_range": [
+            0.08,
+            18
+          ],
+          "graph_edge_count_source": "1970 original + 252 added.",
+          "graph_edge_envelope_floor": 0.94,
+          "graph_edge_envelope_gain": 0.06,
+          "soliton_envelope": "sech(3.5*(u-0.5))",
+          "note": "kh range is a normalized scene coordinate because the source does not provide water depth h; envelope gains are sound-design controls."
+        }
+      }
+    },
+    {
+      "scene_id": "S12",
+      "scene_title": "Gabor-Heisenberg concentration and unified representation",
+      "visual_sources": [
+        "M12.1 time-frequency uncertainty",
+        "M12.2 scientific transparency inventory",
+        "M12.3 unified representation orbit"
+      ],
+      "mathematical_drivers": [
+        "g(t)=exp(-(t-t0)^2/(2*sigma_t^2))*exp(j*2*pi*f0*t)",
+        "sigma_t*sigma_f >= 1/(4*pi)",
+        "time-frequency concentration sets spectral width"
+      ],
+      "sonification": "A Gabor atom moves continuously over the full audible log-frequency range. Time-window width and frequency spread are reciprocal; phase is the complex carrier phase; concentration controls spectral density.",
+      "mapped_variables": {
+        "f0_hz": "center frequency",
+        "sigma_t_s": "time localization",
+        "sigma_f_hz": "frequency spread",
+        "phase_rad": "complex phase"
+      },
+      "parameter_provenance": {
+        "status": "SOURCE_FORMULAS_AND_VALUES_TRACEABLE__MAPPING_HAS_EXPLICIT_NORMALIZATION",
+        "source_pages": [
+          21,
+          22
+        ],
+        "note": "Values above are transcribed from the V4.4 source PDF; normalized sonification-only parameters are distinguished in audible_mapping."
+      },
+      "source_pages": [
+        21,
+        22
+      ],
+      "source_values": {
+        "uncertainty_time_angular_frequency": "sigma_t*sigma_omega >= 1/2",
+        "uncertainty_time_frequency": "sigma_t*sigma_f >= 1/(4*pi)",
+        "rayleigh_resolution": "1/(N*T_s)",
+        "dpss_transition": "O(log(NW)*log(1/epsilon))",
+        "source_inventory_pdf_count": 57,
+        "source_inventory_image_count": 4,
+        "source_inventory_total": 61
+      },
+      "audible_mapping": "A normalized Gabor width controls the envelope; sigma_omega is derived from the equality-bound visual reference. Normalized scene width is not presented as measured seconds.",
+      "sonification_normalization": {
+        "status": "SOURCE_UNCERTAINTY_BOUND_PLUS_NORMALIZED_GABOR_MAPPING",
+        "items": {
+          "source_bound": "sigma_t*sigma_omega >= 1/2",
+          "normalized_sigma_t_range": [
+            0.08,
+            0.26
+          ],
+          "gabor_envelope_center_u": 0.5,
+          "gabor_envelope_base_width": 0.2,
+          "gabor_envelope_spread_weight": 0.12,
+          "quadrature_gain": 0.18,
+          "note": "Normalized sigma_t is a scene-local visual coordinate, not a recorded time interval."
+        }
+      }
+    }
+  ],
+  "runtime_policy": {
+    "preview_seconds_per_scene": 10,
+    "full_timeline_source": "production/manifests/timeline_v4_4_draft.json",
+    "demo_budget_allocation_per_scene_seconds": 20,
+    "transition_budget_per_scene_seconds": 10,
+    "allocation_status": "PROVISIONAL_EQUAL_SCENE_SPLIT_FOR_AUDIO_BED_ONLY",
+    "voiceover": "not included; independent recorded track",
+    "final_mix": "not included"
+  },
+  "global_parameter_policy": {
+    "no_unverified_measurements": true,
+    "source_formula_vs_audio_mapping": "Keep the source equation intact. Apply a clearly documented monotone perceptual mapping only where the source variable is not an audible frequency.",
+    "physical_frequency_units": "f in Hz; omega=2*pi*f in rad/s; digital Omega=2*pi*f/Fs in rad/sample.",
+    "constants_to_verify": [
+      "S04 pole/resonance Hz and Q values",
+      "S08 FIR taps and IIR pole",
+      "S09 Stokes modulation scalars",
+      "S11 dimensionless c, beta and k range",
+      "S12 sigma_t range"
+    ],
+    "final_mix_gate": "No scene is approved until the sonification profile's numerical parameters are traceable to the exact graph, equation, dataset or visualization.",
+    "source_basis": "DFT-STUDIO_Guion_Definitivo_v4_4.pdf, pages 1-24, extracted via Files page text and rendered page images.",
+    "source_page_traceability_required": true,
+    "no_sampling_rate_as_tone": true,
+    "physical_frequency_policy": "Only actual signal/resonance frequencies printed in the source are kept as literal audio Hz; sample rates, windows, spatial frequency, wavenumber and RF carriers are metadata or explicitly transposed.",
+    "exact_values_replaced": [
+      "M4.3 SEM setup and 18-pole index interval",
+      "M6.4 window sidelobe levels",
+      "M7.1-M7.4 Nautilus contour and reconstruction diagnostics",
+      "M9.1-M9.5 source frequencies",
+      "M10.1 and M10.3 signal frequencies",
+      "M11.3 water-wave dispersion relation",
+      "M12.1 uncertainty bounds"
+    ],
+    "values_not_provided_by_source": [
+      "M4.3 complex pole coordinates and Q factors",
+      "M8.4 MAF window length N",
+      "M11.3 water depth h",
+      "M12.1 actual pulse sigma_t"
+    ],
+    "unreported_values_must_not_be_invented": true,
+    "sub_audio_source_rates": "Source rates below 20 Hz are retained as modulation/envelope rates on an audible carrier, not rendered as inaudible pure tones.",
+    "model_defaults": "Distinguish source-PDF parameters from current Manim defaults. In particular, the initial heat-step support [1/3,2/3] is a scene-model default, not a value specified by the PDF.",
+    "source_data_and_audio_controls_separated": true,
+    "rule": "source_values contains only PDF/source facts; sonification_normalization contains audio-specific levels, window sizes, normalized scene coordinates and mix envelopes. Never cite these controls as measured scientific values."
+  }
+}
