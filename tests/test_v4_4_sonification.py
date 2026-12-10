@@ -206,3 +206,41 @@ def test_folded_sweep_phase_integrates_alias_frequency_and_stays_continuous() ->
         atol=0.5,
     )
     assert np.all(np.diff(phase) >= -1e-10)
+
+
+
+def test_scene_profiles_retain_numeric_values_from_the_v44_pdf() -> None:
+    profile = json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
+    scenes = {scene["scene_id"]: scene for scene in profile["scene_profiles"]}
+
+    assert scenes["S04"]["source_values"]["sem_pole_count"] == 18
+    assert scenes["S04"]["source_values"]["sem_pole_index_range"] == [-9, 8]
+
+    assert scenes["S05"]["source_values"]["sampling_frequency_hz"] == 10_000
+    assert scenes["S05"]["source_values"]["input_tone_hz"] == 7_000
+    assert scenes["S05"]["source_values"]["alias_tone_hz"] == 3_000
+
+    assert scenes["S06"]["source_values"]["window_sidelobe_db"] == {
+        "rectangular": -13.3,
+        "hann": -31.5,
+        "hamming": -42.7,
+        "blackman": -58.1,
+    }
+
+    assert scenes["S07"]["source_values"]["uniform_samples_N"] == 4096
+    assert scenes["S07"]["source_values"]["reconstruction_rms_px"]["K=256"] == 0.78
+
+    assert scenes["S09"]["source_values"]["M9_1_grid_drift_hz"] == [60, 64]
+    assert scenes["S09"]["source_values"]["M9_3_sideband_offset_hz"] == 3.45
+    assert scenes["S09"]["source_values"]["M9_5_pmsm_chirp_hz"] == [50, 500]
+    assert scenes["S09"]["source_values"]["M9_6_quality_factor"] == 500
+
+    assert scenes["S10"]["source_values"]["M10_1_ssvep_hz"] == 12
+    assert scenes["S10"]["source_values"]["M10_3_body_resonance_hz"] == 1.64
+
+    assert scenes["S11"]["source_values"]["M11_4_graph_edges_before"] == 1970
+    assert scenes["S11"]["source_values"]["M11_4_graph_edges_added"] == 252
+
+    assert scenes["S12"]["source_values"]["uncertainty_time_angular_frequency"] == (
+        "sigma_t*sigma_omega >= 1/2"
+    )
