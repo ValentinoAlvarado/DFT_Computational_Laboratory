@@ -117,3 +117,31 @@ def test_preview_builds_twelve_scene_stems_and_one_continuous_master(
         assert wav.getsampwidth() == 3
         assert wav.getframerate() == 48_000
         assert wav.getnframes() == 12 * 4800
+
+
+
+def test_scene_boundaries_return_to_continuous_carrier_without_silence() -> None:
+    boundary_time = 0.10
+    total_duration = 1.20
+    frequency, phase = log_sweep_phase(
+        np.array([boundary_time]),
+        total_duration_seconds=total_duration,
+    )
+    del frequency
+    expected = np.array(
+        [
+            np.cos(phase[0]) + 0.15 * np.sin(phase[0]),
+            np.cos(phase[0]) - 0.15 * np.sin(phase[0]),
+        ]
+    )
+    expected = 0.34 * np.tanh(1.35 * expected) / np.tanh(1.35)
+    first_sample = synthesize_scene_chunk(
+        "S02",
+        global_start_seconds=boundary_time,
+        chunk_start_seconds=0.0,
+        chunk_frames=64,
+        scene_duration_seconds=0.10,
+        total_duration_seconds=total_duration,
+        sample_rate_hz=48_000,
+    )[0]
+    np.testing.assert_allclose(first_sample, expected, atol=1e-10)
