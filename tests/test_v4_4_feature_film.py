@@ -127,6 +127,12 @@ def test_feature_edl_rejects_demo_after_scene_transition() -> None:
         index for index, item in enumerate(segments)
         if item["segment_id"] == "TRANSITION-01"
     )
+    transition = segments[transition_index]
+    original_demo_start = float(demo["start_seconds"])
+    demo["start_seconds"] = (
+        original_demo_start + float(transition["duration_seconds"])
+    )
+    transition["start_seconds"] = original_demo_start
     segments.insert(transition_index + 1, demo)
     with pytest.raises(ProductionError, match="out of order"):
         validate_programme_timing(edl, expected_shots)

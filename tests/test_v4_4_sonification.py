@@ -439,6 +439,12 @@ def test_full_programme_edl_rejects_demo_after_scene_transition(tmp_path: Path) 
         index for index, item in enumerate(segments)
         if item["segment_id"] == "TRANSITION-01"
     )
+    transition = segments[transition_index]
+    original_demo_start = float(demo["start_seconds"])
+    demo["start_seconds"] = (
+        original_demo_start + float(transition["duration_seconds"])
+    )
+    transition["start_seconds"] = original_demo_start
     segments.insert(transition_index + 1, demo)
     path = tmp_path / "late_demo.json"
     path.write_text(json.dumps(edl), encoding="utf-8")
