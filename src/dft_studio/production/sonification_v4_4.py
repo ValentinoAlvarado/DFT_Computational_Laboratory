@@ -629,24 +629,49 @@ def load_scene_durations(
     demo_seconds_per_scene: float = 20.0,
     transition_seconds_per_scene: float = 10.0,
 ) -> dict[str, float]:
-    """Build provisional scene durations from shot speech estimates plus global budgets."""
+    """Return legacy provisional durations for exploratory use only."""
     timeline = json.loads(timeline_path.read_text(encoding="utf-8"))
-    shots = timeline["shots"]
     narration: dict[str, float] = {}
-    for shot in shots:
+    for shot in timeline["shots"]:
         scene_id = shot["scene_id"]
         duration = float(shot["narration_duration_estimate_s"])
         narration[scene_id] = narration.get(scene_id, 0.0) + duration
-    result = {}
-    for index in range(1, 13):
-        scene_id = f"SC{index:02d}"
-        result[scene_id] = (
-            narration.get(scene_id, 0.0)
-            + demo_seconds_per_scene
-            + transition_seconds_per_scene
-        )
-    return result
+    return {
+        f"SC{index:02d}": narration.get(f"SC{index:02d}", 0.0)
+        + demo_seconds_per_scene + transition_seconds_per_scene
+        for index in range(1, 13)
+    }
 
+
+def load_approved_scene_durations(edl_path: Path) -> dict[str, float]:
+    """Load measured per-shot durations from an approved EDL JSON."""
+    edl = json.loads(edl_path.read_text(encoding="utf-8"))
+    if edl.get("approved") is not True:
+        raise ValueError("The EDL must be approved before full-programme rendering.")
+    shots = edl.get("shots")
+    if not isinstance(shots, list) or len(shots) != 52:
+        raise ValueError("The approved EDL must contain exactly 52 shot records.")
+    result = {f"SC{index:02d}": 0.0 for index in range(1, 13)}
+    seen: set[str] = set()
+    for shot in shots:
+        shot_id = shot.get("shot_id")
+        scene_id = shot.get("scene_id")
+        duration = shot.get("duration_seconds")
+        if not isinstance(shot_id, str) or not shot_id or shot_id in seen:
+            raise ValueError("EDL shot IDs must be non-empty and unique.")
+        seen.add(shot_id)
+        if scene_id not in result:
+            raise ValueError(f"Unknown scene ID in EDL: {scene_id!r}.")
+        if (
+            not isinstance(duration, (int, float))
+            or not math.isfinite(duration)
+            or duration <= 0
+        ):
+            raise ValueError(f"Invalid measured duration for {shot_id}.")
+        if shot.get("timing_source") != "MEASURED_MEDIA":
+            raise ValueError(f"{shot_id} duration is not measured media.")
+        result[scene_id] += float(duration)
+    return result
 
 def render_sonification(
     output_dir: Path,
@@ -660,6 +685,7 @@ def render_sonification(
     preview_seconds_per_scene: float = 10.0,
     demo_seconds_per_scene: float = 20.0,
     transition_seconds_per_scene: float = 10.0,
+    edl_path: Path | None = None,
     sample_rate_hz: int = SAMPLE_RATE_HZ,
     chunk_seconds: float = DEFAULT_CHUNK_SECONDS,
 ) -> dict[str, Any]:
@@ -715,12 +741,13 @@ def render_sonification(
         durations = {f"SC{i:02d}": preview_seconds_per_scene for i in range(1, 13)}
         allocation_status = "12 x preview duration; not film runtime"
     elif mode == "full":
-        durations = load_scene_durations(
-            timeline_path,
-            demo_seconds_per_scene=demo_seconds_per_scene,
-            transition_seconds_per_scene=transition_seconds_per_scene,
-        )
-        allocation_status = "provisional equal split of global demo/transition budgets"
+        if edl_path is None:
+            raise ValueError(
+                "Full programme render requires --edl with approved, measured shot durations. "
+                "Use --mode preview for design previews."
+            )
+        durations = load_approved_scene_durations(edl_path)
+        allocation_status = "approved EDL with measured media durations"
     else:
         raise ValueError("mode must be 'preview' or 'full'.")
 
@@ -801,8 +828,8 @@ def render_sonification(
                 "is already in Hz."
             ),
             (
-                "Full mode uses provisional 20-second demonstration and 10-second "
-                "transition allocations per scene; revise these against the approved EDL."
+                "Full programme mode requires an approved EDL with measured shot durations; "
+                "text-derived timing estimates are not accepted."
             ),
             (
                 "The master is a sound-design stem without recorded narration and is not "
@@ -836,6 +863,12 @@ def main() -> None:
         default=Path("production/audio/sonification_profiles_v4_4.json"),
     )
     parser.add_argument(
+        "--edl",
+        type=Path,
+        default=None,
+        help="Approved EDL JSON with measured media durations; required for --mode full.",
+    )
+    parser.add_argument(
         "--source-shot-manifest",
         type=Path,
         default=Path("outputs/v4_4_audio_assets/v4_4_narration_manifest.json"),
@@ -858,6 +891,7 @@ def main() -> None:
         preview_seconds_per_scene=args.preview_seconds_per_scene,
         demo_seconds_per_scene=args.demo_seconds_per_scene,
         transition_seconds_per_scene=args.transition_seconds_per_scene,
+        edl_path=args.edl,
         sample_rate_hz=args.sample_rate_hz,
         chunk_seconds=args.chunk_seconds,
     )
