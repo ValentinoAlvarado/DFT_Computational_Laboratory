@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0-draft",
+  "schema_version": "1.1-draft",
   "project": "DFT-STUDIO V4.4 — EL ESPECTRO Y EL PLANO COMPLEJO",
   "status": "DRAFT_NOT_AUDIO_LOCKED",
   "source_basis": "NotebookLM continuity dossier Texto pegado(20261210-002534).txt per-shot word counts; GitHub V4.4 scene manifest for IDs/classes/order.",
@@ -44,7 +44,11 @@
     "Record or synthesize and measure all 52 voiceover files; replace text estimates with actual durations.",
     "Allocate the 240 s active-demo budget to exact shot IDs and positions.",
     "Confirm exact placement/design of the 12 scene transitions.",
-    "Do not mark the 51:36 master as locked until audio and edit assembly are measured."
+    "Do not mark the 51:36 master as locked until audio and edit assembly are measured.",
+    "Record or ingest the 52 voiceover WAV files and measure their actual durations.",
+    "Approve shot-level allocation of the 240-second active demonstration budget.",
+    "Approve EDL timing and crossfade/bridge design for all 12 scene transitions.",
+    "Render and QC the full soundtrack against final picture for 51:36."
   ],
   "shots": [
     {
@@ -63,9 +67,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M1.2",
@@ -83,9 +88,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M1.3",
@@ -103,9 +109,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M1.4",
@@ -123,9 +130,10 @@
       "transition_start_estimate_s": 252,
       "transition_end_estimate_s": 262,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M2.1",
@@ -143,9 +151,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M2.2",
@@ -163,9 +172,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M2.3",
@@ -183,9 +193,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M2.4",
@@ -203,9 +214,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M2.5",
@@ -223,9 +235,10 @@
       "transition_start_estimate_s": 518.286,
       "transition_end_estimate_s": 528.286,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M3.1",
@@ -243,9 +256,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M3.2",
@@ -263,9 +277,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M3.3",
@@ -283,9 +298,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M3.4",
@@ -303,9 +319,10 @@
       "transition_start_estimate_s": 742.143,
       "transition_end_estimate_s": 752.143,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M4.1",
@@ -323,9 +340,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M4.2",
@@ -343,9 +361,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M4.3",
@@ -363,9 +382,10 @@
       "transition_start_estimate_s": 925.714,
       "transition_end_estimate_s": 935.714,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M5.1",
@@ -383,9 +403,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M5.2",
@@ -403,9 +424,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M5.3",
@@ -423,9 +445,10 @@
       "transition_start_estimate_s": 1086.571,
       "transition_end_estimate_s": 1096.571,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M6.1",
@@ -443,9 +466,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M6.2",
@@ -463,9 +487,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M6.3",
@@ -483,9 +508,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M6.4",
@@ -503,9 +529,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M6.5",
@@ -523,9 +550,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M6.6",
@@ -543,9 +571,10 @@
       "transition_start_estimate_s": 1404.714,
       "transition_end_estimate_s": 1414.714,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M7.1",
@@ -563,9 +592,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M7.2",
@@ -583,9 +613,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M7.3",
@@ -603,9 +634,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M7.4",
@@ -623,9 +655,10 @@
       "transition_start_estimate_s": 1651.286,
       "transition_end_estimate_s": 1661.286,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M8.1",
@@ -643,9 +676,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M8.2",
@@ -663,9 +697,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M8.3",
@@ -683,9 +718,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M8.4",
@@ -703,9 +739,10 @@
       "transition_start_estimate_s": 1879.857,
       "transition_end_estimate_s": 1889.857,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M9.1",
@@ -723,9 +760,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M9.2",
@@ -743,9 +781,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M9.3",
@@ -763,9 +802,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M9.4",
@@ -783,9 +823,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M9.5",
@@ -803,9 +844,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M9.6",
@@ -823,9 +865,10 @@
       "transition_start_estimate_s": 2180.429,
       "transition_end_estimate_s": 2190.429,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M10.1",
@@ -843,9 +886,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M10.2",
@@ -863,9 +907,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M10.3",
@@ -883,9 +928,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M10.4",
@@ -903,9 +949,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M10.5",
@@ -923,9 +970,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M10.6",
@@ -943,9 +991,10 @@
       "transition_start_estimate_s": 2481.857,
       "transition_end_estimate_s": 2491.857,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M11.1",
@@ -963,9 +1012,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M11.2",
@@ -983,9 +1033,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M11.3",
@@ -1003,9 +1054,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M11.4",
@@ -1023,9 +1075,10 @@
       "transition_start_estimate_s": 2701,
       "transition_end_estimate_s": 2711,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M12.1",
@@ -1043,9 +1096,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M12.2",
@@ -1063,9 +1117,10 @@
       "transition_start_estimate_s": null,
       "transition_end_estimate_s": null,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     },
     {
       "shot_id": "M12.3",
@@ -1083,9 +1138,72 @@
       "transition_start_estimate_s": 2858.857,
       "transition_end_estimate_s": 2868.857,
       "voiceover_status": "NOT_RECORDED",
-      "timing_status": "TEXT_ESTIMATE_ONLY",
+      "timing_status": "SOURCE_TEXT_ESTIMATE_ONLY",
       "active_demo_allocation_s": null,
-      "visual_review_status": "pending"
+      "visual_review_status": "pending",
+      "recording_validation": "REQUIRED_BEFORE_FINAL_MIX"
     }
+  ],
+  "production_audio_architecture": {
+    "programme_target_seconds": 3096,
+    "programme_target_timecode": "51:36",
+    "master_sample_rate_hz": 48000,
+    "master_bit_depth": 24,
+    "master_channels": 2,
+    "voiceover": {
+      "tracks": 52,
+      "one_asset_per_shot": true,
+      "path_pattern": "audio/voiceover/{shot_id_with_underscore}.wav",
+      "recording_source": "WAV PCM, 48 kHz / 24-bit / mono",
+      "status": "ASSET_INGESTION_REQUIRED",
+      "measured_duration_required": true,
+      "subtitle_alignment": "shot_id plus cue-level SRT",
+      "recording_validation": [
+        "checksum",
+        "codec/sample-rate/channel metadata",
+        "decode",
+        "integrated loudness",
+        "true peak",
+        "clipping",
+        "measured duration",
+        "picture synchronization"
+      ],
+      "processing_chain": [
+        "preserve original source take",
+        "edit non-speech handles without cutting breaths",
+        "corrective EQ as required",
+        "gentle compression and de-essing as required",
+        "loudness and true-peak QC",
+        "shot-level synchronization and subtitle alignment"
+      ]
+    },
+    "sound_design": {
+      "parametric_sonification": "continuous global phase carrier with S01-S12 mathematical profiles",
+      "ambience": "dedicated continuous stereo stem without gaps at shot or scene boundaries",
+      "music": "dedicated score stem; scene transitions use crossfades and bridges rather than silence resets",
+      "foley_sfx": "discrete timecode-addressed events linked to shot_id",
+      "master_bus": "voiceover + sonification + music + ambience + foley + transition bus",
+      "automation": "timecode-based gain, pan, EQ and ducking ramps; no discontinuous resets"
+    },
+    "deliverables": {
+      "archive": "48 kHz / 24-bit stereo WAV master, isolated stems, approved EDL and QC report",
+      "review": "picture-synchronized review encode; AAC copy optional",
+      "timeline": "single programme clock; frame rate and final runtime inherited from approved picture EDL"
+    },
+    "validation_gates": [
+      "all 52 voiceover assets exist and pass decode, duration, loudness and peak QC",
+      "no clipping, NaN/Inf, abrupt discontinuities or missing samples at chunk and scene boundaries",
+      "every shot has EDL time ranges without unintended gaps or overlaps",
+      "programme runtime reconciles to 3096 s or deviation has written approval",
+      "ffprobe audio and video durations match final manifest and sync tolerance",
+      "never represent text estimates or synthetic narration as recorded human voice"
+    ]
+  },
+  "notes": [
+    "Voiceover recordings and final mix are not yet recorded or approved.",
+    "Text-derived shot durations are estimates only; measured WAV duration is authoritative.",
+    "The 240-second demonstration budget remains unallocated until exact shot-level EDL placements are approved.",
+    "The 12 x 10-second transition budget remains provisional until its placements and design are approved.",
+    "51:36 is the official runtime target, not evidence of a completed master."
   ]
 }
