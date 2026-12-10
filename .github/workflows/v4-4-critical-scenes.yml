@@ -93,7 +93,7 @@ jobs:
           uv run python -m dft_studio.production.sonification_v4_4 --mode preview --out-dir outputs/v4_4_sonification_preview
           # Full-programme rendering is intentionally gated on an approved EDL and recorded takes.
           # Do not generate the 51:36 bed from word-count estimates or provisional per-scene allocations.
-          if [[ "${{ inputs.render_long_audio || 'false' }}" == "true" || "${{ github.event_name }}" == "pull_request" ]]; then
+          if [[ "${{ inputs.render_long_audio || 'false' }}" == "true" ]]; then
             uv run python -m dft_studio.production.sonification_v4_4 --mode preview --out-dir outputs/v4_4_sonification_full --preview-seconds-per-scene 258
           else
             echo "Long-duration render not requested for this manual run."
@@ -549,7 +549,7 @@ jobs:
           retention-days: 30
 
       - name: Upload V4.4 long-duration sonification bed
-        if: always()
+        if: ${{ always() && inputs.render_long_audio == true }}
         uses: actions/upload-artifact@v4
         with:
           name: DFT-STUDIO-V4.4-LONG-DURATION-SONIFICATION-BED
