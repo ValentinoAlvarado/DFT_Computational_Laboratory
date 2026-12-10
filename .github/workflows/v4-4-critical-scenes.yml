@@ -6,6 +6,10 @@ on:
     paths:
       - ".github/workflows/v4-4-critical-scenes.yml"
       - "production/manifests/scene_manifest_v4_4.json"
+      - "production/audio/sonification_profiles_v4_4.json"
+      - "src/dft_studio/production/sonification_v4_4.py"
+      - "tests/test_v4_4_sonification.py"
+      - "docs/production/DFT_STUDIO_V4_4_PARAMETRIC_SONIFICATION_SPEC.md"
       - "production/scripts/build_v4_4_audio_assets.py"
       - "requirements/production-audio.txt"
       - "production/manifests/timeline_v4_4_draft.csv"
@@ -74,6 +78,7 @@ jobs:
           uv run pytest
           uv run python -m dft_studio.production.v4_4_manifest
           uv run python -m compileall -q src/dft_studio production/manim
+          uv run python -m dft_studio.production.sonification_v4_4 --mode preview --out-dir outputs/v4_4_sonification_preview
           uv run python production/scripts/build_v4_4_audio_assets.py --source-pdf docs/source/DFT-STUDIO_Guion_Definitivo_v4_4.pdf --output-dir outputs/v4_4_audio_assets
 
       - name: Render M1.1 — heat equation and Fourier framework
@@ -514,6 +519,15 @@ jobs:
           name: DFT-STUDIO-V4.4-CRITICAL-SCENES-LOW-QUALITY
           path: outputs/v4_4_media
           if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload V4.4 parameterized sonification preview
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFT-STUDIO-V4.4-PARAMETRIC-SONIFICATION-S01-S12
+          path: outputs/v4_4_sonification_preview
+          if-no-files-found: error
           retention-days: 30
 
       - name: Upload V4.4 narration source assets
