@@ -355,7 +355,6 @@ def test_approved_edl_duration_loader_sums_measured_shots_per_scene(tmp_path: Pa
     assert len(edl_shots) == 52
     edl = {"approved": True, "shots": edl_shots}
     path = tmp_path / "approved_edl.json"
-    timeline = json.loads(TIMELINE_PATH.read_text(encoding="utf-8"))
     path.write_text(json.dumps(edl), encoding="utf-8")
     durations = load_approved_scene_durations(path, timeline_path=TIMELINE_PATH)
     assert len(durations) == 12
