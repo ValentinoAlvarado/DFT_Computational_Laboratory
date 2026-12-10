@@ -57,7 +57,7 @@ foreach ($shot in $shots) {
 
     if (-not $existing) { throw "Rendered MP4 not found for $shotId ($className)." }
 
-    $probeJson = & ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,codec_name -show_entries format=duration -of json $existing.FullName
+    $probeJson = & ffprobe -v error -select_streams v:0 -show_entries "stream=width,height,r_frame_rate,codec_name:format=duration" -of json $existing.FullName
     if ($LASTEXITCODE -ne 0) { throw "ffprobe failed for $($existing.FullName)" }
     $probe = $probeJson | ConvertFrom-Json
     $stream = $probe.streams | Select-Object -First 1
