@@ -378,7 +378,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          python - <<'PY'
+          uv run python - <<'PY'
           from pathlib import Path
 
           import cv2
