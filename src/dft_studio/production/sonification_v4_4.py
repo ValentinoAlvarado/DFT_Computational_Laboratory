@@ -174,7 +174,6 @@ def _scene_complex_signal(
         # The PDF reports the pole count and index interval (-9 <= j <= 8),
         # not their numerical complex coordinates. Mode index is therefore
         # mapped monotonically to audio partial position, not labeled pole Hz.
-        wave_speed_m_s = np.sqrt(1.0 / 1.0)
         sem_indices = np.arange(-9, 9, dtype=np.float64)
         mode_positions = np.linspace(0.0, 1.0, sem_indices.size)
         mode_frequencies_hz = logarithmic_frequency(mode_positions)
@@ -314,7 +313,6 @@ def _scene_complex_signal(
         # PDF M11.3 water-wave dispersion: omega^2 = g*k*tanh(k*h).
         # kh is dimensionless here; no physical water depth is asserted.
         kh_dimensionless = 0.08 + 18.0 * u
-        gravity_m_s2 = 9.80665
         dispersion_shape = np.sqrt(
             kh_dimensionless * np.tanh(kh_dimensionless)
         )
