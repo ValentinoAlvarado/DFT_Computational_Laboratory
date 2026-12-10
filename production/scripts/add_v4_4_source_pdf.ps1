@@ -6,7 +6,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 Set-Location $repoRoot
 
 $source = (Resolve-Path $SourcePdf).Path
@@ -48,7 +48,7 @@ if ($staged -notcontains "docs/source/DFT-STUDIO_Guion_Definitivo_v4_4.pdf") {
     exit 0
 }
 
-git commit -m "docs(source): add authoritative DFT-STUDIO V4.4 master script"
+git commit --only -m "docs(source): add authoritative DFT-STUDIO V4.4 master script" -- "docs/source/DFT-STUDIO_Guion_Definitivo_v4_4.pdf"
 if ($LASTEXITCODE -ne 0) { throw "git commit failed." }
 git push origin production/dft-studio-v4-4-render-audit
 if ($LASTEXITCODE -ne 0) { throw "git push failed. The local commit remains; retry the push after resolving the Git error." }
