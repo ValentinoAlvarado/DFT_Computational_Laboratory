@@ -22,6 +22,7 @@ on:
       - "production/scripts/render_v4_4_interludes.ps1"
       - "production/scripts/render_and_assemble_v4_4.ps1"
       - "production/scripts/build_v4_4_feature_film.ps1"
+      - "production/scripts/native_process_v4_4.ps1"
       - "tests/test_v4_4_interludes.py"
       - "tests/test_v4_4_procedural_audio.py"
       - "src/dft_studio/production/procedural_audio_v4_4.py"
@@ -588,7 +589,8 @@ jobs:
           $paths = @(
             'production/scripts/render_and_assemble_v4_4.ps1',
             'production/scripts/build_v4_4_feature_film.ps1',
-            'production/scripts/render_v4_4_interludes.ps1'
+            'production/scripts/render_v4_4_interludes.ps1',
+            'production/scripts/native_process_v4_4.ps1'
           )
           $parseFailures = @()
           foreach ($path in $paths) {
@@ -613,3 +615,34 @@ jobs:
             exit 1
           }
           Write-Host 'All production PowerShell scripts parsed successfully.'
+
+      - name: Verify native stderr capture under ErrorActionPreference Stop
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . (Join-Path $PWD 'production/scripts/native_process_v4_4.ps1')
+          $logRoot = Join-Path $env:RUNNER_TEMP 'dft-native-process-smoke'
+          New-Item -ItemType Directory -Force -Path $logRoot | Out-Null
+          $stdoutPath = Join-Path $logRoot 'child.stdout.log'
+          $stderrPath = Join-Path $logRoot 'child.stderr.log'
+          $childCode = "[Console]::Out.WriteLine('stdout-marker'); [Console]::Error.WriteLine('stderr-marker'); exit 0"
+          $processParameters = @{
+            FilePath = Join-Path $PSHOME 'powershell.exe'
+            Arguments = @('-NoProfile', '-NonInteractive', '-Command', $childCode)
+            WorkingDirectory = $PWD
+            StdOutPath = $stdoutPath
+            StdErrPath = $stderrPath
+          }
+          $result = Invoke-CapturedNativeProcess @processParameters
+          if ($result.ExitCode -ne 0) {
+            throw "Native-process smoke test returned $($result.ExitCode)."
+          }
+          $stdout = [System.IO.File]::ReadAllText($stdoutPath)
+          $stderr = [System.IO.File]::ReadAllText($stderrPath)
+          if (-not $stdout.Contains('stdout-marker')) {
+            throw 'Child stdout was not captured.'
+          }
+          if (-not $stderr.Contains('stderr-marker')) {
+            throw 'Child stderr was not captured.'
+          }
+          Write-Host 'Native stdout/stderr capture passed under ErrorActionPreference Stop.'

@@ -6,6 +6,7 @@ param(
 $ErrorActionPreference = "Stop"
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..\")).Path
 Set-Location $repoRoot
+. (Join-Path $PSScriptRoot "native_process_v4_4.ps1")
 
 $sceneFile = "production\manim\scenes\v4_4_feature_interludes.py"
 $renderRoot = Join-Path $OutputRoot "manim_media"
@@ -21,6 +22,8 @@ foreach ($commandName in @("uv", "ffprobe")) {
     }
 }
 
+$uvPath = (Get-Command "uv" -CommandType Application).Source
+$ffprobePath = (Get-Command "ffprobe" -CommandType Application).Source
 New-Item -ItemType Directory -Force -Path $OutputRoot, $renderRoot, $logRoot | Out-Null
 
 $specs = @(
@@ -59,20 +62,22 @@ foreach ($item in $specs) {
         "--media_dir", $renderRoot, $sceneFile, $className
     )
     $stderrLogPath = Join-Path $logRoot "$className.stderr.log"
-    & uv @manimArguments 1> $logPath 2> $stderrLogPath
-    $manimExitCode = $LASTEXITCODE
-
-    if (Test-Path $logPath) {
-        Get-Content -LiteralPath $logPath |
-            ForEach-Object { Write-Host $_ }
+    $manimProcessParameters = @{
+        FilePath = $uvPath
+        Arguments = $manimArguments
+        WorkingDirectory = $repoRoot
+        StdOutPath = $logPath
+        StdErrPath = $stderrLogPath
     }
-    if (Test-Path $stderrLogPath) {
-        Get-Content -LiteralPath $stderrLogPath |
-            ForEach-Object { Write-Host $_ -ForegroundColor DarkYellow }
-    }
+    $manimResult = Invoke-CapturedNativeProcess @manimProcessParameters
+    Show-CapturedNativeOutput -Result $manimResult
+    $manimExitCode = $manimResult.ExitCode
 
     if ($manimExitCode -ne 0) {
-        throw "Manim failed for $className, exit code $manimExitCode. See $logPath and $stderrLogPath"
+        throw (
+            "Manim failed for {0}, exit code {1}. Logs: {2} ; {3}" -f
+            $className, $manimExitCode, $logPath, $stderrLogPath
+        )
     }
 
     $rendered = Get-ChildItem -Path $renderRoot -Recurse -File -Filter "$className.mp4" |
@@ -89,11 +94,21 @@ foreach ($item in $specs) {
         "-of", "json",
         $rendered.FullName
     )
-    $probeJson = & ffprobe @probeArguments
-    if ($LASTEXITCODE -ne 0) {
-        throw "ffprobe failed for $($rendered.FullName)"
+    $probeStdout = Join-Path $logRoot "$className.ffprobe.stdout.log"
+    $probeStderr = Join-Path $logRoot "$className.ffprobe.stderr.log"
+    $probeProcessParameters = @{
+        FilePath = $ffprobePath
+        Arguments = $probeArguments
+        WorkingDirectory = $repoRoot
+        StdOutPath = $probeStdout
+        StdErrPath = $probeStderr
     }
-    $probeText = $probeJson -join [Environment]::NewLine
+    $probeResult = Invoke-CapturedNativeProcess @probeProcessParameters
+    if ($probeResult.ExitCode -ne 0) {
+        Show-CapturedNativeOutput -Result $probeResult
+        throw "ffprobe failed for $($rendered.FullName)."
+    }
+    $probeText = [System.IO.File]::ReadAllText($probeStdout)
     $probe = ConvertFrom-Json -InputObject $probeText
     $stream = $probe.streams | Select-Object -First 1
     if (-not $stream) {

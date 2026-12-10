@@ -7,6 +7,7 @@ param(
 $ErrorActionPreference = "Stop"
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..\")).Path
 Set-Location $repoRoot
+. (Join-Path $PSScriptRoot "native_process_v4_4.ps1")
 
 $sceneFile = Join-Path $repoRoot "production\manim\scenes\v4_4_critical_scenes.py"
 $shotList = Join-Path $repoRoot "production\manifests\shot_list_v4_4_render_audit.csv"
@@ -22,6 +23,9 @@ foreach ($commandName in @("uv", "ffmpeg", "ffprobe")) {
     }
 }
 
+$uvPath = (Get-Command "uv" -CommandType Application).Source
+$ffmpegPath = (Get-Command "ffmpeg" -CommandType Application).Source
+$ffprobePath = (Get-Command "ffprobe" -CommandType Application).Source
 New-Item -ItemType Directory -Force -Path $mediaDir, $logDir | Out-Null
 if (-not (Test-Path $sceneFile)) {
     throw "Manim scene module not found: $sceneFile"
@@ -76,17 +80,16 @@ foreach ($shot in $shots) {
             "--media_dir", $mediaDir, $sceneFile, $className
         )
         $stderrLogPath = Join-Path $logDir "$shotId.stderr.log"
-        & uv @manimArguments 1> $logPath 2> $stderrLogPath
-        $manimExitCode = $LASTEXITCODE
-
-        if (Test-Path $logPath) {
-            Get-Content -LiteralPath $logPath |
-                ForEach-Object { Write-Host $_ }
+        $manimProcessParameters = @{
+            FilePath = $uvPath
+            Arguments = $manimArguments
+            WorkingDirectory = $repoRoot
+            StdOutPath = $logPath
+            StdErrPath = $stderrLogPath
         }
-        if (Test-Path $stderrLogPath) {
-            Get-Content -LiteralPath $stderrLogPath |
-                ForEach-Object { Write-Host $_ -ForegroundColor DarkYellow }
-        }
+        $manimResult = Invoke-CapturedNativeProcess @manimProcessParameters
+        Show-CapturedNativeOutput -Result $manimResult
+        $manimExitCode = $manimResult.ExitCode
 
         if ($manimExitCode -ne 0) {
             $inventory.Add([pscustomobject]@{
@@ -100,7 +103,10 @@ foreach ($shot in $shots) {
                 path = $null
             })
             $inventory | Export-Csv -NoTypeInformation -Encoding UTF8 $inventoryPath
-            throw "Manim failed for $shotId ($className), exit code $manimExitCode. See $logPath and $stderrLogPath"
+            throw (
+                "Manim failed for {0} ({1}), exit code {2}. Logs: {3} ; {4}" -f
+                $shotId, $className, $manimExitCode, $logPath, $stderrLogPath
+            )
         }
 
         $existing = Get-ChildItem @searchParams |
@@ -120,12 +126,22 @@ foreach ($shot in $shots) {
         "-of", "json",
         $existing.FullName
     )
-    $probeJson = & ffprobe @probeArguments
-    if ($LASTEXITCODE -ne 0) {
-        throw "ffprobe failed for $($existing.FullName)"
+    $probeStdoutPath = Join-Path $logDir "$shotId.ffprobe.stdout.log"
+    $probeStderrPath = Join-Path $logDir "$shotId.ffprobe.stderr.log"
+    $probeProcessParameters = @{
+        FilePath = $ffprobePath
+        Arguments = $probeArguments
+        WorkingDirectory = $repoRoot
+        StdOutPath = $probeStdoutPath
+        StdErrPath = $probeStderrPath
+    }
+    $probeResult = Invoke-CapturedNativeProcess @probeProcessParameters
+    if ($probeResult.ExitCode -ne 0) {
+        Show-CapturedNativeOutput -Result $probeResult
+        throw "ffprobe failed for $($existing.FullName)."
     }
 
-    $probeText = $probeJson -join [Environment]::NewLine
+    $probeText = [System.IO.File]::ReadAllText($probeStdoutPath)
     $probe = ConvertFrom-Json -InputObject $probeText
     $stream = $probe.streams | Select-Object -First 1
     if (-not $stream) {
@@ -198,9 +214,19 @@ $ffmpegArguments = @(
     "-movflags", "+faststart",
     $masterPath
 )
-& ffmpeg @ffmpegArguments
-if ($LASTEXITCODE -ne 0) {
-    throw "FFmpeg picture-only assembly failed with exit code $LASTEXITCODE."
+$ffmpegStdoutPath = Join-Path $logDir "picture-assembly.stdout.log"
+$ffmpegStderrPath = Join-Path $logDir "picture-assembly.stderr.log"
+$ffmpegProcessParameters = @{
+    FilePath = $ffmpegPath
+    Arguments = $ffmpegArguments
+    WorkingDirectory = $repoRoot
+    StdOutPath = $ffmpegStdoutPath
+    StdErrPath = $ffmpegStderrPath
+}
+$ffmpegResult = Invoke-CapturedNativeProcess @ffmpegProcessParameters
+Show-CapturedNativeOutput -Result $ffmpegResult
+if ($ffmpegResult.ExitCode -ne 0) {
+    throw "FFmpeg picture-only assembly failed with exit code $($ffmpegResult.ExitCode)."
 }
 
 $masterProbeArguments = @(
@@ -209,10 +235,21 @@ $masterProbeArguments = @(
     "-of", "default=noprint_wrappers=1:nokey=1",
     $masterPath
 )
-$masterProbe = & ffprobe @masterProbeArguments
-if ($LASTEXITCODE -ne 0) {
+$masterProbeStdoutPath = Join-Path $logDir "picture-master.ffprobe.stdout.log"
+$masterProbeStderrPath = Join-Path $logDir "picture-master.ffprobe.stderr.log"
+$masterProbeParameters = @{
+    FilePath = $ffprobePath
+    Arguments = $masterProbeArguments
+    WorkingDirectory = $repoRoot
+    StdOutPath = $masterProbeStdoutPath
+    StdErrPath = $masterProbeStderrPath
+}
+$masterProbeResult = Invoke-CapturedNativeProcess @masterProbeParameters
+if ($masterProbeResult.ExitCode -ne 0) {
+    Show-CapturedNativeOutput -Result $masterProbeResult
     throw "Could not verify assembled picture-only file."
 }
+$masterProbe = [System.IO.File]::ReadAllText($masterProbeStdoutPath)
 
 $totalClipSeconds = (
     $inventory | Measure-Object -Property duration_s -Sum

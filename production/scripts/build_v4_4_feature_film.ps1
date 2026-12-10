@@ -14,6 +14,7 @@ param(
 $ErrorActionPreference = "Stop"
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..\")).Path
 Set-Location $repoRoot
+. (Join-Path $PSScriptRoot "native_process_v4_4.ps1")
 
 function Assert-Command {
     param([string]$Name)
@@ -30,10 +31,28 @@ function Invoke-External {
     )
     Write-Host ""
     Write-Host "=== $Description ===" -ForegroundColor Cyan
-    & $Command @Arguments
-    if ($LASTEXITCODE -ne 0) {
-        throw "$Description failed with exit code $LASTEXITCODE."
+    $commandInfo = Get-Command $Command -CommandType Application -ErrorAction Stop
+    $logRoot = Join-Path $repoRoot "outputs\v4_4_full_production\logs"
+    New-Item -ItemType Directory -Force -Path $logRoot | Out-Null
+    $logKey = $Description -replace "[^A-Za-z0-9_-]", "_"
+    $stdoutPath = Join-Path $logRoot "$logKey.stdout.log"
+    $stderrPath = Join-Path $logRoot "$logKey.stderr.log"
+    $processParameters = @{
+        FilePath = $commandInfo.Source
+        Arguments = $Arguments
+        WorkingDirectory = $repoRoot
+        StdOutPath = $stdoutPath
+        StdErrPath = $stderrPath
     }
+    $result = Invoke-CapturedNativeProcess @processParameters
+    Show-CapturedNativeOutput -Result $result
+    if ($result.ExitCode -ne 0) {
+        throw (
+            "{0} failed with exit code {1}. Logs: {2} ; {3}" -f
+            $Description, $result.ExitCode, $stdoutPath, $stderrPath
+        )
+    }
+
 }
 
 Assert-Command "uv"
