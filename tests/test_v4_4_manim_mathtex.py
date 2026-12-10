@@ -57,3 +57,10 @@ def test_mathtex_control_words_are_terminated_before_following_letters() -> None
             if glued_control_word.search(joined):
                 offenders.append(f"line {node.lineno}: {joined!r}")
     assert not offenders, "Unterminated TeX control words: " + "; ".join(offenders)
+
+
+def test_m105_scene_displays_the_correct_bistatic_vertical_wavenumber() -> None:
+    source = SCENE_SOURCE.read_text(encoding="utf-8")
+    expected = r"\hat k_z=\sqrt{k^2-k_{xt}^2}+\sqrt{k^2-k_{xr}^2-k_y^2}"
+    assert expected in source
+    assert r"\sqrt{k^2-k_{xr}^2 k_y^2}" not in source
