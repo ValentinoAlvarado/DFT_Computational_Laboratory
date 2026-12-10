@@ -427,7 +427,6 @@ def render_feature_film(
     for index, segment in enumerate(assets["segments"]):
         duration_value = float(segment["duration_seconds"])
         picture_in_value = float(segment.get("picture_in_seconds", 0.0))
-        available = float(segment["picture_available_seconds"])
         source_duration = duration_value
         duration = _format_seconds(duration_value)
         picture_in = _format_seconds(picture_in_value)
