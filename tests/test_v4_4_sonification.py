@@ -267,3 +267,16 @@ def test_profile_separates_source_values_from_audio_mapping_controls() -> None:
     ]["quantization_audio_noise"]
 
     assert "AM/sidebands" in scenes["S10"]["audible_mapping"]
+
+
+def test_complex_7khz_alias_is_negative_3khz_at_10khz_sample_instants() -> None:
+    sample_rate_hz = 10_000.0
+    sample_index = np.arange(0, 128, dtype=np.float64)
+    input_tone = np.exp(
+        1j * 2.0 * np.pi * 7000.0 * sample_index / sample_rate_hz
+    )
+    complex_alias = np.exp(
+        -1j * 2.0 * np.pi * 3000.0 * sample_index / sample_rate_hz
+    )
+    np.testing.assert_allclose(input_tone, complex_alias, atol=1e-12)
+    np.testing.assert_allclose(input_tone.real, complex_alias.real, atol=1e-12)
