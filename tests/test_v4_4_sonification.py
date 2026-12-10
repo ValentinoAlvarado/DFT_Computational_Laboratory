@@ -355,7 +355,30 @@ def test_approved_edl_duration_loader_sums_measured_shots_per_scene(tmp_path: Pa
     assert len(edl_shots) == 52
     edl = {"approved": True, "shots": edl_shots}
     path = tmp_path / "approved_edl.json"
+    timeline = json.loads(TIMELINE_PATH.read_text(encoding="utf-8"))
     path.write_text(json.dumps(edl), encoding="utf-8")
-    durations = load_approved_scene_durations(path)
+    durations = load_approved_scene_durations(path, timeline_path=TIMELINE_PATH)
     assert len(durations) == 12
     assert sum(durations.values()) == pytest.approx(52 * 12.5)
+
+
+def test_approved_edl_rejects_noncanonical_shot_mapping(tmp_path: Path) -> None:
+    import json
+
+    from dft_studio.production.sonification_v4_4 import load_approved_scene_durations
+
+    timeline = json.loads(TIMELINE_PATH.read_text(encoding="utf-8"))
+    shots = [
+        {
+            "shot_id": shot["shot_id"],
+            "scene_id": shot["scene_id"],
+            "duration_seconds": 10.0,
+            "timing_source": "MEASURED_MEDIA",
+        }
+        for shot in timeline["shots"]
+    ]
+    shots[0]["scene_id"] = "SC12"
+    path = tmp_path / "wrong_scene_edl.json"
+    path.write_text(json.dumps({"approved": True, "shots": shots}), encoding="utf-8")
+    with pytest.raises(ValueError, match="canonical V4.4 timeline"):
+        load_approved_scene_durations(path, timeline_path=TIMELINE_PATH)
