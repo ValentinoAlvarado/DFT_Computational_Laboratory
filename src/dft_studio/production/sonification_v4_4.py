@@ -646,7 +646,6 @@ def load_approved_scene_durations(
     if len(expected_shots) != 52 or actual_shots != expected_shots:
         raise ValueError("EDL must contain the canonical 52 shot IDs in source order.")
     transitions = [segment for segment in segments if segment.get("kind") == "transition"]
-    demonstrations = [segment for segment in segments if segment.get("kind") == "demonstration"]
     if len(transitions) != 12:
         raise ValueError("The approved EDL must contain exactly 12 scene transitions.")
     if any(
