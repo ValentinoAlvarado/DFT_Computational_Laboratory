@@ -601,11 +601,11 @@
       "shot_id": null,
       "scene_id": null,
       "start_seconds": null,
-      "duration_seconds": null,
+      "duration_seconds": 48,
       "picture_in_seconds": 0,
-      "picture_file": null,
-      "timing_source": "NOT_APPROVED",
-      "note": "Assign this demonstration to an exact scene and position in the approved EDL."
+      "picture_file": "outputs/v4_4_full_production/interludes/DEMO-01.mp4",
+      "timing_source": "PROVISIONAL_DESIGN",
+      "note": "48-second procedural demonstration clip; start time and final allocation require approval."
     },
     {
       "segment_id": "DEMO-02",
@@ -613,11 +613,11 @@
       "shot_id": null,
       "scene_id": null,
       "start_seconds": null,
-      "duration_seconds": null,
+      "duration_seconds": 48,
       "picture_in_seconds": 0,
-      "picture_file": null,
-      "timing_source": "NOT_APPROVED",
-      "note": "Assign this demonstration to an exact scene and position in the approved EDL."
+      "picture_file": "outputs/v4_4_full_production/interludes/DEMO-02.mp4",
+      "timing_source": "PROVISIONAL_DESIGN",
+      "note": "48-second procedural demonstration clip; start time and final allocation require approval."
     },
     {
       "segment_id": "DEMO-03",
@@ -625,11 +625,11 @@
       "shot_id": null,
       "scene_id": null,
       "start_seconds": null,
-      "duration_seconds": null,
+      "duration_seconds": 48,
       "picture_in_seconds": 0,
-      "picture_file": null,
-      "timing_source": "NOT_APPROVED",
-      "note": "Assign this demonstration to an exact scene and position in the approved EDL."
+      "picture_file": "outputs/v4_4_full_production/interludes/DEMO-03.mp4",
+      "timing_source": "PROVISIONAL_DESIGN",
+      "note": "48-second procedural demonstration clip; start time and final allocation require approval."
     },
     {
       "segment_id": "DEMO-04",
@@ -637,11 +637,11 @@
       "shot_id": null,
       "scene_id": null,
       "start_seconds": null,
-      "duration_seconds": null,
+      "duration_seconds": 48,
       "picture_in_seconds": 0,
-      "picture_file": null,
-      "timing_source": "NOT_APPROVED",
-      "note": "Assign this demonstration to an exact scene and position in the approved EDL."
+      "picture_file": "outputs/v4_4_full_production/interludes/DEMO-04.mp4",
+      "timing_source": "PROVISIONAL_DESIGN",
+      "note": "48-second procedural demonstration clip; start time and final allocation require approval."
     },
     {
       "segment_id": "DEMO-05",
@@ -649,11 +649,11 @@
       "shot_id": null,
       "scene_id": null,
       "start_seconds": null,
-      "duration_seconds": null,
+      "duration_seconds": 48,
       "picture_in_seconds": 0,
-      "picture_file": null,
-      "timing_source": "NOT_APPROVED",
-      "note": "Assign this demonstration to an exact scene and position in the approved EDL."
+      "picture_file": "outputs/v4_4_full_production/interludes/DEMO-05.mp4",
+      "timing_source": "PROVISIONAL_DESIGN",
+      "note": "48-second procedural demonstration clip; start time and final allocation require approval."
     },
     {
       "segment_id": "TRANSITION-01",
@@ -663,9 +663,9 @@
       "start_seconds": null,
       "duration_seconds": 10,
       "picture_in_seconds": 0,
-      "picture_file": null,
-      "timing_source": "PROVISIONAL_POLICY",
-      "note": "10-second transition allowance; place and approve against final picture."
+      "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-01.mp4",
+      "timing_source": "PROVISIONAL_DESIGN",
+      "note": "10-second mathematical transition clip; start time and placement require approval."
     },
     {
       "segment_id": "TRANSITION-02",
@@ -675,9 +675,9 @@
       "start_seconds": null,
       "duration_seconds": 10,
       "picture_in_seconds": 0,
-      "picture_file": null,
-      "timing_source": "PROVISIONAL_POLICY",
-      "note": "10-second transition allowance; place and approve against final picture."
+      "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-02.mp4",
+      "timing_source": "PROVISIONAL_DESIGN",
+      "note": "10-second mathematical transition clip; start time and placement require approval."
     },
     {
       "segment_id": "TRANSITION-03",
@@ -687,9 +687,9 @@
       "start_seconds": null,
       "duration_seconds": 10,
       "picture_in_seconds": 0,
-      "picture_file": null,
-      "timing_source": "PROVISIONAL_POLICY",
-      "note": "10-second transition allowance; place and approve against final picture."
+      "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-03.mp4",
+      "timing_source": "PROVISIONAL_DESIGN",
+      "note": "10-second mathematical transition clip; start time and placement require approval."
     },
     {
       "segment_id": "TRANSITION-04",
@@ -699,9 +699,9 @@
       "start_seconds": null,
       "duration_seconds": 10,
       "picture_in_seconds": 0,
-      "picture_file": null,
-      "timing_source": "PROVISIONAL_POLICY",
-      "note": "10-second transition allowance; place and approve against final picture."
+      "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-04.mp4",
+      "timing_source": "PROVISIONAL_DESIGN",
+      "note": "10-second mathematical transition clip; start time and placement require approval."
     },
     {
       "segment_id": "TRANSITION-05",
@@ -711,9 +711,9 @@
       "start_seconds": null,
       "duration_seconds": 10,
       "picture_in_seconds": 0,
-      "picture_file": null,
-      "timing_source": "PROVISIONAL_POLICY",
-      "note": "10-second transition allowance; place and approve against final picture."
+      "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-05.mp4",
+      "timing_source": "PROVISIONAL_DESIGN",
+      "note": "10-second mathematical transition clip; start time and placement require approval."
     },
     {
       "segment_id": "TRANSITION-06",
@@ -723,9 +723,9 @@
       "start_seconds": null,
       "duration_seconds": 10,
       "picture_in_seconds": 0,
-      "picture_file": null,
-      "timing_source": "PROVISIONAL_POLICY",
-      "note": "10-second transition allowance; place and approve against final picture."
+      "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-06.mp4",
+      "timing_source": "PROVISIONAL_DESIGN",
+      "note": "10-second mathematical transition clip; start time and placement require approval."
     },
     {
       "segment_id": "TRANSITION-07",
@@ -735,9 +735,9 @@
       "start_seconds": null,
       "duration_seconds": 10,
       "picture_in_seconds": 0,
-      "picture_file": null,
-      "timing_source": "PROVISIONAL_POLICY",
-      "note": "10-second transition allowance; place and approve against final picture."
+      "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-07.mp4",
+      "timing_source": "PROVISIONAL_DESIGN",
+      "note": "10-second mathematical transition clip; start time and placement require approval."
     },
     {
       "segment_id": "TRANSITION-08",
@@ -747,9 +747,9 @@
       "start_seconds": null,
       "duration_seconds": 10,
       "picture_in_seconds": 0,
-      "picture_file": null,
-      "timing_source": "PROVISIONAL_POLICY",
-      "note": "10-second transition allowance; place and approve against final picture."
+      "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-08.mp4",
+      "timing_source": "PROVISIONAL_DESIGN",
+      "note": "10-second mathematical transition clip; start time and placement require approval."
     },
     {
       "segment_id": "TRANSITION-09",
@@ -759,9 +759,9 @@
       "start_seconds": null,
       "duration_seconds": 10,
       "picture_in_seconds": 0,
-      "picture_file": null,
-      "timing_source": "PROVISIONAL_POLICY",
-      "note": "10-second transition allowance; place and approve against final picture."
+      "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-09.mp4",
+      "timing_source": "PROVISIONAL_DESIGN",
+      "note": "10-second mathematical transition clip; start time and placement require approval."
     },
     {
       "segment_id": "TRANSITION-10",
@@ -771,9 +771,9 @@
       "start_seconds": null,
       "duration_seconds": 10,
       "picture_in_seconds": 0,
-      "picture_file": null,
-      "timing_source": "PROVISIONAL_POLICY",
-      "note": "10-second transition allowance; place and approve against final picture."
+      "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-10.mp4",
+      "timing_source": "PROVISIONAL_DESIGN",
+      "note": "10-second mathematical transition clip; start time and placement require approval."
     },
     {
       "segment_id": "TRANSITION-11",
@@ -783,9 +783,9 @@
       "start_seconds": null,
       "duration_seconds": 10,
       "picture_in_seconds": 0,
-      "picture_file": null,
-      "timing_source": "PROVISIONAL_POLICY",
-      "note": "10-second transition allowance; place and approve against final picture."
+      "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-11.mp4",
+      "timing_source": "PROVISIONAL_DESIGN",
+      "note": "10-second mathematical transition clip; start time and placement require approval."
     },
     {
       "segment_id": "TRANSITION-12",
@@ -795,9 +795,9 @@
       "start_seconds": null,
       "duration_seconds": 10,
       "picture_in_seconds": 0,
-      "picture_file": null,
-      "timing_source": "PROVISIONAL_POLICY",
-      "note": "10-second transition allowance; place and approve against final picture."
+      "picture_file": "outputs/v4_4_full_production/interludes/TRANSITION-12.mp4",
+      "timing_source": "PROVISIONAL_DESIGN",
+      "note": "10-second mathematical transition clip; start time and placement require approval."
     }
   ],
   "voiceovers": [
@@ -1189,6 +1189,17 @@
     "Supply 52 recorded/edited voiceover WAV files with measured absolute start times.",
     "Supply continuous 51:36 sonification, music and ambience stems.",
     "Supply approved subtitle file and foley events, if any.",
-    "Reconcile the 30-word source-text discrepancy before approval."
-  ]
+    "Reconcile the 30-word source-text discrepancy before approval.",
+    "Render the 5 demonstration and 12 transition source clips using production/scripts/render_v4_4_interludes.ps1.",
+    "Confirm the provisional 5 x 48-second demonstration allocation and approve its placements."
+  ],
+  "interlude_asset_policy": {
+    "generated_asset_directory": "outputs/v4_4_full_production/interludes",
+    "demonstration_design_allocation_seconds": 48,
+    "demonstration_design_allocation_status": "PROVISIONAL_EQUAL_SPLIT_OF_240_SECOND_BUDGET",
+    "demonstration_clip_count": 5,
+    "transition_clip_duration_seconds": 10,
+    "transition_clip_count": 12,
+    "source_data_note": "The PDF gives aggregate budgets only. The five 48-second demonstrations are an explicit production design choice, not source-measured durations."
+  }
 }

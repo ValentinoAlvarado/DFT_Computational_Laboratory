@@ -1,0 +1,161 @@
+{
+  "schema_version": "1.0.0",
+  "project": "DFT-STUDIO V4.4",
+  "source_policy": "Original Manim mathematical visualizations; not source-measured durations.",
+  "demonstration_allocation": {
+    "count": 5,
+    "seconds_each": 48,
+    "total_seconds": 240,
+    "status": "PROVISIONAL_DESIGN"
+  },
+  "transition_allocation": {
+    "count": 12,
+    "seconds_each": 10,
+    "total_seconds": 120,
+    "status": "SOURCE_AGGREGATE_BUDGET_WITH_DESIGNED_ASSETS"
+  },
+  "output": {
+    "resolution": "1920x1080",
+    "frame_rate": 60,
+    "video_codec": "H.264",
+    "pixel_format": "yuv420p"
+  },
+  "assets": [
+    {
+      "segment_id": "DEMO-01",
+      "class_name": "D01FourierPartialSums",
+      "kind": "demonstration",
+      "duration_seconds": 48,
+      "description": "Fourier partial sums and Gibbs convergence",
+      "output_file": "DEMO-01.mp4"
+    },
+    {
+      "segment_id": "DEMO-02",
+      "class_name": "D02FftButterfly",
+      "kind": "demonstration",
+      "duration_seconds": 48,
+      "description": "Cooley-Tukey butterfly stages",
+      "output_file": "DEMO-02.mp4"
+    },
+    {
+      "segment_id": "DEMO-03",
+      "class_name": "D03PoleCrossing",
+      "kind": "demonstration",
+      "duration_seconds": 48,
+      "description": "Pole trajectory across the unit-circle stability boundary",
+      "output_file": "DEMO-03.mp4"
+    },
+    {
+      "segment_id": "DEMO-04",
+      "class_name": "D04DispersiveWavePacket",
+      "kind": "demonstration",
+      "duration_seconds": 48,
+      "description": "Dispersive wave-packet evolution",
+      "output_file": "DEMO-04.mp4"
+    },
+    {
+      "segment_id": "DEMO-05",
+      "class_name": "D05ProgressiveReconstruction",
+      "kind": "demonstration",
+      "duration_seconds": 48,
+      "description": "Progressive bilateral Fourier contour reconstruction",
+      "output_file": "DEMO-05.mp4"
+    },
+    {
+      "segment_id": "TRANSITION-01",
+      "class_name": "T01HeatToHilbert",
+      "kind": "transition",
+      "duration_seconds": 10,
+      "description": "Heat equation to Hilbert-space projection",
+      "output_file": "TRANSITION-01.mp4"
+    },
+    {
+      "segment_id": "TRANSITION-02",
+      "class_name": "T02HilbertToContinuousFourier",
+      "kind": "transition",
+      "duration_seconds": 10,
+      "description": "Orthogonal projection to continuous Fourier transform",
+      "output_file": "TRANSITION-02.mp4"
+    },
+    {
+      "segment_id": "TRANSITION-03",
+      "class_name": "T03LtiToResidues",
+      "kind": "transition",
+      "duration_seconds": 10,
+      "description": "LTI convolution to analytic residues",
+      "output_file": "TRANSITION-03.mp4"
+    },
+    {
+      "segment_id": "TRANSITION-04",
+      "class_name": "T04ResiduesToSampling",
+      "kind": "transition",
+      "duration_seconds": 10,
+      "description": "Residue theorem to spectral sampling replicas",
+      "output_file": "TRANSITION-04.mp4"
+    },
+    {
+      "segment_id": "TRANSITION-05",
+      "class_name": "T05SamplingToFft",
+      "kind": "transition",
+      "duration_seconds": 10,
+      "description": "Aliasing to FFT butterfly identity",
+      "output_file": "TRANSITION-05.mp4"
+    },
+    {
+      "segment_id": "TRANSITION-06",
+      "class_name": "T06FftToContour",
+      "kind": "transition",
+      "duration_seconds": 10,
+      "description": "DFT coefficients to closed-contour synthesis",
+      "output_file": "TRANSITION-06.mp4"
+    },
+    {
+      "segment_id": "TRANSITION-07",
+      "class_name": "T07ContourToZPlane",
+      "kind": "transition",
+      "duration_seconds": 10,
+      "description": "Contour parameterization to Z-plane",
+      "output_file": "TRANSITION-07.mp4"
+    },
+    {
+      "segment_id": "TRANSITION-08",
+      "class_name": "T08FiltersToPowerSystems",
+      "kind": "transition",
+      "duration_seconds": 10,
+      "description": "Digital filter transfer functions to complex power",
+      "output_file": "TRANSITION-08.mp4"
+    },
+    {
+      "segment_id": "TRANSITION-09",
+      "class_name": "T09PowerToBiosignals",
+      "kind": "transition",
+      "duration_seconds": 10,
+      "description": "Stokes parameters to biosignal modulation",
+      "output_file": "TRANSITION-09.mp4"
+    },
+    {
+      "segment_id": "TRANSITION-10",
+      "class_name": "T10ImagingToDispersiveWaves",
+      "kind": "transition",
+      "duration_seconds": 10,
+      "description": "Complex k-space to dispersive waves",
+      "output_file": "TRANSITION-10.mp4"
+    },
+    {
+      "segment_id": "TRANSITION-11",
+      "class_name": "T11DispersiveWavesToUncertainty",
+      "kind": "transition",
+      "duration_seconds": 10,
+      "description": "Dispersion relation to time-frequency uncertainty",
+      "output_file": "TRANSITION-11.mp4"
+    },
+    {
+      "segment_id": "TRANSITION-12",
+      "class_name": "T12UncertaintyToUnifiedOrbit",
+      "kind": "transition",
+      "duration_seconds": 10,
+      "description": "Gabor-Heisenberg bound to unified complex representation",
+      "output_file": "TRANSITION-12.mp4"
+    }
+  ]
+}

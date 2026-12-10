@@ -19,6 +19,8 @@ This renders the 52 Manim classes at 1080p60, verifies them with ffprobe, assemb
 
 The extraction creates text and timing estimates; it does not create voice recordings. The existing 6,414-versus-6,384 word discrepancy remains a release blocker.
 
+The preparation command also renders 5 original mathematical demonstrations (48 seconds each, a provisional production allocation of the 240-second total budget) and 12 original mathematical scene bridges (10 seconds each). It validates their frame rate and duration and places them in outputs/v4_4_full_production/interludes. These durations are production design settings, not measured values asserted by the source PDF.
+
 To reuse existing verified renders:
 
     .\production\scripts\build_v4_4_feature_film.ps1 -PrepareOnly -SkipRender
@@ -75,7 +77,7 @@ Preflight every asset without encoding:
 
 Build the complete feature:
 
-    .\production\scripts\build_v4_4_feature_film.ps1 -SkipRender -SkipNarrationExtraction -SkipSonification
+    .\production\scripts\build_v4_4_feature_film.ps1 -SkipRender -SkipNarrationExtraction -SkipSonification -SkipInterludes
 
 Expected outputs:
 

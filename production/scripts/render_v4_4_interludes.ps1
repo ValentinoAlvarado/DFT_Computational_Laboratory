@@ -1,0 +1,104 @@
+[CmdletBinding()]
+param(
+    [string]$OutputRoot = "outputs\v4_4_full_production\interludes"
+)
+
+$ErrorActionPreference = "Stop"
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..\")).Path
+Set-Location $repoRoot
+
+$sceneFile = "production\manim\scenes\v4_4_feature_interludes.py"
+$renderRoot = Join-Path $OutputRoot "manim_media"
+$inventoryPath = Join-Path $OutputRoot "interlude_inventory.csv"
+$logRoot = Join-Path $OutputRoot "logs"
+
+if (-not (Test-Path $sceneFile)) {
+    throw "Interlude Manim module not found: $sceneFile"
+}
+foreach ($command in @("uv", "ffprobe")) {
+    if (-not (Get-Command $command -ErrorAction SilentlyContinue)) {
+        throw "Required command not found on PATH: $command"
+    }
+}
+
+New-Item -ItemType Directory -Force -Path $OutputRoot, $renderRoot, $logRoot | Out-Null
+
+$specs = @(
+    @{ Class="D01FourierPartialSums"; Kind="demonstration"; Id="DEMO-01"; Duration=48.0 },
+    @{ Class="D02FftButterfly"; Kind="demonstration"; Id="DEMO-02"; Duration=48.0 },
+    @{ Class="D03PoleCrossing"; Kind="demonstration"; Id="DEMO-03"; Duration=48.0 },
+    @{ Class="D04DispersiveWavePacket"; Kind="demonstration"; Id="DEMO-04"; Duration=48.0 },
+    @{ Class="D05ProgressiveReconstruction"; Kind="demonstration"; Id="DEMO-05"; Duration=48.0 },
+    @{ Class="T01HeatToHilbert"; Kind="transition"; Id="TRANSITION-01"; Duration=10.0 },
+    @{ Class="T02HilbertToContinuousFourier"; Kind="transition"; Id="TRANSITION-02"; Duration=10.0 },
+    @{ Class="T03LtiToResidues"; Kind="transition"; Id="TRANSITION-03"; Duration=10.0 },
+    @{ Class="T04ResiduesToSampling"; Kind="transition"; Id="TRANSITION-04"; Duration=10.0 },
+    @{ Class="T05SamplingToFft"; Kind="transition"; Id="TRANSITION-05"; Duration=10.0 },
+    @{ Class="T06FftToContour"; Kind="transition"; Id="TRANSITION-06"; Duration=10.0 },
+    @{ Class="T07ContourToZPlane"; Kind="transition"; Id="TRANSITION-07"; Duration=10.0 },
+    @{ Class="T08FiltersToPowerSystems"; Kind="transition"; Id="TRANSITION-08"; Duration=10.0 },
+    @{ Class="T09PowerToBiosignals"; Kind="transition"; Id="TRANSITION-09"; Duration=10.0 },
+    @{ Class="T10ImagingToDispersiveWaves"; Kind="transition"; Id="TRANSITION-10"; Duration=10.0 },
+    @{ Class="T11DispersiveWavesToUncertainty"; Kind="transition"; Id="TRANSITION-11"; Duration=10.0 },
+    @{ Class="T12UncertaintyToUnifiedOrbit"; Kind="transition"; Id="TRANSITION-12"; Duration=10.0 }
+)
+
+$inventory = [System.Collections.Generic.List[object]]::new()
+$index = 0
+foreach ($item in $specs) {
+    $index++
+    $className = [string]$item.Class
+    $fileName = "$($item.Id).mp4"
+    $targetPath = Join-Path $OutputRoot $fileName
+    $logPath = Join-Path $logRoot "$className.log"
+
+    Write-Host "[$index/17] Rendering $($item.Id) — $className" -ForegroundColor Cyan
+    & uv run manim -qh --fps 60 --renderer=cairo --disable_caching --media_dir $renderRoot $sceneFile $className 2>&1 | Tee-Object -FilePath $logPath
+    if ($LASTEXITCODE -ne 0) {
+        throw "Manim failed for $className. See $logPath"
+    }
+
+    $rendered = Get-ChildItem $renderRoot -Recurse -File -Filter "$className.mp4" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if (-not $rendered) {
+        throw "Rendered MP4 not found for $className."
+    }
+
+    $probeJson = & ffprobe -v error -select_streams v:0 -show_entries "stream=width,height,r_frame_rate:format=duration" -of json $rendered.FullName
+    if ($LASTEXITCODE -ne 0) {
+        throw "ffprobe failed for $($rendered.FullName)"
+    }
+    $probe = $probeJson | ConvertFrom-Json
+    $stream = $probe.streams | Select-Object -First 1
+    $duration = [double]::Parse($probe.format.duration, [Globalization.CultureInfo]::InvariantCulture)
+    $expectedDuration = [double]$item.Duration
+
+    if ([math]::Abs($duration - $expectedDuration) -gt (1.0 / 60.0) -or $stream.width -ne 1920 -or $stream.height -ne 1080 -or $stream.r_frame_rate -ne "60/1") {
+        throw "Invalid interlude output for $className. Duration=$duration, format=$($stream.width)x$($stream.height)@$($stream.r_frame_rate)."
+    }
+
+    Copy-Item -LiteralPath $rendered.FullName -Destination $targetPath -Force
+    $inventory.Add([pscustomobject]@{
+        segment_id = $item.Id
+        kind = $item.Kind
+        manim_class = $className
+        duration_seconds = $duration
+        width = $stream.width
+        height = $stream.height
+        fps = $stream.r_frame_rate
+        path = (Resolve-Path $targetPath).Path
+    })
+    $inventory | Export-Csv -NoTypeInformation -Encoding UTF8 $inventoryPath
+}
+
+$demoSeconds = ($inventory | Where-Object kind -eq "demonstration" | Measure-Object -Property duration_seconds -Sum).Sum
+$transitionSeconds = ($inventory | Where-Object kind -eq "transition" | Measure-Object -Property duration_seconds -Sum).Sum
+
+if ($inventory.Count -ne 17 -or [math]::Abs($demoSeconds - 240.0) -gt 0.02 -or [math]::Abs($transitionSeconds - 120.0) -gt 0.02) {
+    throw "Interlude inventory or duration budget is incomplete."
+}
+
+Write-Host ""
+Write-Host "INTERLUDES COMPLETE: 5 demonstrations + 12 transitions." -ForegroundColor Green
+Write-Host "Demonstrations: $demoSeconds s; transitions: $transitionSeconds s."
+Write-Host "Assets: $OutputRoot"
+Write-Host "Inventory: $inventoryPath"

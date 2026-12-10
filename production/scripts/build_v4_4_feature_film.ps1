@@ -5,6 +5,7 @@ param(
     [switch]$SkipRender,
     [switch]$SkipNarrationExtraction,
     [switch]$SkipSonification,
+    [switch]$SkipInterludes,
     [switch]$ValidateOnly,
     [switch]$PrepareOnly
 )
@@ -64,6 +65,15 @@ if (-not $SkipRender) {
     )
 }
 
+if (-not $SkipInterludes) {
+    $interludeScript = Join-Path $PSScriptRoot "render_v4_4_interludes.ps1"
+    $interludeOutput = Join-Path $OutputRoot "interludes"
+    Invoke-External -Description "Render and validate 5 demonstrations and 12 scene transitions" -Command "powershell" -Arguments @(
+        "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $interludeScript,
+        "-OutputRoot", $interludeOutput
+    )
+}
+
 if (-not $SkipNarrationExtraction) {
     Invoke-External -Description "Extract source-faithful narration and shot mapping" -Command "uv" -Arguments @(
         "run", "python", "production/scripts/build_v4_4_audio_assets.py",
@@ -73,8 +83,8 @@ if (-not $SkipNarrationExtraction) {
 
 if ($PrepareOnly) {
     Write-Host ""
-    Write-Host "PREPARATION COMPLETE. 52 shot renders and source-faithful narration assets are ready." -ForegroundColor Green
-    Write-Host "Next: record/ingest 52 voiceovers, complete the EDL and supply music/ambience/transition media."
+    Write-Host "PREPARATION COMPLETE: 52 shots, 5 demonstrations, 12 transitions and source-faithful narration assets." -ForegroundColor Green
+    Write-Host "Next: record/ingest 52 voiceovers, approve EDL placements and provide music/ambience stems."
     exit 0
 }
 
