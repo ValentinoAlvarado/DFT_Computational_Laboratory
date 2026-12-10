@@ -626,11 +626,6 @@ class M52SamplingAliasing(MovingCameraScene):
         # Stage 2 — interpolate the discrete sequence with a finite sinc sum.
         self.play(FadeOut(stage_one), run_time=0.45)
         reconstruction_time = np.linspace(-6.0, 6.0, 1800)
-        reconstructed = sinc_interpolate(
-            sample_indices,
-            sample_values,
-            reconstruction_time,
-        )
         exact_alias = np.cos(2.0 * np.pi * 0.3 * reconstruction_time)
         reconstruction_axes = Axes(
             x_range=[-6, 6, 2],
@@ -643,13 +638,6 @@ class M52SamplingAliasing(MovingCameraScene):
         exact_alias_curve = DashedVMobject(
             _curve(reconstruction_axes, reconstruction_time, exact_alias, AXIS, 1.5),
             num_dashes=120,
-        )
-        sinc_curve = _curve(
-            reconstruction_axes,
-            reconstruction_time,
-            reconstructed,
-            GEM_COLOR,
-            2.7,
         )
         reconstruction_dots = VGroup(
             *[
@@ -674,21 +662,60 @@ class M52SamplingAliasing(MovingCameraScene):
             color=THERMAL,
         ).scale(0.53).move_to([0.0, -2.22, 0])
         truncation_note = Text(
-            "N = 16  |  suma finita de 33 muestras",
-            font_size=14,
+            "N finito; la interpolación ideal requiere soporte infinito",
+            font_size=13,
             color=AXIS,
         ).move_to([0.0, -3.05, 0])
-        stage_two = VGroup(
+        progress_label = Text(
+            "N = 0",
+            font_size=17,
+            color=GEM_COLOR,
+        ).move_to([4.55, 1.45, 0])
+        stage_two_base = VGroup(
             reconstruction_axes,
             exact_alias_curve,
-            sinc_curve,
             reconstruction_dots,
             sinc_equation,
             sinc_definition,
             truncation_note,
+            progress_label,
         )
-        self.play(FadeIn(stage_two), run_time=0.65)
-        self.wait(0.45)
+        self.play(FadeIn(stage_two_base), run_time=0.65)
+
+        # Reveal the truncated sinc sum symmetrically: 1, 3, 7, 15 and 33 samples.
+        partial_curve = None
+        for radius in (0, 1, 3, 7, 16):
+            active_samples = np.abs(sample_indices) <= radius
+            partial_values = sinc_interpolate(
+                sample_indices[active_samples],
+                sample_values[active_samples],
+                reconstruction_time,
+            )
+            next_curve = _curve(
+                reconstruction_axes,
+                reconstruction_time,
+                partial_values,
+                GEM_COLOR,
+                2.7,
+            )
+            next_label = Text(
+                f"N = {radius}",
+                font_size=17,
+                color=GEM_COLOR,
+            ).move_to(progress_label.get_center())
+            if partial_curve is None:
+                partial_curve = next_curve
+                self.play(Create(partial_curve), run_time=0.55)
+            else:
+                self.play(
+                    Transform(partial_curve, next_curve),
+                    Transform(progress_label, next_label),
+                    run_time=0.65,
+                )
+            self.wait(0.12)
+
+        stage_two = VGroup(stage_two_base, partial_curve)
+        self.wait(0.35)
 
         # Stage 3 — filter before sampling; the ideal LPF rejects the 7 kHz tone.
         self.play(FadeOut(stage_two), run_time=0.45)
