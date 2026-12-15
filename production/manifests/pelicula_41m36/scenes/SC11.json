@@ -9,7 +9,7 @@
     "end": "37:51",
     "start_seconds": 2061,
     "end_seconds": 2271,
-    "duration_seconds": 210.0
+    "duration_seconds": 210
   },
   "render": {
     "width": 1920,
@@ -41,7 +41,11 @@
       "topic": "SSVEP / zero-padding / physical resolution",
       "experiment": "ssvep_zero_padding_psd",
       "evidence": "S1 synthetic plus separately labelled source metrics",
-      "checks": ["native grid 2 Hz for N=125", "padded grid 0.25 Hz for M=1000", "mainlobe -3 dB width independent of M"]
+      "checks": [
+        "native grid 2 Hz for N=125",
+        "padded grid 0.25 Hz for M=1000",
+        "mainlobe -3 dB width independent of M"
+      ]
     },
     {
       "id": "E11.2",
@@ -51,7 +55,12 @@
       "topic": "one-bit stochastic quantization / dither / event-sum DFT",
       "experiment": "binary_stochastic_welch_psd",
       "evidence": "S1 synthetic controlled experiment",
-      "checks": ["conditional mean x/A", "32 Welch segments", "lag-zero variance correction", "event-based DFT equals direct FFT"]
+      "checks": [
+        "conditional mean x/A",
+        "32 Welch segments",
+        "lag-zero variance correction",
+        "event-based DFT equals direct FFT"
+      ]
     },
     {
       "id": "E11.3",
@@ -61,7 +70,12 @@
       "topic": "parallel MRI / k-space fold-over / BGRAPPA / uv Voronoi",
       "experiment": "kspace_subsampling_aliasing_demo; bayesian_kspace_interpolation_demo",
       "evidence": "S1 phantom, Gaussian-process prior and geometry; BGRAPPA and NASR figures source-reported",
-      "checks": ["acceleration 2, 4, 8", "exact shifted replica identity", "Bayesian GP k-space posterior vs zero-fill", "complex-to-real block mapping"]
+      "checks": [
+        "acceleration 2, 4, 8",
+        "exact shifted replica identity",
+        "Bayesian GP k-space posterior vs zero-fill",
+        "complex-to-real block mapping"
+      ]
     },
     {
       "id": "E11.4",
@@ -71,7 +85,11 @@
       "topic": "MIMO-SAR k-omega / THz Fresnel IFD / OAM modes",
       "experiment": "mimo_sar_kw_synthetic_demo; fresnel_thz_ifd_demo; oam_fresnel_modes",
       "evidence": "S1 simulations; external method/metric values remain separately sourced",
-      "checks": ["synthetic phase decoupling inversion", "Fresnel inverse reduces NMSE", "modes 0, 2, -4 at 100, 110, 120 mm"]
+      "checks": [
+        "synthetic phase decoupling inversion",
+        "Fresnel inverse reduces NMSE",
+        "modes 0, 2, -4 at 100, 110, 120 mm"
+      ]
     },
     {
       "id": "E11.5",
@@ -81,7 +99,9 @@
       "topic": "transition board for NLSE, Drude, von Neumann and directed graph",
       "experiment": "visual_handoff_only",
       "evidence": "conceptual scene-to-scene continuity",
-      "checks": ["four outgoing nodes remain visible at final frame"]
+      "checks": [
+        "four outgoing nodes remain visible at final frame"
+      ]
     }
   ],
   "input_contract": {
@@ -116,10 +136,10 @@
   },
   "production_status": {
     "source_module": "implemented_and_tested",
-    "manim_scene": "implemented; render not executed in the current environment",
-    "tests": "16 passed in the local isolated test run",
-    "ruff": "not available in current local environment",
-    "master_render": "not_rendered",
-    "visual_review": "pending"
+    "manim_scene": "rendered_successfully_on_github_actions; Manim 0.22.1; 38 animations",
+    "tests": "16 passed locally and in GitHub Actions",
+    "ruff": "format-canonical-v44 completed successfully with pinned Ruff 0.17.6",
+    "master_render": "rendered_1080p60_210s_12600_frames; workflow_run_id=49618892204; artifact_id=16917484696",
+    "visual_review": "keyframe_spot_check_completed; full_editorial_frame_by_frame_review_pending"
   }
 }
