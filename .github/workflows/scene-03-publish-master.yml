@@ -36,6 +36,11 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: outputs/scene_03_final
 
+      - name: Install FFmpeg tools for independent publication verification
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
       - name: Re-verify the original Manim master with FFprobe and SHA-256
         shell: bash
         run: |
