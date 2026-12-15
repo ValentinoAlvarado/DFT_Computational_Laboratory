@@ -463,7 +463,8 @@ class Scene11FrontierBiosignals1BitImaging(ThreeDScene):
             r"\mathrm{S1:~foldover~exacto}\quad\;\;\mathrm{R2:~m\acute{e}tricas~de~fuente}",
             0.36, IVORY
         ).to_edge(DOWN, buff=0.22)
-        self.play(Write(note), run_time=6.0)
+        # E11.3 has two acceleration transitions; keep the shot at its 42 s contract.
+        self.play(Write(note), run_time=4.0)
         self.play(FadeOut(Group(panels, k_image, folded, left_labels, block_matrix,
                                 bayes_image, bayes_note, bgrappa, grappa, metric, phase_metric,
                                 voronoi, nf, noise, bayes_error, note)), run_time=2.0)
