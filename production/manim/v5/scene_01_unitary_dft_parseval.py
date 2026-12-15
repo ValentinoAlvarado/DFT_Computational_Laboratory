@@ -580,9 +580,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
                     width=0.45 if is_diagonal else 0.25,
                     opacity=0.8 if is_diagonal else 0.35,
                 )
-                bar.move_to(
-                    [x_coordinate, y_coordinate, initial_height / 2.0]
-                )
+                bar.move_to([x_coordinate, y_coordinate, initial_height / 2.0])
                 bars.add(bar)
 
                 target = Prism(
@@ -597,9 +595,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
                     width=0.5 if is_diagonal else 0.25,
                     opacity=0.9 if is_diagonal else 0.35,
                 )
-                target.move_to(
-                    [x_coordinate, y_coordinate, final_height / 2.0]
-                )
+                target.move_to([x_coordinate, y_coordinate, final_height / 2.0])
                 targets.append(target)
 
         gram_formula = (
