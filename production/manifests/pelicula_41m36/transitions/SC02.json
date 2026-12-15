@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0.0",
+  "contract_id": "SC02_TRANSITION",
+  "production": "pelicula_41m36_v5",
+  "scene_id": "SC02",
+  "timecode": {
+    "incoming_boundary": "03:16",
+    "outgoing_boundary": "06:46",
+    "duration_seconds": 210,
+    "frame_rate_fps": 60,
+    "frame_count": 12600,
+    "global_start_frame": 11760,
+    "global_end_frame_exclusive": 24360
+  },
+  "from": {
+    "scene_id": "SC01",
+    "scene_title": "La Matriz Unitaria, Raíces y Conservación de Parseval",
+    "boundary_state": {
+      "transform_length": 32,
+      "fractional_bin": 2.5,
+      "spectrum": "X_alpha[k] = sum_{n=0}^{31} exp(i 2 pi (alpha-k)n/32)",
+      "display": "20 log10(|X_alpha[k]|/32)",
+      "axis": {
+        "x_range_bins": [
+          0,
+          32
+        ],
+        "y_range_db": [
+          -36,
+          0
+        ],
+        "x_length_manim_units": 9.4,
+        "y_length_manim_units": 4.0,
+        "centre_manim_units": [
+          0.0,
+          -0.25,
+          0.0
+        ]
+      },
+      "visual": {
+        "background": "#07111D",
+        "grid": "#26394C",
+        "phase_palette": [
+          "#F45B69",
+          "#F6AE2D",
+          "#F9E784",
+          "#7BC8A4",
+          "#36A2AE",
+          "#4C6FFF",
+          "#8B5CF6",
+          "#D66EAE"
+        ],
+        "bars": "32 polygon bars; centres k+0.5; floor -36 dB"
+      },
+      "camera": {
+        "scene_type": "2D Scene",
+        "framing": "Scene 1 axes x_length=9.4, y_length=4.0; centered 0.25 units below origin",
+        "orientation": "front-facing orthographic"
+      }
+    }
+  },
+  "scene2": {
+    "entry": {
+      "action": "Recreate the 32-bin spectrum exactly for the opening state. Do not insert a new linear-magnitude spectrum.",
+      "hold_seconds": 3,
+      "then": "Expand dynamic range from [-36,0] dB to [-70,0] dB and morph to the N=64 / half-bin leakage experiment.",
+      "note": "The prose continuity note in PELICULA.docx says linear-to-dB; the checked Scene 1 implementation already outputs dB. The implementation follows the actual Scene 1 boundary."
+    },
+    "exit": {
+      "state_name": "two_concentric_circular_convolution_operands",
+      "timecode": "06:46",
+      "sequence_length": 64,
+      "algebraic_indexing": "Z_64; index n modulo 64",
+      "geometry": {
+        "coordinate_system": "Manim scene coordinates",
+        "centre": [
+          3.1,
+          -1.35,
+          0.0
+        ],
+        "outer_ring": {
+          "radius": 1.05,
+          "colour": "#F4A261",
+          "cells": 64,
+          "index_zero_angle_degrees": 0,
+          "index_direction": "counterclockwise"
+        },
+        "inner_ring": {
+          "radius": 0.72,
+          "colour": "#45C8DF",
+          "cells": 64,
+          "index_zero_angle_degrees": 0,
+          "index_direction": "counterclockwise"
+        }
+      },
+      "camera": {
+        "orientation": "front-facing orthographic",
+        "target": "outer and inner ring common centre",
+        "scale": "keep both rings and their labels fully inside frame"
+      },
+      "visual_labels": {
+        "modular_group": "Z_64",
+        "temporal_index": "n mod 64",
+        "outer_operand": "sequence 1",
+        "inner_operand": "sequence 2"
+      },
+      "animation": {
+        "time_axis": "curves into a circular modular index",
+        "last_seconds": 8,
+        "outgoing_motion": "final ring geometry remains stationary for the cut/zoom into Scene 3"
+      },
+      "handoff_to_scene3": {
+        "scene_id": "SC03",
+        "required_receiver_state": "Two concentric rings of 64 ordered positions with common centre and positive-x index zero.",
+        "next_action": "Rotate the inner ring relative to the fixed outer ring; represent modular wrap-around and circular convolution.",
+        "scene2_scope_limit": "Scene 2 prepares the two operands only; no circular convolution, OLA, OLS or FFT factorization is implemented here."
+      }
+    }
+  },
+  "provenance": {
+    "entry_reference": "production/manim/v5/scene_01_unitary_dft_parseval.py in production/dft-studio-v4-4-render-audit",
+    "scene2_storyboard": "production/storyboard/SCENE_02_LEAKAGE_WINDOWS_ZEROPADDING.md",
+    "scene2_manifest": "production/manifests/pelicula_41m36/scenes/SC02.json"
+  }
+}
