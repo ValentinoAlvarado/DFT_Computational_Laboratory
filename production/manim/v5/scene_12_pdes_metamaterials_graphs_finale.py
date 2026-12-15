@@ -32,8 +32,6 @@ from manim import (
     VMobject,
     config,
 )
-
-
 import numpy as np
 
 from dft_studio.experiments.scene_12_pdes_metamaterials_graphs import (
