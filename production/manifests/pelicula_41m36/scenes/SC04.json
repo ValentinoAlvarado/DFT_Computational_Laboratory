@@ -13,7 +13,7 @@
     "start_frame": 36960,
     "end_frame_exclusive": 48960
   },
-  "duration_seconds": 200.0,
+  "duration_seconds": 200,
   "fps": 60,
   "frame_count": 12000,
   "resolution": [
@@ -31,11 +31,11 @@
     "module": "src/dft_studio/experiments/scene_04_periodogram_welch.py",
     "classification": "S1",
     "seed": 42,
-    "sample_rate_hz": 1000.0,
+    "sample_rate_hz": 1000,
     "signal_model": "sum of two independent AR(2) resonators plus additive white noise",
     "resonances_hz": [
-      120.0,
-      165.0
+      120,
+      165
     ],
     "periodogram_lengths": [
       512,
@@ -57,14 +57,14 @@
         1024
       ],
       "close_tone_test_hz": [
-        120.0,
-        130.0
+        120,
+        130
       ],
       "realizations_for_variance_test": 100
     },
     "one_bit": {
       "dither_distribution": "Uniform(-A, A), independent by sample",
-      "A": 1.0,
+      "A": 1,
       "max_abs_x_over_A": 0.9,
       "conditional_mean_realizations": 500,
       "segment_length": 256,
@@ -151,7 +151,7 @@
     "parseval_windowed_segment_tolerance": 1e-12,
     "ordinary_periodogram_monte_carlo_realizations": 100,
     "ordinary_relative_variance_order_one": true,
-    "welch_variance_reduction_factor_min": 15.0,
+    "welch_variance_reduction_factor_min": 15,
     "conditional_mean_realizations": 500,
     "conditional_mean_max_abs_error": 0.05,
     "one_bit_peak_location_error_bins_max": 1,
@@ -184,5 +184,5 @@
     "narration_script": "production/audio/SCENE_04_NARRATION_ES.md",
     "mix": "separate narration and sound-design stems; Manim output remains silent"
   },
-  "render_status": "S1 review preview rendered at 640x360, 2 FPS, 200.000 s; Manim master not rendered because ManimCE is unavailable."
+  "render_status": "not_rendered; Matplotlib preview removed; ManimCE master not yet rendered in the current environment"
 }
