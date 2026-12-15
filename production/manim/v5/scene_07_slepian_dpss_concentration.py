@@ -405,7 +405,7 @@ class Scene07SlepianDPSSConcentration(Scene):
             "El operador B − B² aísla los modos intermedios: ε < λₖ < 1 − ε.",
         )
         sweep_axes = Axes(
-            x_range=[0, 130, 26],
+            x_range=[0, 520, 130],
             y_range=[0, 36, 9],
             x_length=6.5,
             y_length=2.8,

@@ -151,7 +151,7 @@ jobs:
           video="$(find outputs/scene07_master -name 'Scene07SlepianDPSSConcentration.mp4' -print -quit)"
           test -n "$video"
           ffmpeg -hide_banner -loglevel error -y -i "$video" \
-            -vf "select='eq(n,1200)+eq(n,3240)+eq(n,5820)+eq(n,8400)+eq(n,10980)',scale=640:-1:flags=lanczos,tile=5x1" \
+            -vf "select='eq(n,1200)+eq(n,3900)+eq(n,6420)+eq(n,9060)+eq(n,12000)+eq(n,12120)',scale=640:-1:flags=lanczos,tile=3x2" \
             -frames:v 1 outputs/scene07_master/scene07-contact-sheet.png
 
       - name: Upload native Scene 07 master and visual QA
