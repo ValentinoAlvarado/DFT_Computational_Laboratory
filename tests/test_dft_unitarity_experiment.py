@@ -41,10 +41,7 @@ def test_unnormalized_fourier_gram_matrix_is_n_times_identity(
 def test_unitary_dft_preserves_complex_inner_products(n_points: int) -> None:
     result = compute_unitary_dft_experiment(n_points)
     sample_index = np.arange(n_points, dtype=np.float64)
-    other = (
-        np.cos(0.23 * sample_index)
-        + 1j * np.sin(0.37 * sample_index + 0.4)
-    )
+    other = np.cos(0.23 * sample_index) + 1j * np.sin(0.37 * sample_index + 0.4)
     temporal_inner_product = np.vdot(other, result.samples)
     spectral_inner_product = np.vdot(
         result.unitary_matrix @ other,
