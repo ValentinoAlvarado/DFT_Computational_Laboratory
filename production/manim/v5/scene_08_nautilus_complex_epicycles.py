@@ -186,7 +186,7 @@ class Scene08NautilusComplexEpicycles(Scene):
         self._shot_e8_3_frenet_curvature()
         self._shot_e8_4_bilateral_epicycles()
         self._shot_e8_5_handoff_to_z_plane()
-        # Correct three frames lost to per-animation frame quantization in Manim.
+        # [SC08_RENDER] Correct three frames lost to per-animation frame quantization in Manim.
         self.wait(3 / SCENE_FPS)
         if abs(self._elapsed - SCENE_DURATION_SECONDS) > 1e-8:
             raise RuntimeError(
