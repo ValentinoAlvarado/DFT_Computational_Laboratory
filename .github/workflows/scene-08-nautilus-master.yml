@@ -58,7 +58,7 @@ jobs:
 
       - name: Validate source image, mathematical model and timeline
         run: |
-          python - <<'PY'
+          uv run python - <<'PY'
           import base64
           import io
           from pathlib import Path
