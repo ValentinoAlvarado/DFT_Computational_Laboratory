@@ -76,7 +76,7 @@
       "status": "rendered",
       "renderer": "Manim Community Edition 0.22.1 / Cairo",
       "master_path": "production/renders/pelicula_41m36/SC02_210s_1080p60.mp4",
-      "duration_seconds": 210.0,
+      "duration_seconds": 210,
       "frame_count": 12600,
       "frame_rate_fps": 60,
       "resolution": "1920x1080",
@@ -145,4 +145,4 @@
       "dft_studio.signals.fourier.spectral.make_window"
     ]
   }
-}\n
+}
