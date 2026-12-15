@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+
 from dft_studio.experiments.scene_12_pdes_metamaterials_graphs import (
     SCENE_DURATION_SECONDS,
     SCENE_FRAME_COUNT,
@@ -15,8 +16,8 @@ from dft_studio.experiments.scene_12_pdes_metamaterials_graphs import (
     nlse_mass,
     real_surface_wave_number,
     rosette_directed_graph_ght,
-    transparency_inventory,
     tdse_propagate,
+    transparency_inventory,
     variable_mass_hamiltonian,
     von_neumann_spectral_radius,
     von_neumann_threshold,
