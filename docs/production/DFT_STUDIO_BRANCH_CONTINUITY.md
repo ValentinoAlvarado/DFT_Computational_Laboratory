@@ -20,3 +20,8 @@ The canonical branch contains the V4.4 6-act / 12-scene / 52-shot production lin
 The latest render gate identified ten shots whose animation durations exceed their exact-frame allocations. They remain failed until corrected and rerendered. The 6,414-word extracted shot timeline also remains 30 words / 12.857 seconds above the official 6,384-word script estimate; the 240-second demonstration budget and voiceover timing are not audio-locked.
 
 No release-complete status is valid until all render, visual-review, scientific-review, narration, EDL, sound and final-master gates are evidenced.
+
+
+## Reproducible code quality
+
+The development dependency pins Ruff to `0.17.6`, matching `uv.lock`. The `format-canonical-v44` workflow applies that exact formatter to the canonical branch and commits formatting-only changes; CI then verifies lint, formatting, tests and compilation.
