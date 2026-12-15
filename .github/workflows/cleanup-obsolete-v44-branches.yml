@@ -1,0 +1,30 @@
+name: cleanup-obsolete-v44-branches
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  retire-superseded-master:
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.ref == 'production/dft-studio-v4-4-render-audit' &&
+      github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete superseded V4.4 master branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          if gh api "repos/${REPOSITORY}/git/ref/heads/production/dft-studio-v4-4-master" >/dev/null 2>&1; then
+            gh api --method DELETE "repos/${REPOSITORY}/git/refs/heads/production/dft-studio-v4-4-master"
+            echo "Deleted superseded branch production/dft-studio-v4-4-master."
+          else
+            echo "Superseded branch is already absent."
+          fi
