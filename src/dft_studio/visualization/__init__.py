@@ -14,7 +14,7 @@ from dft_studio.visualization.phasor_dynamics import (
     lissajous_fourier_coefficients,
     phasor_chain_geometry,
     project_to_real_axis,
-
+)
 
 __all__ = [
     "FourierCurveAnalysis",

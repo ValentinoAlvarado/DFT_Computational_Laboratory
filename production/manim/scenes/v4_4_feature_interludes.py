@@ -26,6 +26,7 @@ from manim import (
     MoveAlongPath,
     Rectangle,
     Scene,
+    Text,
     TracedPath,
     Transform,
     ValueTracker,
@@ -378,7 +379,7 @@ class D04DispersiveWavePacket(Scene):
 
 
 class D05ProgressiveReconstruction(Scene):
-    """Forty-eight-second Lissajous → Fourier vectors → signals → real-axis projection piston study."""
+    """Forty-eight-second Lissajous, Fourier-vector and real-axis projection study."""
 
     def construct(self) -> None:
         self.camera.background_color = BACKGROUND
@@ -577,7 +578,7 @@ class D05ProgressiveReconstruction(Scene):
             ).move_to(current_projection_point())
         )
         piston_formula = MathTex(
-            r"x_p(\\tau)=\\Re\\{z(\\tau)\\},\\quad \\Pi_{\\mathbb R}z=x_p+j0",
+            r"x_p(\tau)=\Re\{z(\tau)\},\quad \Pi_{\mathbb R}z=x_p+j0",
             color=WHITE,
             font_size=26,
         ).scale(0.7).move_to([-3.25, -2.55, 0])

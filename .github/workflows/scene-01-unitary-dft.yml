@@ -1,0 +1,114 @@
+name: scene-01-unitary-dft
+
+on:
+  push:
+    branches:
+      - production/dft-studio-v4-4-render-audit
+    paths:
+      - ".github/workflows/scene-01-unitary-dft.yml"
+      - "src/dft_studio/experiments/unitary_dft.py"
+      - "tests/test_dft_unitarity_experiment.py"
+      - "production/manim/v5/scene_01_unitary_dft_parseval.py"
+      - "production/storyboard/SCENE_01_UNITARY_DFT_PARSEVAL.md"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/scene-01-unitary-dft.yml"
+      - "src/dft_studio/experiments/unitary_dft.py"
+      - "tests/test_dft_unitarity_experiment.py"
+      - "production/manim/v5/scene_01_unitary_dft_parseval.py"
+      - "production/storyboard/SCENE_01_UNITARY_DFT_PARSEVAL.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scene-01-unitary-dft-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  numerical-and-preview:
+    name: Validate Scene 1 and render 196-second preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install native Manim and FFmpeg dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg pkg-config libcairo2-dev libpango1.0-dev \
+            dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
+
+      - name: Install locked project and cinema dependencies
+        run: uv sync --locked --extra dev --extra cinema
+
+      - name: Lint and format Scene 1 sources
+        run: |
+          uv run ruff check src/dft_studio/experiments/unitary_dft.py \
+            tests/test_dft_unitarity_experiment.py \
+            production/manim/v5/scene_01_unitary_dft_parseval.py
+          uv run ruff format --check src/dft_studio/experiments/unitary_dft.py \
+            tests/test_dft_unitarity_experiment.py \
+            production/manim/v5/scene_01_unitary_dft_parseval.py
+
+      - name: Run Scene 1 mathematical tests
+        run: uv run pytest tests/test_dft_unitarity_experiment.py
+
+      - name: Compile Scene 1 modules
+        run: |
+          uv run python -m compileall -q \
+            src/dft_studio/experiments/unitary_dft.py \
+            production/manim/v5/scene_01_unitary_dft_parseval.py
+
+      - name: Render 196-second low-resolution preview
+        run: |
+          uv run manim -ql --fps 15 --disable_caching \
+            --media_dir outputs/scene_01 \
+            production/manim/v5/scene_01_unitary_dft_parseval.py \
+            Scene01UnitaryDFTParseval
+
+      - name: Verify preview duration and create contact sheet
+        shell: bash
+        run: |
+          set -euo pipefail
+          mp4="$(find outputs/scene_01 -name 'Scene01UnitaryDFTParseval.mp4' -print -quit)"
+          test -n "$mp4"
+          duration="$(ffprobe -v error -show_entries format=duration \
+            -of default=noprint_wrappers=1:nokey=1 "$mp4")"
+          python - "$duration" <<'PY'
+          import sys
+
+          duration = float(sys.argv[1])
+          expected = 196.0
+          tolerance = (1.0 / 15.0) + 0.002
+          if abs(duration - expected) > tolerance:
+              raise SystemExit(
+                  f"Scene 1 rendered {duration:.4f}s; expected {expected:.4f}s."
+              )
+          print(f"Scene 1 duration accepted: {duration:.4f}s.")
+          PY
+          mkdir -p outputs/scene_01/qa
+          ffmpeg -hide_banner -y -i "$mp4" \
+            -vf "fps=1/32,scale=480:-1:flags=lanczos,tile=4x2:padding=8:margin=8" \
+            -frames:v 1 outputs/scene_01/qa/contact_sheet.png
+
+      - name: Upload Scene 1 preview and QA evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFT-STUDIO-SCENE-01-UNITARY-DFT-PREVIEW
+          path: outputs/scene_01
+          if-no-files-found: error
+          retention-days: 30
