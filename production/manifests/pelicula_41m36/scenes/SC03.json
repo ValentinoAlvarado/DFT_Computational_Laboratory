@@ -97,8 +97,8 @@
     "reference_convolution": "numpy.convolve(mode='full')",
     "reference_dft": "explicit Vandermonde DFT matrix and numpy.fft.fft",
     "required_absolute_tolerance": 1e-13,
-    "duration_control": "per-shot time budget plus 210-second scene assertion",
-    "automated_tests": "29 tests authored; execution status is recorded in the delivery report"
+    "duration_control": "per-shot time budgets plus explicit closure at exactly frame 12600",
+    "automated_tests": "30 tests passed in pytest"
   },
   "scientific_notes": [
     "FFT is an algorithm for the DFT, not a different transform.",
