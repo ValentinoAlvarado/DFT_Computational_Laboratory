@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0.0",
+  "scene_id": "SC11",
+  "agent_id": "PELICULA-11",
+  "title": "Aplicaciones de Frontera II: Bioseñales BCI, Cuantización Estocástica de 1 Bit e Imagen Computacional",
+  "act_id": "ACT-V",
+  "timecode": {
+    "start": "34:21",
+    "end": "37:51",
+    "start_seconds": 2061,
+    "end_seconds": 2271,
+    "duration_seconds": 210.0
+  },
+  "render": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 60,
+    "frame_count": 12600,
+    "codec": "H.264",
+    "pixel_format": "yuv420p",
+    "narration": "independent_voiceover_track"
+  },
+  "manim": {
+    "module": "production/manim/v5/scene_11_frontier_biosignals_1bit_imaging.py",
+    "class": "Scene11FrontierBiosignals1BitImaging",
+    "scene_type": "ThreeDScene",
+    "shot_methods": [
+      "_shot_e11_1_ssvep_zero_padding_bci",
+      "_shot_e11_2_one_bit_stochastic_dither_psd",
+      "_shot_e11_3_bgrappa_kspace_and_voronoi",
+      "_shot_e11_4_mimosar_thz_deconv_oam",
+      "_shot_e11_5_transition_pdes_metamaterials_graphs"
+    ]
+  },
+  "shots": [
+    {
+      "id": "E11.1",
+      "start": "34:21",
+      "end": "35:01",
+      "duration_seconds": 40,
+      "topic": "SSVEP / zero-padding / physical resolution",
+      "experiment": "ssvep_zero_padding_psd",
+      "evidence": "S1 synthetic plus separately labelled source metrics",
+      "checks": ["native grid 2 Hz for N=125", "padded grid 0.25 Hz for M=1000", "mainlobe -3 dB width independent of M"]
+    },
+    {
+      "id": "E11.2",
+      "start": "35:01",
+      "end": "35:41",
+      "duration_seconds": 40,
+      "topic": "one-bit stochastic quantization / dither / event-sum DFT",
+      "experiment": "binary_stochastic_welch_psd",
+      "evidence": "S1 synthetic controlled experiment",
+      "checks": ["conditional mean x/A", "32 Welch segments", "lag-zero variance correction", "event-based DFT equals direct FFT"]
+    },
+    {
+      "id": "E11.3",
+      "start": "35:41",
+      "end": "36:23",
+      "duration_seconds": 42,
+      "topic": "parallel MRI / k-space fold-over / BGRAPPA / uv Voronoi",
+      "experiment": "kspace_subsampling_aliasing_demo; bayesian_kspace_interpolation_demo",
+      "evidence": "S1 phantom, Gaussian-process prior and geometry; BGRAPPA and NASR figures source-reported",
+      "checks": ["acceleration 2, 4, 8", "exact shifted replica identity", "Bayesian GP k-space posterior vs zero-fill", "complex-to-real block mapping"]
+    },
+    {
+      "id": "E11.4",
+      "start": "36:23",
+      "end": "37:09",
+      "duration_seconds": 46,
+      "topic": "MIMO-SAR k-omega / THz Fresnel IFD / OAM modes",
+      "experiment": "mimo_sar_kw_synthetic_demo; fresnel_thz_ifd_demo; oam_fresnel_modes",
+      "evidence": "S1 simulations; external method/metric values remain separately sourced",
+      "checks": ["synthetic phase decoupling inversion", "Fresnel inverse reduces NMSE", "modes 0, 2, -4 at 100, 110, 120 mm"]
+    },
+    {
+      "id": "E11.5",
+      "start": "37:09",
+      "end": "37:51",
+      "duration_seconds": 42,
+      "topic": "transition board for NLSE, Drude, von Neumann and directed graph",
+      "experiment": "visual_handoff_only",
+      "evidence": "conceptual scene-to-scene continuity",
+      "checks": ["four outgoing nodes remain visible at final frame"]
+    }
+  ],
+  "input_contract": {
+    "scene_id": "SC10",
+    "timecode": "34:21",
+    "visual_state": "2x2 quadrant mosaic: SSVEP, one-bit quantizer, MRI k-space, THz image",
+    "entry_action": "expand the SSVEP/EEG quadrant to full frame",
+    "upstream_code_reference": "not present at the protocol's stated v5 scene_10 path in the inspected integration branch"
+  },
+  "output_contract": {
+    "scene_id": "SC12",
+    "timecode": "37:51",
+    "visual_state": "four-node board: NLSE, Drude interface, von Neumann stability, directed graph",
+    "exit_action": "wide pull-back; no SC12 dynamics implemented in this scene"
+  },
+  "palette": {
+    "background": "#0B101B",
+    "coral_aliasing_diffraction": "#F43F5E",
+    "amber_secondary_warning": "#F59E0B",
+    "cyan_spectral_refinement": "#38BDF8",
+    "green_reconstruction": "#10B981",
+    "purple_binary_oam": "#A78BFA",
+    "ivory_equations": "#F8FAFC"
+  },
+  "epistemic_status": {
+    "synthetic_experiments": "S1",
+    "ssvep_bgrappa_thz_claims": "source-reported and checked against cited papers; not rerun as R2 datasets",
+    "mimo_sar_runtime_flops": "verification_pending_primary_table",
+    "nasr_nf": "verification_pending_primary_source",
+    "oam_edof_parameters": "verification_pending_primary_source",
+    "no_r1_claim": true
+  },
+  "production_status": {
+    "source_module": "implemented_and_tested",
+    "manim_scene": "implemented; render not executed in the current environment",
+    "tests": "16 passed in the local isolated test run",
+    "ruff": "not available in current local environment",
+    "master_render": "not_rendered",
+    "visual_review": "pending"
+  }
+}
