@@ -60,6 +60,7 @@ from dft_studio.production.vector_only_manim import build_vector_only_phasor_cha
 from dft_studio.visualization.phasor_dynamics import (
     damped_oscillator_state,
     dft_phasor_blocks,
+    discrete_mode_phasors,
 )
 
 from dft_studio.production.v4_4_models import (
@@ -1042,11 +1043,12 @@ class M66DPSSMultitaper(MovingCameraScene):
 
 
 class M82RocBiboCrossing(MovingCameraScene):
-    """M8.2 — the causal ROC contains the unit circle only while |p| < 1."""
+    """M8.2 — pole crossing, ROC stability and discrete modal phasor evolution."""
 
     def construct(self) -> None:
         self.camera.background_color = BG
         pole_radius = ValueTracker(0.70)
+        sample_index = ValueTracker(0.0)
         pole_angle = np.deg2rad(35.0)
         title = Text(
             "M8.2  |  ROC Y ESTABILIDAD BIBO",
@@ -1120,17 +1122,69 @@ class M82RocBiboCrossing(MovingCameraScene):
             r"\mathrm{BIBO}\iff |z|=1\subset\mathrm{ROC}",
             color=SIGNAL,
         ).scale(0.60).move_to([2.8, -0.85, 0])
-        explanatory_note = Text(
-            "El polo en |z| = 1 ya excluye el círculo unitario de la ROC.",
-            font_size=13,
-            color=AXIS,
-        ).move_to([2.8, -1.55, 0])
+
+        modal_axes = Axes(
+            x_range=[-6.0, 6.0, 3.0],
+            y_range=[-6.0, 6.0, 3.0],
+            x_length=2.0,
+            y_length=2.0,
+            tips=False,
+            axis_config={
+                "color": AXIS,
+                "stroke_width": 0.65,
+                "include_numbers": False,
+                "include_ticks": False,
+            },
+        ).move_to([2.85, -2.60, 0])
+
+        def modal_chain() -> VGroup:
+            radius = pole_radius.get_value()
+            positive_pole = radius * np.exp(1j * pole_angle)
+            poles = np.array([positive_pole, np.conj(positive_pole)], dtype=np.complex128)
+            residues = np.array([0.5 + 0.0j, 0.5 + 0.0j], dtype=np.complex128)
+            components = discrete_mode_phasors(
+                poles,
+                residues,
+                int(round(sample_index.get_value())),
+            )
+            return build_vector_only_phasor_chain(
+                modal_axes,
+                components,
+                harmonics=np.array([1, -1], dtype=np.int64),
+                width=1.55,
+                opacity=0.95,
+                max_vectors=2,
+                positive_color=GEM_COLOR,
+                negative_color=THERMAL,
+                resultant_color=WHITE,
+            )
+
+        discrete_modes = always_redraw(modal_chain)
+        modal_formula = MathTex(
+            r"h[n]=\\frac12p^n+\\frac12\\overline{p}^{\\,n}",
+            color=SIGNAL,
+        ).scale(0.48).move_to([2.85, -1.48, 0])
+        sample_value = DecimalNumber(
+            0,
+            num_decimal_places=0,
+            include_sign=False,
+            group_with_commas=False,
+            color=THERMAL,
+        ).scale(0.42)
+        sample_value.add_updater(
+            lambda mob: mob.set_value(float(round(sample_index.get_value())))
+        )
+        sample_label = VGroup(
+            MathTex(r"n=", color=THERMAL).scale(0.46),
+            sample_value,
+        ).arrange(RIGHT, buff=0.04).move_to([2.85, -3.38, 0])
+
         circle_label = MathTex(r"|z|=1", color=GEM_COLOR).scale(0.5).move_to([-1.75, 3.10, 0])
         parameter_note = Text(
-            "S1 · radios de polo elegidos para ilustrar el cruce del círculo unitario",
-            font_size=12,
+            "S1 · par de polos conjugados y radios elegidos para ilustrar el cruce",
+            font_size=11,
             color=AXIS,
-        ).to_edge(DOWN, buff=0.12)
+        ).move_to([-1.60, -3.58, 0])
         self.add(
             title,
             axes,
@@ -1143,13 +1197,27 @@ class M82RocBiboCrossing(MovingCameraScene):
             stability,
             roc_formula,
             stable_formula,
-            explanatory_note,
+            modal_axes,
+            discrete_modes,
+            modal_formula,
+            sample_label,
             parameter_note,
         )
-        self.play(pole_radius.animate.set_value(1.0), run_time=2.0, rate_func=linear)
+        self.play(
+            pole_radius.animate.set_value(1.0),
+            sample_index.animate.set_value(6.0),
+            run_time=2.0,
+            rate_func=linear,
+        )
         self.wait(0.45)
-        self.play(pole_radius.animate.set_value(1.15), run_time=1.7, rate_func=linear)
+        self.play(
+            pole_radius.animate.set_value(1.15),
+            sample_index.animate.set_value(12.0),
+            run_time=1.7,
+            rate_func=linear,
+        )
         self.wait(0.5)
+
 
 
 class M83BodeFirIirStateSpace(MovingCameraScene):
