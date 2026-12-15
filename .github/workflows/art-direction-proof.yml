@@ -60,6 +60,9 @@ jobs:
       - name: Install locked project and Manim cinema dependency
         run: uv sync --locked --extra dev --extra cinema
 
+      - name: Install visual-engineering test dependencies
+        run: uv pip install --python .venv/bin/python -r requirements/visual-engineering.txt
+
       - name: Validate code, tests and source asset
         run: |
           uv run ruff check .
