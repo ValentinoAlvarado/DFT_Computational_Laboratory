@@ -53,15 +53,10 @@ def test_unitary_inverse_reconstructs_original_vector(n_points: int) -> None:
 def test_partial_idft_error_is_nonincreasing_and_finishes_at_zero() -> None:
     result = compute_unitary_dft_experiment(8)
     errors = [
-        np.linalg.norm(
-            result.samples - partial_idft_reconstruction(result, modes)
-        )
+        np.linalg.norm(result.samples - partial_idft_reconstruction(result, modes))
         for modes in range(1, 9)
     ]
-    assert all(
-        later <= earlier + 1e-12
-        for earlier, later in zip(errors, errors[1:], strict=False)
-    )
+    assert all(later <= earlier + 1e-12 for earlier, later in zip(errors, errors[1:], strict=False))
     assert errors[-1] < 1e-12
 
 

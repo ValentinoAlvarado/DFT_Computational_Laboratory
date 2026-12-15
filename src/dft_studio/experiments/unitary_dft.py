@@ -39,9 +39,7 @@ def unitary_dft_matrix(n_points: int) -> ComplexArray:
     """Return U_N with entries exp(-2πikn/N)/sqrt(N)."""
     _validate_length(n_points)
     indices = np.arange(n_points, dtype=np.float64)
-    fourier = np.exp(
-        -2j * np.pi * np.outer(indices, indices) / float(n_points)
-    )
+    fourier = np.exp(-2j * np.pi * np.outer(indices, indices) / float(n_points))
     return np.asarray(fourier / np.sqrt(float(n_points)), dtype=np.complex128)
 
 
@@ -87,9 +85,7 @@ def compute_unitary_dft_experiment(n_points: int) -> UnitaryDFTExperiment:
                 ord="fro",
             )
         ),
-        energy_ratio_unnormalized=float(
-            np.vdot(spectrum, spectrum).real / sample_energy
-        ),
+        energy_ratio_unnormalized=float(np.vdot(spectrum, spectrum).real / sample_energy),
         energy_ratio_unitary=float(
             np.vdot(unitary_spectrum, unitary_spectrum).real / sample_energy
         ),
@@ -130,10 +126,7 @@ def partial_idft_reconstruction(
     sample_index = np.arange(experiment.n_points, dtype=np.float64)
     frequency_index = np.arange(modes, dtype=np.float64)
     inverse_basis = np.exp(
-        2j
-        * np.pi
-        * np.outer(sample_index, frequency_index)
-        / float(experiment.n_points)
+        2j * np.pi * np.outer(sample_index, frequency_index) / float(experiment.n_points)
     )
     return np.asarray(
         inverse_basis @ experiment.spectrum[:modes] / float(experiment.n_points),
