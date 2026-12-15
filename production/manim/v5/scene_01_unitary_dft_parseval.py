@@ -113,7 +113,11 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         self._shot_e1_6_bin_coherence_transition()
 
         if abs(self._elapsed - SCENE_DURATION_SECONDS) > 1e-9:
-            raise RuntimeError(f"Scene timeline is {self._elapsed:.6f}s; expected {SCENE_DURATION_SECONDS}s.")
+            message = (
+                f"Scene timeline is {self._elapsed:.6f}s; "
+                f"expected {SCENE_DURATION_SECONDS}s."
+            )
+            raise RuntimeError(message)
 
     def _begin_shot(self) -> None:
         self._shot_start = self._elapsed
