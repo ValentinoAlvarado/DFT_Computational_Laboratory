@@ -129,9 +129,13 @@ def perform_analytic_scene(
                     stroke_color=accent, stroke_width=2.7,
                 )
                 scene.add(trail, marker)
+                # Manim's per-play frame accounting includes the terminal frame.
+                # Reserve it here so multiple independent traversals still sum to
+                # the exact shot allocation rather than accumulating +1 frame each.
                 scene.play(
                     MoveAlongPath(marker, path, rate_func=linear),
-                    run_time=frames / FPS, rate_func=linear,
+                    run_time=max(1, frames - 1) / FPS,
+                    rate_func=linear,
                 )
                 scene.remove(marker, trail)
             except Exception as exc:
@@ -148,11 +152,12 @@ def perform_analytic_scene(
             if frames > 0:
                 scene.play(
                     frame.animate.move_to(target.get_center()).scale(0.96),
-                    run_time=frames / FPS, rate_func=smooth,
+                    run_time=max(1, frames - 1) / FPS,
+                    rate_func=smooth,
                 )
             scene.play(
                 Circumscribe(target, color=accent, fade_out=True),
-                run_time=circumscribe_frames / FPS,
+                run_time=max(1, circumscribe_frames - 1) / FPS,
             )
 
     final_frames = int(round(float(scene.time) * FPS))
