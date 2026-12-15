@@ -613,9 +613,12 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
             for index in range(8)
         ]
         diagonal_label = MathTex(r"m=n=2", color=GREEN).scale(0.68).move_to([2.15, 2.27, 0.0])
-        off_diagonal_label = MathTex(r"m=1,\quad n=2", color=CYAN).scale(0.68).move_to([2.15, -0.12, 0.0])
-        diagonal_formula = MathTex(r"\sum_{k=0}^{7}1=8", color=GREEN).scale(0.63).move_to([2.15, 0.68, 0.0])
-        off_diagonal_formula = MathTex(r"\sum_{k=0}^{7}W_8^k=0", color=CYAN).scale(0.63).move_to([2.15, -2.43, 0.0])
+        off_diagonal_label = MathTex(r"m=1,\quad n=2", color=CYAN).scale(0.68)
+        off_diagonal_label.move_to([2.15, -0.12, 0.0])
+        diagonal_formula = MathTex(r"\sum_{k=0}^{7}1=8", color=GREEN).scale(0.63)
+        diagonal_formula.move_to([2.15, 0.68, 0.0])
+        off_diagonal_formula = MathTex(r"\sum_{k=0}^{7}W_8^k=0", color=CYAN).scale(0.63)
+        off_diagonal_formula.move_to([2.15, -2.43, 0.0])
         derivation = (
             MathTex(
                 r"\sum_{k=0}^{7}r^k"
