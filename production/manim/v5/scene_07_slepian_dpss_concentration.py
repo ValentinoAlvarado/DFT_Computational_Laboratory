@@ -777,9 +777,9 @@ class Scene07SlepianDPSSConcentration(Scene):
                 ring = Circle(
                     radius=float(radius),
                     color=circle_color,
-                    stroke_width=0.85,
+                    stroke_width=1.35,
                 ).move_to(center)
-                ring.set_stroke(opacity=0.48)
+                ring.set_stroke(opacity=0.84)
                 circles.add(ring)
                 vector = Line(
                     center,
