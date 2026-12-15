@@ -28,6 +28,7 @@ from manim import (
     FadeIn,
     FadeOut,
     GrowArrow,
+    Group,
     ImageMobject,
     Line,
     MathTex,
@@ -246,7 +247,7 @@ class Scene08NautilusComplexEpicycles(Scene):
         self._play_for(5.0, FadeIn(note))
         self._play_for(4.0, photo.animate.set_opacity(0.18), outline.animate.set_stroke(width=3.4))
         self._finish_shot(SHOT_DURATIONS_SECONDS[0])
-        self._e81 = VGroup(photo, outline, note, heading)
+        self._e81 = Group(photo, outline, note, heading)
 
     def _shot_e8_2_centroids_polar_arclength(self) -> None:
         self._begin_shot()
