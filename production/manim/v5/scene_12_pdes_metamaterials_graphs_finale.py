@@ -8,8 +8,10 @@ Target: 1920x1080, 60 FPS, exactly 225 seconds / 13,500 frames.
 """
 from __future__ import annotations
 
+import numpy as np
 from manim import (
     DOWN,
+    LEFT,
     UP,
     Arrow,
     Axes,
@@ -20,7 +22,6 @@ from manim import (
     FadeIn,
     FadeOut,
     GrowFromCenter,
-    LEFT,
     Line,
     MathTex,
     Rectangle,
@@ -32,7 +33,6 @@ from manim import (
     VMobject,
     config,
 )
-import numpy as np
 
 from dft_studio.experiments.scene_12_pdes_metamaterials_graphs import (
     SCENE_DURATION_SECONDS,
