@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-from dft_studio.experiments.scene_08_nautilus import (
+from dft_studio.experiments.scene_08_nautilus import (  # noqa: I001
     SCENE_DURATION_SECONDS,
     SCENE_FPS,
     SCENE_FRAME_COUNT,
