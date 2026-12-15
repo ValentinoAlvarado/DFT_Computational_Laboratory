@@ -19,11 +19,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: dft-studio-scene-08-master-${{ github.ref }}
-  cancel-in-progress: true
+  group: dft-studio-scene-08-master-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   render-scene-08-master:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[SC08_RENDER]')
     name: Native ManimCE render — 1920x1080 / 60 FPS / 205 s
     runs-on: ubuntu-24.04
     timeout-minutes: 360
