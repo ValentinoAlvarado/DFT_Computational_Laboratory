@@ -177,9 +177,11 @@ class Scene09ZPlaneROCFilters(MovingCameraScene):
         self.play(*[Transform(source, target) for source, target in zip(moving_dots, mapped_dots, strict=True)], run_time=5.0)
         self.play(Write(axis_map), run_time=1.5)
 
+        pole_transfer_marks = VGroup()
         for analog_pole, digital_pole in zip(self.result.butterworth_analog_poles, self.result.butterworth_digital_poles, strict=True):
             analog_dot = Dot(s_axes.c2p(float(analog_pole.real), float(analog_pole.imag)), color=RED_ACCENT, radius=0.075)
             digital_dot = Dot(z_axes.c2p(float(digital_pole.real), float(digital_pole.imag)), color=GREEN_ACCENT, radius=0.075)
+            pole_transfer_marks.add(analog_dot)
             self.play(FadeIn(analog_dot), run_time=0.45)
             self.play(Transform(analog_dot, digital_dot), run_time=1.4)
 
@@ -189,7 +191,15 @@ class Scene09ZPlaneROCFilters(MovingCameraScene):
         boundary = VMobject(color=AMBER_ACCENT, stroke_width=2.1)
         boundary.set_points_as_corners([z_axes.c2p(float(value.real), float(value.imag)) for value in z_boundary])
         self.play(Create(boundary), run_time=4.2)
-        self.play(FadeOut(VGroup(s_axes, z_axes, lhp, imaginary_axis, unit_circle, disk, moving_dots, boundary)), run_time=1.5)
+        self.play(
+            FadeOut(
+                VGroup(
+                    s_axes, z_axes, lhp, imaginary_axis, unit_circle, disk,
+                    moving_dots, pole_transfer_marks, boundary,
+                )
+            ),
+            run_time=1.5,
+        )
         self.play(FadeOut(VGroup(s_label, z_label, exponential_map, mapping, axis_map)), run_time=0.8)
         self._close_shot(start, SHOT_DURATIONS[0], drift=LEFT * 0.25)
 
@@ -219,11 +229,22 @@ class Scene09ZPlaneROCFilters(MovingCameraScene):
         self.play(Write(right_causal), run_time=1.8)
         self.play(Transform(roc_outside, roc_inside), run_time=3.0)
         self.play(Write(left_anticausal), run_time=1.8)
-        self.play(Create(DashedLine(plane.c2p(-1.4, 0), plane.c2p(1.4, 0), color=WHITE)), run_time=1.0)
+        unit_circle_reference = DashedLine(
+            plane.c2p(-1.4, 0), plane.c2p(1.4, 0), color=WHITE
+        )
+        self.play(Create(unit_circle_reference), run_time=1.0)
         self.play(Write(stable), run_time=2.0)
         condition = MathTex(r"\text{Causal rational: }|p_i|<1", color=GREEN_ACCENT).scale(0.75).to_edge(DOWN, buff=0.3)
         self.play(Write(condition), run_time=1.5)
-        self.play(FadeOut(VGroup(plane, circle, pole_dots, roc_outside, formula, labels, condition)), run_time=1.4)
+        self.play(
+            FadeOut(
+                VGroup(
+                    plane, circle, pole_dots, roc_outside, formula, labels,
+                    condition, unit_circle_reference,
+                )
+            ),
+            run_time=1.4,
+        )
         self._close_shot(start, SHOT_DURATIONS[1], drift=RIGHT * 0.25)
 
     def _shot_e9_3_poles_zeros_fir_iir(self) -> None:
