@@ -98,7 +98,11 @@ def analytic_tophat_fft(
         raise ValueError("frequency_hz must lie in [0, Nyquist)")
     if isinstance(sample_count, bool) or not isinstance(sample_count, int) or sample_count < 2:
         raise ValueError("sample_count must be an integer greater than one")
-    k = np.arange(sample_count, dtype=np.int64) if bins is None else np.asarray(bins, dtype=np.int64)
+    k = (
+        np.arange(sample_count, dtype=np.int64)
+        if bins is None
+        else np.asarray(bins, dtype=np.int64)
+    )
     nu = frequency_hz / sample_rate_hz
     q_pos = nu - k / sample_count
     q_neg = -nu - k / sample_count
@@ -112,8 +116,7 @@ def five_peak_frequencies(f1_hz: float, f2_hz: float) -> FloatArray:
     if not (np.isfinite(f1_hz) and np.isfinite(f2_hz) and 0 < f1_hz < f2_hz):
         raise ValueError("require finite frequencies 0 < f1_hz < f2_hz")
     return np.asarray(
-        [3.0 * f2_hz - f1_hz, 2.0 * f1_hz, f1_hz + f2_hz,
-         2.0 * f2_hz, 3.0 * f1_hz - f2_hz],
+        [3.0 * f2_hz - f1_hz, 2.0 * f1_hz, f1_hz + f2_hz, 2.0 * f2_hz, 3.0 * f1_hz - f2_hz],
         dtype=np.float64,
     )
 
@@ -121,9 +124,13 @@ def five_peak_frequencies(f1_hz: float, f2_hz: float) -> FloatArray:
 def five_peak_phases(phi1_rad: float, phi2_rad: float) -> FloatArray:
     """Global phases associated with the five MSE sidebands."""
     return np.asarray(
-        [3.0 * phi2_rad - phi1_rad, 2.0 * phi1_rad,
-         phi1_rad + phi2_rad + np.pi, 2.0 * phi2_rad,
-         3.0 * phi1_rad - phi2_rad],
+        [
+            3.0 * phi2_rad - phi1_rad,
+            2.0 * phi1_rad,
+            phi1_rad + phi2_rad + np.pi,
+            2.0 * phi2_rad,
+            3.0 * phi1_rad - phi2_rad,
+        ],
         dtype=np.float64,
     )
 
@@ -182,9 +189,13 @@ def generate_mse_synthetic_signal(
     amplitudes_2 = _base_amplitudes(gamma_deg, rho1, rho2, intensity)
     mixing = bessel_mixing_weights(rho1, rho2)
     amplitudes = np.asarray(
-        [amplitudes_2[0] * mixing[0], amplitudes_2[0],
-         amplitudes_2[0] * mixing[1], amplitudes_2[1],
-         amplitudes_2[0] * mixing[2]],
+        [
+            amplitudes_2[0] * mixing[0],
+            amplitudes_2[0],
+            amplitudes_2[0] * mixing[1],
+            amplitudes_2[1],
+            amplitudes_2[0] * mixing[2],
+        ],
         dtype=np.float64,
     )
     block_phases = np.mod(global_phases + 2.0 * np.pi * frequencies * (m0 / fs), 2.0 * np.pi)
@@ -310,9 +321,9 @@ def build_analytic_fft_design_matrix(
     complex_columns = np.zeros((bins.size, 2), dtype=np.complex128)
     for peak_index in selected:
         base_column = 1 if peak_index == 3 else 0
-        relative_amplitude = {
-            0: weights[0], 1: 1.0, 2: weights[1], 3: 1.0, 4: weights[2]
-        }[peak_index]
+        relative_amplitude = {0: weights[0], 1: 1.0, 2: weights[1], 3: 1.0, 4: weights[2]}[
+            peak_index
+        ]
         # For a 2-peak model, sidebands are omitted; carrier terms map one-to-one.
         if not use_five_peaks and peak_index == 1:
             relative_amplitude = 1.0
@@ -363,7 +374,25 @@ def sweep_window_length_mse(
     f1: float = 20_000.0,
     f2: float = 23_070.0,
     gamma_deg: float = 3.2,
-    window_lengths: Sequence[int] = (1200, 1000, 900, 800, 640, 512, 384, 256, 192, 160, 140, 125, 115, 110, 100, 90, 80),
+    window_lengths: Sequence[int] = (
+        1200,
+        1000,
+        900,
+        800,
+        640,
+        512,
+        384,
+        256,
+        192,
+        160,
+        140,
+        125,
+        115,
+        110,
+        100,
+        90,
+        80,
+    ),
     phi1_rad: float = 0.17,
     phi2_rad: float = -0.31,
     rho1: float = RHO_DEFAULT,
@@ -371,9 +400,8 @@ def sweep_window_length_mse(
 ) -> dict[str, Any]:
     """Evaluate two- and five-peak fits against a deterministic noiseless S1 signal."""
     raw_lengths = tuple(window_lengths)
-    if (
-        not raw_lengths
-        or any(isinstance(m, bool) or not isinstance(m, (int, np.integer)) for m in raw_lengths)
+    if not raw_lengths or any(
+        isinstance(m, bool) or not isinstance(m, (int, np.integer)) for m in raw_lengths
     ):
         raise ValueError("window_lengths must contain integers >= 2")
     lengths = tuple(int(m) for m in raw_lengths)
@@ -383,9 +411,17 @@ def sweep_window_length_mse(
         raise ValueError("window_lengths must not contain duplicates")
     max_length = max(lengths)
     signal, metadata = generate_mse_synthetic_signal(
-        max_length, fs, f1, f2, gamma_deg, 0,
-        phi1_rad=phi1_rad, phi2_rad=phi2_rad,
-        rho1=rho1, rho2=rho2, snr_db=None,
+        max_length,
+        fs,
+        f1,
+        f2,
+        gamma_deg,
+        0,
+        phi1_rad=phi1_rad,
+        phi2_rad=phi2_rad,
+        rho1=rho1,
+        rho2=rho2,
+        snr_db=None,
     )
     frequencies = five_peak_frequencies(f1, f2)
     phases = five_peak_phases(phi1_rad, phi2_rad)
@@ -395,8 +431,12 @@ def sweep_window_length_mse(
         bins = _select_nine_bins(f1, f2, M, fs)
         observed_complex = np.fft.fft(signal[:M])[bins % M]
         observed = np.concatenate((observed_complex.real, observed_complex.imag))
-        a2 = build_analytic_fft_design_matrix(bins, M, fs, frequencies, phases, False, rho1=rho1, rho2=rho2)
-        a5 = build_analytic_fft_design_matrix(bins, M, fs, frequencies, phases, True, rho1=rho1, rho2=rho2)
+        a2 = build_analytic_fft_design_matrix(
+            bins, M, fs, frequencies, phases, False, rho1=rho1, rho2=rho2
+        )
+        a5 = build_analytic_fft_design_matrix(
+            bins, M, fs, frequencies, phases, True, rho1=rho1, rho2=rho2
+        )
         _, gamma2, rank2, r2_2 = _fit_gamma(a2, observed)
         _, gamma5, rank5, r2_5 = _fit_gamma(a5, observed)
         resolution_matrix = build_five_peak_resolution_matrix(bins, M, fs, frequencies, phases)
@@ -432,9 +472,13 @@ def sweep_window_length_mse(
             "reported_frequency_response_at_100_samples_hz": 5_000.0,
         },
         "synthetic_parameters": {
-            "f1_hz": f1, "f2_hz": f2, "gamma_true_deg": gamma_deg,
-            "phi1_rad": phi1_rad, "phi2_rad": phi2_rad,
-            "rho1_rad": rho1, "rho2_rad": rho2,
+            "f1_hz": f1,
+            "f2_hz": f2,
+            "gamma_true_deg": gamma_deg,
+            "phi1_rad": phi1_rad,
+            "phi2_rad": phi2_rad,
+            "rho1_rad": rho1,
+            "rho2_rad": rho2,
             "window_lengths": list(lengths),
         },
         "results": [asdict(result) for result in results],
@@ -442,9 +486,17 @@ def sweep_window_length_mse(
 
 
 __all__ = [
-    "FS_DIIID_HZ", "LOCK_IN_CUTOFF_HZ", "MIXING_FREQUENCY_ORDER",
-    "MSEFitResult", "analytic_tophat_fft", "bessel_mixing_weights",
-    "build_analytic_fft_design_matrix", "build_five_peak_resolution_matrix", "dirichlet_sum",
-    "five_peak_frequencies", "five_peak_phases",
-    "generate_mse_synthetic_signal", "sweep_window_length_mse",
+    "FS_DIIID_HZ",
+    "LOCK_IN_CUTOFF_HZ",
+    "MIXING_FREQUENCY_ORDER",
+    "MSEFitResult",
+    "analytic_tophat_fft",
+    "bessel_mixing_weights",
+    "build_analytic_fft_design_matrix",
+    "build_five_peak_resolution_matrix",
+    "dirichlet_sum",
+    "five_peak_frequencies",
+    "five_peak_phases",
+    "generate_mse_synthetic_signal",
+    "sweep_window_length_mse",
 ]
