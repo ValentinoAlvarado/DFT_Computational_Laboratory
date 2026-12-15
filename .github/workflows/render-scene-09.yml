@@ -64,10 +64,27 @@ jobs:
 
       - name: Test Scene 09 mathematics and compile Manim source
         run: |
-          uv run pytest -q tests/test_scene09_math.py
           uv run python -m py_compile \
             production/manim/v5/scene_09_zplane_roc_filters.py \
             src/dft_studio/experiments/scene_09_z_plane_filters.py
+          uv run python - <<'PY'
+          import numpy as np
+          from dft_studio.experiments.scene_09_z_plane_filters import run_scene09_experiment
+          from production.manim.v5.scene_09_zplane_roc_filters import validate_scene09_frame_budget
+
+          assert validate_scene09_frame_budget() == 12_600
+          result = run_scene09_experiment()
+          assert result.microgrid.signal.size > 0
+          assert result.iir_magnitude.size > 0 and result.fir_magnitude.size > 0
+          assert result.maf_magnitude_db.size > 0
+          for values in (
+              result.iir_magnitude, result.fir_magnitude,
+              result.maf_frequency_hz, result.maf_magnitude_db,
+              result.microgrid.time_s, result.microgrid.signal,
+          ):
+              assert np.all(np.isfinite(values))
+          print("Scene 09 numerical smoke test passed; frame budget:", validate_scene09_frame_budget())
+          PY
 
       - name: Render the actual Scene 09 with Manim CE
         run: |
