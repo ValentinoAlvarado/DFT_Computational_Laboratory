@@ -25,8 +25,8 @@ from manim import (
     MoveAlongPath,
     Polygon,
     Prism,
-    SurroundingRectangle,
     Square,
+    SurroundingRectangle,
     Text,
     ThreeDAxes,
     ThreeDScene,
@@ -535,7 +535,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         coordinates = np.linspace(-2.1, 2.1, 8)
         bars = VGroup()
         targets = []
-        for index, coordinate in enumerate(coordinates):
+        for coordinate in coordinates:
             bar = Prism(dimensions=[0.34, 0.34, 4.0])
             bar.set_fill(color=AMBER, opacity=0.92)
             bar.set_stroke(color="#FFE0B5", width=0.45, opacity=0.8)
