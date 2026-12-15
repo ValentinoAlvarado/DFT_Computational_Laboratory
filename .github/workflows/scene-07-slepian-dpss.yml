@@ -44,11 +44,23 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            ffmpeg pkg-config libcairo2-dev libpango1.0-dev \
-            dvisvgm texlive-latex-base texlive-latex-extra \
+          required=(
+            ffmpeg pkg-config libcairo2-dev libpango1.0-dev
+            dvisvgm texlive-latex-base texlive-latex-extra
             texlive-fonts-recommended
+          )
+          missing=()
+          for package in "${required[@]}"; do
+            if ! dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null | grep -qx installed; then
+              missing+=("$package")
+            fi
+          done
+          if (( ${#missing[@]} )); then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends "${missing[@]}"
+          else
+            echo "All native Manim dependencies are already installed."
+          fi
 
       - name: Install locked project, Manim and SciPy dependencies
         run: |
