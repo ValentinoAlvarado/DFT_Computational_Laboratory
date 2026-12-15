@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "scene_id": "SC06",
+  "duration_seconds": 205,
+  "total_frames": 12300,
+  "entry": {
+    "from_scene": "SC05",
+    "to_scene": "SC06",
+    "timecode": "17:06",
+    "handoff": "La esfera MSE de Stokes se transforma en el plano complejo de Concordia."
+  },
+  "exit": {
+    "from_scene": "SC06",
+    "to_scene": "SC07",
+    "timecode": "20:31",
+    "handoff": "La matriz A[m,n]=2W sinc(2W(m-n)) crece en el último segundo y queda como operador de entrada para E7.1.",
+    "parameters": {
+      "n_samples": 18,
+      "normalized_half_bandwidth": 0.125,
+      "trace": 4.5
+    }
+  },
+  "shot_frames": [
+    [
+      "E6.1",
+      61560,
+      63600
+    ],
+    [
+      "E6.2",
+      63600,
+      65880
+    ],
+    [
+      "E6.3",
+      65880,
+      68160
+    ],
+    [
+      "E6.4",
+      68160,
+      70800
+    ],
+    [
+      "E6.5",
+      70800,
+      73860
+    ]
+  ]
+}

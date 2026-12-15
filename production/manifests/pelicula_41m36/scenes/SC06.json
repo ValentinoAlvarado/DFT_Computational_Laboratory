@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0.0",
+  "scene_id": "SC06",
+  "identification": "PELICULA-06",
+  "title": "QFT, Esfera de Stokes y Diagnóstico de Cojinetes Trifásicos",
+  "branch": "production/dft-studio-v4-4-render-audit",
+  "timecode": {
+    "start": "17:06",
+    "end": "20:31",
+    "start_seconds": 1026,
+    "end_seconds_exclusive": 1231,
+    "duration_seconds": 205,
+    "start_frame": 61560,
+    "end_frame_exclusive": 73860,
+    "frame_count": 12300,
+    "frame_rate": 60
+  },
+  "render": {
+    "resolution": "1920x1080",
+    "codec": "H.264",
+    "pixel_format": "yuv420p",
+    "renderer": "ManimCE Cairo",
+    "fps": 60,
+    "frame_count": 12300,
+    "duration_seconds": 205,
+    "audio": "separate narration"
+  },
+  "implementation": {
+    "manim_class": "Scene06QFTStokesBearings",
+    "manim_file": "production/manim/v5/scene_06_qft_stokes_bearings.py",
+    "experiment_module": "src/dft_studio/experiments/scene_06_qft_stokes_bearings.py",
+    "tests": [
+      "tests/test_scene06_math.py",
+      "tests/test_scene06_manim_timing.py"
+    ],
+    "branch": "production/dft-studio-v4-4-render-audit"
+  },
+  "shots": [
+    {
+      "id": "E6.1",
+      "time": "17:06–17:40",
+      "seconds": 34,
+      "frames": 2040,
+      "title": "Concordia y asimetría FFT"
+    },
+    {
+      "id": "E6.2",
+      "time": "17:40–18:18",
+      "seconds": 38,
+      "frames": 2280,
+      "title": "QFT de eje j y simetría i-hermítica"
+    },
+    {
+      "id": "E6.3",
+      "time": "18:18–18:56",
+      "seconds": 38,
+      "frames": 2280,
+      "title": "QPSD y esfera de Poincaré–Stokes"
+    },
+    {
+      "id": "E6.4",
+      "time": "18:56–19:40",
+      "seconds": 44,
+      "frames": 2640,
+      "title": "Diagnóstico QPSD, Welch y LDA"
+    },
+    {
+      "id": "E6.5",
+      "time": "19:40–20:31",
+      "seconds": 51,
+      "frames": 3060,
+      "title": "Transición al operador de concentración"
+    }
+  ],
+  "science_notes": [
+    "QFT de eje j implementada con exactamente dos FFT.",
+    "Las métricas publicadas de Egole Rikam et al. (2022) se separan de la demostración S1 sintética.",
+    "Con fs=4 kHz y NFFT=512, delta-f=7.8125 Hz; no resuelve una banda de 1 Hz en torno a 54 Hz.",
+    "Las etiquetas de 91.7% y 0.99991 no se inventan cuando el extracto fuente no las conserva."
+  ]
+}
