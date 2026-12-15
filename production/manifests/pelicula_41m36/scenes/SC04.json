@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0.0",
+  "production_id": "pelicula_41m36_v5",
+  "scene_id": "SC04",
+  "agent_id": "PELICULA-04",
+  "title": "Inconsistencia del Periodograma, Método de Welch y Cuantización Binaria de 1 Bit",
+  "timecode": {
+    "start": "10:16",
+    "end": "13:36",
+    "start_seconds": 616,
+    "end_seconds": 816,
+    "duration_seconds": 200,
+    "fps": 60,
+    "start_frame": 36960,
+    "end_frame_exclusive": 48960,
+    "frame_count": 12000
+  },
+  "manim": {
+    "module": "production/manim/v5/scene_04_periodogram_welch_1bit.py",
+    "class": "Scene04PeriodogramWelch1Bit",
+    "render": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 60,
+      "codec": "libx264",
+      "pixel_format": "yuv420p",
+      "audio_embedded": false
+    }
+  },
+  "numerical_core": {
+    "module": "src/dft_studio/experiments/scene_04_periodogram_welch.py",
+    "evidence_class": "S1",
+    "seed": 42,
+    "sample_rate_hz": 1000,
+    "sample_count": 8192,
+    "resonance_frequencies_hz": [120, 165],
+    "process_model": "sum of two independent AR(2) resonators plus additive white noise",
+    "periodogram_lengths": [512, 2048, 8192],
+    "welch": {
+      "window": "hann",
+      "segment_length": 256,
+      "hop": 128,
+      "overlap_fraction": 0.5,
+      "segment_count": 63,
+      "normalization": "density; U = sum(w[n]^2)/L",
+      "one_sided": true,
+      "detrend": false
+    },
+    "resolution_tradeoff_segment_lengths": [64, 256, 1024],
+    "one_bit": {
+      "dither_distribution": "iid Uniform(-A,A)",
+      "A": 1.0,
+      "max_abs_input": 0.9,
+      "conditional_mean": "E[y|x] = x/A",
+      "realizations_for_conditional_mean": 500,
+      "lag_zero_correction": "per-segment Hann-energy-weighted conditional excess variance; subtract one-sided white floor before Welch averaging and multiply by A^2",
+      "event_method": "exact discrete finite-sequence windowed DFT expressed as starting value plus transition-jump tail transforms"
+    }
+  },
+  "shots": [
+    {
+      "id": "E4.1",
+      "title": "Inconsistencia del periodograma",
+      "start": "10:16",
+      "end": "10:48",
+      "duration_seconds": 32,
+      "start_frame": 0,
+      "end_frame_exclusive": 1920,
+      "frames": 1920
+    },
+    {
+      "id": "E4.2",
+      "title": "Convergencia de Welch y compromiso varianza-resolución",
+      "start": "10:48",
+      "end": "11:30",
+      "duration_seconds": 42,
+      "start_frame": 1920,
+      "end_frame_exclusive": 4440,
+      "frames": 2520
+    },
+    {
+      "id": "E4.3",
+      "title": "Cuantización binaria-signo con dither",
+      "start": "11:30",
+      "end": "12:12",
+      "duration_seconds": 42,
+      "start_frame": 4440,
+      "end_frame_exclusive": 6960,
+      "frames": 2520
+    },
+    {
+      "id": "E4.4",
+      "title": "Modelo discreto-evento y corrección de lag cero",
+      "start": "12:12",
+      "end": "12:56",
+      "duration_seconds": 44,
+      "start_frame": 6960,
+      "end_frame_exclusive": 9600,
+      "frames": 2640
+    },
+    {
+      "id": "E4.5",
+      "title": "Comparación final y transición a SC05",
+      "start": "12:56",
+      "end": "13:36",
+      "duration_seconds": 40,
+      "start_frame": 9600,
+      "end_frame_exclusive": 12000,
+      "frames": 2400,
+      "handoff_transition_frames": 480,
+      "handoff_transition_included": true
+    }
+  ],
+  "visual_language": {
+    "background": "#0B101B",
+    "grid_opacity": 0.08,
+    "theoretical_psd": "#F8FAFC",
+    "ordinary_periodogram": "#F43F5E",
+    "welch": "#38BDF8",
+    "one_bit": "#10B981",
+    "dither_events": "#F59E0B",
+    "screen_text_policy": "equations, symbols, axes, units, computed metrics and short technical labels only"
+  },
+  "continuity": {
+    "input_scene": "SC03",
+    "input_state": "rough stochastic FFT spectrum, length quadrupled, inherited as first 3D waterfall layer",
+    "input_status": "fallback_s1_until_SC03_artifact_is_available",
+    "output_scene": "SC05",
+    "output_state": "two narrow synthetic spectral peaks over controlled noise floor; short observation window M=115 at fs=500 kHz; five symbolic off-grid mixing components",
+    "mixing_frequency_values": null,
+    "mixing_phase_values": null,
+    "transition_duration_seconds": 8,
+    "transition_frames": 480,
+    "transition_extra_frames": 0
+  },
+  "source_and_rigor_notes": [
+    "S1 synthetic data only; do not present outputs as physical measurements.",
+    "One real AR(2) resonator has one complex-conjugate pole pair; two resonances are implemented as a sum of two AR(2) resonators.",
+    "E[y|x]=x/A does not directly imply Pyy=Pxx/A^2; the lag-zero term is corrected explicitly.",
+    "The discrete-event DFT is an exact discrete reformulation inspired by Yakimov (2021), not a reproduction of his source code or experiment.",
+    "Do not invent DIII-D mixing frequencies; SC05 owns the physical frequency model."
+  ],
+  "acceptance": {
+    "pytest": "7 focused Scene 04 tests passed locally",
+    "ruff": "not run: Ruff unavailable in offline environment",
+    "manim_preview": "not run: ManimCE unavailable in execution environment",
+    "contact_sheet_review": "pending preview render",
+    "master_render": "pending preview and visual approval"
+  },
+  "protected_paths": [
+    "production/manifests/scene_manifest_v4_4.json",
+    "production/manim/v4/",
+    "production/manifests/v4_4/",
+    "all non-SC04 scene implementation paths"
+  ],
+  "audio": {
+    "narration_script": "production/audio/SCENE_04_NARRATION_ES.md",
+    "mix": "separate narration and sound-design stems; Manim output remains silent"
+  }
+}
