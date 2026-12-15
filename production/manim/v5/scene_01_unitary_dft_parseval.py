@@ -138,9 +138,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         consumed = self._elapsed - self._shot_start
         remaining = target_seconds - consumed
         if remaining < -1e-8:
-            raise RuntimeError(
-                f"Shot exceeded its allocation by {-remaining:.6f}s."
-            )
+            raise RuntimeError(f"Shot exceeded its allocation by {-remaining:.6f}s.")
         self._wait_for(max(remaining, 0.0))
 
     def _shot_e1_1_roots_of_unity(
