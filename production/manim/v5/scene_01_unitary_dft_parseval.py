@@ -840,6 +840,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
             2.0,
             phi=0 * DEGREES,
             theta=-90 * DEGREES,
+            zoom=1.0,
         )
 
         energy_axes_8 = Axes(
