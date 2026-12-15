@@ -6,6 +6,9 @@ from types import ModuleType
 
 import numpy as np
 import pytest
+
+pytest.importorskip("manim", reason="Manim renderer compatibility requires the optional cinema extra")
+
 from manim import Axes, tempconfig
 from manim.mobject.utils import get_vectorized_mobject_class
 
