@@ -63,7 +63,10 @@ VIOLET = "#A78BFA"
 MUTED = "#94A3B8"
 
 SCENE_DURATION = 210.0
+FPS = 60
+TOTAL_FRAMES = 12_600
 SHOT_DURATIONS = (44.0, 40.0, 42.0, 46.0, 38.0)
+SHOT_FRAMES = tuple(int(round(seconds * FPS)) for seconds in SHOT_DURATIONS)
 
 
 def _title(text: str, *, size: int = 30) -> Text:
@@ -90,6 +93,8 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
     def construct(self) -> None:
         if not np.isclose(sum(SHOT_DURATIONS), SCENE_DURATION, atol=0.0):
             raise RuntimeError("scene 10 shot durations do not sum to 210 seconds")
+        if sum(SHOT_FRAMES) != TOTAL_FRAMES:
+            raise RuntimeError("scene 10 shot frames do not sum to 12,600 at 60 fps")
         self.camera.background_color = BG
         self.set_camera_orientation(phi=66 * np.pi / 180, theta=-47 * np.pi / 180)
         self._shot_e10_1_shipboard_microgrid_drift(duration=44.0)
