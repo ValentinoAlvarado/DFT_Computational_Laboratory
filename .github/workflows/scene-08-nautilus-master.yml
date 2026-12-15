@@ -1,4 +1,4 @@
-name: DFT-STUDIO Scene 08 — Nautilus ManimCE master
+name: DFT-STUDIO Scene 08 — Nautilus ManimCE master # dedicated Manim render trigger
 
 on:
   push:
