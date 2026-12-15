@@ -148,22 +148,12 @@ def discrete_mode_phasors(
     return np.asarray(residue_values * pole_values ** int(sample_index), dtype=np.complex128)
 
 
-def crank_slider_displacement(
-    angle: NDArray[np.floating] | list[float] | float,
-    *,
-    crank_radius: float,
-    rod_length: float,
-) -> FloatArray:
-    """Slider position along the crank axis for a centered slider-crank linkage."""
-    theta = np.asarray(angle, dtype=np.float64)
-    if not np.all(np.isfinite(theta)):
-        raise ValueError("angle must contain only finite values.")
-    if not np.isfinite(crank_radius) or crank_radius <= 0.0:
-        raise ValueError("crank_radius must be positive and finite.")
-    if not np.isfinite(rod_length) or rod_length < crank_radius:
-        raise ValueError("rod_length must be finite and at least crank_radius.")
-    radicand = rod_length**2 - crank_radius**2 * np.sin(theta) ** 2
-    return np.asarray(crank_radius * np.cos(theta) + np.sqrt(radicand), dtype=np.float64)
+def project_to_real_axis(values: NDArray | list[complex] | complex) -> FloatArray:
+    """Orthogonally project complex-plane points onto the real axis."""
+    points = np.asarray(values, dtype=np.complex128)
+    if not np.all(np.isfinite(points.real)) or not np.all(np.isfinite(points.imag)):
+        raise ValueError("values must contain only finite complex points.")
+    return np.asarray(points.real, dtype=np.float64)
 
 
 def damped_oscillator_state(

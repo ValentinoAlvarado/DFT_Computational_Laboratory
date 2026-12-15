@@ -1161,7 +1161,7 @@ class M82RocBiboCrossing(MovingCameraScene):
 
         discrete_modes = always_redraw(modal_chain)
         modal_formula = MathTex(
-            r"h[n]=\\frac12p^n+\\frac12\\overline{p}^{\\,n}",
+            r"h[n]=\frac12p^n+\frac12\overline{p}^{\,n}",
             color=SIGNAL,
         ).scale(0.48).move_to([2.85, -1.48, 0])
         sample_value = DecimalNumber(

@@ -4,13 +4,13 @@ import pytest
 from dft_studio.visualization.fourier_curves import reconstruct_periodic_curve
 from dft_studio.visualization.phasor_dynamics import (
     aggregate_phasor_vectors,
-    crank_slider_displacement,
     damped_oscillator_state,
     dft_phasor_blocks,
     discrete_mode_phasors,
     lissajous_curve,
     lissajous_fourier_coefficients,
     phasor_chain_geometry,
+    project_to_real_axis,
 )
 
 
@@ -34,20 +34,40 @@ def test_lissajous_sparse_fourier_coefficients_reconstruct_exact_curve():
     )
 
 
-def test_crank_slider_link_length_is_constant_for_a_full_revolution():
-    angles = np.linspace(0.0, 2.0 * np.pi, 2049)
-    radius, length = 0.55, 1.7
-    slider = crank_slider_displacement(
-        angles,
-        crank_radius=radius,
-        rod_length=length,
+def test_epicycle_endpoint_projects_orthogonally_to_the_real_axis():
+    from dft_studio.visualization.phasor_dynamics import (
+        lissajous_curve,
+        lissajous_fourier_coefficients,
     )
-    crank_pin = np.column_stack((radius * np.cos(angles), radius * np.sin(angles)))
-    slider_pin = np.column_stack((slider, np.zeros_like(slider)))
-    rod_distance = np.linalg.norm(slider_pin - crank_pin, axis=1)
-    assert rod_distance == pytest.approx(np.full_like(angles, length), abs=2e-14)
-    assert slider.max() == pytest.approx(radius + length)
-    assert slider.min() == pytest.approx(length - radius)
+
+    options = {
+        "amplitude_x": 1.0,
+        "amplitude_y": 0.78,
+        "frequency_x": 3,
+        "frequency_y": 2,
+        "phase_x": np.pi / 4,
+        "phase_y": 0.13,
+    }
+    parameters = np.linspace(0.0, 1.0, 256, endpoint=False)
+    coefficients = lissajous_fourier_coefficients(**options)
+    harmonics = np.array(list(coefficients), dtype=np.int64)
+    for parameter in parameters:
+        components = np.array(
+            [coefficients[k] * np.exp(2j * np.pi * k * parameter) for k in harmonics]
+        )
+        _, _, endpoint = phasor_chain_geometry(components)
+        projection = complex(float(project_to_real_axis(endpoint)), 0.0)
+        assert projection.real == pytest.approx(endpoint.real)
+        assert endpoint - projection == pytest.approx(1j * endpoint.imag)
+        assert endpoint.real == pytest.approx(
+            lissajous_curve(np.array([parameter]), **options)[0].real,
+            abs=2e-14,
+        )
+
+
+def test_real_axis_projection_rejects_non_finite_points():
+    with pytest.raises(ValueError):
+        project_to_real_axis(np.array([complex(np.nan, 0.0)]))
 
 
 def test_damped_oscillator_matches_underdamped_closed_form_and_initial_state():

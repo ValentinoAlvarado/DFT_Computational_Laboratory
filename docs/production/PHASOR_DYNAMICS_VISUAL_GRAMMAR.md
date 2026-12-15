@@ -4,7 +4,7 @@
 
 The V4.4 master remains at its existing 3,096-second / 51:36 target. No shot,
 demonstration, or transition is appended by this extension. The Lissajous,
-temporal-projection, and slider-crank sequence replaces the content of the
+temporal-projection, and real-axis projection piston sequence replaces the content of the
 existing 48-second D05 interlude. The canonical EDL and per-shot allocations
 remain untouched.
 
@@ -22,14 +22,17 @@ is a closed Lissajous curve. Its four sparse complex Fourier components produce
 the head-to-tail vector chain exactly. The real and imaginary projections are
 drawn against the same \(\tau\), not as independently timed curves.
 
-The slider-crank uses
+The piston is the slider at the orthogonal projection of the moving epicycle
+endpoint onto the real axis, not a mechanical linkage:
 
 \[
-x_p(\theta)=r\cos\theta+\sqrt{\ell^2-r^2\sin^2\theta},
-\qquad \ell\ge r,
+z(\tau)=\sum_k c_ke^{i2\pi k\tau},\qquad
+x_p(\tau)=\Re\{z(\tau)\},\qquad
+\Pi_{\mathbb R}z=x_p+j0.
 \]
 
-so the connecting-rod length remains invariant throughout the cycle.
+A faint perpendicular guide joins the complex point to its projection. The
+slider, endpoint, guide and time trace share the same phase parameter.
 
 ## Dense vector policy
 
@@ -63,7 +66,7 @@ underdamped oscillator, with the same phase driver used by its moving phasors.
 - M6.1: exact block-resultant representation of a DFT bin.
 - M8.2: minimal radial vector to the moving Z-plane pole.
 - D05: Lissajous contour, harmonic reconstruction, time projections, and
-  slider-crank demonstration in the pre-existing 48-second allocation.
+  real-axis projection piston in the pre-existing 48-second allocation.
 
 This is a visual encoding layer, not a change to the mathematics, source
 attribution, narration, EDL, or final-film duration.

@@ -37,9 +37,10 @@ from manim import (
 
 from dft_studio.production.vector_only_manim import build_vector_only_phasor_chain
 from dft_studio.visualization.phasor_dynamics import (
-    crank_slider_displacement,
     lissajous_curve,
     lissajous_fourier_coefficients,
+    phasor_chain_geometry,
+    project_to_real_axis,
 )
 
 BACKGROUND = "#07111D"
@@ -377,7 +378,7 @@ class D04DispersiveWavePacket(Scene):
 
 
 class D05ProgressiveReconstruction(Scene):
-    """Forty-eight-second Lissajous → Fourier vectors → signals → slider-crank study."""
+    """Forty-eight-second Lissajous → Fourier vectors → signals → real-axis projection piston study."""
 
     def construct(self) -> None:
         self.camera.background_color = BACKGROUND
@@ -428,24 +429,21 @@ class D05ProgressiveReconstruction(Scene):
 
         phase = ValueTracker(0.0)
 
-        def current_contour_point() -> complex:
-            return complex(
-                lissajous_curve(
-                    np.asarray([phase.get_value() % 1.0]),
-                    amplitude_x=amplitude_x,
-                    amplitude_y=amplitude_y,
-                    frequency_x=frequency_x,
-                    frequency_y=frequency_y,
-                    phase_x=phase_x,
-                    phase_y=phase_y,
-                )[0]
-            )
+        def current_epicycle_components() -> list[complex]:
+            parameter = phase.get_value() % 1.0
+            return [
+                coefficients[k] * np.exp(2j * np.pi * k * parameter)
+                for k in harmonics
+            ]
+
+        def current_epicycle_point() -> complex:
+            return phasor_chain_geometry(current_epicycle_components())[2]
 
         moving_point = always_redraw(
             lambda: Dot(
                 plane_axes.c2p(
-                    float(current_contour_point().real),
-                    float(current_contour_point().imag),
+                    float(current_epicycle_point().real),
+                    float(current_epicycle_point().imag),
                 ),
                 radius=0.045,
                 color=WHITE,
@@ -454,11 +452,7 @@ class D05ProgressiveReconstruction(Scene):
         vector_chain = always_redraw(
             lambda: build_vector_only_phasor_chain(
                 plane_axes,
-                [
-                    coefficients[k]
-                    * np.exp(2j * np.pi * k * (phase.get_value() % 1.0))
-                    for k in harmonics
-                ],
+                current_epicycle_components(),
                 harmonics=harmonics,
                 width=1.65,
                 opacity=0.92,
@@ -522,7 +516,7 @@ class D05ProgressiveReconstruction(Scene):
                 Dot(
                     time_axes.c2p(
                         phase.get_value() % 1.0,
-                        float(current_contour_point().real),
+                        float(current_epicycle_point().real),
                     ),
                     radius=0.035,
                     color=YELLOW_C,
@@ -530,7 +524,7 @@ class D05ProgressiveReconstruction(Scene):
                 Dot(
                     time_axes.c2p(
                         phase.get_value() % 1.0,
-                        float(current_contour_point().imag),
+                        float(current_epicycle_point().imag),
                     ),
                     radius=0.035,
                     color=GREEN_C,
@@ -551,73 +545,55 @@ class D05ProgressiveReconstruction(Scene):
             rate_func=linear,
         )
 
-        crank_center = np.array([2.45, -2.15, 0.0])
-        crank_radius = 0.48
-        rod_length = 1.55
-        rail = Line(
-            crank_center + np.array([0.30, -0.34, 0.0]),
-            crank_center + np.array([2.10, -0.34, 0.0]),
+        def current_projection_point() -> np.ndarray:
+            point = current_epicycle_point()
+            return plane_axes.c2p(float(project_to_real_axis(point)), 0.0)
+
+        real_axis_rail = Line(
+            plane_axes.c2p(-1.4, 0.0),
+            plane_axes.c2p(1.4, 0.0),
             color=BLUE_C,
-            stroke_width=1.5,
-        )
-        rotor_center = Dot(crank_center, radius=0.045, color=WHITE)
-
-        def crank_pin() -> np.ndarray:
-            angle = 2.0 * np.pi * (phase.get_value() % 1.0)
-            return crank_center + crank_radius * np.array(
-                [np.cos(angle), np.sin(angle), 0.0]
-            )
-
-        def slider_pin() -> np.ndarray:
-            angle = 2.0 * np.pi * (phase.get_value() % 1.0)
-            displacement = crank_slider_displacement(
-                angle,
-                crank_radius=crank_radius,
-                rod_length=rod_length,
-            )
-            return crank_center + np.array([float(displacement), 0.0, 0.0])
-
-        crank = always_redraw(
+            stroke_width=2.0,
+        ).set_opacity(0.55)
+        projection_guide = always_redraw(
             lambda: Line(
-                crank_center,
-                crank_pin(),
+                plane_axes.c2p(
+                    float(current_epicycle_point().real),
+                    float(current_epicycle_point().imag),
+                ),
+                current_projection_point(),
                 color=YELLOW_C,
-                stroke_width=2.4,
-            )
+                stroke_width=1.2,
+            ).set_opacity(0.52)
         )
-        connecting_rod = always_redraw(
-            lambda: Line(
-                crank_pin(),
-                slider_pin(),
-                color=GREEN_C,
-                stroke_width=2.4,
-            )
-        )
-        slider = always_redraw(
+        piston = always_redraw(
             lambda: Rectangle(
-                width=0.38,
-                height=0.28,
+                width=0.24,
+                height=0.15,
                 stroke_color=WHITE,
-                stroke_width=1.0,
-                fill_color=WHITE,
-                fill_opacity=0.12,
-            ).move_to(slider_pin())
-        )
-        crank_pin_marker = always_redraw(
-            lambda: Dot(crank_pin(), radius=0.04, color=YELLOW_C)
+                stroke_width=1.15,
+                fill_color=YELLOW_C,
+                fill_opacity=0.22,
+            ).move_to(current_projection_point())
         )
         piston_formula = MathTex(
-            r"x_p(\theta)=r\cos\theta+\sqrt{\ell^2-r^2\sin^2\theta}",
+            r"x_p(\\tau)=\\Re\\{z(\\tau)\\},\\quad \\Pi_{\\mathbb R}z=x_p+j0",
             color=WHITE,
             font_size=26,
-        ).scale(0.7).move_to([3.65, -3.25, 0])
+        ).scale(0.7).move_to([-3.25, -2.55, 0])
+        projection_label = Text(
+            "PROYECCIÓN ORTOGONAL SOBRE EL EJE REAL",
+            font_size=12,
+            color=YELLOW_C,
+        ).move_to([3.25, -2.75, 0])
         self.play(
-            Create(rail),
-            FadeIn(rotor_center),
+            Create(real_axis_rail),
+            FadeIn(projection_guide),
+            FadeIn(piston),
             FadeIn(piston_formula),
+            FadeIn(projection_label),
             run_time=3.0,
         )
-        self.add(crank, connecting_rod, slider, crank_pin_marker)
         self.play(
             phase.animate.set_value(3.0),
             run_time=10.0,
