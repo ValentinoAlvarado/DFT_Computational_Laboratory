@@ -892,7 +892,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
                 )
                 numeric_label = Text(
                     f"{value:.0f}",
-                    font_size=13,
+                    font_size=16,
                     color=color,
                 ).move_to(axes.c2p(centre, value + 0.55))
                 category_label = Text(
@@ -921,7 +921,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
                 r"\|\mathbf{U}_N\mathbf{x}\|_2^2=\|\mathbf{x}\|_2^2",
                 color=WHITE,
             )
-            .scale(0.42)
+            .scale(0.50)
             .move_to([-2.75, 2.65, 0.0])
         )
 
@@ -967,12 +967,12 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
                 r"\hat{x}_K[n]=\frac{1}{8}\sum_{k=0}^{K-1}X[k]W_8^{-kn}",
                 color=MAGENTA,
             )
-            .scale(0.52)
+            .scale(0.62)
             .move_to([3.2, 2.45, 0.0])
         )
         component_legend = Text(
             "Re: magenta  |  Im: cyan  |  faint: original",
-            font_size=12,
+            font_size=15,
             color=WHITE,
         ).move_to([3.2, 2.02, 0.0])
         mode_label = MathTex(r"K=1", color=WHITE).scale(0.7).move_to([3.2, -2.25, 0.0])
@@ -985,10 +985,34 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
                 f"R_U(64)={experiment_64.energy_ratio_unitary:.6f}   "
                 f"eps_U={experiment_64.unitarity_error:.2e}"
             ),
-            font_size=11,
+            font_size=15,
             color=GREEN,
             line_spacing=0.9,
         ).move_to([-2.75, -2.55, 0.0])
+
+        # Enlarge the entire Parseval composition as one coherent layout.
+        # This preserves all axes/labels while using more of the 16:9 frame.
+        parseval_layout = VGroup(
+            energy_axes_8,
+            energy_axes_64,
+            energy_bars_8,
+            energy_bars_64,
+            energy_labels_8,
+            energy_labels_64,
+            n8_label,
+            n64_label,
+            energy_equations,
+            reconstruction_axes,
+            reference_real,
+            reference_imag,
+            reconstruction_real,
+            reconstruction_imag,
+            reconstruction_equation,
+            component_legend,
+            mode_label,
+            metrics,
+        )
+        parseval_layout.scale(1.12)
 
         self._play_for(
             4.0,
