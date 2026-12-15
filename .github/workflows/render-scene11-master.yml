@@ -56,19 +56,18 @@ jobs:
             src/dft_studio/experiments/scene_11_frontier_biosignals.py \
             production/manim/v5/scene_11_frontier_biosignals_1bit_imaging.py
 
-      - name: Render the complete 210-second SC11 master
+      - name: Render the complete SC11 master
         run: |
           uv run manim -qh --fps 60 --disable_caching \
             --media_dir outputs/SC11_RENDER \
             production/manim/v5/scene_11_frontier_biosignals_1bit_imaging.py \
             Scene11FrontierBiosignals1BitImaging
 
-      - name: Verify MP4 duration, frame rate, resolution and package master
+      - name: Trim to exactly 12,600 frames and verify final MP4
         shell: bash
         run: |
           python - <<'PY'
           import json
-          import shutil
           import subprocess
           from pathlib import Path
 
@@ -78,9 +77,9 @@ jobs:
               raise SystemExit(f"Expected exactly one {scene_name}; found {len(matches)}")
           source = matches[0]
           if source.stat().st_size < 100_000:
-              raise SystemExit(f"MP4 is unexpectedly small: {source.stat().st_size} bytes")
+              raise SystemExit(f"Rendered MP4 is unexpectedly small: {source.stat().st_size} bytes")
 
-          probe = subprocess.run(
+          source_probe = subprocess.run(
               [
                   "ffprobe", "-v", "error", "-select_streams", "v:0",
                   "-show_entries", "stream=width,height,r_frame_rate",
@@ -89,20 +88,57 @@ jobs:
               ],
               check=True, capture_output=True, text=True,
           )
-          metadata = json.loads(probe.stdout)
+          source_metadata = json.loads(source_probe.stdout)
+          source_stream = source_metadata["streams"][0]
+          source_duration = float(source_metadata["format"]["duration"])
+          if (source_stream["width"], source_stream["height"]) != (1920, 1080):
+              raise SystemExit(
+                  f"Source render is not 1920x1080: "
+                  f"{source_stream['width']}x{source_stream['height']}"
+              )
+          if source_stream["r_frame_rate"] != "60/1":
+              raise SystemExit(f"Source render is not 60 fps: {source_stream['r_frame_rate']}")
+          if source_duration < 210.0:
+              raise SystemExit(f"Source render is shorter than 210 s: {source_duration:.3f} s")
+
+          destination = Path("outputs/SC11_MASTER_1080p60.mp4")
+          destination.parent.mkdir(parents=True, exist_ok=True)
+          subprocess.run(
+              [
+                  "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                  "-i", str(source), "-map", "0:v:0", "-frames:v", "12600",
+                  "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "18",
+                  "-pix_fmt", "yuv420p", "-r", "60", "-fps_mode", "cfr",
+                  "-movflags", "+faststart", str(destination),
+              ],
+              check=True,
+          )
+
+          final_probe = subprocess.run(
+              [
+                  "ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+                  "-show_entries", "stream=width,height,r_frame_rate,nb_read_frames",
+                  "-show_entries", "format=duration",
+                  "-of", "json", str(destination),
+              ],
+              check=True, capture_output=True, text=True,
+          )
+          metadata = json.loads(final_probe.stdout)
           stream = metadata["streams"][0]
           duration = float(metadata["format"]["duration"])
           fps = stream["r_frame_rate"]
+          frame_count = int(stream["nb_read_frames"])
           if (stream["width"], stream["height"]) != (1920, 1080):
               raise SystemExit(f"Expected 1920x1080, got {stream['width']}x{stream['height']}")
           if fps != "60/1":
               raise SystemExit(f"Expected 60 fps, got {fps}")
-          if abs(duration - 210.0) > 1.5:
-              raise SystemExit(f"Expected 210 s (+/- 1.5 s), got {duration:.3f} s")
+          if frame_count != 12600:
+              raise SystemExit(f"Expected 12,600 frames, got {frame_count}")
+          if abs(duration - 210.0) > 0.02:
+              raise SystemExit(f"Expected 210 s, got {duration:.3f} s")
+          if destination.stat().st_size < 100_000:
+              raise SystemExit(f"Final MP4 is unexpectedly small: {destination.stat().st_size} bytes")
 
-          destination = Path("outputs/SC11_MASTER_1080p60.mp4")
-          destination.parent.mkdir(parents=True, exist_ok=True)
-          shutil.copy2(source, destination)
           report = {
               "scene": "SC11",
               "master": str(destination),
@@ -110,11 +146,14 @@ jobs:
               "width": stream["width"],
               "height": stream["height"],
               "frame_rate": fps,
+              "frame_count": frame_count,
               "size_bytes": destination.stat().st_size,
+              "source_render_duration_seconds": source_duration,
               "source_render": str(source),
+              "tail_trimmed_to_contract": True,
           }
           Path("outputs/SC11_RENDER_REPORT.json").write_text(
-              json.dumps(report, indent=2) + "\\n", encoding="utf-8"
+              json.dumps(report, indent=2) + "\n", encoding="utf-8"
           )
           print(json.dumps(report, indent=2))
           PY
