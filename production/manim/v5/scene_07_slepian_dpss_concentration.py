@@ -21,6 +21,7 @@ from manim import (
     FadeOut,
     GrowArrow,
     MathTex,
+    ManimColor,
     Rectangle,
     Scene,
     Text,
@@ -29,8 +30,6 @@ from manim import (
     Write,
     linear,
 )
-
-from manim.utils.color.core import ManimColor
 
 from dft_studio.experiments.scene_07_slepian_dpss_concentration import (
     SCENE_DURATION_SECONDS,
