@@ -155,11 +155,6 @@ class Scene05MSEDIIIDLeakageFit(ThreeDScene):
         self.play_for(Create(lockin), FadeIn(lockin_text), FadeIn(fs_text), run_time=3)
         self.play_for(Write(pitch), run_time=3)
         self.play_for(Write(stokes_in), run_time=2)
-        self.play_for(
-            FadeOut(VGroup(heading, optical, axes, spectrum, spectral_labels, lockin,
-                          lockin_text, fs_text, pitch, stokes_in)),
-            run_time=2,
-        )
         self.end_shot()
 
     def shot_2_exact_tophat_kernel(self, duration: int) -> None:
@@ -221,11 +216,6 @@ class Scene05MSEDIIIDLeakageFit(ThreeDScene):
         self.play_for(GrowArrow(phasor), FadeIn(phase_label), run_time=2)
         self.play_for(Rotate(phasor, angle=1.15, about_point=plane.get_center()), run_time=8)
         self.play_for(Write(annotation), run_time=2)
-        self.play_for(
-            FadeOut(VGroup(axes, kernel, markers, marker_labels, plane, real_axis,
-                          imag_axis, phasor, phase_label, formula, finite_dft, annotation)),
-            run_time=2,
-        )
         self.end_shot()
 
     def shot_3_five_peak_collision(self, duration: int) -> None:
@@ -284,10 +274,6 @@ class Scene05MSEDIIIDLeakageFit(ThreeDScene):
         self.play_for(Transform(wide, close), run_time=12)
         self.play_for(ReplacementTransform(window_start, window_end), run_time=2)
         self.play_for(Write(real), Write(imaginary), run_time=3)
-        self.play_for(
-            FadeOut(VGroup(axes, window, window_end, wide, bins, peak_set, real, imaginary)),
-            run_time=2,
-        )
         self.end_shot()
 
     def shot_4_nine_bin_linear_fit(self, duration: int) -> None:
@@ -343,11 +329,6 @@ class Scene05MSEDIIIDLeakageFit(ThreeDScene):
         self.play_for(Write(model), Write(obs), run_time=3)
         self.play_for(Write(phases), Write(gamma_formula), run_time=3)
         self.play_for(FadeIn(evidence), run_time=1)
-        self.play_for(
-            FadeOut(VGroup(axes, curve2, curve5, marker, marker_text, legend,
-                          model, obs, phases, gamma_formula, evidence)),
-            run_time=2,
-        )
         self.end_shot()
 
     def shot_5_bandwidth_and_conditioning(self, duration: int) -> None:
@@ -395,11 +376,6 @@ class Scene05MSEDIIIDLeakageFit(ThreeDScene):
         self.play_for(FadeIn(lock_value), FadeIn(fft_value), FadeIn(headings), Write(ratio), run_time=3)
         self.play_for(Write(delta), run_time=2)
         self.play_for(Write(dictionary), Write(constrained), FadeIn(caveat), run_time=3)
-        self.play_for(
-            FadeOut(VGroup(axes, lock_bar, fft_bar, lock_value, fft_value, headings,
-                          ratio, delta, dictionary, constrained, caveat)),
-            run_time=2,
-        )
         self.end_shot()
 
     def shot_6_stokes_to_concordia(self, duration: int) -> None:
