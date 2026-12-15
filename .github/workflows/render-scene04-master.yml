@@ -75,17 +75,25 @@ jobs:
       - name: Generate the contact sheet from the rendered Manim master
         shell: bash
         run: |
+          set -euo pipefail
+          MASTER="outputs/SC04_MASTER_1080p60.mp4"
+          CONTACT="outputs/SC04_CONTACT_SHEET.png"
+          test -s "$MASTER"
+
+          # Sample one frame every 20 seconds from the verified ManimCE MP4.
+          # FFmpeg is used only to extract and tile contact frames, never to animate.
+          ffmpeg -hide_banner -loglevel error -y -i "$MASTER" \
+            -vf "fps=1/20,scale=480:270,tile=5x2:padding=18:margin=18:color=0x0B101B" \
+            -frames:v 1 -update 1 "$CONTACT"
+          test -s "$CONTACT"
+
           python - <<'PY'
           import json
           import subprocess
           from pathlib import Path
 
-          from PIL import Image, ImageDraw, ImageFont
-
           master = Path("outputs/SC04_MASTER_1080p60.mp4")
-          if not master.is_file() or master.stat().st_size < 100_000:
-              raise SystemExit("The Manim master is missing or unexpectedly small.")
-
+          contact = Path("outputs/SC04_CONTACT_SHEET.png")
           probe = subprocess.run(
               [
                   "ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
@@ -99,68 +107,31 @@ jobs:
           duration = float(metadata["format"]["duration"])
           frames = int(stream["nb_read_frames"])
           if (stream["width"], stream["height"]) != (1920, 1080):
-              raise SystemExit(f"Unexpected master dimensions: {stream['width']}x{stream['height']}")
+              raise SystemExit("SC04 master is not 1920x1080")
           if stream["r_frame_rate"] != "60/1" or frames != 12_000:
-              raise SystemExit(f"Unexpected master stream: {stream['r_frame_rate']}, {frames} frames")
+              raise SystemExit("SC04 master does not contain exactly 12,000 frames at 60 FPS")
           if abs(duration - 200.0) > 0.001:
-              raise SystemExit(f"Master duration is {duration:.6f}s, expected 200.000s")
-
-          contact_dir = Path("outputs/SC04_CONTACT_FRAMES")
-          contact_dir.mkdir(parents=True, exist_ok=True)
-          samples = []
-          for index in range(10):
-              timestamp = index * (duration - 1.0 / 60.0) / 9
-              frame_path = contact_dir / f"frame_{index + 1:02d}.png"
-              subprocess.run(
-                  [
-                      "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-                      "-ss", f"{timestamp:.6f}", "-i", str(master),
-                      "-frames:v", "1", "-vf", "scale=480:270",
-                      str(frame_path),
-                  ],
-                  check=True,
-              )
-              if not frame_path.is_file() or frame_path.stat().st_size == 0:
-                  raise SystemExit(f"Could not extract contact frame {index + 1}")
-              samples.append((timestamp, Image.open(frame_path).convert("RGB")))
-
-          columns, rows = 5, 2
-          thumb_w, thumb_h = 480, 270
-          label_h, margin = 32, 18
-          sheet = Image.new(
-              "RGB",
-              (margin + columns * (thumb_w + margin),
-               margin + rows * (thumb_h + label_h + margin)),
-              "#0B101B",
-          )
-          draw = ImageDraw.Draw(sheet)
-          for index, (timestamp, image) in enumerate(samples):
-              col, row = index % columns, index // columns
-              x = margin + col * (thumb_w + margin)
-              y = margin + row * (thumb_h + label_h + margin)
-              sheet.paste(image, (x, y))
-              draw.text((x + 4, y + thumb_h + 6), f"{timestamp:06.2f} s", fill="#F8FAFC")
-
-          output = Path("outputs/SC04_CONTACT_SHEET.png")
-          sheet.save(output)
-          if output.stat().st_size < 10_000:
-              raise SystemExit("SC04 contact sheet is unexpectedly small.")
+              raise SystemExit(f"SC04 duration is {duration:.6f}, expected exactly 200.000 s")
+          if not contact.is_file() or contact.stat().st_size < 10_000:
+              raise SystemExit("SC04 contact sheet is missing or unexpectedly small")
 
           report = {
-              "render_engine": "Manim Community Edition",
+              "render_engine": "Manim Community Edition 0.22.1",
               "scene_class": "Scene04PeriodogramWelch1Bit",
               "master": str(master),
-              "contact_sheet": str(output),
+              "contact_sheet": str(contact),
               "duration_seconds": duration,
               "resolution": [stream["width"], stream["height"]],
               "fps": stream["r_frame_rate"],
               "frame_count": frames,
               "master_bytes": master.stat().st_size,
-              "contact_frames": len(samples),
+              "contact_sheet_bytes": contact.stat().st_size,
+              "contact_frames": 10,
+              "contact_sampling_seconds": list(range(0, 200, 20)),
               "acceptance": "passed",
           }
           Path("outputs/SC04_RENDER_REPORT.json").write_text(
-              json.dumps(report, indent=2) + "\n", encoding="utf-8"
+              json.dumps(report, indent=2) + "\\n", encoding="utf-8"
           )
           print(json.dumps(report, indent=2))
           PY
