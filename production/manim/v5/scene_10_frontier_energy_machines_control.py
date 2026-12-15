@@ -1,11 +1,11 @@
 """Scene 10: frontier energy machines and frequency-domain control.
 
-Render low-resolution inspection:
-    uv run manim -ql production/manim/v5/scene_10_frontier_energy_machines_control.py \
-        Scene10FrontierEnergyMachinesControl
+Native Manim master render (1920x1080, 60 fps):
+    uv run manim -pqh production/manim/v5/scene_10_frontier_energy_machines_control.py Scene10FrontierEnergyMachinesControl
 
-The scene is exactly 210 s / 12,600 frames at 60 FPS. Numerical arrays are
-computed in dft_studio.experiments.scene_10_frontier_energy_machines_control.
+Timeline: exactly 210.000 s / 12,600 frames. Each shot uses Manim animations
+and frame updaters; numerical arrays are computed in
+dft_studio.experiments.scene_10_frontier_energy_machines_control.
 """
 
 from __future__ import annotations
