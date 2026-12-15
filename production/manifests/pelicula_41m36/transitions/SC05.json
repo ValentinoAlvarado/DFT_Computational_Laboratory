@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "from_scene": "SC05",
+  "to_scene": "SC06",
+  "out_timecode": "17:06",
+  "outgoing_state": {
+    "visual": "Stokes vector rotating on a translucent Poincare/Stokes sphere",
+    "mathematical_objects": [
+      "S0",
+      "S1",
+      "S2",
+      "S3",
+      "polarization vector"
+    ],
+    "handoff": "sphere axes reorient and resolve into the Concordia alpha-beta plane"
+  },
+  "incoming_state": {
+    "scene": "QFT, Stokes sphere and three-phase bearing diagnosis",
+    "visual": "Concordia complex vector on the alpha-beta plane, then orthogonal quaternion axis"
+  },
+  "continuity_rule": "Do not cut to an unrelated dashboard; preserve vector orientation and use the sphere-to-Concordia morph as the transition."
+}
