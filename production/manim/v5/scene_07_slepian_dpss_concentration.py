@@ -712,15 +712,20 @@ class Scene07SlepianDPSSConcentration(Scene):
         gamma_label = MathTex(r"\Gamma\subset\mathbb{R}^2\cong\mathbb{C}", color=WHITE_BLUE)
         gamma_label.scale(0.74).move_to([4.55, 1.58, 0.0])
         source_label = Text(
-            "Contorno exterior source-derived · 1500 × 1024 px",
-            font_size=15,
+            "SVG exterior · 1500 × 1024 px",
+            font_size=14,
             color=CYAN,
-        ).move_to([4.35, 0.92, 0.0])
+        ).move_to([4.20, 0.88, 0.0])
         frame_label = Text(
-            "T: tangente   ·   N: normal   ·   proyección 2D, sin inferir volumen interno",
-            font_size=13,
+            "T: tangente   ·   N: normal",
+            font_size=14,
             color=MUTED,
-        ).move_to([4.00, -0.95, 0.0])
+        ).move_to([4.20, -0.78, 0.0])
+        projection_note = Text(
+            "Proyección 2D; sin inferir volumen interno",
+            font_size=12,
+            color=MUTED,
+        ).move_to([4.20, -1.20, 0.0])
         tangent_label = (
             MathTex(r"\mathbf{T}", color=GREEN)
             .scale(0.7)
@@ -745,6 +750,7 @@ class Scene07SlepianDPSSConcentration(Scene):
             Write(gamma_label),
             FadeIn(source_label),
             FadeIn(frame_label),
+            FadeIn(projection_note),
             FadeIn(tangent_label),
             FadeIn(normal_label),
         )
