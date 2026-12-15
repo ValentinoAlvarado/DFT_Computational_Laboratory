@@ -5,14 +5,14 @@ from pathlib import Path
 import numpy as np
 
 from dft_studio.experiments.scene_08_nautilus import (
-    analyze_nautilus_contour,
-    epicycle_partial_sum,
-    select_epicycle_terms,
     SCENE_DURATION_SECONDS,
     SCENE_FPS,
     SCENE_FRAME_COUNT,
     SHOT_DURATIONS_SECONDS,
     SHOT_FRAME_COUNTS,
+    analyze_nautilus_contour,
+    epicycle_partial_sum,
+    select_epicycle_terms,
 )
 
 
@@ -84,7 +84,7 @@ def test_fourier_truncation_error_is_measured_for_required_orders() -> None:
     assert set(result.reconstruction_rms) == {1, 8, 32, 64, 128, 256}
     errors = [result.reconstruction_rms[k] for k in (1, 8, 32, 64, 128, 256)]
     assert all(np.isfinite(errors))
-    assert all(b < a for a, b in zip(errors, errors[1:]))
+    assert all(b < a for a, b in zip(errors, errors[1:], strict=False))
     # This is the SVG's measured error, not a claim that the unavailable mask gives 0.78 px.
     assert np.isclose(result.rms_error_k256, result.reconstruction_rms[256])
 
@@ -97,7 +97,7 @@ def test_gaussian_regularization_is_finite_and_reduces_p95_for_svg() -> None:
     assert np.isfinite(result.curvature_raw).all()
     assert all(np.isfinite(values).all() for values in result.curvature_by_sigma.values())
     p95 = [result.curvature_p95_by_sigma[sigma] for sigma in (1.0, 2.0, 4.0, 8.0)]
-    assert all(b < a for a, b in zip(p95, p95[1:]))
+    assert all(b < a for a, b in zip(p95, p95[1:], strict=False))
 
 
 def test_epicycle_chain_selects_exactly_256_signed_bilateral_terms() -> None:

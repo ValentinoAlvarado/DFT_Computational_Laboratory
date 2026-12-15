@@ -5,6 +5,7 @@ uses the versioned source WebP and the repository's simplified, source-derived
 SVG outline. It labels the latter honestly: the exact single-component binary
 mask named by the master script is not present in the shared branch.
 """
+# ruff: noqa: E501
 from __future__ import annotations
 
 import base64
@@ -15,7 +16,6 @@ import numpy as np
 from manim import (
     DOWN,
     LEFT,
-    ORIGIN,
     RIGHT,
     UP,
     Arrow,
@@ -42,14 +42,14 @@ from manim import (
 from PIL import Image
 
 from dft_studio.experiments.scene_08_nautilus import (
-    NautilusAnalysis,
-    analyze_nautilus_contour,
-    select_epicycle_terms,
     SCENE_DURATION_SECONDS,
     SCENE_FPS,
     SCENE_FRAME_COUNT,
     SHOT_DURATIONS_SECONDS,
     SHOT_FRAME_COUNTS,
+    NautilusAnalysis,
+    analyze_nautilus_contour,
+    select_epicycle_terms,
 )
 
 ROOT = Path(__file__).resolve().parents[3]

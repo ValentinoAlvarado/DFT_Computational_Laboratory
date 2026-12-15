@@ -31,7 +31,11 @@ def probe(path: Path) -> dict[str, object]:
     result = subprocess.run(
         [
             "ffprobe", "-v", "error", "-count_frames",
-            "-show_entries", "stream=codec_name,codec_type,width,height,pix_fmt,avg_frame_rate,nb_read_frames",
+            "-show_entries",
+            (
+                "stream=codec_name,codec_type,width,height,pix_fmt,"
+                "avg_frame_rate,nb_read_frames"
+            ),
             "-show_entries", "format=duration,size",
             "-of", "json", str(path),
         ],

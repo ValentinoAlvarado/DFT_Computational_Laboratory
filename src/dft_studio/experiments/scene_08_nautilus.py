@@ -13,7 +13,7 @@ import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable
+from collections.abc import Iterable
 
 import numpy as np
 from numpy.typing import NDArray
@@ -399,7 +399,6 @@ def analyze_nautilus_contour(
         )
         for order in target_orders
     }
-    full = _reconstruct(indices, coefficients, parameter)
     parseval_left = float(np.mean(np.abs(z) ** 2))
     parseval_right = float(np.sum(np.abs(coefficients) ** 2))
     parseval_relative_error = abs(parseval_left - parseval_right) / max(parseval_left, 1e-15)

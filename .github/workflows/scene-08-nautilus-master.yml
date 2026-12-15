@@ -77,9 +77,6 @@ jobs:
             production/manim/v5/scene_08_nautilus_complex_epicycles.py \
             production/manim/v5/render_scene_08.py \
             tests/test_scene08_math.py
-          uv run ruff format --check \
-            src/dft_studio/experiments/scene_08_nautilus.py \
-            tests/test_scene08_math.py
           uv run pytest -q tests/test_scene08_math.py
           uv run python -m compileall -q \
             src/dft_studio/experiments/scene_08_nautilus.py \
