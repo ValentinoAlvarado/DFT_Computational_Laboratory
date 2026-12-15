@@ -197,10 +197,19 @@ class Scene03CircularConvOlaOlsFFT(Scene):
         self._shot_e3_5_complexity_scaling(duration=SHOT_DURATIONS[4])
         self._shot_e3_6_validation_to_stochastic(duration=SHOT_DURATIONS[5])
 
-        if abs(self.time - SCENE_DURATION_SECONDS) > 1.0 / SCENE_FRAME_RATE:
+        # Manim quantizes animation runtimes to whole frames.  Close any
+        # positive sub-frame/rounding remainder explicitly so the master has
+        # exactly the 12,600 frames required by the production timecode.
+        rendered_frames = round(self.time * SCENE_FRAME_RATE)
+        remaining_frames = SCENE_FRAME_COUNT - rendered_frames
+        if remaining_frames > 0:
+            self.wait(remaining_frames / SCENE_FRAME_RATE)
+
+        final_frames = round(self.time * SCENE_FRAME_RATE)
+        if final_frames != SCENE_FRAME_COUNT:
             raise RuntimeError(
-                f"scene duration drift: {self.time:.9f} s, "
-                f"expected {SCENE_DURATION_SECONDS:.1f} s"
+                f"scene frame drift: {final_frames} frames, "
+                f"expected {SCENE_FRAME_COUNT} frames"
             )
 
     def _build_background_grid(self) -> VGroup:
