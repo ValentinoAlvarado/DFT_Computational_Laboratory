@@ -97,15 +97,27 @@ class Scene09ZPlaneROCFilters(MovingCameraScene):
         return float(self.time)
 
     def _close_shot(self, start: float, duration: float, drift: np.ndarray | None = None) -> None:
-        elapsed = float(self.time) - start
-        remaining = duration - elapsed
-        if remaining < -1.0 / self.fps:
-            raise RuntimeError(f"Shot exceeded its {duration:.3f}s budget by {-remaining:.3f}s")
-        if remaining > 1.0 / self.fps:
+        """Close each shot on an integer frame boundary to prevent cumulative drift."""
+        target_frame = round((start + duration) * self.fps)
+        elapsed_frame = round(float(self.time) * self.fps)
+        remaining_frames = target_frame - elapsed_frame
+        if remaining_frames < 0:
+            raise RuntimeError(
+                f"Shot exceeded its {duration:.3f}s frame budget by {-remaining_frames} frames"
+            )
+        if remaining_frames:
+            # Keep the requested duration infinitesimally below the frame boundary.
+            # Manim's frame scheduler rounds partial intervals upward; the epsilon
+            # prevents a binary-float tail from turning N frames into N+1.
+            remaining = remaining_frames / self.fps - 1e-9
             if drift is None:
                 self.wait(remaining)
             else:
-                self.play(self.camera.frame.animate.shift(drift), run_time=remaining, rate_func=lambda alpha: alpha)
+                self.play(
+                    self.camera.frame.animate.shift(drift),
+                    run_time=remaining,
+                    rate_func=lambda alpha: alpha,
+                )
 
     def _shot_e9_1_mobius_map(self) -> None:
         start = self._shot_start()
