@@ -1,0 +1,143 @@
+name: render-scene-09-manim
+
+on:
+  push:
+    branches:
+      - production/dft-studio-v4-4-render-audit
+    paths:
+      - ".github/workflows/render-scene-09.yml"
+      - "production/manim/v5/scene_09_zplane_roc_filters.py"
+      - "src/dft_studio/experiments/scene_09_z_plane_filters.py"
+      - "src/dft_studio/signals/z_transform/**"
+      - "tests/test_scene09_math.py"
+      - "pyproject.toml"
+      - "uv.lock"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scene-09-manim-render
+  cancel-in-progress: false
+
+jobs:
+  render-scene-09:
+    name: Manim CE — Scene 09 — 1080p60 — 210 s
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout shared production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/dft-studio-v4-4-render-audit
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install native Manim and LaTeX dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg pkg-config libcairo2-dev libpango1.0-dev \
+            dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
+
+      - name: Install locked project and Manim Community Edition
+        run: uv sync --locked --extra dev --extra cinema
+
+      - name: Verify actual Manim CE installation
+        run: |
+          uv run python - <<'PY'
+          import manim
+          print("Manim Community Edition:", manim.__version__)
+          from manim import Scene
+          from production.manim.v5.scene_09_zplane_roc_filters import Scene09ZPlaneROCFilters
+          assert issubclass(Scene09ZPlaneROCFilters, Scene)
+          print("Scene09ZPlaneROCFilters is a native Manim Scene:", Scene09ZPlaneROCFilters.__mro__)
+          PY
+        shell: bash
+
+      - name: Test Scene 09 mathematics and compile Manim source
+        run: |
+          uv run pytest -q tests/test_scene09_math.py
+          uv run python -m py_compile \
+            production/manim/v5/scene_09_zplane_roc_filters.py \
+            src/dft_studio/experiments/scene_09_z_plane_filters.py
+
+      - name: Render the actual Scene 09 with Manim CE
+        run: |
+          set -euo pipefail
+          mkdir -p outputs/scene09/manim
+          uv run manim \
+            --renderer=cairo \
+            -qh \
+            --fps 60 \
+            --media_dir outputs/scene09/manim \
+            --output_file SCENE09_MANIM_1920x1080_60fps \
+            --disable_caching \
+            production/manim/v5/scene_09_zplane_roc_filters.py \
+            Scene09ZPlaneROCFilters 2>&1 | tee outputs/scene09/manim-render.log
+          mapfile -t rendered < <(find outputs/scene09/manim/videos -type f -name 'SCENE09_MANIM_1920x1080_60fps.mp4')
+          test "${#rendered[@]}" -eq 1
+          cp "${rendered[0]}" outputs/scene09/SCENE09_MANIM_1920x1080_60fps.mp4
+
+      - name: Verify MP4 codec, resolution, FPS, frame count and exact duration
+        run: |
+          set -euo pipefail
+          ffprobe -v error -count_frames -select_streams v:0 \
+            -show_entries stream=codec_name,width,height,pix_fmt,r_frame_rate,avg_frame_rate,nb_read_frames \
+            -show_entries format=duration \
+            -of json outputs/scene09/SCENE09_MANIM_1920x1080_60fps.mp4 \
+            > outputs/scene09/ffprobe.json
+          uv run python - <<'PY'
+          import json
+          from pathlib import Path
+
+          data = json.loads(Path("outputs/scene09/ffprobe.json").read_text())
+          stream = data["streams"][0]
+          duration = float(data["format"]["duration"])
+          frames = int(stream["nb_read_frames"])
+          checks = {
+              "codec": stream["codec_name"] == "h264",
+              "resolution": (stream["width"], stream["height"]) == (1920, 1080),
+              "pixel_format": stream["pix_fmt"] == "yuv420p",
+              "nominal_fps": stream["r_frame_rate"] == "60/1",
+              "average_fps": stream["avg_frame_rate"] == "60/1",
+              "frame_count": frames == 12600,
+              "duration": abs(duration - 210.0) <= (1 / 60),
+          }
+          print(json.dumps({
+              "checks": checks,
+              "duration_seconds": duration,
+              "frames": frames,
+              "stream": stream,
+          }, indent=2))
+          if not all(checks.values()):
+              raise SystemExit("Scene 09 MP4 verification failed")
+          PY
+
+      - name: Build contact sheet from rendered Manim MP4 frames
+        run: |
+          ffmpeg -hide_banner -loglevel error -y \
+            -i outputs/scene09/SCENE09_MANIM_1920x1080_60fps.mp4 \
+            -vf "fps=16/210,scale=480:-1:flags=lanczos,tile=4x4" \
+            -frames:v 1 outputs/scene09/SCENE09_MANIM_CONTACT_SHEET.png
+          test -s outputs/scene09/SCENE09_MANIM_CONTACT_SHEET.png
+
+      - name: Upload Manim render, contact sheet and verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SCENE09-MANIM-CE-1080P60-210S
+          path: |
+            outputs/scene09/SCENE09_MANIM_1920x1080_60fps.mp4
+            outputs/scene09/SCENE09_MANIM_CONTACT_SHEET.png
+            outputs/scene09/ffprobe.json
+            outputs/scene09/manim-render.log
+          if-no-files-found: warn
+          retention-days: 30
