@@ -23,7 +23,10 @@ from dft_studio.experiments.scene_09_z_plane_filters import (
     second_order_state_space,
     state_space_freq_response,
 )
-from dft_studio.signals.z_transform.lti import frequency_response, moving_average_cascade_coefficients
+from dft_studio.signals.z_transform.lti import (
+    frequency_response,
+    moving_average_cascade_coefficients,
+)
 
 
 def test_mobius_maps_left_half_plane_to_disk_and_axis_to_circle() -> None:
@@ -59,7 +62,9 @@ def test_pole_zero_response_matches_polynomial_and_state_space() -> None:
         result.omega_rad_per_sample, result.iir_zeros, result.iir_poles, result.iir_gain
     )
     np.testing.assert_allclose(geom_mag, np.abs(direct), atol=1e-8, rtol=1e-8)
-    np.testing.assert_allclose(np.exp(1j * geom_phase), direct / np.maximum(np.abs(direct), 1e-15), atol=1e-8)
+    np.testing.assert_allclose(
+        np.exp(1j * geom_phase), direct / np.maximum(np.abs(direct), 1e-15), atol=1e-8
+    )
     A, B, C, D = second_order_state_space(result.iir_b, result.iir_a)
     state_response = state_space_freq_response(A, B, C, D, result.omega_rad_per_sample)
     np.testing.assert_allclose(state_response, direct, atol=1e-8, rtol=1e-8)

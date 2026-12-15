@@ -12,7 +12,10 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from dft_studio.signals.z_transform.lti import frequency_response, moving_average_cascade_coefficients
+from dft_studio.signals.z_transform.lti import (
+    frequency_response,
+    moving_average_cascade_coefficients,
+)
 
 COMPLEX = NDArray[np.complex128]
 FLOAT = NDArray[np.float64]
@@ -156,7 +159,9 @@ def bilinear_transform_coefficients(
     return b_z / a_z[0], a_z / a_z[0]
 
 
-def _zpk_from_zinv_coefficients(numerator: ArrayLike, denominator: ArrayLike) -> tuple[COMPLEX, COMPLEX, complex]:
+def _zpk_from_zinv_coefficients(
+    numerator: ArrayLike, denominator: ArrayLike
+) -> tuple[COMPLEX, COMPLEX, complex]:
     b, a = _finite_complex(numerator, "numerator"), _finite_complex(denominator, "denominator")
     if b.ndim != 1 or a.ndim != 1 or not b.size or not a.size:
         raise ValueError("numerator and denominator must be nonempty 1-D arrays")
@@ -171,14 +176,22 @@ def _zpk_from_zinv_coefficients(numerator: ArrayLike, denominator: ArrayLike) ->
     )
 
 
-def pole_zero_freq_response(omega_rad_per_sample: ArrayLike, zeros: ArrayLike, poles: ArrayLike, gain: complex = 1.0) -> tuple[FLOAT, FLOAT]:
+def pole_zero_freq_response(
+    omega_rad_per_sample: ArrayLike, zeros: ArrayLike, poles: ArrayLike, gain: complex = 1.0
+) -> tuple[FLOAT, FLOAT]:
     omega = _finite_float(omega_rad_per_sample, "omega_rad_per_sample")
-    z0, p0, k = _finite_complex(zeros, "zeros").reshape(-1), _finite_complex(poles, "poles").reshape(-1), complex(gain)
+    z0, p0, k = (
+        _finite_complex(zeros, "zeros").reshape(-1),
+        _finite_complex(poles, "poles").reshape(-1),
+        complex(gain),
+    )
     points = np.exp(1j * omega)
     numerator = np.ones(points.shape, dtype=np.complex128) * k
     denominator = np.ones(points.shape, dtype=np.complex128)
-    if z0.size: numerator *= np.prod(points[..., np.newaxis] - z0, axis=-1)
-    if p0.size: denominator *= np.prod(points[..., np.newaxis] - p0, axis=-1)
+    if z0.size:
+        numerator *= np.prod(points[..., np.newaxis] - z0, axis=-1)
+    if p0.size:
+        denominator *= np.prod(points[..., np.newaxis] - p0, axis=-1)
     with np.errstate(divide="ignore", invalid="ignore"):
         response = numerator / denominator
     return np.abs(response).astype(np.float64), np.unwrap(np.angle(response)).astype(np.float64)
@@ -204,7 +217,9 @@ def _symmetric_fir_lowpass(length: int, cutoff_rad: float) -> FLOAT:
     return (coefficients / coefficients.sum()).astype(np.float64)
 
 
-def second_order_state_space(numerator: ArrayLike, denominator: ArrayLike) -> tuple[FLOAT, FLOAT, FLOAT, float]:
+def second_order_state_space(
+    numerator: ArrayLike, denominator: ArrayLike
+) -> tuple[FLOAT, FLOAT, FLOAT, float]:
     b, a = _finite_float(numerator, "numerator"), _finite_float(denominator, "denominator")
     if a.ndim != 1 or b.ndim != 1 or not a.size or not b.size or a.size != 3 or b.size != 3:
         raise ValueError("second-order proper filters require three coefficients")
@@ -217,7 +232,9 @@ def second_order_state_space(numerator: ArrayLike, denominator: ArrayLike) -> tu
     return A, B, C, D
 
 
-def state_space_freq_response(A: ArrayLike, B: ArrayLike, C: ArrayLike, D: float, omega: ArrayLike) -> COMPLEX:
+def state_space_freq_response(
+    A: ArrayLike, B: ArrayLike, C: ArrayLike, D: float, omega: ArrayLike
+) -> COMPLEX:
     a, b, c = np.asarray(A, dtype=float), np.asarray(B, dtype=float), np.asarray(C, dtype=float)
     frequencies = _finite_float(omega, "omega")
     output = np.empty(frequencies.shape, dtype=np.complex128)
@@ -240,7 +257,9 @@ def roc_regions_for_two_poles(poles: ArrayLike) -> tuple[ROCRegion, ...]:
     )
 
 
-def first_order_causal_impulses(a_values: tuple[float, ...], n_samples: int = 64) -> tuple[FLOAT, FLOAT]:
+def first_order_causal_impulses(
+    a_values: tuple[float, ...], n_samples: int = 64
+) -> tuple[FLOAT, FLOAT]:
     if n_samples < 2:
         raise ValueError("n_samples must be at least two")
     n = np.arange(n_samples, dtype=float)
@@ -257,10 +276,14 @@ def moving_average_transfer_z(length: int, z: ArrayLike) -> COMPLEX | complex:
     k = np.arange(length, dtype=float)
     response = np.sum(np.exp(-1j * np.angle(points[..., np.newaxis]) * k), axis=-1) / length
     response *= np.exp(-1j * np.angle(points) * (length - 1) / 2.0)
-    return complex(response) if np.ndim(response) == 0 else np.asarray(response, dtype=np.complex128)
+    return (
+        complex(response) if np.ndim(response) == 0 else np.asarray(response, dtype=np.complex128)
+    )
 
 
-def _moving_average_response(lengths: tuple[int, ...], frequency_hz: FLOAT, sample_rate_hz: float) -> FLOAT:
+def _moving_average_response(
+    lengths: tuple[int, ...], frequency_hz: FLOAT, sample_rate_hz: float
+) -> FLOAT:
     omega = 2.0 * np.pi * frequency_hz / sample_rate_hz
     coefficients = moving_average_cascade_coefficients(lengths)
     response = frequency_response(coefficients, [1.0], omega)
@@ -268,14 +291,20 @@ def _moving_average_response(lengths: tuple[int, ...], frequency_hz: FLOAT, samp
 
 
 def run_scene09_experiment(frequency_points: int = 4_001) -> Scene09ExperimentResult:
-    if isinstance(frequency_points, bool) or not isinstance(frequency_points, int) or frequency_points < 101:
+    if (
+        isinstance(frequency_points, bool)
+        or not isinstance(frequency_points, int)
+        or frequency_points < 101
+    ):
         raise ValueError("frequency_points must be an integer >= 101")
     sample_rate = 1_000.0
     sample_period = 1.0 / sample_rate
     cutoff_hz = 100.0
     wc = 2.0 * np.pi * cutoff_hz
     analog_poles = np.roots([1.0, np.sqrt(2.0) * wc, wc**2]).astype(np.complex128)
-    digital_b, digital_a = bilinear_transform_coefficients([wc**2], [1.0, np.sqrt(2.0) * wc, wc**2], sample_rate)
+    digital_b, digital_a = bilinear_transform_coefficients(
+        [wc**2], [1.0, np.sqrt(2.0) * wc, wc**2], sample_rate
+    )
     digital_zeros, digital_poles, digital_gain = _zpk_from_zinv_coefficients(digital_b, digital_a)
     omega = np.linspace(0.0, np.pi, frequency_points)
     iir_mag, iir_phase = pole_zero_freq_response(omega, digital_zeros, digital_poles, digital_gain)
@@ -310,7 +339,9 @@ def run_scene09_experiment(frequency_points: int = 4_001) -> Scene09ExperimentRe
     drift_time = 0.3
     micro_fs = 2_000.0
     time = np.arange(int(duration * micro_fs)) / micro_fs
-    inst_freq = np.where(time <= drift_time, 60.0, 60.0 + 4.0 * (time - drift_time) / (duration - drift_time))
+    inst_freq = np.where(
+        time <= drift_time, 60.0, 60.0 + 4.0 * (time - drift_time) / (duration - drift_time)
+    )
     phase = 2.0 * np.pi * np.cumsum(inst_freq) / micro_fs
     signal = np.sin(phase)
     nfft = 8_192
@@ -321,11 +352,44 @@ def run_scene09_experiment(frequency_points: int = 4_001) -> Scene09ExperimentRe
     spectrum_freq = spectrum_freq[band]
     spectrum = spectrum / np.max(spectrum)
     return Scene09ExperimentResult(
-        sample_rate, sample_period, analog_poles, digital_poles, digital_b, digital_a, cutoff_hz,
-        digital_b, digital_a, digital_zeros, digital_poles, digital_gain, fir_b, np.array([1.0]),
-        fir_zeros, fir_poles, fir_gain, omega, iir_mag, iir_phase, fir_mag, fir_phase,
-        roc_poles, roc_regions, (0.65, 1.0, 1.15), impulse_n, impulse_responses,
-        maf_fs, MAF_WINDOWS_SELECTED_S, maf_lengths, maf_frequency, single, double, cascade,
-        classical, tau, 1.0 / (2 * np.pi * tau), harmonic_db, alternative_lengths,
+        sample_rate,
+        sample_period,
+        analog_poles,
+        digital_poles,
+        digital_b,
+        digital_a,
+        cutoff_hz,
+        digital_b,
+        digital_a,
+        digital_zeros,
+        digital_poles,
+        digital_gain,
+        fir_b,
+        np.array([1.0]),
+        fir_zeros,
+        fir_poles,
+        fir_gain,
+        omega,
+        iir_mag,
+        iir_phase,
+        fir_mag,
+        fir_phase,
+        roc_poles,
+        roc_regions,
+        (0.65, 1.0, 1.15),
+        impulse_n,
+        impulse_responses,
+        maf_fs,
+        MAF_WINDOWS_SELECTED_S,
+        maf_lengths,
+        maf_frequency,
+        single,
+        double,
+        cascade,
+        classical,
+        tau,
+        1.0 / (2 * np.pi * tau),
+        harmonic_db,
+        alternative_lengths,
         MicrogridTransition(micro_fs, time, signal, inst_freq, spectrum_freq, spectrum, drift_time),
     )

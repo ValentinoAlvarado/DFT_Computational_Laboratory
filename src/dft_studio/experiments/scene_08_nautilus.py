@@ -6,6 +6,7 @@ source-derived SVG boundary and tags every derived result accordingly. It does
 not silently substitute the SVG's measurements for the mask measurements in
 the film specification.
 """
+
 from __future__ import annotations
 
 import re
@@ -170,7 +171,12 @@ def _load_binary_mask(path: Path) -> tuple[FloatArray, float, tuple[int, int], F
         [moments["m10"] / moments["m00"], moments["m01"] / moments["m00"]],
         dtype=np.float64,
     )
-    return _validate_points(contour), area_pixels, (int(mask.shape[1]), int(mask.shape[0])), centroid
+    return (
+        _validate_points(contour),
+        area_pixels,
+        (int(mask.shape[1]), int(mask.shape[0])),
+        centroid,
+    )
 
 
 def _polygon_area_centroid(points: FloatArray) -> tuple[float, FloatArray, float]:
@@ -212,11 +218,25 @@ def _geometry_moments(points: FloatArray) -> dict[str, object]:
     area, area_centroid, signed_area = _polygon_area_centroid(p)
     cross = p[:, 0] * q[:, 1] - q[:, 0] * p[:, 1]
     sign = 1.0 if signed_area > 0.0 else -1.0
-    raw_x2 = sign * np.sum((p[:, 0] ** 2 + p[:, 0] * q[:, 0] + q[:, 0] ** 2) * cross) / (12.0 * area)
-    raw_y2 = sign * np.sum((p[:, 1] ** 2 + p[:, 1] * q[:, 1] + q[:, 1] ** 2) * cross) / (12.0 * area)
-    raw_xy = sign * np.sum(
-        (2.0 * p[:, 0] * p[:, 1] + p[:, 0] * q[:, 1] + q[:, 0] * p[:, 1] + 2.0 * q[:, 0] * q[:, 1]) * cross
-    ) / (24.0 * area)
+    raw_x2 = (
+        sign * np.sum((p[:, 0] ** 2 + p[:, 0] * q[:, 0] + q[:, 0] ** 2) * cross) / (12.0 * area)
+    )
+    raw_y2 = (
+        sign * np.sum((p[:, 1] ** 2 + p[:, 1] * q[:, 1] + q[:, 1] ** 2) * cross) / (12.0 * area)
+    )
+    raw_xy = (
+        sign
+        * np.sum(
+            (
+                2.0 * p[:, 0] * p[:, 1]
+                + p[:, 0] * q[:, 1]
+                + q[:, 0] * p[:, 1]
+                + 2.0 * q[:, 0] * q[:, 1]
+            )
+            * cross
+        )
+        / (24.0 * area)
+    )
     covariance_area = np.array(
         [
             [raw_x2 - area_centroid[0] ** 2, raw_xy - area_centroid[0] * area_centroid[1]],
@@ -326,7 +346,9 @@ def _bilateral_coefficients(z: ComplexArray) -> tuple[IntArray, ComplexArray]:
     return indices[order], coeff[order].astype(np.complex128)
 
 
-def _reconstruct(indices: IntArray, coefficients: ComplexArray, parameter: FloatArray, order: int | None = None) -> ComplexArray:
+def _reconstruct(
+    indices: IntArray, coefficients: ComplexArray, parameter: FloatArray, order: int | None = None
+) -> ComplexArray:
     use = np.ones(indices.size, dtype=bool) if order is None else np.abs(indices) <= int(order)
     return np.exp(2j * np.pi * np.outer(parameter, indices[use])) @ coefficients[use]
 
@@ -372,7 +394,9 @@ def analyze_nautilus_contour(
     indices, coefficients = _bilateral_coefficients(z)
     target_orders = (1, 8, 32, 64, 128, 256)
     rms_by_order = {
-        order: float(np.sqrt(np.mean(np.abs(z - _reconstruct(indices, coefficients, parameter, order)) ** 2)))
+        order: float(
+            np.sqrt(np.mean(np.abs(z - _reconstruct(indices, coefficients, parameter, order)) ** 2))
+        )
         for order in target_orders
     }
     full = _reconstruct(indices, coefficients, parameter)
@@ -381,37 +405,64 @@ def analyze_nautilus_contour(
     parseval_relative_error = abs(parseval_left - parseval_right) / max(parseval_left, 1e-15)
     recon256 = _reconstruct(indices, coefficients, parameter, 256)
     residual256 = np.abs(z - recon256)
-    rays_boundary = _ray_intersection_counts(points, np.asarray(metrics["boundary_centroid_xy"]), ray_count)
+    rays_boundary = _ray_intersection_counts(
+        points, np.asarray(metrics["boundary_centroid_xy"]), ray_count
+    )
     rays_area = _ray_intersection_counts(points, area_centroid, ray_count)
     axis_boundary = float(metrics["boundary_axis_angle_deg"])
     axis_area = float(metrics["area_axis_angle_deg"])
     return NautilusAnalysis(
-        source_path=str(source), source_kind=source_kind, source_dimensions=dimensions,
-        source_vertex_count=int(len(points)), points_xy=points,
-        area=area, perimeter=float(metrics["perimeter"]),
+        source_path=str(source),
+        source_kind=source_kind,
+        source_dimensions=dimensions,
+        source_vertex_count=int(len(points)),
+        points_xy=points,
+        area=area,
+        perimeter=float(metrics["perimeter"]),
         boundary_centroid_xy=np.asarray(metrics["boundary_centroid_xy"], dtype=np.float64),
         area_centroid_xy=area_centroid,
-        centroid_separation_px=float(np.linalg.norm(np.asarray(metrics["boundary_centroid_xy"]) - area_centroid)),
+        centroid_separation_px=float(
+            np.linalg.norm(np.asarray(metrics["boundary_centroid_xy"]) - area_centroid)
+        ),
         covariance_boundary=np.asarray(metrics["covariance_boundary"], dtype=np.float64),
         covariance_area=np.asarray(metrics["covariance_area"], dtype=np.float64),
         boundary_axis_angle_deg=axis_boundary,
         area_axis_angle_deg=axis_area,
         inertia_axis_difference_deg=_angle_difference(axis_boundary, axis_area),
-        parameter=parameter, samples_xy=samples, contour=z, ds=ds,
-        frenet_tangent=tangent, frenet_normal=normal, curvature_raw=curvature_raw,
-        curvature_by_sigma=curvature_by_sigma, curvature_p95_by_sigma=curvature_p95,
-        polar_rays_boundary=rays_boundary, polar_rays_area=rays_area,
-        fourier_indices=indices, coefficients=coefficients,
-        reconstruction_rms=rms_by_order, rms_error_k256=rms_by_order[256],
-        max_error_k256=float(np.max(residual256)), parseval_relative_error=parseval_relative_error,
+        parameter=parameter,
+        samples_xy=samples,
+        contour=z,
+        ds=ds,
+        frenet_tangent=tangent,
+        frenet_normal=normal,
+        curvature_raw=curvature_raw,
+        curvature_by_sigma=curvature_by_sigma,
+        curvature_p95_by_sigma=curvature_p95,
+        polar_rays_boundary=rays_boundary,
+        polar_rays_area=rays_area,
+        fourier_indices=indices,
+        coefficients=coefficients,
+        reconstruction_rms=rms_by_order,
+        rms_error_k256=rms_by_order[256],
+        max_error_k256=float(np.max(residual256)),
+        parseval_relative_error=parseval_relative_error,
     )
 
 
-def select_epicycle_terms(indices: NDArray[np.integer], coefficients: ComplexArray, count: int = 256) -> tuple[IntArray, ComplexArray]:
+def select_epicycle_terms(
+    indices: NDArray[np.integer], coefficients: ComplexArray, count: int = 256
+) -> tuple[IntArray, ComplexArray]:
     """Select exactly `count` signed modes in order 0,+1,-1,+2,-2,..."""
     idx = np.asarray(indices, dtype=np.int64)
     coeff = np.asarray(coefficients, dtype=np.complex128)
-    if idx.ndim != 1 or coeff.shape != idx.shape or isinstance(count, bool) or not isinstance(count, int) or count < 1 or count > idx.size:
+    if (
+        idx.ndim != 1
+        or coeff.shape != idx.shape
+        or isinstance(count, bool)
+        or not isinstance(count, int)
+        or count < 1
+        or count > idx.size
+    ):
         raise ValueError("invalid mode arrays or epicycle term count")
     positions = {int(k): i for i, k in enumerate(idx)}
     order = [0]
@@ -423,7 +474,9 @@ def select_epicycle_terms(indices: NDArray[np.integer], coefficients: ComplexArr
     return idx[selected], coeff[selected]
 
 
-def epicycle_partial_sum(indices: NDArray[np.integer], coefficients: ComplexArray, parameter: float, count: int = 256) -> ComplexArray:
+def epicycle_partial_sum(
+    indices: NDArray[np.integer], coefficients: ComplexArray, parameter: float, count: int = 256
+) -> ComplexArray:
     """Return head-to-tail partial sums for one epicycle-chain time parameter."""
     selected_indices, selected_coeff = select_epicycle_terms(indices, coefficients, count)
     vectors = selected_coeff * np.exp(2j * np.pi * selected_indices * float(parameter))
