@@ -452,13 +452,12 @@ class Scene05MSEDIIIDLeakageFit(ThreeDScene):
         self.play_for(Create(axes), FadeIn(sphere), run_time=3)
         self.play_for(Create(stokes), FadeIn(point), Write(hud), run_time=3)
         self.begin_ambient_camera_rotation(rate=0.10)
-        self.play_for(FadeIn(phase_vectors), FadeIn(phase_names), Write(concordia), run_time=3)
+        self.play_for(FadeIn(phase_vectors), FadeIn(phase_names), Write(concordia), Write(labels), run_time=3)
         self.play_for(
             Rotate(stokes, angle=0.58, axis=UP, about_point=origin),
             Rotate(point, angle=0.58, axis=UP, about_point=origin),
             run_time=8,
         )
         self.stop_ambient_camera_rotation()
-        self.play_for(Write(labels), run_time=1)
-        # Final frame hold: 4 seconds, plus 1 second for the transition title.
+        # The last five seconds are a clean editorial hold on the Stokes/Concordia handoff.
         self.end_shot()

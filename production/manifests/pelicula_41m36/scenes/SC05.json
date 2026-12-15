@@ -56,7 +56,7 @@
     "The film render must not claim experimental reproduction unless original source parameters/data are independently recovered."
   ],
   "renderer": "Manim Community (native ThreeDScene)",
-  "render_status": "source_rebuilt_render_not_run_in_current_environment",
+  "render_status": "source_ready_not_rendered_in_current_environment",
   "picture_master": {
     "resolution": "1920x1080",
     "fps": 60,
@@ -76,6 +76,16 @@
     "native Manim scene source committed",
     "time budget invariant is checked by the scene at runtime",
     "numerical model tests: 10 passed",
-    "render remains pending a runtime with Manim and its native dependencies"
-  ]
+    "render remains pending a runtime with Manim and its native dependencies",
+    "final editorial hold: 5 seconds",
+    "no static-card MP4 accepted as a deliverable"
+  ],
+  "acceptance": {
+    "required_master": "1920x1080 H.264 yuv420p at 60 FPS; 12600 frames; 210.0 s",
+    "final_master_generated": false,
+    "render_command": "bash production/manim/v5/render_scene05.sh",
+    "manim_scene": "Scene05MSEDIIIDLeakageFit",
+    "last_frame_hold_seconds": 5,
+    "note": "No image-card video or non-Manim preview is accepted as render evidence."
+  }
 }
