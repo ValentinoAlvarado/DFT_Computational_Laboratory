@@ -128,6 +128,15 @@ def test_32_sample_half_bin_tone_has_a_dirichlet_leakage_pattern() -> None:
     assert np.max(off_bin_normalized) < 1.0
 
 
+def test_32_sample_half_bin_spectrum_has_dirichlet_sidelobes_in_db() -> None:
+    normalized = np.abs(fractional_bin_dft(2.5, 32)) / 32.0
+    decibels = 20.0 * np.log10(np.maximum(normalized, 1e-6))
+
+    assert float(np.max(decibels)) > -5.0
+    assert float(np.min(decibels)) < -25.0
+    assert float(np.ptp(decibels)) > 20.0
+
+
 @pytest.mark.parametrize("n_points", [0, 1, -8, True])
 def test_invalid_transform_lengths_are_rejected(n_points: int) -> None:
     with pytest.raises(ValueError, match="n_points"):
