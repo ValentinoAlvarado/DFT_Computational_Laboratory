@@ -87,11 +87,24 @@ def _sample_stems(axes: Axes, values: np.ndarray) -> VGroup:
     return stems
 
 
-def _polyline(axes: Axes, values: np.ndarray, color: str) -> VMobject:
-    points = [axes.c2p(float(index), float(value.real)) for index, value in enumerate(values)]
+def _polyline(
+    axes: Axes,
+    values: np.ndarray,
+    color: str,
+    component: str = "real",
+    opacity: float = 0.98,
+    width: float = 2.8,
+) -> VMobject:
+    if component not in {"real", "imag"}:
+        raise ValueError("component must be 'real' or 'imag'.")
+    ordinate = np.real if component == "real" else np.imag
+    points = [
+        axes.c2p(float(index), float(ordinate(value)))
+        for index, value in enumerate(values)
+    ]
     curve = VMobject()
     curve.set_points_as_corners(points)
-    curve.set_stroke(color=color, width=2.8, opacity=0.98)
+    curve.set_stroke(color=color, width=width, opacity=opacity)
     return curve
 
 
@@ -390,42 +403,128 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         self._begin_shot()
         self._play_for(2.0, FadeOut(self._shot_2_objects))
 
-        off_axes = Axes(
-            x_range=[-1.5, 1.5, 1.0],
-            y_range=[-1.5, 1.5, 1.0],
-            x_length=3.5,
-            y_length=3.5,
-            tips=False,
-            axis_config={"color": GRID, "stroke_width": 1.0},
-        ).move_to(LEFT * 3.0 + DOWN * 0.1)
-        diag_axes = Axes(
+        matrix_left = -4.25
+        cell_size = 0.31
+        matrix_top = 1.45
+        gram_cells = VGroup()
+        for row in range(8):
+            for column in range(8):
+                diagonal = row == column
+                selected_off_diagonal = (row, column) == (1, 2)
+                selected_diagonal = (row, column) == (2, 2)
+                if selected_off_diagonal:
+                    color = CYAN
+                    opacity = 0.95
+                elif selected_diagonal:
+                    color = GREEN
+                    opacity = 1.0
+                elif diagonal:
+                    color = "#238A70"
+                    opacity = 0.88
+                else:
+                    color = "#203244"
+                    opacity = 0.52
+                cell = Square(
+                    side_length=cell_size,
+                    stroke_color="#496075",
+                    stroke_width=0.35,
+                    fill_color=color,
+                    fill_opacity=opacity,
+                ).move_to(
+                    [
+                        matrix_left + (column - 3.5) * cell_size,
+                        matrix_top - (row - 3.5) * cell_size,
+                        0.0,
+                    ]
+                )
+                gram_cells.add(cell)
+
+        matrix_label = (
+            MathTex(
+                r"\mathbf{G}_F=\mathbf{F}_8^H\mathbf{F}_8",
+                color=WHITE,
+            )
+            .scale(0.65)
+            .move_to([matrix_left, 2.45, 0.0])
+        )
+        matrix_note = (
+            MathTex(
+                r"(G_F)_{m,n}=8\delta_{m,n}",
+                color=GREEN,
+            )
+            .scale(0.62)
+            .move_to([matrix_left, -2.05, 0.0])
+        )
+        column_indices = VGroup(
+            *[
+                MathTex(rf"{index}", color="#A8BACB")
+                .scale(0.28)
+                .move_to(
+                    [
+                        matrix_left + (index - 3.5) * cell_size,
+                        1.95,
+                        0.0,
+                    ]
+                )
+                for index in range(8)
+            ]
+        )
+        row_indices = VGroup(
+            *[
+                MathTex(rf"{index}", color="#A8BACB")
+                .scale(0.28)
+                .move_to(
+                    [
+                        matrix_left - 1.48,
+                        matrix_top - (index - 3.5) * cell_size,
+                        0.0,
+                    ]
+                )
+                for index in range(8)
+            ]
+        )
+
+        diagonal_axes = Axes(
             x_range=[0, 8, 2],
             y_range=[-1, 1, 1],
-            x_length=4.8,
-            y_length=2.5,
+            x_length=4.45,
+            y_length=1.0,
             tips=False,
-            axis_config={"color": GRID, "stroke_width": 1.0},
-        ).move_to(RIGHT * 2.65 + DOWN * 0.1)
+            axis_config={"color": GRID, "stroke_width": 0.9},
+        ).move_to([2.15, 1.15, 0.0])
+        off_diagonal_axes = Axes(
+            x_range=[-1.5, 1.5, 1.0],
+            y_range=[-1.5, 1.5, 1.0],
+            x_length=2.35,
+            y_length=1.65,
+            tips=False,
+            axis_config={"color": GRID, "stroke_width": 0.9},
+        ).move_to([2.15, -1.45, 0.0])
         off_circle = Circle(
-            radius=float(np.linalg.norm(off_axes.c2p(1, 0) - off_axes.c2p(0, 0))),
-            color=GRID,
-            stroke_width=1.0,
-        ).move_to(off_axes.c2p(0, 0))
+            radius=float(
+                np.linalg.norm(
+                    off_diagonal_axes.c2p(1, 0)
+                    - off_diagonal_axes.c2p(0, 0)
+                )
+            ),
+            color="#496075",
+            stroke_width=0.8,
+        ).move_to(off_diagonal_axes.c2p(0, 0))
 
         root_step = np.exp(-2j * np.pi / 8.0)
-        offdiag_arrows = []
+        off_diagonal_arrows = []
         cumulative = 0j
         for index in range(8):
             next_value = cumulative + root_step**index
             if index == 7:
                 next_value = 0j
-            offdiag_arrows.append(
+            off_diagonal_arrows.append(
                 Arrow(
-                    off_axes.c2p(cumulative.real, cumulative.imag),
-                    off_axes.c2p(next_value.real, next_value.imag),
+                    off_diagonal_axes.c2p(cumulative.real, cumulative.imag),
+                    off_diagonal_axes.c2p(next_value.real, next_value.imag),
                     buff=0.0,
                     color=PHASE_PALETTE[index],
-                    stroke_width=2.1,
+                    stroke_width=2.0,
                     max_tip_length_to_length_ratio=0.18,
                 )
             )
@@ -433,69 +532,47 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
 
         diagonal_arrows = [
             Arrow(
-                diag_axes.c2p(float(index), 0.0),
-                diag_axes.c2p(float(index + 1), 0.0),
+                diagonal_axes.c2p(float(index), 0.0),
+                diagonal_axes.c2p(float(index + 1), 0.0),
                 buff=0.0,
                 color=GREEN,
-                stroke_width=2.1,
+                stroke_width=2.15,
                 max_tip_length_to_length_ratio=0.18,
             )
             for index in range(8)
         ]
-        left_label = (
+        diagonal_label = (
             MathTex(
-                r"m\ne n",
-                color=CYAN,
-            )
-            .scale(0.95)
-            .move_to(LEFT * 3.0 + UP * 2.1)
-        )
-        right_label = (
-            MathTex(
-                r"m=n",
+                r"m=n=2",
                 color=GREEN,
             )
-            .scale(0.95)
-            .move_to(RIGHT * 2.65 + UP * 2.1)
+            .scale(0.68)
+            .move_to([2.15, 2.15, 0.0])
         )
-        off_formula = (
+        off_diagonal_label = (
             MathTex(
-                r"\sum_{k=0}^{7}W_8^k=0",
+                r"m=1,\quad n=2",
                 color=CYAN,
             )
-            .scale(0.78)
-            .move_to(LEFT * 3.0 + DOWN * 2.25)
+            .scale(0.68)
+            .move_to([2.15, -0.25, 0.0])
         )
-        diag_formula = (
+        diagonal_formula = (
             MathTex(
                 r"\sum_{k=0}^{7}1=8",
                 color=GREEN,
             )
-            .scale(0.78)
-            .move_to(RIGHT * 2.65 + DOWN * 2.25)
+            .scale(0.63)
+            .move_to([2.15, 0.25, 0.0])
         )
-
-        self._play_for(
-            3.0,
-            Create(off_axes),
-            Create(diag_axes),
-            Create(off_circle),
-            FadeIn(left_label),
-            FadeIn(right_label),
+        off_diagonal_formula = (
+            MathTex(
+                r"\sum_{k=0}^{7}W_8^k=0",
+                color=CYAN,
+            )
+            .scale(0.63)
+            .move_to([2.15, -2.55, 0.0])
         )
-        self._play_for(
-            10.0,
-            LaggedStart(
-                *[GrowArrow(arrow) for arrow in offdiag_arrows],
-                lag_ratio=0.12,
-            ),
-            LaggedStart(
-                *[GrowArrow(arrow) for arrow in diagonal_arrows],
-                lag_ratio=0.12,
-            ),
-        )
-        self._play_for(3.0, Write(off_formula), Write(diag_formula))
-
         derivation = (
             MathTex(
                 r"\sum_{k=0}^{7}r^k"
@@ -503,33 +580,68 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
                 r"=0\quad(r^8=1,\ r\ne1)",
                 color=WHITE,
             )
-            .scale(0.72)
-            .move_to([0.0, 2.65, 0.0])
+            .scale(0.64)
+            .move_to([0.0, -3.35, 0.0])
+        )
+        gram_conclusion = (
+            MathTex(
+                r"\mathbf{F}_8^H\mathbf{F}_8=8\mathbf{I}_8",
+                color=GREEN,
+            )
+            .scale(0.78)
+            .move_to([0.0, -3.35, 0.0])
+        )
+
+        self._play_for(
+            3.0,
+            FadeIn(gram_cells),
+            FadeIn(matrix_label),
+            FadeIn(matrix_note),
+            FadeIn(column_indices),
+            FadeIn(row_indices),
+            Create(diagonal_axes),
+            Create(off_diagonal_axes),
+            Create(off_circle),
+            FadeIn(diagonal_label),
+            FadeIn(off_diagonal_label),
+        )
+        self._play_for(
+            10.0,
+            LaggedStart(
+                *[GrowArrow(arrow) for arrow in off_diagonal_arrows],
+                lag_ratio=0.12,
+            ),
+            LaggedStart(
+                *[GrowArrow(arrow) for arrow in diagonal_arrows],
+                lag_ratio=0.12,
+            ),
+        )
+        self._play_for(
+            3.0,
+            Write(diagonal_formula),
+            Write(off_diagonal_formula),
         )
         self._play_for(37.0 / 15.0, FadeIn(derivation))
         self._play_for(
             37.0 / 15.0,
-            Transform(
-                derivation,
-                MathTex(
-                    r"\mathbf{F}_8^H\mathbf{F}_8=8\mathbf{I}_8",
-                    color=GREEN,
-                )
-                .scale(0.82)
-                .move_to([0.0, 2.65, 0.0]),
-            ),
+            Transform(derivation, gram_conclusion),
         )
         self._finish_shot(SHOT_DURATIONS_SECONDS[2])
         self._shot_3_objects = VGroup(
-            off_axes,
-            diag_axes,
+            gram_cells,
+            matrix_label,
+            matrix_note,
+            column_indices,
+            row_indices,
+            diagonal_axes,
+            off_diagonal_axes,
             off_circle,
-            *offdiag_arrows,
+            *off_diagonal_arrows,
             *diagonal_arrows,
-            left_label,
-            right_label,
-            off_formula,
-            diag_formula,
+            diagonal_label,
+            off_diagonal_label,
+            diagonal_formula,
+            off_diagonal_formula,
             derivation,
         )
 
@@ -659,42 +771,71 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
             theta=-90 * DEGREES,
         )
 
-        energy_axes = Axes(
-            x_range=[0, 4, 1],
-            y_range=[0, 70, 10],
-            x_length=4.7,
-            y_length=3.3,
+        energy_axes_8 = Axes(
+            x_range=[0, 2, 1],
+            y_range=[0, 8, 2],
+            x_length=1.9,
+            y_length=2.75,
             tips=False,
-            axis_config={"color": GRID, "stroke_width": 1.0},
-        ).move_to(LEFT * 3.25 + DOWN * 0.05)
-        energy_values = [
-            experiment_8.energy_ratio_unnormalized,
-            experiment_8.energy_ratio_unitary,
-            experiment_64.energy_ratio_unnormalized,
-            experiment_64.energy_ratio_unitary,
-        ]
-        energy_colors = [AMBER, CYAN, AMBER, CYAN]
-        energy_bars = VGroup()
-        for index, (value, color) in enumerate(zip(energy_values, energy_colors, strict=True)):
-            x_value = float(index) + 0.5
-            energy_bars.add(
-                Polygon(
-                    energy_axes.c2p(x_value - 0.27, 0.0),
-                    energy_axes.c2p(x_value + 0.27, 0.0),
-                    energy_axes.c2p(x_value + 0.27, value),
-                    energy_axes.c2p(x_value - 0.27, value),
+            axis_config={"color": GRID, "stroke_width": 0.9},
+        ).move_to([-4.25, -0.05, 0.0])
+        energy_axes_64 = Axes(
+            x_range=[0, 2, 1],
+            y_range=[0, 64, 16],
+            x_length=1.9,
+            y_length=2.75,
+            tips=False,
+            axis_config={"color": GRID, "stroke_width": 0.9},
+        ).move_to([-1.85, -0.05, 0.0])
+
+        def energy_pair(
+            axes: Axes,
+            result: UnitaryDFTExperiment,
+        ) -> tuple[VGroup, VGroup]:
+            ratios = (
+                result.energy_ratio_unnormalized,
+                result.energy_ratio_unitary,
+            )
+            bars = VGroup()
+            labels = VGroup()
+            for index, (value, color, label) in enumerate(
+                zip(ratios, (AMBER, CYAN), ("F", "U"), strict=True)
+            ):
+                centre = float(index) + 0.5
+                bar = Polygon(
+                    axes.c2p(centre - 0.19, 0.0),
+                    axes.c2p(centre + 0.19, 0.0),
+                    axes.c2p(centre + 0.19, value),
+                    axes.c2p(centre - 0.19, value),
                     color=color,
                     stroke_width=0.8,
                     fill_color=color,
-                    fill_opacity=0.85,
+                    fill_opacity=0.88,
                 )
-            )
-        energy_labels = VGroup(
-            *[
-                Text(label, font_size=15, color=WHITE).move_to(energy_axes.c2p(index + 0.5, -5.0))
-                for index, label in enumerate(("F8", "U8", "F64", "U64"))
-            ]
+                numeric_label = Text(
+                    f"{value:.0f}",
+                    font_size=13,
+                    color=color,
+                ).move_to(axes.c2p(centre, value + 0.55))
+                category_label = Text(
+                    label,
+                    font_size=13,
+                    color=WHITE,
+                ).move_to(axes.c2p(centre, -0.8))
+                bars.add(bar)
+                labels.add(numeric_label, category_label)
+            return bars, labels
+
+        energy_bars_8, energy_labels_8 = energy_pair(
+            energy_axes_8,
+            experiment_8,
         )
+        energy_bars_64, energy_labels_64 = energy_pair(
+            energy_axes_64,
+            experiment_64,
+        )
+        n8_label = MathTex(r"N=8", color=AMBER).scale(0.62).move_to([-4.25, 1.9, 0.0])
+        n64_label = MathTex(r"N=64", color=AMBER).scale(0.62).move_to([-1.85, 1.9, 0.0])
         energy_equations = (
             MathTex(
                 r"\|\mathbf{F}_N\mathbf{x}\|_2^2=N\|\mathbf{x}\|_2^2",
@@ -702,64 +843,119 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
                 r"\|\mathbf{U}_N\mathbf{x}\|_2^2=\|\mathbf{x}\|_2^2",
                 color=WHITE,
             )
-            .scale(0.55)
-            .move_to(LEFT * 3.25 + UP * 2.2)
+            .scale(0.42)
+            .move_to([-3.05, 2.65, 0.0])
         )
 
         reconstruction_axes = Axes(
             x_range=[0, 7, 1],
-            y_range=[-3, 3, 1],
-            x_length=5.1,
-            y_length=3.2,
+            y_range=[-2.5, 2.5, 1],
+            x_length=5.15,
+            y_length=3.25,
             tips=False,
             axis_config={"color": GRID, "stroke_width": 1.0},
-        ).move_to(RIGHT * 3.0 + DOWN * 0.05)
+        ).move_to([3.2, -0.05, 0.0])
+        reference_real = _polyline(
+            reconstruction_axes,
+            experiment_8.samples,
+            MAGENTA,
+            component="real",
+            opacity=0.28,
+            width=1.5,
+        )
+        reference_imag = _polyline(
+            reconstruction_axes,
+            experiment_8.samples,
+            CYAN,
+            component="imag",
+            opacity=0.28,
+            width=1.5,
+        )
         initial_values = partial_idft_reconstruction(experiment_8, 1)
-        reconstruction_curve = _polyline(
+        reconstruction_real = _polyline(
             reconstruction_axes,
             initial_values,
             MAGENTA,
+            component="real",
+        )
+        reconstruction_imag = _polyline(
+            reconstruction_axes,
+            initial_values,
+            CYAN,
+            component="imag",
         )
         reconstruction_equation = (
             MathTex(
                 r"\hat{x}_K[n]=\frac{1}{8}\sum_{k=0}^{K-1}X[k]W_8^{-kn}",
                 color=MAGENTA,
             )
-            .scale(0.58)
-            .move_to(RIGHT * 3.0 + UP * 2.15)
+            .scale(0.52)
+            .move_to([3.2, 2.45, 0.0])
         )
-        mode_label = MathTex(r"K=1", color=WHITE).scale(0.7).move_to(RIGHT * 3.0 + DOWN * 2.1)
+        component_legend = (
+            Text(
+                "Re: magenta  |  Im: cyan  |  faint: original",
+                font_size=12,
+                color=WHITE,
+            )
+            .move_to([3.2, 2.02, 0.0])
+        )
+        mode_label = (
+            MathTex(r"K=1", color=WHITE)
+            .scale(0.7)
+            .move_to([3.2, -2.25, 0.0])
+        )
         metrics = Text(
             (
-                f"R_F(8)={experiment_8.energy_ratio_unnormalized:.6f}   "
-                f"R_U(8)={experiment_8.energy_ratio_unitary:.6f}\n"
-                f"R_F(64)={experiment_64.energy_ratio_unnormalized:.6f}   "
-                f"R_U(64)={experiment_64.energy_ratio_unitary:.6f}"
+                f"R_F(8)={experiment_8.energy_ratio_unnormalized:.6f}  "
+                f"R_U(8)={experiment_8.energy_ratio_unitary:.6f}   "
+                f"eps_rec={experiment_8.reconstruction_error:.2e}\n"
+                f"R_F(64)={experiment_64.energy_ratio_unnormalized:.6f}  "
+                f"R_U(64)={experiment_64.energy_ratio_unitary:.6f}   "
+                f"eps_U={experiment_64.unitarity_error:.2e}"
             ),
-            font_size=14,
+            font_size=11,
             color=GREEN,
             line_spacing=0.9,
-        ).move_to(LEFT * 3.25 + DOWN * 2.4)
+        ).move_to([-3.05, -2.55, 0.0])
 
         self._play_for(
             4.0,
-            Create(energy_axes),
-            FadeIn(energy_bars),
-            FadeIn(energy_labels),
+            Create(energy_axes_8),
+            Create(energy_axes_64),
+            FadeIn(energy_bars_8),
+            FadeIn(energy_bars_64),
+            FadeIn(energy_labels_8),
+            FadeIn(energy_labels_64),
+            FadeIn(n8_label),
+            FadeIn(n64_label),
             FadeIn(energy_equations),
+            FadeIn(metrics),
         )
         self._play_for(
             3.0,
             Create(reconstruction_axes),
-            Create(reconstruction_curve),
+            FadeIn(reference_real),
+            FadeIn(reference_imag),
+            Create(reconstruction_real),
+            Create(reconstruction_imag),
             FadeIn(reconstruction_equation),
+            FadeIn(component_legend),
             FadeIn(mode_label),
         )
         for modes in range(2, 9):
-            next_curve = _polyline(
+            partial = partial_idft_reconstruction(experiment_8, modes)
+            next_real = _polyline(
                 reconstruction_axes,
-                partial_idft_reconstruction(experiment_8, modes),
+                partial,
                 MAGENTA,
+                component="real",
+            )
+            next_imag = _polyline(
+                reconstruction_axes,
+                partial,
+                CYAN,
+                component="imag",
             )
             next_label = (
                 MathTex(
@@ -767,44 +963,57 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
                     color=WHITE,
                 )
                 .scale(0.7)
-                .move_to(RIGHT * 3.0 + DOWN * 2.1)
+                .move_to([3.2, -2.25, 0.0])
             )
             self._play_for(
                 5.0 / 3.0,
-                Transform(reconstruction_curve, next_curve),
+                Transform(reconstruction_real, next_real),
+                Transform(reconstruction_imag, next_imag),
                 Transform(mode_label, next_label),
             )
-        self._play_for(3.0, FadeIn(metrics))
+        self._wait_for(3.0)
         self._finish_shot(SHOT_DURATIONS_SECONDS[4])
         self._shot_5_objects = VGroup(
-            energy_axes,
-            energy_bars,
-            energy_labels,
+            energy_axes_8,
+            energy_axes_64,
+            energy_bars_8,
+            energy_bars_64,
+            energy_labels_8,
+            energy_labels_64,
+            n8_label,
+            n64_label,
             energy_equations,
-            reconstruction_axes,
-            reconstruction_curve,
-            reconstruction_equation,
-            mode_label,
             metrics,
+            reconstruction_axes,
+            reference_real,
+            reference_imag,
+            reconstruction_real,
+            reconstruction_imag,
+            reconstruction_equation,
+            component_legend,
+            mode_label,
         )
 
     def _build_db_spectrum(self, axes: Axes, fractional_bin: float) -> VGroup:
-        spectrum = fractional_bin_dft(fractional_bin, 8)
+        n_points = 32
+        floor_db = -36.0
+        spectrum = fractional_bin_dft(fractional_bin, n_points)
         bars = VGroup()
         for index, coefficient in enumerate(spectrum):
-            magnitude = max(float(abs(coefficient)) / 8.0, 1e-3)
-            decibels = max(20.0 * np.log10(magnitude), -60.0)
+            magnitude = float(abs(coefficient)) / float(n_points)
+            decibels = max(20.0 * np.log10(max(magnitude, 1e-6)), floor_db)
             centre = float(index) + 0.5
+            color = PHASE_PALETTE[index % len(PHASE_PALETTE)]
             bars.add(
                 Polygon(
-                    axes.c2p(centre - 0.28, -60.0),
-                    axes.c2p(centre + 0.28, -60.0),
-                    axes.c2p(centre + 0.28, decibels),
-                    axes.c2p(centre - 0.28, decibels),
-                    color=PHASE_PALETTE[index],
-                    stroke_width=0.7,
-                    fill_color=PHASE_PALETTE[index],
-                    fill_opacity=0.88,
+                    axes.c2p(centre - 0.105, floor_db),
+                    axes.c2p(centre + 0.105, floor_db),
+                    axes.c2p(centre + 0.105, decibels),
+                    axes.c2p(centre - 0.105, decibels),
+                    color=color,
+                    stroke_width=0.55,
+                    fill_color=color,
+                    fill_opacity=0.9,
                 )
             )
         return bars
@@ -814,8 +1023,8 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         self._play_for(2.0, FadeOut(self._shot_5_objects))
 
         spectrum_axes = Axes(
-            x_range=[0, 8, 1],
-            y_range=[-60, 0, 20],
+            x_range=[0, 32, 4],
+            y_range=[-36, 0, 12],
             x_length=9.4,
             y_length=4.0,
             tips=False,
@@ -827,7 +1036,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         )
         spectrum_formula = (
             MathTex(
-                r"20\log_{10}\left(\frac{|X_\alpha[k]|}{N}\right)",
+                r"20\log_{10}\left(\frac{|X_\alpha[k]|}{32}\right)",
                 color=WHITE,
             )
             .scale(0.85)
@@ -844,7 +1053,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         )
         frequency_label = (
             MathTex(
-                r"\alpha:2.00\longrightarrow2.50",
+                r"N=32,\quad\alpha:2.00\longrightarrow2.50",
                 color=AMBER,
             )
             .scale(0.72)
