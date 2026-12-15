@@ -177,7 +177,7 @@ def test_psd_db_accepts_shared_reference_for_comparisons() -> None:
         [-90.0, -3.0102999566, -6.9897000434],
     )
 
-  
+
 def test_scene_07_master_timeline_is_exact() -> None:
     assert SHOT_DURATIONS_SECONDS == (34.0, 40.0, 45.0, 42.0, 44.0)
     assert sum(SHOT_DURATIONS_SECONDS) == SCENE_DURATION_SECONDS == 205.0
