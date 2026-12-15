@@ -22,6 +22,10 @@ from manim import (
     Axes,
     Create,
     Dot,
+    DecimalNumber,
+    ValueTracker,
+    always_redraw,
+    linear,
     FadeIn,
     FadeOut,
     GrowFromCenter,
@@ -151,9 +155,19 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
         self.play(FadeIn(heading), FadeIn(subheading), FadeIn(dft_note), run_time=1.5)
         self.play(Create(axes), FadeIn(labels), run_time=1.5)
         self.play(*[GrowFromCenter(surface) for surface in surfaces], run_time=2.5)
+        drift = ValueTracker(0.0)
+        readout = DecimalNumber(60.0, num_decimal_places=2, color=ADAPTIVE, font_size=26)
+        readout.add_updater(lambda m: m.set_value(60.0 + 4.0 * drift.get_value()))
+        readout_group = VGroup(_label("f(t) =", size=17, color=TEXT), readout)
+        readout_group.arrange(RIGHT, buff=0.12).move_to([5.1, 2.55, 0])
+        self.add_fixed_in_frame_mobjects(readout_group)
         self.move_camera(phi=70 * np.pi / 180, theta=-42 * np.pi / 180, run_time=2.0)
-        self.wait(duration - 8.3)
+        self.begin_ambient_camera_rotation(rate=0.025)
+        self.play(drift.animate.set_value(1.0), run_time=30.0, rate_func=linear)
+        self.stop_ambient_camera_rotation()
+        self.wait(duration - 38.3)
         self.play(FadeOut(surfaces), FadeOut(labels), FadeOut(axes), run_time=0.8)
+        readout.clear_updaters()
         self.clear()
 
     def _shot_e10_2_wind_farm_mallat_am_fm(self, duration: float = 40.0) -> None:
@@ -173,6 +187,12 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
         left_caption = _label("Mallat · envolvente lenta + detalle turbulento", size=15).next_to(
             left_axes, DOWN, buff=0.2
         )
+        cursor_t = ValueTracker(0.0)
+        cursor = always_redraw(lambda: Line(
+            left_axes.c2p(cursor_t.get_value(), 0.0),
+            left_axes.c2p(cursor_t.get_value(), 1.0),
+            color=WHITE, stroke_width=1.8
+        ))
         right_origin = np.array([1.0, -0.6, 0.0])
         cascade = VGroup()
         names = ("VÓRTICES", "REGIÓN INERCIAL", "DISIPACIÓN")
@@ -200,10 +220,12 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
         self.play(Create(left_axes), Create(signal), run_time=3.0)
         self.play(Create(envelope), FadeIn(left_caption), run_time=2.5)
         self.play(FadeIn(cascade), FadeIn(transfer), FadeIn(note), run_time=2.5)
-        self.wait(duration - 10.0)
+        self.add(cursor)
+        self.play(cursor_t.animate.set_value(64.0), run_time=24.0, rate_func=linear)
+        self.wait(duration - 34.0)
         self.play(
             FadeOut(
-                VGroup(left_axes, signal, envelope, left_caption, cascade, transfer, note, heading)
+                VGroup(left_axes, signal, envelope, left_caption, cascade, transfer, note, cursor, heading)
             ),
             run_time=1.0,
         )
@@ -263,6 +285,12 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
             color=TEXT,
         ).scale(0.48)
         chirp_note.move_to([3.35, 1.32, 0])
+        sweep_hz = ValueTracker(0.0)
+        sweep_cursor = always_redraw(lambda: Line(
+            chirp_axes.c2p(sweep_hz.get_value(), 0.0),
+            chirp_axes.c2p(sweep_hz.get_value(), 1.0),
+            color=WHITE, stroke_width=1.5
+        ))
         self.add_fixed_in_frame_mobjects(heading)
         self.play(FadeIn(heading), run_time=1.0)
         self.play(
@@ -275,16 +303,31 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
             Create(right_frame), Create(chirp_axes), Create(chirp_curve), FadeIn(resonance_marks),
             FadeIn(chirp_note), run_time=3.5,
         )
-        self.wait(duration - 11.0)
+        self.add(sweep_cursor)
+        self.play(sweep_hz.animate.set_value(500.0), run_time=22.0, rate_func=linear)
+        self.wait(duration - 33.0)
         self.play(FadeOut(VGroup(generator_frame, generator_label, sensor_dots, fbg_psd_axes,
                                  psd_a, psd_b, source_warning, right_frame, chirp_axes,
-                                 chirp_curve, resonance_marks, chirp_note, heading)), run_time=1.0)
+                                 chirp_curve, resonance_marks, chirp_note, sweep_cursor, heading)), run_time=1.0)
         self.clear()
 
     def _shot_e10_4_semiactive_suspension_fdc_1hz(self, duration: float = 46.0) -> None:
         """E10.4 — 2-DOF quarter-car and one-hertz spectral controller."""
         data = simulate_2dof_suspension_fdc(duration_s=25.0)
         heading = _title("SUSPENSIÓN SEMIACTIVA · FDC A 1 Hz", size=28).to_edge(UP)
+        motion_time = ValueTracker(0.0)
+
+        def moving_quarter_car() -> VGroup:
+            idx = int(np.clip(round(motion_time.get_value() * 100.0), 0, data.time_s.size - 1))
+            body_y = 0.95 + 34.0 * float(data.sprung_displacement_m["fdc_stft_1hz"][idx])
+            wheel_y = -1.40 + 34.0 * float(data.unsprung_displacement_m["fdc_stft_1hz"][idx])
+            body = Rectangle(width=2.2, height=0.55, color=LEAK, fill_opacity=0.12).move_to([-3.0, body_y, 0])
+            wheel_m = Rectangle(width=1.0, height=0.65, color=AMBER, fill_opacity=0.18).move_to([-3.0, wheel_y, 0])
+            spring_m = Line([-3.28, body_y-0.28, 0], [-3.28, wheel_y+0.33, 0], color=CYAN, stroke_width=3)
+            damper_m = Line([-2.65, body_y-0.28, 0], [-2.65, wheel_y+0.33, 0], color=ADAPTIVE, stroke_width=3)
+            return VGroup(body, wheel_m, spring_m, damper_m)
+
+        moving_car = always_redraw(moving_quarter_car)
         chassis = Rectangle(width=2.2, height=0.55, color=LEAK, fill_opacity=0.12)
         chassis.move_to([-3.0, 0.95, 0])
         wheel = Rectangle(width=1.0, height=0.65, color=AMBER, fill_opacity=0.18)
@@ -335,13 +378,13 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
         self.add_fixed_in_frame_mobjects(heading)
         self.play(FadeIn(heading), run_time=1.0)
         self.play(
-            FadeIn(chassis), FadeIn(wheel), Create(spring), FadeIn(damper),
-            FadeIn(model_caption), FadeIn(band_caption), run_time=3.0,
+            FadeIn(moving_car), FadeIn(model_caption), FadeIn(band_caption), run_time=3.0,
         )
         self.play(FadeIn(control), FadeIn(update), run_time=2.5)
         self.play(FadeIn(bar_rows), FadeIn(published_note), run_time=2.5)
-        self.wait(duration - 10.0)
-        self.play(FadeOut(VGroup(chassis, wheel, spring, damper, model_caption, band_caption,
+        self.play(motion_time.animate.set_value(25.0), run_time=25.0, rate_func=linear)
+        self.wait(duration - 35.0)
+        self.play(FadeOut(VGroup(moving_car, model_caption, band_caption,
                                  control, update, bar_rows, published_note, heading)), run_time=1.0)
         self.clear()
 
@@ -386,6 +429,31 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
                                      [cx - 1.0 + j * 0.5, cy - 0.25 - (j % 2) * 0.18, 0],
                                      color=color, stroke_width=1.8))
             panels.add(box, t, st, graphic)
+        phase = ValueTracker(0.0)
+
+        def ssvep_wave(frequency: float, baseline: float, color: str) -> VMobject:
+            xvals = np.linspace(-1.1, 1.1, 160)
+            yvals = 0.13 * np.sin(2.0 * np.pi * frequency * (xvals + 1.1) / 4.4 + phase.get_value())
+            pts = [np.array([-3.5 + x, baseline + y, 0.0]) for x, y in zip(xvals, yvals, strict=True)]
+            return VMobject().set_points_smoothly(pts).set_stroke(color=color, width=1.8)
+
+        ssvep_motion = always_redraw(lambda: VGroup(
+            ssvep_wave(11.6, 0.43, CYAN),
+            ssvep_wave(11.8, 0.20, VIOLET),
+            ssvep_wave(12.0, -0.03, ADAPTIVE),
+        ))
+
+        def moving_kspace() -> VGroup:
+            group = VGroup()
+            center = np.array([-3.5, -1.75, 0.0])
+            angle = phase.get_value() * 0.12
+            for j in range(12):
+                theta = angle + j * np.pi / 12.0
+                end = center + np.array([0.72*np.cos(theta), 0.43*np.sin(theta), 0.0])
+                group.add(Line(center, end, color=VIOLET, stroke_width=1.1))
+            return group
+
+        kspace_motion = always_redraw(moving_kspace)
         focus = Rectangle(width=6.45, height=2.50, color=WHITE, stroke_width=1.3)
         focus.move_to([-3.5, 1.0, 0])
         outgoing = _label(
@@ -395,9 +463,11 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
         self.add_fixed_in_frame_mobjects(heading, outgoing)
         self.play(FadeIn(heading), run_time=1.0)
         self.play(*[FadeIn(mob) for mob in panels], run_time=3.0)
-        self.play(Create(focus), FadeIn(outgoing), run_time=2.0)
+        self.play(FadeIn(ssvep_motion), FadeIn(kspace_motion), Create(focus),
+                  FadeIn(outgoing), run_time=2.0)
+        self.play(phase.animate.set_value(12.0 * np.pi), run_time=25.0, rate_func=linear)
         # Leave the four-panel state intact: scene 11 enlarges the first quadrant.
-        self.wait(duration - 6.0)
+        self.wait(duration - 31.0)
 
 
 if __name__ == "__main__":
