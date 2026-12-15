@@ -104,7 +104,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         experiment_8 = compute_unitary_dft_experiment(8)
         experiment_64 = compute_unitary_dft_experiment(64)
 
-        self.set_camera_orientation(phi=90 * DEGREES, theta=-90 * DEGREES)
+        self.set_camera_orientation(phi=0 * DEGREES, theta=-90 * DEGREES)
         self._shot_e1_1_roots_of_unity(experiment_8)
         self._shot_e1_2_fourier_matrix(experiment_8)
         self._shot_e1_3_orthogonality(experiment_8)
@@ -557,21 +557,50 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
                 for value in np.linspace(-2.6, 2.6, 9)
             ],
         )
-        coordinates = np.linspace(-2.1, 2.1, 8)
+        coordinates = np.linspace(-2.45, 2.45, 8)
         bars = VGroup()
         targets = []
-        for coordinate in coordinates:
-            bar = Prism(dimensions=[0.34, 0.34, 4.0])
-            bar.set_fill(color=AMBER, opacity=0.92)
-            bar.set_stroke(color="#FFE0B5", width=0.45, opacity=0.8)
-            bar.move_to([coordinate, coordinate, 2.0])
-            bars.add(bar)
+        for row, y_coordinate in enumerate(coordinates):
+            for column, x_coordinate in enumerate(coordinates):
+                is_diagonal = row == column
+                initial_height = 4.0 if is_diagonal else 0.055
+                final_height = 0.5 if is_diagonal else 0.055
+                initial_color = AMBER if is_diagonal else "#294052"
+                final_color = CYAN if is_diagonal else "#294052"
 
-            target = Prism(dimensions=[0.34, 0.34, 0.5])
-            target.set_fill(color=CYAN, opacity=0.96)
-            target.set_stroke(color="#B9F4FF", width=0.5, opacity=0.9)
-            target.move_to([coordinate, coordinate, 0.25])
-            targets.append(target)
+                bar = Prism(
+                    dimensions=[0.38, 0.38, initial_height],
+                )
+                bar.set_fill(
+                    color=initial_color,
+                    opacity=0.94 if is_diagonal else 0.52,
+                )
+                bar.set_stroke(
+                    color="#FFE0B5" if is_diagonal else "#476076",
+                    width=0.45 if is_diagonal else 0.25,
+                    opacity=0.8 if is_diagonal else 0.35,
+                )
+                bar.move_to(
+                    [x_coordinate, y_coordinate, initial_height / 2.0]
+                )
+                bars.add(bar)
+
+                target = Prism(
+                    dimensions=[0.38, 0.38, final_height],
+                )
+                target.set_fill(
+                    color=final_color,
+                    opacity=0.96 if is_diagonal else 0.52,
+                )
+                target.set_stroke(
+                    color="#B9F4FF" if is_diagonal else "#476076",
+                    width=0.5 if is_diagonal else 0.25,
+                    opacity=0.9 if is_diagonal else 0.35,
+                )
+                target.move_to(
+                    [x_coordinate, y_coordinate, final_height / 2.0]
+                )
+                targets.append(target)
 
         gram_formula = (
             MathTex(
@@ -630,7 +659,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         self._play_for(2.0, FadeOut(self._shot_4_objects))
         self._move_camera_for(
             2.0,
-            phi=90 * DEGREES,
+            phi=0 * DEGREES,
             theta=-90 * DEGREES,
         )
 
