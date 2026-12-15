@@ -325,7 +325,7 @@ class Scene05MSEDIIIDLeakageFit(ThreeDScene):
         obs = MathTex(r"\mathbf y\in\mathbb R^{18}=9\Re+9\Im", color=C1).scale(0.56)
         obs.next_to(model, DOWN, buff=0.33)
         phases = MathTex(
-            r"\widehat\phi_p=(2\pi f_p m_0/f_s+\phi_p)\bmod2\pi",
+            r"\widehat\phi_p=(2\pi f_p m_0/f_s+\phi_p)\;\mathrm{mod}\;2\pi",
             color=WHITE,
         ).scale(0.46).next_to(obs, DOWN, buff=0.35)
         gamma_formula = MathTex(

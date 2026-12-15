@@ -1,0 +1,176 @@
+name: render-scene05-manim-master
+
+on:
+  push:
+    branches:
+      - production/dft-studio-v4-4-render-audit
+    paths:
+      - ".github/workflows/render-scene05-manim-master.yml"
+      - "production/manim/v5/scene_05_mse_diii_d_leakage_fit.py"
+      - "src/dft_studio/experiments/scene_05_mse_diii_d_leakage_fit.py"
+      - "tests/test_scene05_math.py"
+      - "pyproject.toml"
+      - "uv.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dft-studio-scene05-manim-master
+  cancel-in-progress: false
+
+jobs:
+  render-scene05:
+    name: Render Scene 05 with Manim Community at 1080p60
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out shared production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/dft-studio-v4-4-render-audit
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install native Manim and LaTeX dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg pkg-config libcairo2-dev libpango1.0-dev \
+            dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
+
+      - name: Install locked project and Manim Community
+        run: uv sync --locked --extra dev --extra cinema
+
+      - name: Verify Manim Community installation
+        run: |
+          uv run manim --version
+          uv run python -c "import manim; print('Manim Community:', manim.__version__)"
+
+      - name: Run Scene 05 numerical regression tests
+        run: uv run pytest -q tests/test_scene05_math.py
+
+      - name: Compile numerical model and native Manim scene
+        run: |
+          uv run python -m py_compile \
+            src/dft_studio/experiments/scene_05_mse_diii_d_leakage_fit.py \
+            production/manim/v5/scene_05_mse_diii_d_leakage_fit.py
+
+      - name: Render complete 210-second Manim scene at 1920x1080 and 60 fps
+        run: |
+          uv run manim -qh --fps 60 --disable_caching \
+            --media_dir outputs/SC05_RENDER \
+            production/manim/v5/scene_05_mse_diii_d_leakage_fit.py \
+            Scene05MSEDIIIDLeakageFit
+
+      - name: Verify the master with FFprobe and build contact sheet from Manim frames
+        shell: bash
+        run: |
+          uv run python - <<'PY'
+          import json
+          import shutil
+          import subprocess
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont
+
+          root = Path("outputs")
+          matches = list((root / "SC05_RENDER").rglob("Scene05MSEDIIIDLeakageFit.mp4"))
+          if len(matches) != 1:
+              raise SystemExit(f"Expected one native Manim MP4; found {len(matches)}: {matches}")
+          source = matches[0]
+          master = root / "SC05_MSE_DIII_D_210S_1080P60.mp4"
+          master.parent.mkdir(parents=True, exist_ok=True)
+          shutil.copy2(source, master)
+
+          probe = subprocess.run(
+              [
+                  "ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+                  "-show_entries",
+                  "stream=codec_name,width,height,r_frame_rate,avg_frame_rate,nb_read_frames",
+                  "-show_entries", "format=duration,size", "-of", "json", str(master),
+              ],
+              check=True, capture_output=True, text=True,
+          )
+          metadata = json.loads(probe.stdout)
+          stream = metadata["streams"][0]
+          duration = float(metadata["format"]["duration"])
+          frames = int(stream["nb_read_frames"])
+          expected = {
+              "codec_name": "h264", "width": 1920, "height": 1080,
+              "r_frame_rate": "60/1", "avg_frame_rate": "60/1",
+          }
+          for key, value in expected.items():
+              if stream.get(key) != value:
+                  raise SystemExit(f"Wrong {key}: expected {value}, got {stream.get(key)}")
+          if frames != 12600:
+              raise SystemExit(f"Expected exactly 12,600 frames, got {frames}")
+          if abs(duration - 210.0) > 0.02:
+              raise SystemExit(f"Expected 210.000 s, got {duration:.6f} s")
+          if int(metadata["format"]["size"]) < 1_000_000:
+              raise SystemExit("MP4 is unexpectedly small.")
+
+          samples = [
+              (16, "E5.1 · Cadena óptica"), (52, "E5.2 · Núcleo exacto"),
+              (101, "E5.3 · Cinco picos"), (151, "E5.4 · Ajuste 18×2"),
+              (182, "E5.5 · Ancho de banda"), (199, "E5.6 · Stokes / Concordia"),
+          ]
+          frame_dir = root / "SC05_CONTACT_FRAMES"
+          frame_dir.mkdir(parents=True, exist_ok=True)
+          sheet = Image.new("RGB", (1920, 780), "#0B101B")
+          draw = ImageDraw.Draw(sheet)
+          try:
+              font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 20)
+          except OSError:
+              font = ImageFont.load_default()
+          for index, (timestamp, label) in enumerate(samples):
+              frame = frame_dir / f"frame_{index + 1:02d}.png"
+              subprocess.run(
+                  ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                   "-ss", str(timestamp), "-i", str(master), "-frames:v", "1",
+                   "-vf", "scale=640:360", str(frame)],
+                  check=True,
+              )
+              image = Image.open(frame).convert("RGB")
+              x, y = (index % 3) * 640, (index // 3) * 390
+              sheet.paste(image, (x, y))
+              draw.text((x + 12, y + 365), f"{label} · t={timestamp}s",
+                        fill="#F8FAFC", font=font)
+
+          contact = root / "SC05_CONTACT_SHEET.png"
+          sheet.save(contact, optimize=True)
+          report = {
+              "scene": "SC05",
+              "renderer": "Manim Community Edition",
+              "manim_source": "production/manim/v5/scene_05_mse_diii_d_leakage_fit.py",
+              "master": str(master), "contact_sheet": str(contact),
+              "duration_seconds": duration, "width": stream["width"],
+              "height": stream["height"], "r_frame_rate": stream["r_frame_rate"],
+              "avg_frame_rate": stream["avg_frame_rate"], "frame_count": frames,
+              "codec": stream["codec_name"], "size_bytes": int(metadata["format"]["size"]),
+              "verified_by": "ffprobe -count_frames",
+          }
+          (root / "SC05_RENDER_REPORT.json").write_text(
+              json.dumps(report, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Upload actual Manim MP4, contact sheet and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: SC05-MSE-DIII-D-MANIM-MASTER-1080P60
+          path: |
+            outputs/SC05_MSE_DIII_D_210S_1080P60.mp4
+            outputs/SC05_CONTACT_SHEET.png
+            outputs/SC05_RENDER_REPORT.json
+            outputs/SC05_CONTACT_FRAMES/*.png
+          if-no-files-found: error
+          retention-days: 30
