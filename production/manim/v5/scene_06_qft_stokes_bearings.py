@@ -23,11 +23,13 @@ from manim import (
     Arrow,
     Axes,
     Create,
+    DashedLine,
     FadeIn,
     FadeOut,
     GrowArrow,
     Line,
     MathTex,
+    MoveAlongPath,
     ParametricFunction,
     Rectangle,
     Sphere,
@@ -39,6 +41,7 @@ from manim import (
     VGroup,
     Write,
     config,
+    linear,
 )
 
 from manim.utils.color.core import ManimColor
@@ -226,79 +229,251 @@ class Scene06QFTStokesBearings(ThreeDScene):
         self.wait(duration - 12.0)
 
     def _shot_e6_2_quaternion_qft_symmetry_3d(self, duration: float) -> None:
-        """Lift the Concordia plane into H and show the orthogonal j-axis QFT."""
-        self._clear_shot(phi=67.0, theta=-48.0, zoom=0.88)
+        """Show the right-sided QFT helix and its true orthogonal projection."""
+        self._clear_shot(phi=52.0, theta=-45.0, zoom=0.91)
         self._header("E6.2  ·  QFT  /  EJE IMAGINARIO ORTOGONAL")
-        axes = ThreeDAxes(
-            x_range=[-1.5, 1.5, 1.0],
-            y_range=[-1.5, 1.5, 1.0],
-            z_range=[-1.5, 1.5, 1.0],
-            x_length=4.0,
-            y_length=4.0,
-            z_length=4.0,
+
+        # Right-handed quaternion basis in the displayed 3D embedding:
+        # world +x = i, world +z = j, world -y = k, so i × j = k.
+        origin = np.array([-1.85, -0.12, 0.0])
+        radius = 0.76
+        turns = 2
+        t_end = 2.0 * np.pi * turns
+
+        def helix_point(t: float) -> np.ndarray:
+            return origin + np.array([
+                radius * np.cos(t),
+                radius * np.sin(t),
+                0.17 * t - 1.05,
+            ])
+
+        def projected_point(t: float) -> np.ndarray:
+            point = helix_point(t)
+            return np.array([point[0], point[1], origin[2]])
+
+        projection_plane = Square(side_length=1.95).move_to(origin)
+        projection_plane.set_fill(CYAN, opacity=0.035)
+        projection_plane.set_stroke(CYAN, opacity=0.18, width=1.0)
+
+        # One color-coded orthonormal triad only. The former ThreeDAxes object
+        # duplicated these directions in white and obscured the basis.
+        axis_i = Arrow(
+            origin,
+            origin + np.array([1.62, 0.0, 0.0]),
+            buff=0,
+            color=CYAN,
+            stroke_width=5.5,
+            max_tip_length_to_length_ratio=0.10,
         )
-        axis_i = Line(ORIGIN, np.array([1.65, 0.0, 0.0]), color=CYAN, stroke_width=6)
-        axis_j = Line(ORIGIN, np.array([0.0, 0.0, 1.65]), color=AMBER, stroke_width=6)
-        axis_k = Line(ORIGIN, np.array([0.0, 1.65, 0.0]), color=VIOLET, stroke_width=6)
-        helix = ParametricFunction(
-            lambda t: np.array([0.78 * np.cos(t), 0.78 * np.sin(t), 0.34 * t - 1.05]),
-            t_range=[0, 2 * np.pi * 2],
+        axis_j = Arrow(
+            origin + np.array([0.0, 0.0, -1.28]),
+            origin + np.array([0.0, 0.0, 1.72]),
+            buff=0,
             color=AMBER,
-            stroke_width=4,
+            stroke_width=5.5,
+            max_tip_length_to_length_ratio=0.10,
         )
+        axis_k = Arrow(
+            origin,
+            origin + np.array([0.0, -1.62, 0.0]),
+            buff=0,
+            color=VIOLET,
+            stroke_width=5.5,
+            max_tip_length_to_length_ratio=0.10,
+        )
+        axes_group = VGroup(axis_i, axis_j, axis_k)
+
+        # Orthogonal projection along j onto the i-k plane (j = 0).
+        projected_circle = ParametricFunction(
+            lambda t: origin + np.array([
+                radius * np.cos(t),
+                radius * np.sin(t),
+                0.0,
+            ]),
+            t_range=[0.0, t_end],
+            color=CYAN,
+            stroke_width=2.8,
+        )
+        projected_circle.set_stroke(opacity=0.82)
+
+        helix = ParametricFunction(
+            helix_point,
+            t_range=[0.0, t_end],
+            color=AMBER,
+            stroke_width=5.0,
+        )
+
+        projectors = VGroup()
+        helix_samples = VGroup()
+        projection_samples = VGroup()
+        for t in (0.5 * np.pi, 1.5 * np.pi, 2.5 * np.pi, 3.5 * np.pi):
+            point = helix_point(t)
+            projection = projected_point(t)
+            projectors.add(
+                DashedLine(
+                    point,
+                    projection,
+                    color=MUTED,
+                    dash_length=0.075,
+                    stroke_width=1.5,
+                )
+            )
+            helix_samples.add(
+                Sphere(radius=0.052, resolution=(6, 10))
+                .set_fill(AMBER, opacity=1.0)
+                .set_stroke(AMBER, width=0.5)
+                .move_to(point)
+            )
+            projection_samples.add(
+                Sphere(radius=0.045, resolution=(6, 10))
+                .set_fill(CYAN, opacity=1.0)
+                .set_stroke(CYAN, width=0.5)
+                .move_to(projection)
+            )
+
+        helix_marker = (
+            Sphere(radius=0.075, resolution=(8, 12))
+            .set_fill(IVORY, opacity=1.0)
+            .set_stroke(IVORY, width=0.5)
+            .move_to(helix.get_start())
+        )
+        projection_marker = (
+            Sphere(radius=0.065, resolution=(8, 12))
+            .set_fill(CYAN, opacity=1.0)
+            .set_stroke(CYAN, width=0.5)
+            .move_to(projected_circle.get_start())
+        )
+
         equation = MathTex(
             r"V_q^{QFT}(f)=\frac{1}{2}[(A+\mathbf{i}C-\mathbf{j}B-\mathbf{k}D)\Psi(f-f_0)",
             r"+(A+\mathbf{i}C+\mathbf{j}B+\mathbf{k}D)\Psi(f+f_0)]",
             color=IVORY,
-        ).scale(0.48).to_edge(DOWN, buff=0.55)
+        ).scale(0.40).move_to([0.0, -3.34, 0])
+
+        basis_relation = MathTex(
+            r"\mathbf{j}\perp\operatorname{span}(\mathbf{i},\mathbf{k})",
+            color=IVORY,
+        ).scale(0.62).move_to([-1.82, 2.66, 0])
+        basis_legend = VGroup(
+            Text("i", font_size=22, color=CYAN),
+            Text("j", font_size=22, color=AMBER),
+            Text("k", font_size=22, color=VIOLET),
+        ).arrange(RIGHT, buff=0.72).move_to([-1.82, 2.12, 0])
+        projection_label = Text(
+            "PROYECCIÓN ORTOGONAL  ·  PLANO i–k",
+            font_size=15,
+            color=CYAN,
+        ).move_to([-1.82, -2.24, 0])
+
         symmetry = MathTex(
             r"Q[-k]=-\mathbf{i}\,Q[k]\,\mathbf{i}",
             color=GREEN,
-        ).scale(0.9).move_to(np.array([0.0, 2.1, 0.0]))
+        ).scale(0.72).move_to([4.28, 2.55, 0])
         two_ffts = MathTex(
-            r"\operatorname{QFT}_j(u+\mathbf{i}v)\;\longleftarrow\;2\,\operatorname{FFT}",
+            r"\operatorname{QFT}_{\mathbf{j}}(u+\mathbf{i}v)"
+            r"\;\longleftarrow\;2\,\operatorname{FFT}",
             color=AMBER,
-        ).scale(0.72).to_edge(UP, buff=0.85)
+        ).scale(0.59).move_to([4.28, -2.02, 0])
+
         spectral_demo = concordia_spectral_symmetry_demo()
         frequency = spectral_demo["frequency_hz_unshifted"]
         classic_magnitude = np.abs(spectral_demo["fft_unbalanced"])
         qft_magnitude = np.linalg.norm(spectral_demo["qft_unbalanced"], axis=1)
         classic_magnitude /= max(float(np.max(classic_magnitude)), np.finfo(float).tiny)
         qft_magnitude /= max(float(np.max(qft_magnitude)), np.finfo(float).tiny)
+
         spectral_axes = Axes(
             x_range=[0, 200, 100],
             y_range=[0, 1.0, 0.5],
-            x_length=3.2,
-            y_length=1.55,
+            x_length=3.15,
+            y_length=1.34,
             tips=False,
-            axis_config={"color": MUTED, "stroke_width": 1.1, "include_numbers": False},
-        ).move_to([3.85, -1.18, 0])
+            axis_config={
+                "color": MUTED,
+                "stroke_width": 1.2,
+                "include_numbers": False,
+            },
+        ).move_to([4.28, 0.02, 0])
         classic_curve = spectral_axes.plot(
             lambda f: float(np.interp(f, frequency, classic_magnitude)),
             x_range=[0, 200],
             color=CORAL,
-            stroke_width=2.5,
+            stroke_width=2.8,
         )
         qft_curve = spectral_axes.plot(
             lambda f: float(np.interp(f, frequency, qft_magnitude)),
             x_range=[0, 200],
             color=CYAN,
-            stroke_width=2.5,
+            stroke_width=2.8,
         )
+        chart_frame = Rectangle(
+            width=4.08,
+            height=3.04,
+            stroke_color=MUTED,
+            stroke_width=1.0,
+            fill_color=BACKGROUND,
+            fill_opacity=0.10,
+        ).move_to([4.28, 0.02, 0])
         spectral_labels = VGroup(
-            Text("FFT", font_size=16, color=CORAL).move_to([2.6, -0.05, 0]),
-            Text("QFT", font_size=16, color=CYAN).move_to([3.25, -0.05, 0]),
-            Text("0–200 Hz", font_size=15, color=IVORY).move_to([4.15, -2.18, 0]),
-            Text("AM 15 Hz · PM 25 Hz · S1", font_size=13, color=AMBER).move_to([3.55, -2.52, 0]),
+            Text(
+                "ESPECTRO NORMALIZADO",
+                font_size=16,
+                color=IVORY,
+            ).move_to([4.28, 1.22, 0]),
+            Text("FFT", font_size=17, color=CORAL).move_to([3.82, 0.89, 0]),
+            Text("QFT", font_size=17, color=CYAN).move_to([4.72, 0.89, 0]),
+            Text("0–200 Hz", font_size=14, color=IVORY).move_to([4.28, -0.88, 0]),
+            Text(
+                "AM 15 Hz  ·  PM 25 Hz  ·  S1 sintético",
+                font_size=12,
+                color=AMBER,
+            ).move_to([4.28, -1.14, 0]),
         )
-        spectral_panel = VGroup(spectral_axes, classic_curve, qft_curve, spectral_labels)
+        spectral_panel = VGroup(
+            chart_frame,
+            spectral_axes,
+            classic_curve,
+            qft_curve,
+            spectral_labels,
+        )
 
-        self.play(Create(axes), Create(axis_i), Create(axis_j), Create(axis_k), run_time=5.0)
-        self.play(Create(helix), Write(equation), run_time=3.0)
-        self.play(FadeIn(symmetry), FadeIn(two_ffts), FadeIn(spectral_panel), run_time=4.0)
-        self.begin_ambient_camera_rotation(rate=0.08)
-        self.wait(duration - 12.0)
-        self.stop_ambient_camera_rotation()
+        hud = VGroup(
+            basis_relation,
+            basis_legend,
+            projection_label,
+            symmetry,
+            two_ffts,
+            equation,
+            spectral_panel,
+        )
+        hud.set_opacity(0.0)
+        self._add_fixed(hud)
+
+        self.play(
+            FadeIn(projection_plane),
+            Create(projected_circle),
+            Create(axes_group),
+            run_time=5.0,
+        )
+        self.play(
+            Create(helix),
+            Create(projectors),
+            FadeIn(helix_samples),
+            FadeIn(projection_samples),
+            run_time=3.0,
+        )
+        self.add(helix_marker, projection_marker)
+        self.play(hud.animate.set_opacity(1.0), run_time=4.0)
+
+        # The two markers travel in lockstep: one on the helix, the other on
+        # its orthogonal projection. The camera remains fixed, so the i-k plane
+        # never collapses into an edge-on view and all HUD text stays legible.
+        self.play(
+            MoveAlongPath(helix_marker, helix),
+            MoveAlongPath(projection_marker, projected_circle),
+            run_time=duration - 12.0,
+            rate_func=linear,
+        )
 
     def _shot_e6_3_stokes_poincare_sphere_3d(self, duration: float) -> None:
         """Read QPSD geometry as a moving Stokes vector on the Poincare sphere."""
