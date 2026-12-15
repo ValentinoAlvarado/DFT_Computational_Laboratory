@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0.0",
+  "scene_id": "SC10",
+  "agent_id": "PELICULA-10",
+  "title": "Aplicaciones de Frontera I: Micro-redes Navales, Parques Eólicos, Máquinas Eléctricas y Control Frecuencial",
+  "production": "EL ESPECTRO Y EL PLANO COMPLEJO",
+  "timeline": {
+    "start_timecode": "30:51",
+    "end_timecode": "34:21",
+    "start_seconds": 1851,
+    "end_seconds": 2061,
+    "duration_seconds": 210,
+    "fps": 60,
+    "start_frame": 111060,
+    "end_frame_exclusive": 123660,
+    "frame_count": 12600
+  },
+  "implementation": {
+    "manim_class": "Scene10FrontierEnergyMachinesControl",
+    "manim_file": "production/manim/v5/scene_10_frontier_energy_machines_control.py",
+    "experiment_module": "src/dft_studio/experiments/scene_10_frontier_energy_machines_control.py",
+    "test_file": "tests/test_scene10_math.py",
+    "storyboard": "production/storyboard/SCENE_10_FRONTIER_ENERGY_MACHINES_CONTROL.md"
+  },
+  "branch": "production/pelicula-v5/scene-10",
+  "integration_branch": "production/pelicula-41m36-v5-integration",
+  "shots": [
+    {
+      "id": "E10.1",
+      "title": "Micro-red naval: deriva 60→64 Hz",
+      "start_timecode": "30:51",
+      "end_timecode": "31:35",
+      "duration_seconds": 44,
+      "frames": 2640,
+      "methods": [
+        "MPM schematic reference",
+        "fixed ST-FFT",
+        "standard 12-cycle DFT",
+        "adaptive ST-FFT oracle (S1)"
+      ]
+    },
+    {
+      "id": "E10.2",
+      "title": "Parque eólico: descomposición AM/FM de Mallat",
+      "start_timecode": "31:35",
+      "end_timecode": "32:15",
+      "duration_seconds": 40,
+      "frames": 2400,
+      "methods": [
+        "Haar compact-support multiresolution",
+        "wind transfer function"
+      ]
+    },
+    {
+      "id": "E10.3",
+      "title": "FBG generator and multi-resonant direct drive",
+      "start_timecode": "32:15",
+      "end_timecode": "32:57",
+      "duration_seconds": 42,
+      "frames": 2520,
+      "methods": [
+        "12-sensor synthetic FBG features",
+        "synthetic chirp response",
+        "three resonances <=500 Hz"
+      ]
+    },
+    {
+      "id": "E10.4",
+      "title": "Suspensión semiactiva 2-DOF: FDC a 1 Hz",
+      "start_timecode": "32:57",
+      "end_timecode": "33:43",
+      "duration_seconds": 46,
+      "frames": 2760,
+      "methods": [
+        "causal quarter-car integration",
+        "1 Hz spectral-band update",
+        "RMS acceleration and suspension travel"
+      ]
+    },
+    {
+      "id": "E10.5",
+      "title": "Puente a bioseñales e imagen computacional",
+      "start_timecode": "33:43",
+      "end_timecode": "34:21",
+      "duration_seconds": 38,
+      "frames": 2280,
+      "methods": [
+        "SSVEP 11.6/11.8/12.0 Hz quadrant",
+        "one-bit quantization",
+        "MRI k-space",
+        "THz spectral imaging"
+      ]
+    }
+  ],
+  "evidence_policy": {
+    "local_experiments": "S1 synthetic demonstrations",
+    "paper_claims": "Reported values remain separate from local simulation outputs",
+    "fbg_source_status": "unresolved primary reference; display as attribution pending",
+    "mpm_panel": "schematic, not a Matrix Pencil implementation",
+    "adaptive_window": "oracle S1, not the paper's eigenvalue estimator"
+  },
+  "published_source_claims": {
+    "naval_microgrid": {
+      "citation": "Terriche et al. (2022), Applied Energy 307, 118151",
+      "doi": "10.1016/j.apenergy.2021.118151",
+      "sampling_hz": 100000,
+      "frequency_drift_hz": [
+        60,
+        64
+      ],
+      "drift_time_s": 0.18,
+      "response_s": 0.025,
+      "standard_dft_cycles": 12,
+      "control_mode": "open-loop; no PLL/FLL"
+    },
+    "wind_farm": {
+      "citation": "Wan et al. (2020), EURASIP J Wireless Commun Netw 2020, 5",
+      "doi": "10.1186/s13638-019-1573-3",
+      "transfer_function": "G_F(iω)=V_F/[1+iω T_F]^(5/6)"
+    },
+    "fbg_generator": {
+      "source_status": "unresolved",
+      "reported_values_in_screenplay": {
+        "rating_mva": 370,
+        "sensors": 12,
+        "sampling_hz": 2000,
+        "generator_mw": 310,
+        "generator_temperature_c": 80,
+        "compensator_mw": -5.6,
+        "compensator_temperature_c": 55,
+        "kmeans_silhouette": 0.597,
+        "psd_bands_hz": [
+          [
+            100,
+            150
+          ],
+          [
+            250,
+            300
+          ]
+        ]
+      }
+    },
+    "direct_drive": {
+      "citation": "Łuczak (2021), Energies 14(21), 7190",
+      "doi": "10.3390/en14217190",
+      "mass_count": 4,
+      "resonance_count": 3,
+      "upper_frequency_hz": 500
+    },
+    "suspension": {
+      "citation": "Wang, Guo & Pan (2026), MSSP 242, 113600",
+      "doi": "10.1016/j.ymssp.2025.113600",
+      "controller_update_hz": [
+        100,
+        10,
+        1
+      ],
+      "simulation_improvement_percent": {
+        "SMA": 31.6,
+        "SWS": 46.3,
+        "DTD": 20.7
+      },
+      "experimental_mr_damper_SMA_percent": 18.3
+    }
+  },
+  "visual_language": {
+    "background": "#0B101B",
+    "leakage": "#F43F5E",
+    "warning": "#F59E0B",
+    "adaptive": "#10B981",
+    "spectral": "#38BDF8",
+    "sensor_resonance": "#A78BFA"
+  },
+  "acceptance": {
+    "duration_seconds": 210,
+    "fps": 60,
+    "total_frames": 12600,
+    "pytest_target": "tests/test_scene10_math.py",
+    "visual_review_required": [
+      "four 3D spectral surfaces in E10.1",
+      "2-DOF and STFT blocks in E10.4",
+      "four-quadrant final state in E10.5"
+    ]
+  }
+}
