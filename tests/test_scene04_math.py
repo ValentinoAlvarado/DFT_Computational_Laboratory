@@ -48,10 +48,7 @@ def test_welch_matches_scipy_and_preserves_parseval() -> None:
     segment_powers = np.sum(individual, axis=1) * df
     starts = np.arange(63) * 128
     expected_powers = np.array(
-        [
-            np.sum((x[s : s + 256] * window) ** 2) / np.sum(window**2)
-            for s in starts
-        ]
+        [np.sum((x[s : s + 256] * window) ** 2) / np.sum(window**2) for s in starts]
     )
     np.testing.assert_allclose(segment_powers, expected_powers, rtol=1e-12, atol=1e-12)
 
@@ -167,9 +164,7 @@ def test_one_bit_lag_zero_correction_is_not_just_a_scale() -> None:
     for start in range(0, x.size - 256 + 1, 128):
         x_segment = x[start : start + 256]
         y_segment = binary[start : start + 256]
-        segment_raw = np.abs(np.fft.rfft(y_segment * window)) ** 2 / (
-            1000.0 * window_energy
-        )
+        segment_raw = np.abs(np.fft.rfft(y_segment * window)) ** 2 / (1000.0 * window_energy)
         segment_raw[1:-1] *= 2.0
         bias = np.sum(window**2 * (1.0 - x_segment**2)) / window_energy
         floor = np.full_like(segment_raw, 2.0 * bias / 1000.0)

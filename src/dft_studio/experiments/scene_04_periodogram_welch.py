@@ -126,12 +126,8 @@ def simulate_ar2_process(
         raise ValueError("seed must be an integer")
 
     rng = np.random.default_rng(seed)
-    first, q_first = _ar2_resonator(
-        n_samples, sample_rate_hz, 120.0, 0.985, 0.045, rng
-    )
-    second, q_second = _ar2_resonator(
-        n_samples, sample_rate_hz, 165.0, 0.982, 0.040, rng
-    )
+    first, q_first = _ar2_resonator(n_samples, sample_rate_hz, 120.0, 0.985, 0.045, rng)
+    second, q_second = _ar2_resonator(n_samples, sample_rate_hz, 165.0, 0.982, 0.040, rng)
     white_std = 0.030
     white = rng.normal(0.0, white_std, size=n_samples)
     signal = first + second + white
@@ -157,9 +153,7 @@ def simulate_ar2_process(
             - 2.0 * radius * np.cos(omega_0) * np.exp(-1j * angular_frequency)
             + radius**2 * np.exp(-2j * angular_frequency)
         )
-        psd_two_sided += innovation_variance / (
-            sample_rate_hz * np.abs(denominator) ** 2
-        )
+        psd_two_sided += innovation_variance / (sample_rate_hz * np.abs(denominator) ** 2)
     theoretical_psd = psd_two_sided.copy()
     if n_samples % 2 == 0:
         theoretical_psd[1:-1] *= 2.0
@@ -419,8 +413,12 @@ def run_scene04_experiment(seed: int = 42) -> Scene04Experiment:
     periodograms: dict[int, FloatArray] = {}
     for length in (512, 2048, 8192):
         freq, estimate = periodogram(
-            signal[:length], sample_rate_hz, window="boxcar", detrend=False,
-            scaling="density", one_sided=True,
+            signal[:length],
+            sample_rate_hz,
+            window="boxcar",
+            detrend=False,
+            scaling="density",
+            one_sided=True,
         )
         periodogram_frequencies[length] = freq
         periodograms[length] = estimate
@@ -431,9 +429,7 @@ def run_scene04_experiment(seed: int = 42) -> Scene04Experiment:
     binary_frequencies, binary_corrected, binary_signal = binary_sign_dither_psd(
         signal, 1.0, sample_rate_hz, 256, 128, seed + 100
     )
-    _, binary_raw, _ = compute_welch_manual(
-        binary_signal, sample_rate_hz, 256, 128, "hann"
-    )
+    _, binary_raw, _ = compute_welch_manual(binary_signal, sample_rate_hz, 256, 128, "hann")
     transition_indices = np.flatnonzero(np.diff(binary_signal) != 0.0) + 1
     return Scene04Experiment(
         sample_rate_hz=sample_rate_hz,
