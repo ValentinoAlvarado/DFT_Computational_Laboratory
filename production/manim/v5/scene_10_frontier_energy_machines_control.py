@@ -96,7 +96,9 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
         if sum(SHOT_FRAMES) != TOTAL_FRAMES:
             raise RuntimeError("scene 10 shot frames do not sum to 12,600 at 60 fps")
         self.camera.background_color = BG
-        self.set_camera_orientation(phi=66 * np.pi / 180, theta=-47 * np.pi / 180)
+        # E10.1 uses a deliberate high-angle view; subsequent engineering plots
+        # reset to a true front-facing orthographic composition.
+        self.set_camera_orientation(phi=42 * np.pi / 180, theta=-55 * np.pi / 180)
         self._shot_e10_1_shipboard_microgrid_drift(duration=44.0)
         self._shot_e10_2_wind_farm_mallat_am_fm(duration=40.0)
         self._shot_e10_3_fbg_370mva_and_pmsm_chirp_nls(duration=42.0)
@@ -116,13 +118,14 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
         subheading.next_to(heading, DOWN, buff=0.10)
 
         methods = (
-            ("MPM · esquemático", "mpm_schematic", VIOLET, -3.65, 1.12),
-            ("ST-FFT · ventana fija", "fixed_stfft", LEAK, 0.85, 1.12),
-            ("DFT · 12 ciclos", "standard_dft_12_cycles", AMBER, -3.65, -2.18),
-            ("ST-FFT · adaptativa S1", "adaptive_stfft_oracle_s1", ADAPTIVE, 0.85, -2.18),
+            ("MPM · esquemático", "mpm_schematic", VIOLET, -2.55, 1.02),
+            ("ST-FFT · ventana fija", "fixed_stfft", LEAK, 2.55, 1.02),
+            ("DFT · 12 ciclos", "standard_dft_12_cycles", AMBER, -2.55, -1.95),
+            ("ST-FFT · adaptativa S1", "adaptive_stfft_oracle_s1", ADAPTIVE, 2.55, -1.95),
         )
         surfaces = VGroup()
         labels = VGroup()
+        panel_frames = VGroup()
         for title, key, color, x0, y0 in methods:
             values = data.spectrogram_db[key]
             peak = np.max(values)
@@ -131,26 +134,31 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
             def surface_point(u: float, v: float, z_data=normalized, ox=x0, oy=y0) -> np.ndarray:
                 col = min(z_data.shape[1] - 1, max(0, int(u * (z_data.shape[1] - 1))))
                 row = min(z_data.shape[0] - 1, max(0, int(v * (z_data.shape[0] - 1))))
-                z = float(z_data[row, col]) * 0.78
-                return np.array([ox + (u - 0.5) * 2.45, oy + (v - 0.5) * 1.25, z])
+                # Keep the spectral relief shallow: the information is in the
+                # frequency-time topology, not in exaggerated vertical columns.
+                z = float(z_data[row, col]) * 0.24
+                return np.array([ox + (u - 0.5) * 2.85, oy + (v - 0.5) * 1.02, z])
 
             surface = Surface(
                 surface_point,
                 u_range=[0.0, 1.0],
                 v_range=[0.0, 1.0],
-                resolution=(18, 12),
+                resolution=(24, 16),
                 fill_opacity=0.72,
                 checkerboard_colors=[color, color],
                 stroke_color=color,
                 stroke_width=0.45,
             )
             surfaces.add(surface)
-            label = _label(title, size=15, color=color).move_to([x0 - 0.05, y0 + 0.88, 0.1])
+            panel_frames.add(
+                Rectangle(width=3.25, height=1.48, color=color, stroke_width=1.05)
+                .move_to([x0, y0, 0.0])
+            )
+            label = _label(title, size=17, color=color).move_to([x0, y0 + 0.94, 0.1])
             labels.add(label)
 
         axes = VGroup(
-            Line([-4.95, 0.25, 0], [4.3, 0.25, 0], color=GRID, stroke_width=0.8),
-            Line([-4.95, -1.52, 0], [4.3, -1.52, 0], color=GRID, stroke_width=0.8),
+            Line([-4.55, -0.43, 0], [4.55, -0.43, 0], color=GRID, stroke_width=1.0),
         )
         foot = _label(
             "MPM conceptual · ventana adaptada = oráculo S1 (sin estimador por autovalores)",
@@ -158,29 +166,55 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
         ).to_edge(DOWN)
         self.add_fixed_in_frame_mobjects(heading, subheading, dft_note, foot)
         self.play(FadeIn(heading), FadeIn(subheading), FadeIn(dft_note), run_time=1.5)
-        self.play(Create(axes), FadeIn(labels), run_time=1.5)
+        self.play(Create(axes), Create(panel_frames), FadeIn(labels), run_time=1.5)
         self.play(*[GrowFromCenter(surface) for surface in surfaces], run_time=2.5)
         drift = ValueTracker(0.0)
-        readout = DecimalNumber(60.0, num_decimal_places=2, color=ADAPTIVE, font_size=26)
-        readout.add_updater(lambda m: m.set_value(60.0 + 4.0 * drift.get_value()))
-        readout_group = VGroup(_label("f(t) =", size=17, color=TEXT), readout)
-        readout_group.arrange(RIGHT, buff=0.12).move_to([5.1, 2.55, 0])
-        self.add_fixed_in_frame_mobjects(readout_group)
-        self.move_camera(phi=70 * np.pi / 180, theta=-42 * np.pi / 180, run_time=2.0)
-        self.begin_ambient_camera_rotation(rate=0.025)
-        self.play(drift.animate.set_value(1.0), run_time=30.0, rate_func=linear)
-        self.stop_ambient_camera_rotation()
+        sweep = ValueTracker(0.0)
+        frequency_display = always_redraw(
+            lambda: Text(
+                f"f(t) = {60.0 + 4.0 * drift.get_value():.2f} Hz",
+                font_size=21,
+                color=ADAPTIVE,
+                weight="BOLD",
+            ).move_to([4.75, 2.36, 0])
+        )
+        self.add_fixed_in_frame_mobjects(frequency_display)
+
+        sweep_cursors = VGroup()
+        for _, _, color, x0, y0 in methods:
+            def make_cursor(ox=x0, oy=y0, line_color=color):
+                cursor_x = ox - 1.42 + 2.84 * sweep.get_value()
+                return Line(
+                    [cursor_x, oy - 0.55, 0.30],
+                    [cursor_x, oy + 0.55, 0.30],
+                    color=WHITE,
+                    stroke_width=2.1,
+                )
+            sweep_cursors.add(always_redraw(make_cursor))
+
+        self.add(sweep_cursors)
+        self.play(FadeIn(frequency_display), FadeIn(sweep_cursors), run_time=2.0)
+        self.play(
+            drift.animate.set_value(1.0),
+            sweep.animate.set_value(1.0),
+            run_time=30.0,
+            rate_func=linear,
+        )
         self.wait(duration - 38.3)
-        self.play(FadeOut(surfaces), FadeOut(labels), FadeOut(axes), run_time=0.8)
-        readout.clear_updaters()
+        self.play(
+            FadeOut(surfaces), FadeOut(panel_frames), FadeOut(labels),
+            FadeOut(axes), FadeOut(sweep_cursors), FadeOut(frequency_display),
+            run_time=0.8,
+        )
         self.clear()
 
     def _shot_e10_2_wind_farm_mallat_am_fm(self, duration: float = 40.0) -> None:
         """E10.2 — Mallat envelope/detail and Kolmogorov cascade."""
+        self.set_camera_orientation(phi=0.01, theta=-np.pi / 2)
         data = simulate_wind_farm_mallat()
         heading = _title("PARQUE EÓLICO · MODULACIÓN AM / FM", size=28).to_edge(UP)
         left_axes = Axes(
-            x_range=[0, 64, 16], y_range=[0, 1.0, 0.25], x_length=6.0, y_length=3.0,
+            x_range=[0, 64, 16], y_range=[0, 1.0, 0.25], x_length=6.25, y_length=3.35,
             tips=False, axis_config={"color": MUTED, "stroke_width": 1.3},
         ).shift(LEFT * 3.45 + DOWN * 0.4)
         stride = 16
@@ -189,7 +223,7 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
         e = data.slow_envelope_pu[::stride]
         signal = _line_graph(left_axes, x, p, CYAN, stroke=1.7)
         envelope = _line_graph(left_axes, x, e, AMBER, stroke=3.2)
-        left_caption = _label("Mallat · envolvente lenta + detalle turbulento", size=15).next_to(
+        left_caption = _label("Mallat · envolvente lenta + detalle turbulento", size=18).next_to(
             left_axes, DOWN, buff=0.2
         )
         cursor_t = ValueTracker(0.0)
@@ -201,14 +235,14 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
         right_origin = np.array([1.0, -0.6, 0.0])
         cascade = VGroup()
         names = ("VÓRTICES", "REGIÓN INERCIAL", "DISIPACIÓN")
-        radii = (0.62, 0.38, 0.18)
+        radii = (0.72, 0.48, 0.28)
         colors = (CYAN, ADAPTIVE, AMBER)
         for index, (name, radius, color) in enumerate(zip(names, radii, colors, strict=True)):
             x0 = right_origin[0] + index * 1.45
             circle = Circle(radius=radius, color=color, stroke_width=2.5).move_to(
                 [x0, right_origin[1], 0]
             )
-            caption = _label(name, size=12, color=color).next_to(circle, DOWN, buff=0.18)
+            caption = _label(name, size=15, color=color).next_to(circle, DOWN, buff=0.18)
             cascade.add(circle, caption)
             if index < 2:
                 cascade.add(Arrow([x0 + radius + 0.12, right_origin[1], 0],
@@ -217,7 +251,7 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
         transfer = MathTex(
             r"|G_F(i\omega)|=\frac{V_F}{(1+(\omega T_F)^2)^{5/12}}",
             color=TEXT,
-        ).scale(0.62).move_to([3.0, 1.1, 0])
+        ).scale(0.78).move_to([3.0, 1.25, 0])
         note = _label("|G_F| ∼ ω⁻⁵ᐟ⁶ · S1", size=16, color=ADAPTIVE)
         note.move_to([3.0, 0.35, 0])
         self.add_fixed_in_frame_mobjects(heading)
@@ -238,6 +272,7 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
 
     def _shot_e10_3_fbg_370mva_and_pmsm_chirp_nls(self, duration: float = 42.0) -> None:
         """E10.3 — FBG classification and chirp-driven resonances."""
+        self.set_camera_orientation(phi=0.01, theta=-np.pi / 2)
         data = simulate_fbg_and_pmsm()
         heading = _title("MÁQUINAS ELÉCTRICAS · FBG + PMSM", size=28).to_edge(UP)
         generator_frame = Rectangle(width=5.6, height=4.6, color=VIOLET, stroke_width=1.8)
@@ -262,8 +297,8 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
             data.fbg_psd_by_regime[1, fbg_band] / np.max(data.fbg_psd_by_regime), AMBER
         )
         source_warning = VGroup(
-            _label("Guion: 12 FBG · 2 kHz · 310 / −5.6 MW", size=11, color=AMBER),
-            _label("80 / 55 °C · s=0.597 · fuente primaria pendiente", size=11, color=AMBER),
+            _label("Guion: 12 FBG · 2 kHz · 310 / −5.6 MW", size=13, color=AMBER),
+            _label("80 / 55 °C · s=0.597 · fuente primaria pendiente", size=13, color=AMBER),
         ).arrange(DOWN, buff=0.05)
         source_warning.next_to(generator_frame, DOWN, buff=0.12)
 
@@ -288,7 +323,7 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
             r"\hat f_r=" + r",\,".join(f"{f:.0f}" for f in data.fitted_resonance_frequencies_hz)
             + r"\,\mathrm{Hz};\quad RMSE_{NLS}=" + f"{data.chirp_nls_rmse:.1e}",
             color=TEXT,
-        ).scale(0.48)
+        ).scale(0.60)
         chirp_note.move_to([3.35, 1.32, 0])
         sweep_hz = ValueTracker(0.0)
         sweep_cursor = always_redraw(lambda: Line(
@@ -318,6 +353,7 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
 
     def _shot_e10_4_semiactive_suspension_fdc_1hz(self, duration: float = 46.0) -> None:
         """E10.4 — 2-DOF quarter-car and one-hertz spectral controller."""
+        self.set_camera_orientation(phi=0.01, theta=-np.pi / 2)
         data = simulate_2dof_suspension_fdc(duration_s=25.0)
         heading = _title("SUSPENSIÓN SEMIACTIVA · FDC A 1 Hz", size=28).to_edge(UP)
         motion_time = ValueTracker(0.0)
@@ -336,8 +372,8 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
         model_caption = _label("mₛ · cₐ variable · mₜ", size=17, color=TEXT)
         model_caption.move_to([-3.0, 1.55, 0])
         band_caption = VGroup(
-            _label("1–2 Hz · chasis", size=15, color=CYAN),
-            _label("10–14 Hz · rueda", size=15, color=AMBER),
+            _label("1–2 Hz · chasis", size=17, color=CYAN),
+            _label("10–14 Hz · rueda", size=17, color=AMBER),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.14).move_to([-3.0, -2.25, 0])
 
         control = VGroup(
@@ -358,13 +394,13 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
         bar_rows = VGroup()
         for index, (name, value) in enumerate(published.items()):
             y = 1.15 - index * 0.62
-            bar_rows.add(_label(name, size=14, color=TEXT).move_to([3.0, y, 0]))
-            bar_rows.add(Rectangle(width=value / 16.5, height=0.18, color=ADAPTIVE,
-                                   fill_opacity=0.75, stroke_width=0).move_to([4.9, y, 0]))
-            bar_rows.add(_label(f"{value:.1f}%", size=14, color=ADAPTIVE).move_to([6.5, y, 0]))
+            bar_rows.add(_label(name, size=16, color=TEXT).move_to([2.55, y, 0]))
+            bar_rows.add(Rectangle(width=value / 17.0, height=0.22, color=ADAPTIVE,
+                                   fill_opacity=0.78, stroke_width=0).move_to([4.55, y, 0]))
+            bar_rows.add(_label(f"{value:.1f}%", size=16, color=ADAPTIVE).move_to([6.15, y, 0]))
         published_note = _label(
             "VALORES PUBLICADOS · NO SON SALIDAS DE LA SIMULACIÓN S1",
-            size=11, color=AMBER,
+            size=13, color=AMBER,
         )
         published_note.move_to([4.3, -1.65, 0])
         self.add_fixed_in_frame_mobjects(heading)
@@ -382,6 +418,7 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
 
     def _shot_e10_5_transition_biosignals_1bit_imaging(self, duration: float = 38.0) -> None:
         """E10.5 — four-quadrant outgoing state for scene 11."""
+        self.set_camera_orientation(phi=0.01, theta=-np.pi / 2)
         heading = _title("DEL ESPECTRO ENERGÉTICO A LA IMAGEN COMPUTACIONAL", size=25).to_edge(UP)
         quadrants = (
             ("EEG / SSVEP", "11.6 · 11.8 · 12.0 Hz", CYAN),
@@ -394,10 +431,10 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
         for index, ((title, subtitle, color), (cx, cy)) in enumerate(
             zip(quadrants, centers, strict=True)
         ):
-            box = Rectangle(width=6.3, height=2.35, color=color, stroke_width=2.2)
+            box = Rectangle(width=6.2, height=2.35, color=color, stroke_width=2.2)
             box.move_to([cx, cy, 0])
-            t = _title(title, size=19).move_to([cx, cy + 0.52, 0])
-            st = _label(subtitle, size=16, color=color).move_to([cx, cy - 0.05, 0])
+            t = _title(title, size=21).move_to([cx, cy + 0.52, 0])
+            st = _label(subtitle, size=18, color=color).move_to([cx, cy - 0.05, 0])
             graphic = VGroup()
             if index == 0:
                 for f, offset in zip((11.6, 11.8, 12.0), (-0.9, 0.0, 0.9), strict=True):
@@ -449,7 +486,7 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
         focus = Rectangle(width=6.45, height=2.50, color=WHITE, stroke_width=1.3)
         focus.move_to([-3.5, 1.0, 0])
         outgoing = _label(
-            "SALIDA SC10 → ENTRADA SC11 · SSVEP PRIMER CUADRANTE", size=13, color=CYAN
+            "SALIDA SC10 → ENTRADA SC11 · SSVEP PRIMER CUADRANTE", size=16, color=CYAN
         )
         outgoing.to_edge(DOWN)
         self.add_fixed_in_frame_mobjects(heading, outgoing)
