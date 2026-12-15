@@ -83,35 +83,40 @@ def perform_analytic_scene(
     left = remaining_frames()
     if visuals and left > 0:
         _play(
-            scene, min(round(3.2 * FPS), max(1, left // 9)),
+            scene,
+            min(round(3.2 * FPS), max(1, left // 9)),
             LaggedStart(*(FadeIn(x) for x in visuals), lag_ratio=0.14),
         )
 
     left = remaining_frames()
     if paths and left > 0:
         _play(
-            scene, min(round(5.0 * FPS), max(1, left // 5)),
+            scene,
+            min(round(5.0 * FPS), max(1, left // 5)),
             LaggedStart(*(Create(x) for x in paths), lag_ratio=0.18),
         )
 
     left = remaining_frames()
     if equations and left > 0:
         _play(
-            scene, min(round(5.0 * FPS), max(1, left // 5)),
+            scene,
+            min(round(5.0 * FPS), max(1, left // 5)),
             LaggedStart(*(FadeIn(x) for x in equations), lag_ratio=0.16),
         )
 
     left = remaining_frames()
     if labels and left > 0:
         _play(
-            scene, min(round(2.0 * FPS), max(1, left // 12)),
+            scene,
+            min(round(2.0 * FPS), max(1, left // 12)),
             LaggedStart(*(FadeIn(x) for x in labels), lag_ratio=0.12),
         )
 
     left = remaining_frames()
     if notes and left > 0:
         _play(
-            scene, min(round(1.2 * FPS), max(1, left // 20)),
+            scene,
+            min(round(1.2 * FPS), max(1, left // 20)),
             LaggedStart(*(FadeIn(x) for x in notes), lag_ratio=0.10),
         )
 
@@ -125,8 +130,10 @@ def perform_analytic_scene(
             try:
                 marker = Dot(path.point_from_proportion(0.0), radius=0.065, color=accent)
                 trail = TracedPath(
-                    marker.get_center, dissipating_time=2.4,
-                    stroke_color=accent, stroke_width=2.7,
+                    marker.get_center,
+                    dissipating_time=2.4,
+                    stroke_color=accent,
+                    stroke_width=2.7,
                 )
                 scene.add(trail, marker)
                 # Manim's per-play frame accounting includes the terminal frame.
@@ -162,6 +169,4 @@ def perform_analytic_scene(
 
     final_frames = int(round(float(scene.time) * FPS))
     if final_frames != target_frames:
-        raise RuntimeError(
-            f"{shot_id} ended at {final_frames} frames; expected {target_frames}."
-        )
+        raise RuntimeError(f"{shot_id} ended at {final_frames} frames; expected {target_frames}.")

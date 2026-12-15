@@ -16,9 +16,7 @@ TIMELINE_PATH = ROOT / "production" / "manifests" / "timeline_v4_4_draft.json"
 
 def build_approved_edl() -> tuple[dict, list[tuple[str, str]]]:
     timeline = json.loads(TIMELINE_PATH.read_text(encoding="utf-8"))
-    expected_shots = [
-        (shot["shot_id"], shot["scene_id"]) for shot in timeline["shots"]
-    ]
+    expected_shots = [(shot["shot_id"], shot["scene_id"]) for shot in timeline["shots"]]
     segments = []
     cursor_frames = 0
     demo_scenes = {"SC01", "SC03", "SC06", "SC08", "SC11"}
@@ -30,36 +28,42 @@ def build_approved_edl() -> tuple[dict, list[tuple[str, str]]]:
             if shot_scene_id != scene_id:
                 continue
             frame_count = 3157 if shot_index < 48 else 3156
-            segments.append({
-                "segment_id": f"SHOT-{shot_id}",
-                "kind": "shot",
-                "shot_id": shot_id,
-                "scene_id": scene_id,
-                "start_seconds": cursor_frames / 60,
-                "duration_seconds": frame_count / 60,
-                "timing_source": "APPROVED_EDL",
-            })
+            segments.append(
+                {
+                    "segment_id": f"SHOT-{shot_id}",
+                    "kind": "shot",
+                    "shot_id": shot_id,
+                    "scene_id": scene_id,
+                    "start_seconds": cursor_frames / 60,
+                    "duration_seconds": frame_count / 60,
+                    "timing_source": "APPROVED_EDL",
+                }
+            )
             cursor_frames += frame_count
             shot_index += 1
         if scene_id in demo_scenes:
             demo_index += 1
-            segments.append({
-                "segment_id": f"DEMO-{demo_index:02d}",
-                "kind": "demonstration",
+            segments.append(
+                {
+                    "segment_id": f"DEMO-{demo_index:02d}",
+                    "kind": "demonstration",
+                    "scene_id": scene_id,
+                    "start_seconds": cursor_frames / 60,
+                    "duration_seconds": 48.0,
+                    "timing_source": "APPROVED_EDL",
+                }
+            )
+            cursor_frames += 48 * 60
+        segments.append(
+            {
+                "segment_id": f"TRANSITION-{scene_number:02d}",
+                "kind": "transition",
                 "scene_id": scene_id,
                 "start_seconds": cursor_frames / 60,
-                "duration_seconds": 48.0,
+                "duration_seconds": 10.0,
                 "timing_source": "APPROVED_EDL",
-            })
-            cursor_frames += 48 * 60
-        segments.append({
-            "segment_id": f"TRANSITION-{scene_number:02d}",
-            "kind": "transition",
-            "scene_id": scene_id,
-            "start_seconds": cursor_frames / 60,
-            "duration_seconds": 10.0,
-            "timing_source": "APPROVED_EDL",
-        })
+            }
+        )
         cursor_frames += 600
     assert shot_index == 52
     assert cursor_frames == 3096 * 60
@@ -91,9 +95,7 @@ def test_feature_edl_rejects_unapproved_timeline() -> None:
 def test_feature_edl_rejects_missing_shot() -> None:
     edl, expected_shots = build_approved_edl()
     edl["programme_segments"] = [
-        segment
-        for segment in edl["programme_segments"]
-        if segment.get("shot_id") != "M12.3"
+        segment for segment in edl["programme_segments"] if segment.get("shot_id") != "M12.3"
     ]
     with pytest.raises(ProductionError, match="52 canonical shot IDs"):
         validate_programme_timing(edl, expected_shots)
@@ -108,11 +110,7 @@ def test_feature_edl_rejects_timeline_gap() -> None:
 
 def test_feature_edl_requires_twelve_ten_second_transitions() -> None:
     edl, expected_shots = build_approved_edl()
-    transition = next(
-        item
-        for item in edl["programme_segments"]
-        if item["kind"] == "transition"
-    )
+    transition = next(item for item in edl["programme_segments"] if item["kind"] == "transition")
     transition["duration_seconds"] = 9.0
     with pytest.raises(ProductionError, match="10 seconds"):
         validate_programme_timing(edl, expected_shots)
@@ -124,14 +122,11 @@ def test_feature_edl_rejects_demo_after_scene_transition() -> None:
     demo = next(item for item in segments if item["segment_id"] == "DEMO-01")
     segments.remove(demo)
     transition_index = next(
-        index for index, item in enumerate(segments)
-        if item["segment_id"] == "TRANSITION-01"
+        index for index, item in enumerate(segments) if item["segment_id"] == "TRANSITION-01"
     )
     transition = segments[transition_index]
     original_demo_start = float(demo["start_seconds"])
-    demo["start_seconds"] = (
-        original_demo_start + float(transition["duration_seconds"])
-    )
+    demo["start_seconds"] = original_demo_start + float(transition["duration_seconds"])
     transition["start_seconds"] = original_demo_start
     segments.insert(transition_index + 1, demo)
     with pytest.raises(ProductionError, match="out of order"):

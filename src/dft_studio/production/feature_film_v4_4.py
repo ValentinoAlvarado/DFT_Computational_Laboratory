@@ -112,13 +112,9 @@ def validate_programme_timing(
         raise ProductionError("The EDL must contain programme_segments.")
 
     shot_segments = [item for item in segments if item.get("kind") == "shot"]
-    actual_shots = [
-        (item.get("shot_id"), item.get("scene_id")) for item in shot_segments
-    ]
+    actual_shots = [(item.get("shot_id"), item.get("scene_id")) for item in shot_segments]
     if len(expected_shots) != 52 or actual_shots != expected_shots:
-        raise ProductionError(
-            "The EDL must contain all 52 canonical shot IDs in source order."
-        )
+        raise ProductionError("The EDL must contain all 52 canonical shot IDs in source order.")
 
     transitions = [item for item in segments if item.get("kind") == "transition"]
     if len(transitions) != 12:
@@ -200,13 +196,9 @@ def validate_programme_timing(
         raise ProductionError("Each scene SC01-SC12 must end with exactly one transition.")
     if not math.isclose(totals["shot"], 2736.0, abs_tol=FRAME_TOLERANCE):
         raise ProductionError("Shot segments must total 2736 seconds (45:36).")
-    if not math.isclose(
-        totals["demonstration"], 240.0, abs_tol=FRAME_TOLERANCE
-    ):
+    if not math.isclose(totals["demonstration"], 240.0, abs_tol=FRAME_TOLERANCE):
         raise ProductionError("Demonstration segments must total 240 seconds (04:00).")
-    if not math.isclose(
-        totals["transition"], 120.0, abs_tol=FRAME_TOLERANCE
-    ):
+    if not math.isclose(totals["transition"], 120.0, abs_tol=FRAME_TOLERANCE):
         raise ProductionError("Transitions must total 120 seconds (02:00).")
     if not math.isclose(cursor, TARGET_SECONDS, abs_tol=FRAME_TOLERANCE):
         raise ProductionError("The EDL does not total the official 51:36 runtime.")
@@ -234,9 +226,7 @@ def validate_feature_assets(
     except (OSError, json.JSONDecodeError) as exc:
         raise ProductionError(f"Could not read EDL/timeline: {exc}") from exc
 
-    expected_shots = [
-        (shot["shot_id"], shot["scene_id"]) for shot in timeline["shots"]
-    ]
+    expected_shots = [(shot["shot_id"], shot["scene_id"]) for shot in timeline["shots"]]
     scene_durations = validate_programme_timing(edl, expected_shots)
     inventory = read_render_inventory(inventory_path)
     resolved_segments: list[dict[str, Any]] = []
@@ -262,17 +252,14 @@ def validate_feature_assets(
         picture_path = resolve_path(root, picture_value, segment["segment_id"])
         picture_probe = probe_media(picture_path, ffprobe)
         video_streams = [
-            stream
-            for stream in picture_probe["streams"]
-            if stream.get("codec_type") == "video"
+            stream for stream in picture_probe["streams"] if stream.get("codec_type") == "video"
         ]
         if not video_streams:
             raise ProductionError(f"No video stream found in {picture_path}.")
         video = video_streams[0]
         if (video.get("width"), video.get("height")) != (1920, 1080):
             raise ProductionError(
-                f"{picture_path} must be 1920x1080; got "
-                f"{video.get('width')}x{video.get('height')}."
+                f"{picture_path} must be 1920x1080; got {video.get('width')}x{video.get('height')}."
             )
         if video.get("r_frame_rate") != "60/1":
             raise ProductionError(f"{picture_path} must be 60 fps.")
@@ -280,9 +267,7 @@ def validate_feature_assets(
         duration = float(segment["duration_seconds"])
         available = picture_probe["duration_seconds"] - picture_in
         if not math.isfinite(picture_in) or picture_in < 0 or available <= 0:
-            raise ProductionError(
-                f"{segment['segment_id']} has an invalid picture in-point."
-            )
+            raise ProductionError(f"{segment['segment_id']} has an invalid picture in-point.")
         if duration > available + FRAME_TOLERANCE:
             raise ProductionError(
                 f"{segment['segment_id']} needs {duration:.3f}s but only "
@@ -384,9 +369,7 @@ def validate_feature_assets(
             }
         )
 
-    subtitle_path = resolve_path(
-        root, edl.get("subtitles_file"), "approved subtitle file"
-    )
+    subtitle_path = resolve_path(root, edl.get("subtitles_file"), "approved subtitle file")
     return {
         "edl": edl,
         "scene_durations": scene_durations,
@@ -440,15 +423,10 @@ def render_feature_film(
             "pad=1920:1080:(ow-iw)/2:(oh-ih)/2:black,"
             "fps=60"
         )
-        filter_chain += (
-            f",trim=duration={duration},setsar=1,format=yuv420p[{label}]"
-        )
+        filter_chain += f",trim=duration={duration},setsar=1,format=yuv420p[{label}]"
         video_filters.append(filter_chain)
         video_labels.append(f"[{label}]")
-    video_filters.append(
-        "".join(video_labels)
-        + f"concat=n={len(video_labels)}:v=1:a=0[vout]"
-    )
+    video_filters.append("".join(video_labels) + f"concat=n={len(video_labels)}:v=1:a=0[vout]")
     video_filter.write_text(";\n".join(video_filters), encoding="utf-8")
     video_command.extend(
         [
@@ -511,15 +489,12 @@ def render_feature_film(
 
     voice_bus = "voice_bus"
     audio_filters.append(
-        "".join(voice_labels)
-        + f"amix=inputs={len(voice_labels)}:duration=longest:"
+        "".join(voice_labels) + f"amix=inputs={len(voice_labels)}:duration=longest:"
         "dropout_transition=0:normalize=0"
         f"[{voice_bus}]"
     )
 
-    music_ducking = assets["edl"].get("mix_settings", {}).get(
-        "music_ducking", True
-    )
+    music_ducking = assets["edl"].get("mix_settings", {}).get("music_ducking", True)
     if music_ducking:
         settings = assets["edl"].get("mix_settings", {})
         audio_filters.append(
@@ -555,12 +530,9 @@ def render_feature_film(
         )
         mix_labels.append(f"[{label}]")
 
-    limiter = float(
-        assets["edl"].get("mix_settings", {}).get("master_limiter_ceiling", 0.95)
-    )
+    limiter = float(assets["edl"].get("mix_settings", {}).get("master_limiter_ceiling", 0.95))
     audio_filters.append(
-        "".join(mix_labels)
-        + f"amix=inputs={len(mix_labels)}:duration=longest:"
+        "".join(mix_labels) + f"amix=inputs={len(mix_labels)}:duration=longest:"
         "dropout_transition=0:normalize=0,"
         f"alimiter=limit={limiter:.4f}:attack=5:release=50,"
         f"atrim=duration={TARGET_SECONDS},asetpts=PTS-STARTPTS[master]"
@@ -632,8 +604,7 @@ def render_feature_film(
             f"expected {TARGET_SECONDS:.3f}s."
         )
     final_video = next(
-        stream for stream in final_probe["streams"]
-        if stream.get("codec_type") == "video"
+        stream for stream in final_probe["streams"] if stream.get("codec_type") == "video"
     )
     final_audio = _audio_stream(final_probe, master_path)
     if (
@@ -690,15 +661,9 @@ def main() -> None:
     root = Path.cwd().resolve()
     edl_path = args.edl.resolve() if args.edl.is_absolute() else root / args.edl
     inventory_path = (
-        args.inventory.resolve()
-        if args.inventory.is_absolute()
-        else root / args.inventory
+        args.inventory.resolve() if args.inventory.is_absolute() else root / args.inventory
     )
-    timeline_path = (
-        args.timeline.resolve()
-        if args.timeline.is_absolute()
-        else root / args.timeline
-    )
+    timeline_path = args.timeline.resolve() if args.timeline.is_absolute() else root / args.timeline
 
     assets = validate_feature_assets(
         edl_path,

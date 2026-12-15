@@ -88,9 +88,7 @@ def _fixtures() -> tuple[dict, dict, dict, dict, dict]:
 
 def test_picture_edl_conserves_the_full_51_36_frame_budget() -> None:
     timing, timeline, interludes, shot_inventory, interlude_inventory = _fixtures()
-    edl = build_picture_edl(
-        timing, timeline, interludes, shot_inventory, interlude_inventory
-    )
+    edl = build_picture_edl(timing, timeline, interludes, shot_inventory, interlude_inventory)
 
     assert edl["approved"] is False
     assert edl["status"] == "PROVISIONAL_PICTURE_MASTER_NOT_AUDIO_LOCKED"
@@ -108,16 +106,16 @@ def test_picture_edl_conserves_the_full_51_36_frame_budget() -> None:
     }
     assert len(edl["programme_segments"]) == 69
     assert edl["programme_segments"][0]["start_frame"] == 0
-    assert edl["programme_segments"][-1]["start_frame"] + (
-        edl["programme_segments"][-1]["duration_frames"]
-    ) == PROGRAMME_FRAMES
+    assert (
+        edl["programme_segments"][-1]["start_frame"]
+        + (edl["programme_segments"][-1]["duration_frames"])
+        == PROGRAMME_FRAMES
+    )
 
 
 def test_picture_edl_places_demos_before_each_scene_transition() -> None:
     timing, timeline, interludes, shot_inventory, interlude_inventory = _fixtures()
-    edl = build_picture_edl(
-        timing, timeline, interludes, shot_inventory, interlude_inventory
-    )
+    edl = build_picture_edl(timing, timeline, interludes, shot_inventory, interlude_inventory)
     segments = edl["programme_segments"]
     for index in range(1, 13):
         scene_id = f"SC{index:02d}"
@@ -132,21 +130,16 @@ def test_picture_edl_rejects_missing_render_inventory() -> None:
     timing, timeline, interludes, shot_inventory, interlude_inventory = _fixtures()
     del shot_inventory["M1.1"]
     try:
-        build_picture_edl(
-            timing, timeline, interludes, shot_inventory, interlude_inventory
-        )
+        build_picture_edl(timing, timeline, interludes, shot_inventory, interlude_inventory)
     except PictureMasterError as exc:
         assert "inventory coverage mismatch" in str(exc).lower()
     else:
         raise AssertionError("Missing shot render must be rejected.")
 
 
-
 def test_provisional_picture_edl_provides_twelve_scene_audio_budgets(tmp_path) -> None:
     timing, timeline, interludes, shot_inventory, interlude_inventory = _fixtures()
-    edl = build_picture_edl(
-        timing, timeline, interludes, shot_inventory, interlude_inventory
-    )
+    edl = build_picture_edl(timing, timeline, interludes, shot_inventory, interlude_inventory)
     edl_path = tmp_path / "provisional_picture_edl.json"
     timeline_path = tmp_path / "timeline.json"
     edl_path.write_text(json.dumps(edl), encoding="utf-8")
@@ -164,9 +157,7 @@ def test_provisional_picture_edl_provides_twelve_scene_audio_budgets(tmp_path) -
 
 def test_provisional_picture_edl_cannot_be_marked_approved(tmp_path) -> None:
     timing, timeline, interludes, shot_inventory, interlude_inventory = _fixtures()
-    edl = build_picture_edl(
-        timing, timeline, interludes, shot_inventory, interlude_inventory
-    )
+    edl = build_picture_edl(timing, timeline, interludes, shot_inventory, interlude_inventory)
     edl["approved"] = True
     edl_path = tmp_path / "invalid_picture_edl.json"
     timeline_path = tmp_path / "timeline.json"

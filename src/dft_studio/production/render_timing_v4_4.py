@@ -19,9 +19,7 @@ class RenderTimingError(ValueError):
 def allocate_frame_counts(weights: list[float], total_frames: int) -> list[int]:
     """Allocate an exact frame budget proportionally using largest remainders."""
     if not weights or total_frames < len(weights):
-        raise RenderTimingError(
-            "The frame budget must provide at least one frame per shot."
-        )
+        raise RenderTimingError("The frame budget must provide at least one frame per shot.")
     if any(not math.isfinite(value) or value <= 0 for value in weights):
         raise RenderTimingError("Every shot timing weight must be finite and positive.")
 
@@ -62,10 +60,7 @@ def build_render_timing_manifest(
         )
 
     shot_ids = [row.get("shot_id", "").strip() for row in rows]
-    if (
-        any(not shot_id for shot_id in shot_ids)
-        or len(set(shot_ids)) != EXPECTED_SHOT_COUNT
-    ):
+    if any(not shot_id for shot_id in shot_ids) or len(set(shot_ids)) != EXPECTED_SHOT_COUNT:
         raise RenderTimingError("Shot IDs must be non-empty and unique.")
 
     weights: list[float] = []
@@ -85,17 +80,13 @@ def build_render_timing_manifest(
     target_frames_float = target_shot_seconds * fps
     target_frames = round(target_frames_float)
     if not math.isclose(target_frames_float, target_frames, abs_tol=1e-8):
-        raise RenderTimingError(
-            "The total shot runtime must align to the output frame rate."
-        )
+        raise RenderTimingError("The total shot runtime must align to the output frame rate.")
 
     frame_counts = allocate_frame_counts(weights, target_frames)
     source_total = sum(weights)
     normalization_factor = target_shot_seconds / source_total
     shots = []
-    for row, source_duration, frame_count in zip(
-        rows, weights, frame_counts, strict=True
-    ):
+    for row, source_duration, frame_count in zip(rows, weights, frame_counts, strict=True):
         shots.append(
             {
                 "shot_id": row["shot_id"].strip(),
@@ -150,9 +141,7 @@ def main() -> None:
                 "shots": len(manifest["shots"]),
                 "shot_seconds": manifest["target_shot_duration_seconds"],
                 "shot_frames": manifest["target_shot_frames"],
-                "source_estimate_seconds": manifest[
-                    "source_narration_estimate_total_seconds"
-                ],
+                "source_estimate_seconds": manifest["source_narration_estimate_total_seconds"],
                 "normalization_factor": manifest["normalization_factor"],
                 "status": manifest["approval_status"],
                 "output": str(args.output.resolve()),

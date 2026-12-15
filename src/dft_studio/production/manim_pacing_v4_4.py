@@ -104,13 +104,16 @@ def _extend_scene_to_target(scene: MovingCameraScene, class_name: str) -> None:
         try:
             marker = Dot(path.point_from_proportion(0.0), radius=0.06, color=ACCENT)
             trail = TracedPath(
-                marker.get_center, dissipating_time=2.2,
-                stroke_color=ACCENT, stroke_width=2.6,
+                marker.get_center,
+                dissipating_time=2.2,
+                stroke_color=ACCENT,
+                stroke_width=2.6,
             )
             scene.add(trail, marker)
             scene.play(
                 MoveAlongPath(marker, path, rate_func=linear),
-                run_time=frames / FPS, rate_func=linear,
+                run_time=frames / FPS,
+                rate_func=linear,
             )
             scene.remove(marker, trail)
         except Exception as exc:

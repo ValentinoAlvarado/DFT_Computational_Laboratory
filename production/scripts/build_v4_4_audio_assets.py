@@ -11,9 +11,7 @@ from typing import Any
 
 import fitz
 
-EXPECTED_SHA256 = (
-    "3c2b9e041f731d75b263da60e393e6f7f85ed6134dc1b0e3093093097c1b490d"
-)
+EXPECTED_SHA256 = "3c2b9e041f731d75b263da60e393e6f7f85ed6134dc1b0e3093093097c1b490d"
 OFFICIAL_WORDS = 6384
 OFFICIAL_NARRATION_SECONDS = 2736.0
 DEMONSTRATIONS_SECONDS = 240.0
@@ -21,9 +19,7 @@ TRANSITIONS_SECONDS = 120.0
 TOTAL_TARGET_SECONDS = 3096.0
 SHOT_PATTERN = re.compile(r"(?m)^\s*(M\d+\.\d+)\s*[—–-]\s*(.+?)\s*$")
 SCENE_PATTERN = re.compile(r"(?m)^\s*Escena\s+(\d+):\s*(.+?)\s*$")
-WORD_PATTERN = re.compile(
-    r"\b[\wÁÉÍÓÚÜÑáéíóúüñ]+(?:[’'/-][\wÁÉÍÓÚÜÑáéíóúüñ]+)*\b"
-)
+WORD_PATTERN = re.compile(r"\b[\wÁÉÍÓÚÜÑáéíóúüñ]+(?:[’'/-][\wÁÉÍÓÚÜÑáéíóúüñ]+)*\b")
 
 
 def clean(value: str) -> str:
@@ -46,9 +42,7 @@ def get_field(
 def extract_shots(pdf_path: Path) -> list[dict[str, Any]]:
     digest = hashlib.sha256(pdf_path.read_bytes()).hexdigest()
     if digest != EXPECTED_SHA256:
-        raise ValueError(
-            f"Source PDF checksum mismatch. Expected {EXPECTED_SHA256}; got {digest}."
-        )
+        raise ValueError(f"Source PDF checksum mismatch. Expected {EXPECTED_SHA256}; got {digest}.")
 
     pdf = fitz.open(pdf_path)
     if len(pdf) != 24:
@@ -68,9 +62,7 @@ def extract_shots(pdf_path: Path) -> list[dict[str, Any]]:
 
     scene_headings = list(SCENE_PATTERN.finditer(full_text))
     if len(scene_headings) != 12:
-        raise ValueError(
-            f"Expected 12 scene headings; found {len(scene_headings)}."
-        )
+        raise ValueError(f"Expected 12 scene headings; found {len(scene_headings)}.")
 
     shots: list[dict[str, Any]] = []
     for index, match in enumerate(headings):
@@ -198,9 +190,7 @@ def write_assets(
         cursor = end
         item = {
             **shot,
-            "recording_file": (
-                f"audio/voiceover/{shot['shot_id'].replace('.', '_')}.wav"
-            ),
+            "recording_file": (f"audio/voiceover/{shot['shot_id'].replace('.', '_')}.wav"),
             "estimated_speech_start_seconds": round(start, 3),
             "estimated_speech_end_seconds": round(end, 3),
             "estimated_speech_duration_seconds": round(duration, 3),

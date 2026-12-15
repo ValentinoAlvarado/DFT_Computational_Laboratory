@@ -15,9 +15,7 @@ TIMELINE_PATH = ROOT / "production" / "manifests" / "timeline_v4_4_draft.json"
 
 def build_edl_assets(root: Path) -> tuple[Path, Path]:
     timeline = json.loads(TIMELINE_PATH.read_text(encoding="utf-8"))
-    expected_shots = [
-        (shot["shot_id"], shot["scene_id"]) for shot in timeline["shots"]
-    ]
+    expected_shots = [(shot["shot_id"], shot["scene_id"]) for shot in timeline["shots"]]
     segments: list[dict[str, Any]] = []
     cursor_frames = 0
     inventory_rows = []
@@ -47,26 +45,30 @@ def build_edl_assets(root: Path) -> tuple[Path, Path]:
                 "timing_source": "APPROVED_EDL",
             }
             segments.append(segment)
-            inventory_rows.append({
-                "shot_id": shot_id,
-                "manim_class": "TestScene",
-                "status": "RENDERED",
-                "duration_s": "100",
-                "width": "1920",
-                "height": "1080",
-                "fps": "60/1",
-                "path": str(picture),
-            })
+            inventory_rows.append(
+                {
+                    "shot_id": shot_id,
+                    "manim_class": "TestScene",
+                    "status": "RENDERED",
+                    "duration_s": "100",
+                    "width": "1920",
+                    "height": "1080",
+                    "fps": "60/1",
+                    "path": str(picture),
+                }
+            )
             voice_relative = Path("voiceovers") / f"{shot_id.replace('.', '_')}.wav"
             voice_path = root / voice_relative
             voice_path.parent.mkdir(parents=True, exist_ok=True)
             voice_path.touch()
-            voiceovers.append({
-                "shot_id": shot_id,
-                "file": voice_relative.as_posix(),
-                "start_seconds": segment["start_seconds"],
-                "gain_db": 0.0,
-            })
+            voiceovers.append(
+                {
+                    "shot_id": shot_id,
+                    "file": voice_relative.as_posix(),
+                    "start_seconds": segment["start_seconds"],
+                    "gain_db": 0.0,
+                }
+            )
             cursor_frames += frame_count
             shot_index += 1
 
@@ -76,34 +78,38 @@ def build_edl_assets(root: Path) -> tuple[Path, Path]:
             picture = root / relative
             picture.parent.mkdir(parents=True, exist_ok=True)
             picture.touch()
-            segments.append({
-                "segment_id": f"DEMO-{demo_index:02d}",
-                "kind": "demonstration",
-                "scene_id": scene_id,
-                "start_seconds": cursor_frames / 60,
-                "duration_seconds": 48.0,
-                "picture_in_seconds": 0.0,
-                "picture_file": relative.as_posix(),
-                "picture_fit_mode": "strict",
-                "timing_source": "APPROVED_EDL",
-            })
+            segments.append(
+                {
+                    "segment_id": f"DEMO-{demo_index:02d}",
+                    "kind": "demonstration",
+                    "scene_id": scene_id,
+                    "start_seconds": cursor_frames / 60,
+                    "duration_seconds": 48.0,
+                    "picture_in_seconds": 0.0,
+                    "picture_file": relative.as_posix(),
+                    "picture_fit_mode": "strict",
+                    "timing_source": "APPROVED_EDL",
+                }
+            )
             cursor_frames += 48 * 60
 
         relative = Path("pictures") / f"TRANSITION-{scene_number:02d}.mp4"
         picture = root / relative
         picture.parent.mkdir(parents=True, exist_ok=True)
         picture.touch()
-        segments.append({
-            "segment_id": f"TRANSITION-{scene_number:02d}",
-            "kind": "transition",
-            "scene_id": scene_id,
-            "start_seconds": cursor_frames / 60,
-            "duration_seconds": 10.0,
-            "picture_in_seconds": 0.0,
-            "picture_file": relative.as_posix(),
-            "picture_fit_mode": "strict",
-            "timing_source": "APPROVED_EDL",
-        })
+        segments.append(
+            {
+                "segment_id": f"TRANSITION-{scene_number:02d}",
+                "kind": "transition",
+                "scene_id": scene_id,
+                "start_seconds": cursor_frames / 60,
+                "duration_seconds": 10.0,
+                "picture_in_seconds": 0.0,
+                "picture_file": relative.as_posix(),
+                "picture_fit_mode": "strict",
+                "timing_source": "APPROVED_EDL",
+            }
+        )
         cursor_frames += 10 * 60
 
     assert shot_index == 52
@@ -143,8 +149,14 @@ def build_edl_assets(root: Path) -> tuple[Path, Path]:
         writer = csv.DictWriter(
             handle,
             fieldnames=[
-                "shot_id", "manim_class", "status", "duration_s",
-                "width", "height", "fps", "path",
+                "shot_id",
+                "manim_class",
+                "status",
+                "duration_s",
+                "width",
+                "height",
+                "fps",
+                "path",
             ],
         )
         writer.writeheader()
@@ -296,8 +308,7 @@ def test_feature_asset_gate_rejects_loop_for_short_shot(
     edl_path, inventory_path = build_edl_assets(tmp_path)
     edl = json.loads(edl_path.read_text(encoding="utf-8"))
     first_shot = next(
-        segment for segment in edl["programme_segments"]
-        if segment["segment_id"] == "SHOT-M1.1"
+        segment for segment in edl["programme_segments"] if segment["segment_id"] == "SHOT-M1.1"
     )
     first_shot["picture_fit_mode"] = "loop"
     edl_path.write_text(json.dumps(edl), encoding="utf-8")
@@ -320,8 +331,7 @@ def test_feature_asset_gate_rejects_short_clip_in_strict_mode(
     edl_path, inventory_path = build_edl_assets(tmp_path)
     edl = json.loads(edl_path.read_text(encoding="utf-8"))
     first_shot = next(
-        segment for segment in edl["programme_segments"]
-        if segment["segment_id"] == "SHOT-M1.1"
+        segment for segment in edl["programme_segments"] if segment["segment_id"] == "SHOT-M1.1"
     )
     first_shot["picture_fit_mode"] = "strict"
     edl_path.write_text(json.dumps(edl), encoding="utf-8")
@@ -349,8 +359,7 @@ def test_feature_asset_gate_rejects_frozen_frame_padding(
     edl_path, inventory_path = build_edl_assets(tmp_path)
     edl = json.loads(edl_path.read_text(encoding="utf-8"))
     first_shot = next(
-        segment for segment in edl["programme_segments"]
-        if segment["segment_id"] == "SHOT-M1.1"
+        segment for segment in edl["programme_segments"] if segment["segment_id"] == "SHOT-M1.1"
     )
     first_shot["picture_fit_mode"] = "freeze_last_frame"
     edl_path.write_text(json.dumps(edl), encoding="utf-8")

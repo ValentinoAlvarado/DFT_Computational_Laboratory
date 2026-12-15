@@ -75,9 +75,7 @@ def build_picture_edl(
     """Build a frame-exact provisional 51:36 picture EDL without implying audio approval."""
     if timing_manifest.get("fps") != FPS:
         raise PictureMasterError("Shot timing manifest must use 60 fps.")
-    if timing_manifest.get("approval_status") != (
-        "NOT_APPROVED_REQUIRES_RECORDED_AUDIO_AND_EDL"
-    ):
+    if timing_manifest.get("approval_status") != ("NOT_APPROVED_REQUIRES_RECORDED_AUDIO_AND_EDL"):
         raise PictureMasterError("Shot timing manifest is missing its provisional status.")
     if timing_manifest.get("target_shot_duration_seconds") != SHOT_SECONDS:
         raise PictureMasterError("Shot timing must allocate 45:36.")
@@ -121,14 +119,10 @@ def build_picture_edl(
         )
 
     demos = {
-        key: value
-        for key, value in interlude_by_id.items()
-        if value.get("kind") == "demonstration"
+        key: value for key, value in interlude_by_id.items() if value.get("kind") == "demonstration"
     }
     transitions = {
-        key: value
-        for key, value in interlude_by_id.items()
-        if value.get("kind") == "transition"
+        key: value for key, value in interlude_by_id.items() if value.get("kind") == "transition"
     }
     if len(demos) != 5 or len(transitions) != 12:
         raise PictureMasterError("The interlude budget must be five demos and twelve transitions.")
@@ -148,9 +142,7 @@ def build_picture_edl(
     for demo_id, scene_id in DEMO_SCENES.items():
         demos_by_scene.setdefault(scene_id, []).append(demo_id)
 
-    transition_for_scene = {
-        f"SC{i:02d}": f"TRANSITION-{i:02d}" for i in range(1, 13)
-    }
+    transition_for_scene = {f"SC{i:02d}": f"TRANSITION-{i:02d}" for i in range(1, 13)}
     timing_factor = float(timing_manifest.get("normalization_factor", 0.0))
     if not math.isfinite(timing_factor) or timing_factor <= 0:
         raise PictureMasterError("The shot normalization factor is invalid.")
@@ -303,7 +295,6 @@ def build_picture_edl(
     }
 
 
-
 def load_provisional_picture_scene_durations(
     edl_path: Path,
     *,
@@ -328,8 +319,7 @@ def load_provisional_picture_scene_durations(
 
     timeline = _read_json(timeline_path, "canonical V4.4 timeline")
     expected_shots = [
-        (item.get("shot_id"), item.get("scene_id"))
-        for item in timeline.get("shots", [])
+        (item.get("shot_id"), item.get("scene_id")) for item in timeline.get("shots", [])
     ]
     if len(expected_shots) != EXPECTED_SHOTS:
         raise PictureMasterError("The canonical timeline must contain exactly 52 shots.")
@@ -387,9 +377,7 @@ def load_provisional_picture_scene_durations(
             or not math.isclose(float(start_seconds), cursor_frames / FPS, abs_tol=1e-9)
             or not isinstance(duration_seconds, (int, float))
             or isinstance(duration_seconds, bool)
-            or not math.isclose(
-                float(duration_seconds), duration_frames / FPS, abs_tol=1e-9
-            )
+            or not math.isclose(float(duration_seconds), duration_frames / FPS, abs_tol=1e-9)
         ):
             raise PictureMasterError(f"{segment_id} seconds and frame timing disagree.")
 
@@ -436,10 +424,7 @@ def load_provisional_picture_scene_durations(
     if cursor_frames != PROGRAMME_FRAMES:
         raise PictureMasterError("Provisional picture EDL does not total 185,760 frames.")
 
-    return {
-        scene_id: scene_frames[scene_id] / FPS
-        for scene_id in scene_ids
-    }
+    return {scene_id: scene_frames[scene_id] / FPS for scene_id in scene_ids}
 
 
 def probe_video(
@@ -461,17 +446,11 @@ def probe_video(
     ]
     result = subprocess.run(command, capture_output=True, text=True, check=False)
     if result.returncode:
-        raise PictureMasterError(
-            f"ffprobe failed for {path}: {result.stderr.strip()}"
-        )
+        raise PictureMasterError(f"ffprobe failed for {path}: {result.stderr.strip()}")
     try:
         payload = json.loads(result.stdout)
         duration = float(payload["format"]["duration"])
-        video = next(
-            stream
-            for stream in payload["streams"]
-            if stream.get("codec_type") == "video"
-        )
+        video = next(stream for stream in payload["streams"] if stream.get("codec_type") == "video")
     except (KeyError, TypeError, ValueError, StopIteration, json.JSONDecodeError) as exc:
         raise PictureMasterError(f"Could not parse video metadata: {path}") from exc
     return {"duration_seconds": duration, "video": video}
@@ -553,14 +532,11 @@ def assemble_picture_master(
     ]
     result = subprocess.run(command, capture_output=True, text=True, check=False)
     if result.returncode:
-        raise PictureMasterError(
-            f"FFmpeg picture assembly failed: {result.stderr.strip()}"
-        )
+        raise PictureMasterError(f"FFmpeg picture assembly failed: {result.stderr.strip()}")
 
     master_probe = probe_video(output_path, ffprobe=ffprobe)
     if (
-        (master_probe["video"].get("width"), master_probe["video"].get("height"))
-        != (1920, 1080)
+        (master_probe["video"].get("width"), master_probe["video"].get("height")) != (1920, 1080)
         or master_probe["video"].get("r_frame_rate") != "60/1"
         or abs(master_probe["duration_seconds"] - PROGRAMME_SECONDS) > (1.0 / FPS) + 0.001
     ):

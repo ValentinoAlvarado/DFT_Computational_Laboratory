@@ -93,8 +93,9 @@ def fold_alias_frequency(
     if not np.isfinite(sampling_frequency_hz) or sampling_frequency_hz <= 0:
         raise ValueError("sampling_frequency_hz must be positive and finite.")
     f = np.asarray(input_frequency_hz, dtype=np.float64)
-    return np.abs((f + sampling_frequency_hz / 2.0) % sampling_frequency_hz
-                  - sampling_frequency_hz / 2.0)
+    return np.abs(
+        (f + sampling_frequency_hz / 2.0) % sampling_frequency_hz - sampling_frequency_hz / 2.0
+    )
 
 
 def _normalize_fixed_range(
@@ -183,16 +184,16 @@ def _scene_complex_signal(
         modal = np.zeros_like(u)
         modal_reference = 0.0
         for n in range(1, 10):
-            coefficient = 2.0 / (n * np.pi) * (
-                np.cos(n * np.pi / 3.0) - np.cos(2.0 * n * np.pi / 3.0)
+            coefficient = (
+                2.0 / (n * np.pi) * (np.cos(n * np.pi / 3.0) - np.cos(2.0 * n * np.pi / 3.0))
             )
             modal_reference += abs(coefficient)
             modal += abs(coefficient) * np.exp(-(n * n) * u)
         modal /= max(modal_reference, 1e-12)
         z *= 0.24 + 0.76 * modal
         for n in range(1, 7):
-            coefficient = 2.0 / (n * np.pi) * (
-                np.cos(n * np.pi / 3.0) - np.cos(2.0 * n * np.pi / 3.0)
+            coefficient = (
+                2.0 / (n * np.pi) * (np.cos(n * np.pi / 3.0) - np.cos(2.0 * n * np.pi / 3.0))
             )
             f_n = float(logarithmic_frequency((n - 1) / 5.0))
             decay = np.exp(-(n * n) * u)
@@ -220,13 +221,13 @@ def _scene_complex_signal(
         gaussian = np.exp(-0.5 * ((u - 0.5) / sigma_u) ** 2)
         a_per_s = 3.0
         H = 1.0 / (a_per_s + 1j * omega_rad_s)
-        H_reference = 1.0 / np.sqrt(
-            a_per_s**2 + (2.0 * np.pi * AUDIBLE_MIN_HZ) ** 2
-        )
+        H_reference = 1.0 / np.sqrt(a_per_s**2 + (2.0 * np.pi * AUDIBLE_MIN_HZ) ** 2)
         z *= 0.12 + 0.88 * gaussian * np.abs(H) / H_reference
         z *= np.exp(1j * np.angle(H))
-        z += 0.10 * np.exp(-0.5 * ((u - 0.5) / 0.12) ** 2) * np.exp(
-            1j * (base_phase_rad + np.pi / 2.0)
+        z += (
+            0.10
+            * np.exp(-0.5 * ((u - 0.5) / 0.12) ** 2)
+            * np.exp(1j * (base_phase_rad + np.pi / 2.0))
         )
 
     elif scene_id == "S04":
@@ -259,17 +260,12 @@ def _scene_complex_signal(
             total_duration_seconds,
             sampling_hz,
         )
-        z = (
-            0.48 * np.exp(1j * base_phase_rad)
-            + 0.28 * alias_energy * np.exp(1j * alias_phase)
-        )
+        z = 0.48 * np.exp(1j * base_phase_rad) + 0.28 * alias_energy * np.exp(1j * alias_phase)
         # Complex alias sign: 7 kHz at fs=10 kHz maps to -3 kHz.
         # Its real cosine is indistinguishable from +3 kHz at sample instants.
         phase_7k = 2.0 * np.pi * 7000.0 * local_t
         phase_alias_minus_3k = -2.0 * np.pi * 3000.0 * local_t
-        z += 0.10 * np.exp(1j * phase_7k) + 0.10 * np.exp(
-            1j * phase_alias_minus_3k
-        )
+        z += 0.10 * np.exp(1j * phase_7k) + 0.10 * np.exp(1j * phase_alias_minus_3k)
         # M5.3 quantization: the PDF gives Pe=Delta^2/12 and SQNR≈6.02B+1.76 dB.
         # B and V_FSR are unspecified, so no fictitious numeric noise tone is synthesized.
 
@@ -293,12 +289,7 @@ def _scene_complex_signal(
                 - 2.0 * np.pi * stage * u
                 + 2.0 * np.pi * complexity_decades * u
             )
-            z += (
-                0.018
-                * stage_progress
-                / np.sqrt(stage)
-                * np.exp(1j * stage_phase)
-            )
+            z += 0.018 * stage_progress / np.sqrt(stage) * np.exp(1j * stage_phase)
 
         # PDF M6.4 exact first sidelobe levels: Rectangular/Hann/Hamming/Blackman.
         sidelobe_db = np.array([-13.3, -31.5, -42.7, -58.1], dtype=np.float64)
@@ -328,13 +319,7 @@ def _scene_complex_signal(
         rms_gain = np.clip(rms_error_px / 161.28, 0.0, 1.0)
         contour_progress = 2.0 * np.pi * u
         z *= 0.25 + 0.75 * rms_gain
-        z += 0.22 * np.exp(
-            1j * (
-                base_phase_rad
-                + contour_progress
-                + 0.35 * (curvature_u - 0.5)
-            )
-        )
+        z += 0.22 * np.exp(1j * (base_phase_rad + contour_progress + 0.35 * (curvature_u - 0.5)))
 
     elif scene_id == "S08":
         # PDF M8.3-M8.4: unit-circle Bode response and three cascaded MAFs.
@@ -351,9 +336,7 @@ def _scene_complex_signal(
         H_maf[nonzero] = numerator[nonzero] / denominator[nonzero]
         H_maf[~nonzero] = 1.0
         H_cascade = H_maf**3
-        z = np.abs(H_cascade) * np.exp(
-            1j * (base_phase_rad + 3.0 * np.angle(H_maf))
-        )
+        z = np.abs(H_cascade) * np.exp(1j * (base_phase_rad + 3.0 * np.angle(H_maf)))
 
     elif scene_id == "S09":
         # PDF M9.1, M9.3-M9.5: 60->64 Hz drift, 50 Hz fundamental,
@@ -374,9 +357,7 @@ def _scene_complex_signal(
             (pmsm_chirp_hz, 0.08),
         )
         for component_frequency_hz, gain in source_components:
-            z += gain * np.exp(
-                1j * (2.0 * np.pi * component_frequency_hz * t)
-            )
+            z += gain * np.exp(1j * (2.0 * np.pi * component_frequency_hz * t))
 
         # M9.2/M9.4 source bandwidths shape transfer envelopes; they are not tones.
         response_5khz = 1.0 / np.sqrt(1.0 + (base_f_hz / 5000.0) ** 2)
@@ -395,27 +376,13 @@ def _scene_complex_signal(
         # The dimensionless resonator coordinate u=omega/omega_r traverses 0..2
         # perceptually through the scene; fr=500 MHz remains source metadata.
         quality_factor = 500.0
-        r_plus = 0.5 * (
-            1j / quality_factor
-            + np.sqrt(4.0 - 1.0 / quality_factor**2)
-        )
-        r_minus = 0.5 * (
-            1j / quality_factor
-            - np.sqrt(4.0 - 1.0 / quality_factor**2)
-        )
+        r_plus = 0.5 * (1j / quality_factor + np.sqrt(4.0 - 1.0 / quality_factor**2))
+        r_minus = 0.5 * (1j / quality_factor - np.sqrt(4.0 - 1.0 / quality_factor**2))
         rf_u = np.clip(2.0 * u, 1e-6, 2.0)
-        rf_impedance = (
-            50_000.0
-            * rf_u
-            / (1j * quality_factor * (rf_u - r_plus) * (rf_u - r_minus))
-        )
+        rf_impedance = 50_000.0 * rf_u / (1j * quality_factor * (rf_u - r_plus) * (rf_u - r_minus))
         rf_gain = np.clip(np.abs(rf_impedance) / 50_000.0, 0.0, 1.0)
-        z += 0.06 * rf_gain * np.exp(
-            1j * (base_phase_rad + np.angle(rf_impedance))
-        )
-        z += 0.08 * (stokes_s1 + 1j * stokes_s2) * np.exp(
-            1j * (base_phase_rad + stokes_s3)
-        )
+        z += 0.06 * rf_gain * np.exp(1j * (base_phase_rad + np.angle(rf_impedance)))
+        z += 0.08 * (stokes_s1 + 1j * stokes_s2) * np.exp(1j * (base_phase_rad + stokes_s3))
 
     elif scene_id == "S10":
         # PDF M10.1/M10.3: sub-audio physical rates modulate an audible carrier.
@@ -424,24 +391,15 @@ def _scene_complex_signal(
         eeg_ssvep_hz = 12.0
         body_resonance_hz = 1.64
         wheel_band_hz = 10.0 + 5.0 * u
-        ssvep_modulation = 0.5 + 0.5 * np.sin(
-            2.0 * np.pi * eeg_ssvep_hz * t
-        )
-        body_modulation = 0.5 + 0.5 * np.sin(
-            2.0 * np.pi * body_resonance_hz * t
-        )
-        wheel_modulation = 0.5 + 0.5 * np.sin(
-            2.0 * np.pi * wheel_band_hz * t
-        )
+        ssvep_modulation = 0.5 + 0.5 * np.sin(2.0 * np.pi * eeg_ssvep_hz * t)
+        body_modulation = 0.5 + 0.5 * np.sin(2.0 * np.pi * body_resonance_hz * t)
+        wheel_modulation = 0.5 + 0.5 * np.sin(2.0 * np.pi * wheel_band_hz * t)
         # M10.4 MRI repetition time TR=1 s drives a pulse envelope, not a tone.
         repetition_time_s = 1.0
         tr_phase_s = np.mod(t, repetition_time_s)
         acquisition_pulse = np.exp(-0.5 * (tr_phase_s / 0.06) ** 2)
         modulation_envelope = (
-            0.58
-            + 0.17 * ssvep_modulation
-            + 0.13 * body_modulation
-            + 0.12 * wheel_modulation
+            0.58 + 0.17 * ssvep_modulation + 0.13 * body_modulation + 0.12 * wheel_modulation
         )
         z = np.exp(1j * base_phase_rad) * modulation_envelope
         z *= 0.88 + 0.12 * acquisition_pulse
@@ -451,9 +409,7 @@ def _scene_complex_signal(
         # PDF M11.3 water-wave dispersion: omega^2 = g*k*tanh(k*h).
         # kh is dimensionless here; no physical water depth is asserted.
         kh_dimensionless = 0.08 + 18.0 * u
-        dispersion_shape = np.sqrt(
-            kh_dimensionless * np.tanh(kh_dimensionless)
-        )
+        dispersion_shape = np.sqrt(kh_dimensionless * np.tanh(kh_dimensionless))
         dispersion_min = np.sqrt(0.08 * np.tanh(0.08))
         dispersion_max = np.sqrt(18.0 * np.tanh(18.0))
         dispersion_deviation = _normalize_fixed_range(
@@ -468,9 +424,8 @@ def _scene_complex_signal(
         # M11.4 directed graph: 1,970 existing + 252 added edges.
         graph_edge_count = 1970.0 + 252.0 * u
         graph_edge_density = graph_edge_count / 2222.0
-        z = (
-            0.28 * np.exp(1j * base_phase_rad)
-            + 0.62 * soliton_envelope * np.exp(1j * dispersion_phase)
+        z = 0.28 * np.exp(1j * base_phase_rad) + 0.62 * soliton_envelope * np.exp(
+            1j * dispersion_phase
         )
         z += 0.08 * np.exp(1j * (dispersion_phase + np.pi / 2.0))
         z *= 0.94 + 0.06 * graph_edge_density
@@ -489,9 +444,7 @@ def _scene_complex_signal(
             -0.5 * ((u - 0.5) / (0.20 + 0.12 * normalized_spread)) ** 2
         )
         z *= gabor_envelope
-        z += 0.18 * np.exp(
-            1j * (base_phase_rad + np.pi * np.sin(2.0 * np.pi * u))
-        )
+        z += 0.18 * np.exp(1j * (base_phase_rad + np.pi * np.sin(2.0 * np.pi * u)))
 
     else:
         raise KeyError(f"Unknown V4.4 scene profile: {scene_id}")
@@ -512,10 +465,7 @@ def synthesize_scene_chunk(
     """Render one stereo chunk; global progress controls the continuous 20 Hz-20 kHz sweep."""
     if chunk_frames <= 0 or scene_duration_seconds <= 0 or total_duration_seconds <= 0:
         raise ValueError("Frame count and durations must be positive.")
-    local_time = (
-        chunk_start_seconds
-        + np.arange(chunk_frames, dtype=np.float64) / sample_rate_hz
-    )
+    local_time = chunk_start_seconds + np.arange(chunk_frames, dtype=np.float64) / sample_rate_hz
     absolute_time = global_start_seconds + local_time
     u_local = np.clip(local_time / scene_duration_seconds, 0.0, 1.0)
     u_global = np.clip(absolute_time / total_duration_seconds, 0.0, 1.0)
@@ -618,14 +568,12 @@ def _write_scene(
         "frequency_end_hz": round(
             float(
                 logarithmic_frequency(
-                    (offset_seconds + total_frames / sample_rate_hz)
-                    / total_duration_seconds
+                    (offset_seconds + total_frames / sample_rate_hz) / total_duration_seconds
                 )
             ),
             6,
         ),
     }
-
 
 
 def load_approved_scene_durations(
@@ -680,9 +628,7 @@ def load_approved_scene_durations(
             raise ValueError(f"EDL segment {segment_id} must map to SC01-SC12.")
         scene_order = int(scene_id[2:])
         if scene_order < last_scene_order or scene_order > last_scene_order + 1:
-            raise ValueError(
-                "Programme segments must follow contiguous SC01-SC12 scene order."
-            )
+            raise ValueError("Programme segments must follow contiguous SC01-SC12 scene order.")
         if scene_order != last_scene_order:
             last_kind_rank = -1
             last_scene_order = scene_order
@@ -730,6 +676,7 @@ def load_approved_scene_durations(
         raise ValueError("Programme segments do not total the official 51:36 runtime.")
     return result
 
+
 def render_sonification(
     output_dir: Path,
     *,
@@ -759,9 +706,7 @@ def render_sonification(
     shots = timeline_data["shots"]
     source_data = json.loads(source_shot_manifest_path.read_text(encoding="utf-8"))
     source_shots = source_data["shots"]
-    if [shot["shot_id"] for shot in shots] != [
-        shot["shot_id"] for shot in source_shots
-    ]:
+    if [shot["shot_id"] for shot in shots] != [shot["shot_id"] for shot in source_shots]:
         raise ValueError(
             "The V4.4 timeline and source-PDF extraction must contain the same 52 shots in order."
         )
@@ -776,9 +721,7 @@ def render_sonification(
                 f"timeline scene {shot['scene_id']} for {shot['shot_id']}."
             )
         if scene_id not in profile_ids:
-            raise ValueError(
-                f"No mathematical sonification profile exists for {shot['shot_id']}."
-            )
+            raise ValueError(f"No mathematical sonification profile exists for {shot['shot_id']}.")
         shot_mapping.append(
             {
                 "shot_id": shot["shot_id"],
@@ -788,9 +731,7 @@ def render_sonification(
                 "visual_title": shot["title"],
                 "source_pdf_page": source_shot["source_page"],
                 "source_visual_direction": source_shot["visual_direction"],
-                "source_equations_and_verified_data": (
-                    source_shot["equations_and_verified_data"]
-                ),
+                "source_equations_and_verified_data": (source_shot["equations_and_verified_data"]),
                 "sonification_profile": scene_id,
                 "audio_mapping_status": "SOURCE_LINKED__SCENE_PROFILE_PARAMETERIZED",
             }
@@ -816,9 +757,7 @@ def render_sonification(
             provisional_edl_path,
             timeline_path=timeline_path,
         )
-        allocation_status = (
-            "PROVISIONAL_PICTURE_EDL__NO_RECORDED_VOICEOVER_OR_AUDIO_LOCK"
-        )
+        allocation_status = "PROVISIONAL_PICTURE_EDL__NO_RECORDED_VOICEOVER_OR_AUDIO_LOCK"
     else:
         raise ValueError("mode must be 'preview', 'provisional', or 'full'.")
 
@@ -886,12 +825,9 @@ def render_sonification(
         "angular_frequency_definition": "omega_rad_s = 2*pi*f_hz",
         "complex_exponential_definition": "z(t)=A(t)*exp(j*phi(t)); dphi/dt=omega_rad_s(t)",
         "global_sweep_definition": (
-            "f_hz(t)=20*(20000/20)^(t/total_duration); "
-            "phi(t)=2*pi*integral_0^t f_hz(tau) d tau"
+            "f_hz(t)=20*(20000/20)^(t/total_duration); phi(t)=2*pi*integral_0^t f_hz(tau) d tau"
         ),
-        "stereo_definition": (
-            "mid=Re(z); side=0.15*Im(z); L=mid+side; R=mid-side"
-        ),
+        "stereo_definition": ("mid=Re(z); side=0.15*Im(z); L=mid+side; R=mid-side"),
         "allocation_status": allocation_status,
         "scene_durations": scene_manifest,
         "lossless_scene_tracks_retained": keep_scene_tracks or mode != "provisional",

@@ -49,20 +49,12 @@ def _probe_av(path: Path, *, ffprobe: str) -> dict[str, Any]:
         check=False,
     )
     if result.returncode:
-        raise SoundDesignMasterError(
-            f"ffprobe failed for {path}: {result.stderr.strip()}"
-        )
+        raise SoundDesignMasterError(f"ffprobe failed for {path}: {result.stderr.strip()}")
     try:
         payload = json.loads(result.stdout)
         duration = float(payload["format"]["duration"])
-        video = next(
-            stream for stream in payload["streams"]
-            if stream.get("codec_type") == "video"
-        )
-        audio = next(
-            stream for stream in payload["streams"]
-            if stream.get("codec_type") == "audio"
-        )
+        video = next(stream for stream in payload["streams"] if stream.get("codec_type") == "video")
+        audio = next(stream for stream in payload["streams"] if stream.get("codec_type") == "audio")
     except (KeyError, TypeError, ValueError, StopIteration, json.JSONDecodeError) as exc:
         raise SoundDesignMasterError(f"Invalid audiovisual streams in {path}.") from exc
     return {"duration_seconds": duration, "video": video, "audio": audio}
@@ -93,14 +85,11 @@ def render_sound_design_master(
     )
     picture_probe = probe_video(picture_master, ffprobe=ffprobe)
     if (
-        (picture_probe["video"].get("width"), picture_probe["video"].get("height"))
-        != (1920, 1080)
+        (picture_probe["video"].get("width"), picture_probe["video"].get("height")) != (1920, 1080)
         or picture_probe["video"].get("r_frame_rate") != "60/1"
         or abs(picture_probe["duration_seconds"] - PROGRAMME_SECONDS) > 0.02
     ):
-        raise SoundDesignMasterError(
-            "Input picture master must be 51:36, 1920x1080, 60 fps."
-        )
+        raise SoundDesignMasterError("Input picture master must be 51:36, 1920x1080, 60 fps.")
 
     output_dir.mkdir(parents=True, exist_ok=True)
     sonification_dir = output_dir / "sonification"
@@ -283,9 +272,7 @@ def main() -> None:
     parser.add_argument(
         "--picture-edl",
         type=Path,
-        default=Path(
-            "outputs/v4_4_full_production/picture_master/provisional_picture_edl.json"
-        ),
+        default=Path("outputs/v4_4_full_production/picture_master/provisional_picture_edl.json"),
     )
     parser.add_argument(
         "--timeline",

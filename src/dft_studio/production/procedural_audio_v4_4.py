@@ -61,10 +61,7 @@ def _music_phase_starts(
         frequencies_end[:, scene_index] = end
 
         constant_duration = float(duration) - transition
-        accumulated_cycles += (
-            start * constant_duration
-            + transition * 0.5 * (start + end)
-        )
+        accumulated_cycles += start * constant_duration + transition * 0.5 * (start + end)
     return phase_starts, frequencies_start, frequencies_end
 
 
@@ -123,9 +120,7 @@ def synthesize_music_chunk(
             if np.any(transition_mask):
                 elapsed = transition_elapsed[transition_mask]
                 progress = mix_progress[transition_mask]
-                integral_curve = (
-                    progress**3 - 0.5 * progress**4
-                ) * transition
+                integral_curve = (progress**3 - 0.5 * progress**4) * transition
                 cycles[transition_mask] = (
                     phase_starts[partial_index, scene_index]
                     + frequency_start * constant_duration
@@ -142,9 +137,7 @@ def synthesize_music_chunk(
     slow_envelope = 0.88 + 0.12 * np.sin(2.0 * np.pi * 0.025 * times)
     signal = mono * np.minimum(fade_in, fade_out) * slow_envelope
     pan = 0.12 * np.sin(2.0 * np.pi * 0.003 * times)
-    stereo = np.column_stack(
-        (signal * (0.90 - pan), signal * (0.90 + pan))
-    )
+    stereo = np.column_stack((signal * (0.90 - pan), signal * (0.90 + pan)))
     return np.clip(stereo, -0.95, 0.95)
 
 
@@ -159,9 +152,9 @@ def synthesize_ambience_chunk(
     if start_frame < 0 or frame_count <= 0 or sample_rate_hz < 8_000:
         raise ValueError("Invalid ambience chunk parameters.")
 
-    times = (
-        start_frame + np.arange(frame_count, dtype=np.int64)
-    ).astype(np.float64) / sample_rate_hz
+    times = (start_frame + np.arange(frame_count, dtype=np.int64)).astype(
+        np.float64
+    ) / sample_rate_hz
     frequencies = np.array(
         [37.1, 53.7, 79.3, 113.9, 167.2, 239.3, 337.7, 463.1],
         dtype=np.float64,
@@ -177,9 +170,7 @@ def synthesize_ambience_chunk(
 
     slow_air = 0.82 + 0.12 * np.sin(2.0 * np.pi * 0.011 * times + seed * 0.001)
     left = texture * slow_air
-    right = texture * (
-        slow_air + 0.06 * np.sin(2.0 * np.pi * 0.007 * times + 0.7)
-    )
+    right = texture * (slow_air + 0.06 * np.sin(2.0 * np.pi * 0.007 * times + 0.7))
     fade_in = np.clip(times / 3.0, 0.0, 1.0)
     fade_out = np.clip((3096.0 - times) / 3.0, 0.0, 1.0)
     fade = np.minimum(fade_in, fade_out)
@@ -192,9 +183,9 @@ def pcm24_bytes(stereo: FloatArray) -> bytes:
         raise ValueError("PCM24 input must be an N x 2 stereo array.")
     if not np.all(np.isfinite(samples)):
         raise ValueError("Audio samples must be finite.")
-    integer = np.rint(
-        np.clip(samples, -1.0, 1.0 - 1.0 / 8_388_608.0) * 8_388_607.0
-    ).astype(np.int32)
+    integer = np.rint(np.clip(samples, -1.0, 1.0 - 1.0 / 8_388_608.0) * 8_388_607.0).astype(
+        np.int32
+    )
     unsigned = integer.reshape(-1).view(np.uint32)
     packed = np.empty((integer.size, 3), dtype=np.uint8)
     packed[:, 0] = unsigned & 0xFF
@@ -222,9 +213,7 @@ def render_procedural_stems(
     ambience_path = output_dir / "V4_4_AMBIENCE_MASTER.wav"
     written_frames = 0
 
-    with wave.open(str(music_path), "wb") as music, wave.open(
-        str(ambience_path), "wb"
-    ) as ambience:
+    with wave.open(str(music_path), "wb") as music, wave.open(str(ambience_path), "wb") as ambience:
         for output in (music, ambience):
             output.setnchannels(CHANNELS)
             output.setsampwidth(BIT_DEPTH // 8)
@@ -266,8 +255,7 @@ def render_procedural_stems(
                 "phase and 10-second scene transition interpolation."
             ),
             "ambience": (
-                "Original low-level inharmonic air-bed generated from absolute "
-                "programme time."
+                "Original low-level inharmonic air-bed generated from absolute programme time."
             ),
             "note": (
                 "Frequencies and gains are sound-design parameters, not measured "

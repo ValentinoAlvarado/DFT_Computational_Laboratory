@@ -48,9 +48,7 @@ def test_7khz_input_aliases_to_3khz_at_10khz_sampling() -> None:
 def test_profiles_cover_twelve_scenes_and_explain_parameters() -> None:
     profile = json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
     scenes = profile["scene_profiles"]
-    assert [scene["scene_id"] for scene in scenes] == [
-        f"S{i:02d}" for i in range(1, 13)
-    ]
+    assert [scene["scene_id"] for scene in scenes] == [f"S{i:02d}" for i in range(1, 13)]
     assert all(scene["visual_sources"] for scene in scenes)
     assert all(scene["mathematical_drivers"] for scene in scenes)
     assert all(scene["mapped_variables"] for scene in scenes)
@@ -87,9 +85,7 @@ def test_preview_builds_twelve_scene_stems_and_one_continuous_master(
                         "scene_id": shot["scene_id"].replace("SC", "S"),
                         "source_page": 1,
                         "visual_direction": f"Visual direction for {shot['shot_id']}",
-                        "equations_and_verified_data": (
-                            f"Equation and data for {shot['shot_id']}"
-                        ),
+                        "equations_and_verified_data": (f"Equation and data for {shot['shot_id']}"),
                     }
                     for shot in timeline["shots"]
                 ]
@@ -121,7 +117,6 @@ def test_preview_builds_twelve_scene_stems_and_one_continuous_master(
         assert wav.getnframes() == 12 * 4800
 
 
-
 def test_scene_boundaries_return_to_continuous_carrier_without_silence() -> None:
     boundary_time = 0.10
     total_duration = 1.20
@@ -147,7 +142,6 @@ def test_scene_boundaries_return_to_continuous_carrier_without_silence() -> None
         sample_rate_hz=48_000,
     )[0]
     np.testing.assert_allclose(first_sample, expected, atol=1e-10)
-
 
 
 @pytest.mark.parametrize("scene_number", range(1, 13))
@@ -180,7 +174,6 @@ def test_sonification_is_independent_of_render_chunk_size(scene_number: int) -> 
     np.testing.assert_allclose(chunks, whole, rtol=1e-11, atol=1e-11)
 
 
-
 def test_folded_sweep_phase_integrates_alias_frequency_and_stays_continuous() -> None:
     total_duration = 100.0
     sampling_hz = 10_000.0
@@ -191,15 +184,12 @@ def test_folded_sweep_phase_integrates_alias_frequency_and_stays_continuous() ->
         sampling_frequency_hz=sampling_hz,
     )
     derivative_hz = np.diff(phase) / (2.0 * np.pi * np.diff(times))
-    original_hz = logarithmic_frequency(
-        0.5 * (times[1:] + times[:-1]) / total_duration
-    )
+    original_hz = logarithmic_frequency(0.5 * (times[1:] + times[:-1]) / total_duration)
     expected_alias_hz = fold_alias_frequency(original_hz, sampling_hz)
     # Ignore short neighborhoods of the Nyquist folding cusps.
-    away_from_cusps = np.abs(
-        np.mod(original_hz + sampling_hz / 4.0, sampling_hz / 2.0)
-        - sampling_hz / 4.0
-    ) > 2.0
+    away_from_cusps = (
+        np.abs(np.mod(original_hz + sampling_hz / 4.0, sampling_hz / 2.0) - sampling_hz / 4.0) > 2.0
+    )
     np.testing.assert_allclose(
         derivative_hz[away_from_cusps],
         expected_alias_hz[away_from_cusps],
@@ -207,7 +197,6 @@ def test_folded_sweep_phase_integrates_alias_frequency_and_stays_continuous() ->
         atol=0.5,
     )
     assert np.all(np.diff(phase) >= -1e-10)
-
 
 
 def test_scene_profiles_retain_numeric_values_from_the_v44_pdf() -> None:
@@ -254,18 +243,18 @@ def test_profile_separates_source_values_from_audio_mapping_controls() -> None:
     assert scenes["S02"]["sonification_normalization"]["status"] == (
         "AUDIO_MAPPING_ONLY_NOT_SOURCE_DATA"
     )
-    assert "degenerate segment" in scenes["S02"]["sonification_normalization"][
-        "items"
-    ]["ellipse_imbalance_progress"]
+    assert (
+        "degenerate segment"
+        in scenes["S02"]["sonification_normalization"]["items"]["ellipse_imbalance_progress"]
+    )
 
     quantization = scenes["S05"]["source_values"]["quantization"]
     assert quantization["quantization_error_power"] == "P_e=Delta^2/12"
-    assert quantization["numeric_B_and_V_FSR"] == (
-        "not specified in the scene source"
+    assert quantization["numeric_B_and_V_FSR"] == ("not specified in the scene source")
+    assert (
+        "NOT_SYNTHESIZED"
+        in scenes["S05"]["sonification_normalization"]["items"]["quantization_audio_noise"]
     )
-    assert "NOT_SYNTHESIZED" in scenes["S05"]["sonification_normalization"][
-        "items"
-    ]["quantization_audio_noise"]
 
     assert "amplitude modulation/sidebands" in scenes["S10"]["audible_mapping"]
 
@@ -273,12 +262,8 @@ def test_profile_separates_source_values_from_audio_mapping_controls() -> None:
 def test_complex_7khz_alias_is_negative_3khz_at_10khz_sample_instants() -> None:
     sample_rate_hz = 10_000.0
     sample_index = np.arange(0, 128, dtype=np.float64)
-    input_tone = np.exp(
-        1j * 2.0 * np.pi * 7000.0 * sample_index / sample_rate_hz
-    )
-    complex_alias = np.exp(
-        -1j * 2.0 * np.pi * 3000.0 * sample_index / sample_rate_hz
-    )
+    input_tone = np.exp(1j * 2.0 * np.pi * 7000.0 * sample_index / sample_rate_hz)
+    complex_alias = np.exp(-1j * 2.0 * np.pi * 3000.0 * sample_index / sample_rate_hz)
     np.testing.assert_allclose(input_tone, complex_alias, atol=1e-12)
     np.testing.assert_allclose(input_tone.real, complex_alias.real, atol=1e-12)
 
@@ -303,7 +288,6 @@ def test_audio_architecture_requires_stems_and_boundary_quality_control() -> Non
     assert "crossfades and bridges" in architecture["sound_design"]["music"]
 
 
-
 def _approved_feature_edl(timeline: dict) -> dict:
     segments = []
     cursor_frames = 0
@@ -316,36 +300,42 @@ def _approved_feature_edl(timeline: dict) -> dict:
             if shot["scene_id"] != scene_id:
                 continue
             frame_count = 3157 if shot_index < 48 else 3156
-            segments.append({
-                "segment_id": f"SHOT-{shot['shot_id']}",
-                "kind": "shot",
-                "shot_id": shot["shot_id"],
-                "scene_id": scene_id,
-                "start_seconds": cursor_frames / 60.0,
-                "duration_seconds": frame_count / 60.0,
-                "timing_source": "APPROVED_EDL",
-            })
+            segments.append(
+                {
+                    "segment_id": f"SHOT-{shot['shot_id']}",
+                    "kind": "shot",
+                    "shot_id": shot["shot_id"],
+                    "scene_id": scene_id,
+                    "start_seconds": cursor_frames / 60.0,
+                    "duration_seconds": frame_count / 60.0,
+                    "timing_source": "APPROVED_EDL",
+                }
+            )
             cursor_frames += frame_count
             shot_index += 1
         if scene_id in demo_scenes:
             demo_index += 1
-            segments.append({
-                "segment_id": f"DEMO-{demo_index:02d}",
-                "kind": "demonstration",
+            segments.append(
+                {
+                    "segment_id": f"DEMO-{demo_index:02d}",
+                    "kind": "demonstration",
+                    "scene_id": scene_id,
+                    "start_seconds": cursor_frames / 60.0,
+                    "duration_seconds": 48.0,
+                    "timing_source": "APPROVED_EDL",
+                }
+            )
+            cursor_frames += 48 * 60
+        segments.append(
+            {
+                "segment_id": f"TRANSITION-{scene_number:02d}",
+                "kind": "transition",
                 "scene_id": scene_id,
                 "start_seconds": cursor_frames / 60.0,
-                "duration_seconds": 48.0,
+                "duration_seconds": 10.0,
                 "timing_source": "APPROVED_EDL",
-            })
-            cursor_frames += 48 * 60
-        segments.append({
-            "segment_id": f"TRANSITION-{scene_number:02d}",
-            "kind": "transition",
-            "scene_id": scene_id,
-            "start_seconds": cursor_frames / 60.0,
-            "duration_seconds": 10.0,
-            "timing_source": "APPROVED_EDL",
-        })
+            }
+        )
         cursor_frames += 600
     assert shot_index == 52
     assert cursor_frames == 3096 * 60
@@ -417,8 +407,7 @@ def test_approved_edl_rejects_unallocated_or_incorrect_demo_budget(tmp_path: Pat
     timeline = json.loads(TIMELINE_PATH.read_text(encoding="utf-8"))
     edl = _approved_feature_edl(timeline)
     demonstration = next(
-        segment for segment in edl["programme_segments"]
-        if segment["kind"] == "demonstration"
+        segment for segment in edl["programme_segments"] if segment["kind"] == "demonstration"
     )
     demonstration["duration_seconds"] += 1.0
     path = tmp_path / "wrong_demo_budget.json"
@@ -436,14 +425,11 @@ def test_full_programme_edl_rejects_demo_after_scene_transition(tmp_path: Path) 
     demo = next(item for item in segments if item["segment_id"] == "DEMO-01")
     segments.remove(demo)
     transition_index = next(
-        index for index, item in enumerate(segments)
-        if item["segment_id"] == "TRANSITION-01"
+        index for index, item in enumerate(segments) if item["segment_id"] == "TRANSITION-01"
     )
     transition = segments[transition_index]
     original_demo_start = float(demo["start_seconds"])
-    demo["start_seconds"] = (
-        original_demo_start + float(transition["duration_seconds"])
-    )
+    demo["start_seconds"] = original_demo_start + float(transition["duration_seconds"])
     transition["start_seconds"] = original_demo_start
     segments.insert(transition_index + 1, demo)
     path = tmp_path / "late_demo.json"
