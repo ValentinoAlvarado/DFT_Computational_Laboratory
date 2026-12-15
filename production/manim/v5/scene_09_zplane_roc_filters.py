@@ -336,11 +336,12 @@ class Scene09ZPlaneROCFilters(MovingCameraScene):
         title = MathTex(r"f_0(t):60\;\longrightarrow\;64\;\mathrm{Hz}", color=INK).scale(1.0).to_edge(UP)
         self.play(Write(title), Create(axes), run_time=2.0)
         self.play(Create(curve), run_time=5.0)
-        self.play(Transform(curve, spectrum), run_time=5.0)
+        self.play(
+            ReplacementTransform(axes, freq_axes),
+            ReplacementTransform(curve, spectrum),
+            run_time=5.0,
+        )
         self.play(self.camera.frame.animate.scale(0.82), run_time=2.0)
-        self.play(FadeOut(axes), run_time=0.8)
-        self.add(freq_axes, curve)
-        self.play(Create(spectrum), run_time=3.0)
         label = Text("L-TPAS · lazo abierto", font_size=19, color=GREEN_ACCENT).to_edge(DOWN)
         self.play(FadeIn(label), run_time=1.0)
         self._close_shot(start, SHOT_DURATIONS[4], drift=RIGHT * 0.18)
