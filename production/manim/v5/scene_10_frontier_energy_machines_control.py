@@ -328,19 +328,6 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
             return VGroup(body, wheel_m, spring_m, damper_m)
 
         moving_car = always_redraw(moving_quarter_car)
-        chassis = Rectangle(width=2.2, height=0.55, color=LEAK, fill_opacity=0.12)
-        chassis.move_to([-3.0, 0.95, 0])
-        wheel = Rectangle(width=1.0, height=0.65, color=AMBER, fill_opacity=0.18)
-        wheel.move_to([-3.0, -1.45, 0])
-        spring = VMobject().set_points_as_corners([
-            [-3.1, 0.65, 0], [-3.1, 0.35, 0], [-3.35, 0.15, 0],
-            [-2.85, -0.05, 0], [-3.1, -0.25, 0], [-3.1, -0.55, 0],
-        ]).set_stroke(color=CYAN, width=3.0)
-        damper = VGroup(
-            Line([-2.65, 0.65, 0], [-2.65, 0.05, 0], color=ADAPTIVE, stroke_width=3),
-            Rectangle(width=0.34, height=0.18, color=ADAPTIVE).move_to([-2.65, -0.05, 0]),
-            Line([-2.65, -0.15, 0], [-2.65, -0.65, 0], color=ADAPTIVE, stroke_width=3),
-        )
         model_caption = _label("mₛ · cₐ variable · mₜ", size=17, color=TEXT)
         model_caption.move_to([-3.0, 1.55, 0])
         band_caption = VGroup(
