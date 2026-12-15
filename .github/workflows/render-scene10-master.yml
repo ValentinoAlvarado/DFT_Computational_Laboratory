@@ -1,0 +1,141 @@
+name: render-scene10-master
+
+on:
+  push:
+    branches:
+      - production/dft-studio-v4-4-render-audit
+    paths:
+      - ".github/workflows/render-scene10-master.yml"
+      - "production/manim/v5/scene_10_frontier_energy_machines_control.py"
+      - "src/dft_studio/experiments/scene_10_frontier_energy_machines_control.py"
+      - "tests/test_scene10_math.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dft-studio-scene10-master-render
+  cancel-in-progress: false
+
+jobs:
+  render-scene10:
+    name: Render SC10 with Manim CE at 1080p60
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out canonical shared production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/dft-studio-v4-4-render-audit
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install FFmpeg, Cairo, Pango and LaTeX dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg pkg-config libcairo2-dev libpango1.0-dev \
+            dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
+
+      - name: Install locked project dependencies and Manim Community Edition
+        run: uv sync --locked --extra dev --extra cinema
+
+      - name: Verify Manim Community Edition installation
+        run: |
+          uv run manim --version
+          uv run python -c "import manim; print('Manim module:', manim.__file__)"
+
+      - name: Run SC10 mathematical regression tests
+        run: uv run pytest -q tests/test_scene10_math.py
+
+      - name: Compile the numerical model and Manim scene
+        run: |
+          uv run python -m py_compile \
+            src/dft_studio/experiments/scene_10_frontier_energy_machines_control.py \
+            production/manim/v5/scene_10_frontier_energy_machines_control.py
+
+      - name: Render the complete native Manim SC10 master
+        run: |
+          uv run manim -qh --renderer=cairo --fps 60 --disable_caching \
+            --media_dir outputs/SC10_RENDER \
+            production/manim/v5/scene_10_frontier_energy_machines_control.py \
+            Scene10FrontierEnergyMachinesControl
+
+      - name: Verify MP4 duration, frame count, FPS and resolution; create contact sheet
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t candidates < <(find outputs/SC10_RENDER -type f -name 'Scene10FrontierEnergyMachinesControl.mp4')
+          if [[ ${#candidates[@]} -ne 1 ]]; then
+            echo "Expected exactly one native Manim MP4; found ${#candidates[@]}"
+            printf '%s\n' "${candidates[@]}"
+            exit 1
+          fi
+          source="${candidates[0]}"
+          mkdir -p outputs/SC10_MASTER
+          final="outputs/SC10_MASTER/PELICULA10_SC10_MASTER_1080p60.mp4"
+          cp "$source" "$final"
+
+          ffprobe -v error -count_frames -select_streams v:0 \
+            -show_entries stream=width,height,r_frame_rate,nb_read_frames \
+            -show_entries format=duration,size -of json "$final" > outputs/SC10_MASTER/ffprobe.json
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          p = json.loads(Path("outputs/SC10_MASTER/ffprobe.json").read_text())
+          s = p["streams"][0]
+          duration = float(p["format"]["duration"])
+          frames = int(s["nb_read_frames"])
+          size = int(p["format"]["size"])
+          checks = {
+              "resolution": (s["width"], s["height"]) == (1920, 1080),
+              "fps": s["r_frame_rate"] == "60/1",
+              "frame_count": frames == 12600,
+              "duration": abs(duration - 210.0) <= 0.001,
+              "nontrivial_file": size >= 1_000_000,
+          }
+          report = {
+              "scene": "SC10",
+              "renderer": "Manim Community Edition / Cairo",
+              "native_manim_render": True,
+              "duration_seconds": duration,
+              "width": s["width"],
+              "height": s["height"],
+              "frame_rate": s["r_frame_rate"],
+              "frame_count": frames,
+              "size_bytes": size,
+              "checks": checks,
+          }
+          Path("outputs/SC10_MASTER/render_report.json").write_text(
+              json.dumps(report, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(report, indent=2))
+          if not all(checks.values()):
+              raise SystemExit("SC10 master failed exact-output acceptance.")
+          PY
+
+          ffmpeg -hide_banner -loglevel error -y -i "$final" \
+            -vf "fps=1/10,scale=480:-1:flags=lanczos,tile=5x5:padding=8:margin=8" \
+            -frames:v 1 outputs/SC10_MASTER/SC10_contact_sheet.png
+
+      - name: Upload verified native Manim MP4, contact sheet and render report
+        uses: actions/upload-artifact@v4
+        with:
+          name: SC10-MANIM-MASTER-1080P60
+          path: |
+            outputs/SC10_MASTER/PELICULA10_SC10_MASTER_1080p60.mp4
+            outputs/SC10_MASTER/SC10_contact_sheet.png
+            outputs/SC10_MASTER/render_report.json
+            outputs/SC10_MASTER/ffprobe.json
+          if-no-files-found: error
+          retention-days: 30
