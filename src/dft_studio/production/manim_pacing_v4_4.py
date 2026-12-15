@@ -146,5 +146,5 @@ def install_timed_scene_pacing(namespace: dict[str, Any]) -> None:
             _original(self, *args, **kwargs)
             _extend_scene_to_target(self, _class_name)
 
-        setattr(timed_construct, "_v44_timed_pacing", True)
+        timed_construct._v44_timed_pacing = True
         candidate.construct = timed_construct
