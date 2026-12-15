@@ -233,7 +233,7 @@ class Scene07SlepianDPSSConcentration(Scene):
             "Banda admisible: |f| ≤ W = 1/8", font_size=16, color=AMBER
         ).move_to([2.75, -2.35, 0.0])
         formula = MathTex(
-            r"B[m,n]=2W\,\operatorname{sinc}(2W(m-n)),\quad"
+            r"B[m,n]=2W\,\operatorname{sinc}(2W(m-n)),\quad{}"
             r"B\,s_k=\lambda_k s_k,\quad"
             r"\sum_k\lambda_k=\operatorname{tr}(B)=2NW",
             color=WHITE_BLUE,
