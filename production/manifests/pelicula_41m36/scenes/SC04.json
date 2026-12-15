@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0.0",
+  "production_id": "pelicula_41m36_v5",
+  "scene_id": "SC04",
+  "agent_id": "PELICULA-04",
+  "title": "Inconsistencia del Periodograma, Método de Welch y Cuantización Binaria de 1 Bit",
+  "arc": "Arco II — Análisis Estadístico, Cuantización Estocástica y Diagnóstico Espectral",
+  "global_timecode": {
+    "start": "10:16",
+    "end": "13:36",
+    "start_seconds": 616,
+    "end_seconds_exclusive": 816,
+    "start_frame": 36960,
+    "end_frame_exclusive": 48960
+  },
+  "duration_seconds": 200.0,
+  "fps": 60,
+  "frame_count": 12000,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "codec_target": "H.264 / yuv420p",
+  "manim": {
+    "class": "Scene04PeriodogramWelch1Bit",
+    "entrypoint": "production/manim/v5/scene_04_periodogram_welch_1bit.py",
+    "renderer_base": "ThreeDScene",
+    "audio": "independent narration and post-production sound; render silent"
+  },
+  "experiment": {
+    "module": "src/dft_studio/experiments/scene_04_periodogram_welch.py",
+    "classification": "S1",
+    "seed": 42,
+    "sample_rate_hz": 1000.0,
+    "signal_model": "sum of two independent AR(2) resonators plus additive white noise",
+    "resonances_hz": [
+      120.0,
+      165.0
+    ],
+    "periodogram_lengths": [
+      512,
+      2048,
+      8192
+    ],
+    "welch": {
+      "window": "symmetric Hann",
+      "segment_length": 256,
+      "hop": 128,
+      "overlap_fraction": 0.5,
+      "segments_for_n8192": 63,
+      "window_energy_factor": "U=(1/L)*sum(w[n]^2)"
+    },
+    "resolution_tradeoff": {
+      "segment_lengths": [
+        64,
+        256,
+        1024
+      ],
+      "close_tone_test_hz": [
+        120.0,
+        130.0
+      ],
+      "realizations_for_variance_test": 100
+    },
+    "one_bit": {
+      "dither_distribution": "Uniform(-A, A), independent by sample",
+      "A": 1.0,
+      "max_abs_x_over_A": 0.9,
+      "conditional_mean_realizations": 500,
+      "segment_length": 256,
+      "hop": 128,
+      "lag_zero_correction": "segment-wise window-energy-weighted white component; subtract before Welch averaging",
+      "event_method": "pretabulated windowed DFT tail transforms and signed transition increments"
+    },
+    "incoming_sc03": {
+      "producer": "production/manifests/pelicula_41m36/transitions/SC03.json",
+      "source_module": "src/dft_studio/experiments/scene_03_circular_conv_ola_ols_fft.py",
+      "callable": "run_scene03_experiment(seed=2026)",
+      "field": "stochastic_signal",
+      "sample_count": 256,
+      "generator": "numpy.random.default_rng",
+      "seed": 2026,
+      "spectrum_field": "stochastic_spectrum",
+      "spectrum_calculation": "abs(numpy.fft.rfft(stochastic_signal))",
+      "bin_count": 129,
+      "normalization": "raw magnitude, unaveraged, unchanged",
+      "receiving_frequency_axis": "SC04 assigns fs=1000 Hz for display coordinates; samples and magnitude values remain unchanged"
+    }
+  },
+  "shots": [
+    {
+      "id": "E4.1",
+      "start_timecode": "10:16",
+      "end_timecode": "10:48",
+      "duration_seconds": 32,
+      "frame_start": 0,
+      "frame_end_exclusive": 1920,
+      "frame_count": 1920,
+      "title": "Inconsistencia del periodograma ordinario",
+      "visual": "Exact SC03 raw 129-bin rFFT magnitude as the first cyan layer, followed by three unaveraged periodogram layers N=512, 2048, 8192 and the theoretical PSD guide.",
+      "camera": "slow lateral orbit of 15 degrees"
+    },
+    {
+      "id": "E4.2",
+      "start_timecode": "10:48",
+      "end_timecode": "11:30",
+      "duration_seconds": 42,
+      "frame_start": 1920,
+      "frame_end_exclusive": 4440,
+      "frame_count": 2520,
+      "title": "Welch y compromiso resolución–varianza",
+      "visual": "50-percent-overlap Hann segments and Welch averaging; compare L=64, 256, 1024"
+    },
+    {
+      "id": "E4.3",
+      "start_timecode": "11:30",
+      "end_timecode": "12:12",
+      "duration_seconds": 42,
+      "frame_start": 4440,
+      "frame_end_exclusive": 6960,
+      "frame_count": 2520,
+      "title": "Cuantización binaria-signo con dither",
+      "visual": "input plus uniform dither, sign comparator, binary pulse train and 500-realization conditional-mean points"
+    },
+    {
+      "id": "E4.4",
+      "start_timecode": "12:12",
+      "end_timecode": "12:56",
+      "duration_seconds": 44,
+      "frame_start": 6960,
+      "frame_end_exclusive": 9600,
+      "frame_count": 2640,
+      "title": "Modelo discreto-evento y corrección de lag cero",
+      "visual": "binary constant-sign intervals, transition events, event-sum DFT and explicit lag-zero warning"
+    },
+    {
+      "id": "E4.5",
+      "start_timecode": "12:56",
+      "end_timecode": "13:36",
+      "duration_seconds": 40,
+      "frame_start": 9600,
+      "frame_end_exclusive": 12000,
+      "frame_count": 2400,
+      "title": "Comparación de tres estimadores y transición a SC05",
+      "visual": "ordinary periodogram, Welch, lag-zero-corrected one-bit PSD, theoretical S1 curve, runtime metrics and a symbolic five-component handoff",
+      "handoff_last_frames": 480
+    }
+  ],
+  "acceptance": {
+    "welch_matches_scipy_density_atol": 1e-12,
+    "parseval_windowed_segment_tolerance": 1e-12,
+    "ordinary_periodogram_monte_carlo_realizations": 100,
+    "ordinary_relative_variance_order_one": true,
+    "welch_variance_reduction_factor_min": 15.0,
+    "conditional_mean_realizations": 500,
+    "conditional_mean_max_abs_error": 0.05,
+    "one_bit_peak_location_error_bins_max": 1,
+    "event_dft_vs_direct_dft_tolerance": 1e-12,
+    "exact_frame_count": 12000,
+    "sc03_boundary_equal_array_assertions": true
+  },
+  "evidence_and_caveats": {
+    "evidence_class": "S1",
+    "no_real_diii_d_data_claim": true,
+    "single_ar2_two_resonance_caveat": "A single real AR(2) has one complex-conjugate pole pair; implementation uses a bank of two AR(2) resonators.",
+    "yakimov_implementation_caveat": "Discrete finite-sequence event decomposition is an independent implementation inspired by the source; it is not claimed to reproduce Yakimov's analog estimator or source code.",
+    "scene03_input_dependency": "Exact deterministic SC03 boundary state is reconstructed bit-for-bit from its committed seed=2026/default_rng/256-sample contract; the incoming rFFT magnitude is not averaged, smoothed or renormalized.",
+    "sc03_input_verification": "test_sc03_boundary_state_is_preserved_bit_for_bit"
+  },
+  "visual_style": {
+    "background": "#0B101B",
+    "theoretical_psd": "#F8FAFC",
+    "ordinary_periodogram": "#F43F5E",
+    "welch": "#38BDF8",
+    "one_bit": "#10B981",
+    "dither_events": "#F59E0B"
+  },
+  "protected_paths": [
+    "production/manifests/scene_manifest_v4_4.json",
+    "production/manim/v4/",
+    "production/manifests/v4_4/"
+  ],
+  "audio": {
+    "narration_script": "production/audio/SCENE_04_NARRATION_ES.md",
+    "mix": "separate narration and sound-design stems; Manim output remains silent"
+  },
+  "render_status": "S1 review preview rendered at 640x360, 2 FPS, 200.000 s; Manim master not rendered because ManimCE is unavailable."
+}
