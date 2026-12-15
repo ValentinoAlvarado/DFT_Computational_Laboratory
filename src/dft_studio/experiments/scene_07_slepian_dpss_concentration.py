@@ -209,21 +209,10 @@ def krd_bounds(n_points: int, half_bw: float, eps: float) -> dict[str, Any]:
         - (2.0 / 3.0) * half_bw**2
         + np.sin(2.0 * pi * nw) ** 2 / (6.0 * pi**2 * n_points**2)
     ) / product
-    fast_slepian_raw = (
-        (8.0 / pi**2) * log(8.0 * n_points) + 12.0
-    ) * log(15.0 / eps)
-    theorem_1_inner = (
-        (1.0 / pi**2)
-        * log(4.0 * n_points)
-        * log(4.0 / product)
-    )
+    fast_slepian_raw = ((8.0 / pi**2) * log(8.0 * n_points) + 12.0) * log(15.0 / eps)
+    theorem_1_inner = (1.0 / pi**2) * log(4.0 * n_points) * log(4.0 / product)
     theorem_1 = 2 * ceil(theorem_1_inner)
-    theorem_2_raw = (
-        (2.0 / pi**2)
-        * log(100.0 * nw + 25.0)
-        * log(5.0 / product)
-        + 7.0
-    )
+    theorem_2_raw = (2.0 / pi**2) * log(100.0 * nw + 25.0) * log(5.0 / product) + 7.0
     return {
         "zhu_wakin": floor(zhu_wakin_raw),
         "boulsane_et_al": floor(boulsane_raw),
@@ -269,10 +258,14 @@ def dtft_energy_ratio(
     stop = int(round(grid_position))
     positive_power = np.abs(spectrum[: stop + 1]) ** 2
     spacing = 1.0 / nfft
-    band_energy = 2.0 * spacing * (
-        float(np.sum(positive_power))
-        - 0.5 * float(positive_power[0])
-        - 0.5 * float(positive_power[-1])
+    band_energy = (
+        2.0
+        * spacing
+        * (
+            float(np.sum(positive_power))
+            - 0.5 * float(positive_power[0])
+            - 0.5 * float(positive_power[-1])
+        )
     )
     return float(band_energy / total_energy)
 
@@ -492,7 +485,6 @@ def frequency_response_db(
     response_db = 20.0 * np.log10(np.maximum(magnitude / peak, 10.0 ** (floor_db / 20.0)))
     frequencies = np.fft.fftshift(np.fft.fftfreq(nfft))
     return np.asarray(frequencies, dtype=np.float64), np.asarray(response_db, dtype=np.float64)
-
 
 
 def load_source_contour(

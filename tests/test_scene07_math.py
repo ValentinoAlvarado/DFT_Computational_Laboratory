@@ -37,9 +37,8 @@ def test_prolate_matrix_matches_sinc_definition() -> None:
     delta = indices[:, None] - indices[None, :]
     expected = np.empty_like(delta)
     off_diagonal = delta != 0
-    expected[off_diagonal] = (
-        np.sin(2.0 * np.pi * 0.125 * delta[off_diagonal])
-        / (np.pi * delta[off_diagonal])
+    expected[off_diagonal] = np.sin(2.0 * np.pi * 0.125 * delta[off_diagonal]) / (
+        np.pi * delta[off_diagonal]
     )
     expected[~off_diagonal] = 0.25
     np.testing.assert_allclose(matrix, expected, atol=1e-15, rtol=1e-15)
