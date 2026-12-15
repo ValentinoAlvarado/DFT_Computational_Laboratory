@@ -79,9 +79,12 @@ def build_vector_only_phasor_chain(
             if sign_values is not None:
                 harmonic = int(sign_values[index])
                 selected = (
-                    category == "positive" and harmonic > 0
-                    or category == "negative" and harmonic < 0
-                    or category == "neutral" and harmonic == 0
+                    category == "positive"
+                    and harmonic > 0
+                    or category == "negative"
+                    and harmonic < 0
+                    or category == "neutral"
+                    and harmonic == 0
                 )
                 if not selected:
                     continue

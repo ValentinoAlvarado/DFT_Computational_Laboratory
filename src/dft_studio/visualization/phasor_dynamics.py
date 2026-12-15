@@ -145,7 +145,7 @@ def discrete_mode_phasors(
         raise TypeError("sample_index must be a non-negative integer.")
     if sample_index < 0:
         raise ValueError("sample_index must be a non-negative integer.")
-    return np.asarray(residue_values * pole_values**int(sample_index), dtype=np.complex128)
+    return np.asarray(residue_values * pole_values ** int(sample_index), dtype=np.complex128)
 
 
 def crank_slider_displacement(
@@ -208,10 +208,7 @@ def damped_oscillator_state(
         linear_coefficient = v0 - repeated_root * x0
         envelope = np.exp(repeated_root * t)
         position = (x0 + linear_coefficient * t) * envelope
-        velocity = (
-            linear_coefficient
-            + repeated_root * (x0 + linear_coefficient * t)
-        ) * envelope
+        velocity = (linear_coefficient + repeated_root * (x0 + linear_coefficient * t)) * envelope
     else:
         radical = omega_n * np.sqrt(zeta**2 - 1.0)
         root_1 = -alpha + radical
