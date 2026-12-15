@@ -21,7 +21,8 @@ def test_concordia_is_orthonormal_including_zero_sequence() -> None:
     np.testing.assert_allclose(
         phases[0] ** 2 + phases[1] ** 2 + phases[2] ** 2,
         alpha**2 + beta**2 + zero**2,
-        rtol=1e-12, atol=1e-12,
+        rtol=1e-12,
+        atol=1e-12,
     )
 
 

@@ -178,7 +178,12 @@ def concordia_spectral_symmetry_demo(
     preserve their exact numerical values, and this is not the paper's acquisition.
     """
     scalar_parameters = (
-        fs, fundamental_hz, am_frequency_hz, pm_frequency_hz, am_depth, pm_index_rad
+        fs,
+        fundamental_hz,
+        am_frequency_hz,
+        pm_frequency_hz,
+        am_depth,
+        pm_index_rad,
     )
     if not all(np.isfinite(value) for value in scalar_parameters) or fs <= 0.0:
         raise ValueError("All signal parameters must be finite and fs must be positive.")
@@ -197,14 +202,11 @@ def concordia_spectral_symmetry_demo(
 
     time = np.arange(n_samples, dtype=np.float64) / fs
     amplitude = 1.0 + am_depth * np.cos(2.0 * np.pi * am_frequency_hz * time)
-    phase = (
-        2.0 * np.pi * fundamental_hz * time
-        + pm_index_rad * np.sin(2.0 * np.pi * pm_frequency_hz * time)
+    phase = 2.0 * np.pi * fundamental_hz * time + pm_index_rad * np.sin(
+        2.0 * np.pi * pm_frequency_hz * time
     )
     phase_offsets = np.asarray([0.0, -2.0 * np.pi / 3.0, 2.0 * np.pi / 3.0])
-    balanced_currents = tuple(
-        amplitude * np.cos(phase + offset) for offset in phase_offsets
-    )
+    balanced_currents = tuple(amplitude * np.cos(phase + offset) for offset in phase_offsets)
     gains = (1.00, 1.08, 0.92)
     phase_imbalance = (0.0, 0.035, -0.025)
     unbalanced_currents = tuple(
@@ -566,9 +568,7 @@ def lda_scores(model: LDAClassifier, features: np.ndarray) -> FloatArray:
         raise ValueError("features have an incompatible shape for this LDA model.")
     standardized = (x - model.feature_mean) / model.feature_scale
     projected = standardized @ model.inverse_covariance
-    class_quadratic = np.einsum(
-        "ij,jk,ik->i", model.means, model.inverse_covariance, model.means
-    )
+    class_quadratic = np.einsum("ij,jk,ik->i", model.means, model.inverse_covariance, model.means)
     return projected @ model.means.T - 0.5 * class_quadratic[None, :] + model.log_priors[None, :]
 
 
@@ -674,8 +674,7 @@ def _synthetic_three_phase_record(
     imbalance = rng.normal(0.0, 0.006, size=3)
     phase_noise = rng.normal(0.0, 0.0025, size=(3, n_samples))
     noisy_phases = tuple(
-        (1.0 + imbalance[index]) * phases[index] + phase_noise[index]
-        for index in range(3)
+        (1.0 + imbalance[index]) * phases[index] + phase_noise[index] for index in range(3)
     )
     return noisy_phases  # type: ignore[return-value]
 

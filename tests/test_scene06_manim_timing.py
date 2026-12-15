@@ -4,7 +4,9 @@ import ast
 from pathlib import Path
 
 
-SCENE_FILE = Path(__file__).resolve().parents[1] / "production/manim/v5/scene_06_qft_stokes_bearings.py"
+SCENE_FILE = (
+    Path(__file__).resolve().parents[1] / "production/manim/v5/scene_06_qft_stokes_bearings.py"
+)
 EXPECTED = {
     "_shot_e6_1_concordia_unbalanced_fft": 34,
     "_shot_e6_2_quaternion_qft_symmetry_3d": 38,
@@ -34,8 +36,11 @@ def _duration(node: ast.AST, target: float) -> float:
 
 def test_native_threedscene_and_exact_timing_contract() -> None:
     module = ast.parse(SCENE_FILE.read_text(encoding="utf-8"))
-    scene = next(node for node in module.body if isinstance(node, ast.ClassDef)
-                 and node.name == "Scene06QFTStokesBearings")
+    scene = next(
+        node
+        for node in module.body
+        if isinstance(node, ast.ClassDef) and node.name == "Scene06QFTStokesBearings"
+    )
     assert any(isinstance(base, ast.Name) and base.id == "ThreeDScene" for base in scene.bases)
     methods = {node.name: node for node in scene.body if isinstance(node, ast.FunctionDef)}
     for name, seconds in EXPECTED.items():
