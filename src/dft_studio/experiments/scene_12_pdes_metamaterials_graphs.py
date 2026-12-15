@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+
 import numpy as np
 from numpy.typing import NDArray
 
@@ -131,10 +132,12 @@ def evanescent_wave_numbers(omega, depth, count, gravity=9.81):
         left = (n + 0.5) * np.pi / depth
         right = (n + 1.0) * np.pi / depth
         lo, hi = left + 1e-10 / depth, right - 1e-10 / depth
-        f = lambda k: -gravity * k * np.tan(k * depth) - omega**2
+        def residual(kappa):
+            return -gravity * kappa * np.tan(kappa * depth) - omega**2
+
         for _ in range(100):
             mid = (lo + hi) / 2
-            if f(mid) > 0:
+            if residual(mid) > 0:
                 lo = mid
             else:
                 hi = mid

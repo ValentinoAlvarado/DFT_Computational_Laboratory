@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import numpy as np
 import pytest
 from dft_studio.experiments.scene_12_pdes_metamaterials_graphs import (
