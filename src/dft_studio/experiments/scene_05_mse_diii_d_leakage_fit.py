@@ -136,7 +136,7 @@ def five_peak_phases(phi1_rad: float, phi2_rad: float) -> FloatArray:
 
 
 def _base_amplitudes(gamma_deg: float, rho1: float, rho2: float, intensity: float) -> FloatArray:
-    gamma = np.degrad(gamma_deg)
+    gamma = np.deg2rad(gamma_deg)
     common = -intensity * _bessel_j(v2, rho1)
     a_2f1 = common * np.sin(2.0 * (gamma + np.pi / 8.0))
     a_2f2 = -intensity * _bessel_j(2, rho2) * np.cos(2.0 * (gamma + np.pi / 8.0))

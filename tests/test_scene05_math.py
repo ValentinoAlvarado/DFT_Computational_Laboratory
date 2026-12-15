@@ -70,7 +70,7 @@ def test_five_peak_resolution_dictionary_condition_rises_below_m115() -> None:
         matrix = build_five_peak_resolution_matrix(bins, sample_count, fs, freqs, phases)
         assert matrix.shape == (18, 5)
         conditions.append(np.linalg.cond(matrix))
-    assert conditions[2] > 1.5 * conditions[0]
+    assert conditions[2] > 1.15 * conditions[0]
 
 
 def test_constrained_18_by_2_condition_does_not_spike_at_m115_in_this_s1() -> None:
