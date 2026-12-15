@@ -1,4 +1,5 @@
 """Reproducible numerical models for Scene 12; Manim is presentation-only."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -28,7 +29,7 @@ def nlse_bright_soliton(x, t, amplitude=1.0, x0=0.0):
 
 def nlse_mass(x, u):
     x, u = _finite(x, "x"), np.asarray(u, dtype=complex)
-    return float(np.trapezoid(np.abs(u)**2, x))
+    return float(np.trapezoid(np.abs(u) ** 2, x))
 
 
 def variable_mass_hamiltonian(mass, potential, dx):
@@ -63,7 +64,7 @@ def fractional_lattice_diffusion(initial, times, alpha=1.5, diffusivity=1.0):
     if u0.ndim != 1 or alpha <= 0 or not 0 < alpha <= 2 or diffusivity < 0 or np.any(t < 0):
         raise ValueError("invalid periodic fractional-diffusion parameters")
     theta = 2 * np.pi * np.fft.fftfreq(u0.size)
-    symbol = (4 * np.sin(theta / 2)**2)**(alpha / 2)
+    symbol = (4 * np.sin(theta / 2) ** 2) ** (alpha / 2)
     uhat = np.fft.fft(u0)
     return np.stack([np.fft.ifft(uhat * np.exp(-diffusivity * tau * symbol)).real for tau in t])
 
@@ -83,7 +84,7 @@ def von_neumann_amplification_matrix(xi, gamma, sigma):
     x = _finite(xi, "xi")
     if gamma <= 0 or not np.isfinite(gamma + sigma):
         raise ValueError("gamma must be positive and parameters finite")
-    s2 = np.sin(x / 2)**2
+    s2 = np.sin(x / 2) ** 2
     den = 1 + 4 * sigma * gamma * s2
     if np.any(np.abs(den) < 1e-14):
         raise ValueError("singular amplification symbol")
@@ -94,7 +95,9 @@ def von_neumann_amplification_matrix(xi, gamma, sigma):
 
 
 def von_neumann_spectral_radius(xi, gamma, sigma):
-    return np.max(np.abs(np.linalg.eigvals(von_neumann_amplification_matrix(xi, gamma, sigma))), axis=-1)
+    return np.max(
+        np.abs(np.linalg.eigvals(von_neumann_amplification_matrix(xi, gamma, sigma))), axis=-1
+    )
 
 
 def von_neumann_threshold(gamma):
@@ -171,18 +174,27 @@ def rosette_directed_graph_ght(n_fans=20, fan_len=20, add_cycle_edges=True):
             before[start + k + 1, start + k] = 1
     after = before.copy()
     if not add_cycle_edges:
-        return RosetteGraphResult(before, after, np.linalg.eigvals(after), np.empty((n, 0)),
-                                  np.full((n, n), np.nan), np.zeros(n), np.full(n, np.nan),
-                                  np.full(n, np.nan + 1j*np.nan), float("inf"),
-                                  int(np.count_nonzero(before)), 0)
+        return RosetteGraphResult(
+            before,
+            after,
+            np.linalg.eigvals(after),
+            np.empty((n, 0)),
+            np.full((n, n), np.nan),
+            np.zeros(n),
+            np.full(n, np.nan),
+            np.full(n, np.nan + 1j * np.nan),
+            float("inf"),
+            int(np.count_nonzero(before)),
+            0,
+        )
     for start in starts:
         after[start, start + fan_len - 1] = 1
     values, vectors = np.linalg.eig(after.astype(complex))
     inv = np.linalg.inv(vectors)
     signal = np.zeros(n)
-    signal[:central] = np.cos(4*np.pi*np.arange(central)/central + .17)
+    signal[:central] = np.cos(4 * np.pi * np.arange(central) / central + 0.17)
     for start in starts:
-        signal[start:start+fan_len] = np.cos(6*np.pi*np.arange(fan_len)/fan_len + .31)
+        signal[start : start + fan_len] = np.cos(6 * np.pi * np.arange(fan_len) / fan_len + 0.31)
     sign = np.where(np.abs(values.imag) > 1e-10, np.sign(values.imag), 0)
     hdiag = -1j * sign
     hcomplex = vectors @ np.diag(hdiag) @ inv
@@ -191,9 +203,19 @@ def rosette_directed_graph_ght(n_fans=20, fan_len=20, add_cycle_edges=True):
         raise ArithmeticError("GHT operator is not real-valued")
     h = hcomplex.real
     q = qcomplex.real
-    return RosetteGraphResult(before, after, values, vectors, h, signal, q,
-                              signal + 1j*q, float(np.linalg.cond(vectors)),
-                              int(np.count_nonzero(before)), n_fans)
+    return RosetteGraphResult(
+        before,
+        after,
+        values,
+        vectors,
+        h,
+        signal,
+        q,
+        signal + 1j * q,
+        float(np.linalg.cond(vectors)),
+        int(np.count_nonzero(before)),
+        n_fans,
+    )
 
 
 def gabor_uncertainty_product(time_scale):
@@ -203,13 +225,26 @@ def gabor_uncertainty_product(time_scale):
 
 
 def transparency_inventory():
-    return {"pdfs": 57, "nautilus_images": 4, "code_repositories": 1,
-            "documentary_and_visual_files": 61, "total_resources": 62,
-            "corpus_gaps": ("heat-equation derivation (1807/1822)",
-                            "elementary Z-transform tables",
-                            "primary Gabor-Heisenberg derivation")}
+    return {
+        "pdfs": 57,
+        "nautilus_images": 4,
+        "code_repositories": 1,
+        "documentary_and_visual_files": 61,
+        "total_resources": 62,
+        "corpus_gaps": (
+            "heat-equation derivation (1807/1822)",
+            "elementary Z-transform tables",
+            "primary Gabor-Heisenberg derivation",
+        ),
+    }
 
 
 def orbital_representations():
-    return ("Fourier series", "Continuous FT + residues", "DFT / FFT",
-            "Complex epicycles", "STFT / time-frequency", "Z-transform / graph spectra")
+    return (
+        "Fourier series",
+        "Continuous FT + residues",
+        "DFT / FFT",
+        "Complex epicycles",
+        "STFT / time-frequency",
+        "Z-transform / graph spectra",
+    )
