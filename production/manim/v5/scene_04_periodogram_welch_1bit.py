@@ -106,12 +106,12 @@ class Scene04PeriodogramWelch1Bit(ThreeDScene):
             WELCH,3.0,
         )
         layers=[
-            self._line_3d(self.exp.periodogram_frequencies[n], self.exp.periodograms[n], i+1, colors[i],
+            self._line_3d(axes,self.exp.periodogram_frequencies[n], self.exp.periodograms[n], i+1, colors[i],
                           stride=max(1,n//560))
             for i,n in enumerate(lengths)
         ]
         for layer in layers: layer.set_stroke(width=2.9)
-        theory=self._line_3d(self.exp.frequencies_hz,self.exp.theoretical_psd,3.6,THEORY,8).set_stroke(width=2.6)
+        theory=self._line_3d(axes,self.exp.frequencies_hz,self.exp.theoretical_psd,3.6,THEORY,8).set_stroke(width=2.6)
         axis_note=Text("X · FRECUENCIA [Hz]     Y · POTENCIA [dB]     Z · LONGITUD N",color="#CBD5E1",font_size=18).move_to(DOWN*2.83)
         items=[
             Text("SC03 RAW · 256",color=WELCH,font_size=20),
