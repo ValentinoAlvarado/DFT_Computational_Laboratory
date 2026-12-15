@@ -640,7 +640,11 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
     def _shot_e1_4_gram_matrix_3d(self) -> None:
         self._begin_shot()
         self._play_for(2.0, FadeOut(self._shot_3_objects))
-        self.set_camera_orientation(phi=72 * DEGREES, theta=-48 * DEGREES)
+        self.set_camera_orientation(
+            phi=72 * DEGREES,
+            theta=-48 * DEGREES,
+            zoom=0.68,
+        )
 
         axes = ThreeDAxes(
             x_range=[-3, 3, 1],
@@ -667,8 +671,8 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         for row, y_coordinate in enumerate(coordinates):
             for column, x_coordinate in enumerate(coordinates):
                 is_diagonal = row == column
-                initial_height = 4.0 if is_diagonal else 0.055
-                final_height = 0.5 if is_diagonal else 0.055
+                initial_height = 4.0 if is_diagonal else 0.02
+                final_height = 0.5 if is_diagonal else 0.02
                 initial_color = AMBER if is_diagonal else "#294052"
                 final_color = CYAN if is_diagonal else "#294052"
 
@@ -707,8 +711,8 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
                 r"\mathbf{F}_8^H\mathbf{F}_8=8\mathbf{I}_8",
                 color=WHITE,
             )
-            .scale(0.82)
-            .to_edge(UP, buff=0.28)
+            .scale(0.68)
+            .to_edge(UP, buff=0.48)
         )
         unitary_formula = (
             MathTex(
@@ -717,8 +721,8 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
                 r"=\mathbf{I}_8",
                 color=CYAN,
             )
-            .scale(0.75)
-            .to_edge(DOWN, buff=0.28)
+            .scale(0.68)
+            .to_edge(DOWN, buff=0.38)
         )
         self.add_fixed_in_frame_mobjects(gram_formula, unitary_formula)
 
@@ -732,6 +736,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
             8.0,
             phi=66 * DEGREES,
             theta=18 * DEGREES,
+            zoom=0.68,
         )
         self._play_for(
             6.0,
@@ -1029,12 +1034,12 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         )
         tone_formula = (
             MathTex(
-                r"X_\alpha[k]=\sum_{n=0}^{N-1}"
-                r"e^{i2\pi(\alpha-k)n/N}",
+                r"X_\alpha[k]=\sum_{n=0}^{31}"
+                r"e^{i2\pi(\alpha-k)n/32}",
                 color=CYAN,
             )
-            .scale(0.68)
-            .to_edge(DOWN, buff=0.32)
+            .scale(0.48)
+            .move_to(DOWN * 3.32)
         )
         frequency_label = (
             MathTex(
