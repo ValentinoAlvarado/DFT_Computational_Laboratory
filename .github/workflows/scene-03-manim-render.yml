@@ -1,5 +1,7 @@
 name: scene-03-manim-render
 
+# Dedicated render gate for SC03; all output and manifest changes remain scene-scoped.
+
 on:
   push:
     branches:
