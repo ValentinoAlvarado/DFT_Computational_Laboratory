@@ -165,10 +165,7 @@ def ssvep_zero_padding_psd(
     mean_peak_padded = frequency_padded[np.argmax(mean_psd_padded, axis=-1)]
     # A separate dense DTFT measurement prevents M-dependent grid quantization.
     mainlobe_widths = np.asarray(
-        [
-            _mainlobe_3db_width(fs, sample_count, float(frequency))
-            for frequency in freqs
-        ],
+        [_mainlobe_3db_width(fs, sample_count, float(frequency)) for frequency in freqs],
         dtype=np.float64,
     )
     return {
@@ -176,9 +173,7 @@ def ssvep_zero_padding_psd(
         "sample_rate_hz": float(fs),
         "duration_s": float(duration),
         "sample_count": sample_count,
-        "channel_names": (
-            "Pz", "PO5", "PO3", "POz", "PO4", "PO6", "O1", "Oz", "O2"
-        ),
+        "channel_names": ("Pz", "PO5", "PO3", "POz", "PO4", "PO6", "O1", "Oz", "O2"),
         "stimulus_frequencies_hz": np.asarray(freqs, dtype=np.float64),
         "time_s": time,
         "signals": signals,
@@ -274,9 +269,7 @@ def binary_stochastic_welch_psd(
     mean_conditional_variance = float(np.mean(conditional_variance))
     # A white zero-lag contribution has one-sided PSD 2*sigma_q^2/fs,
     # with the usual undoubled DC and Nyquist endpoints.
-    correction = np.full_like(
-        raw_psd, 2.0 * mean_conditional_variance / sample_rate_hz
-    )
+    correction = np.full_like(raw_psd, 2.0 * mean_conditional_variance / sample_rate_hz)
     correction[0] *= 0.5
     if nperseg % 2 == 0:
         correction[-1] *= 0.5
@@ -285,7 +278,10 @@ def binary_stochastic_welch_psd(
 
 
 def run_one_bit_welch_experiment(
-    *, sample_rate_hz: float = 250.0, nperseg: int = 256, segment_count: int = 32,
+    *,
+    sample_rate_hz: float = 250.0,
+    nperseg: int = 256,
+    segment_count: int = 32,
     seed: int = 11,
 ) -> OneBitWelchResult:
     """Create a bounded low-SNR broadband-plus-two-tone S1 sequence."""
@@ -300,9 +296,7 @@ def run_one_bit_welch_experiment(
     broadband = rng.standard_normal(count)
     broadband = np.convolve(broadband, np.array([0.25, 0.5, 0.25]), mode="same")
     broadband /= max(float(np.max(np.abs(broadband))), np.finfo(float).eps)
-    tones = 0.28 * np.sin(2 * np.pi * 17.0 * time) + 0.20 * np.sin(
-        2 * np.pi * 31.0 * time + 0.3
-    )
+    tones = 0.28 * np.sin(2 * np.pi * 17.0 * time) + 0.20 * np.sin(2 * np.pi * 31.0 * time + 0.3)
     signal = 0.40 * broadband + tones
     signal *= 0.92 / max(float(np.max(np.abs(signal))), np.finfo(float).eps)
     frequency, corrected, reference = binary_stochastic_welch_psd(
@@ -357,7 +351,7 @@ def make_brain_phantom(shape: tuple[int, int] = (128, 128)) -> FloatArray:
     if len(shape) != 2 or min(shape) < 16:
         raise ValueError("shape must contain two dimensions >= 16")
     rows, cols = shape
-    y, x = np.mgrid[-1.0:1.0:complex(rows), -1.0:1.0:complex(cols)]
+    y, x = np.mgrid[-1.0 : 1.0 : complex(rows), -1.0 : 1.0 : complex(cols)]
     outer = (x / 0.88) ** 2 + (y / 0.96) ** 2 <= 1.0
     white_matter = (x / 0.72) ** 2 + (y / 0.82) ** 2 <= 1.0
     phantom = 0.12 * outer.astype(float) + 0.34 * white_matter.astype(float)
@@ -368,9 +362,7 @@ def make_brain_phantom(shape: tuple[int, int] = (128, 128)) -> FloatArray:
         (-0.18, 0.52, 0.12, 0.08, 0.32),
         (0.18, 0.52, 0.12, 0.08, 0.32),
     ):
-        phantom += amplitude * np.exp(
-            -0.5 * (((x - cx) / sx) ** 2 + ((y - cy) / sy) ** 2)
-        )
+        phantom += amplitude * np.exp(-0.5 * (((x - cx) / sx) ** 2 + ((y - cy) / sy) ** 2))
     phantom *= outer
     maximum = float(np.max(phantom))
     if maximum > 0:
@@ -378,9 +370,7 @@ def make_brain_phantom(shape: tuple[int, int] = (128, 128)) -> FloatArray:
     return np.asarray(phantom, dtype=np.float64)
 
 
-def kspace_subsampling_aliasing_demo(
-    shape: tuple[int, int], accel: int
-) -> dict[str, Any]:
+def kspace_subsampling_aliasing_demo(shape: tuple[int, int], accel: int) -> dict[str, Any]:
     """Subsample equally spaced k-space rows and verify exact fold-over replicas."""
     if len(shape) != 2 or any(isinstance(v, bool) or not isinstance(v, int) for v in shape):
         raise ValueError("shape must contain two integer dimensions")
@@ -463,9 +453,7 @@ def bayesian_kspace_interpolation_demo(
     sampling_mask[observed_rows, :] = True
     zero_filled_kspace = np.where(sampling_mask, full_kspace, 0.0)
     posterior_image = np.fft.ifft2(np.fft.ifftshift(posterior_kspace)).real
-    zero_filled_image = (
-        np.fft.ifft2(np.fft.ifftshift(zero_filled_kspace)).real * accel
-    )
+    zero_filled_image = np.fft.ifft2(np.fft.ifftshift(zero_filled_kspace)).real * accel
     denominator = float(np.sum(image**2))
     posterior_nmse = float(np.sum((posterior_image - image) ** 2) / denominator)
     zero_filled_nmse = float(np.sum((zero_filled_image - image) ** 2) / denominator)
@@ -512,9 +500,7 @@ def bayesian_ridge_posterior(
     _validate_positive_finite(noise_precision, "noise_precision")
     if matrix.ndim != 2 or target.ndim != 1 or matrix.shape[0] != target.size:
         raise ValueError("design and observations dimensions are incompatible")
-    precision = prior_precision * np.eye(matrix.shape[1]) + noise_precision * (
-        matrix.T @ matrix
-    )
+    precision = prior_precision * np.eye(matrix.shape[1]) + noise_precision * (matrix.T @ matrix)
     covariance = np.linalg.inv(precision)
     mean = noise_precision * covariance @ matrix.T @ target
     return np.asarray(mean), np.asarray(covariance)
@@ -568,8 +554,10 @@ def _thz_letter_phantom(size: int = 32) -> FloatArray:
         xs = np.rint(np.linspace(x0, x1, count)).astype(int)
         ys = np.rint(np.linspace(y0, y1, count)).astype(int)
         for x, y in zip(xs, ys, strict=True):
-            image[max(0, y - width) : min(size, y + width + 1),
-                  max(0, x - width) : min(size, x + width + 1)] = 1.0
+            image[
+                max(0, y - width) : min(size, y + width + 1),
+                max(0, x - width) : min(size, x + width + 1),
+            ] = 1.0
 
     margin = size // 10
     third = size // 3
@@ -616,7 +604,9 @@ def fresnel_propagate(
 
 
 def fresnel_thz_ifd_demo(
-    *, wavelength_m: float = 1.0e-3, distance_m: float = 1.0e-2,
+    *,
+    wavelength_m: float = 1.0e-3,
+    distance_m: float = 1.0e-2,
     pixel_pitch_m: float = 0.5e-3,
 ) -> FresnelIFDResult:
     """Synthetic T/H/Z diffraction and exact inverse-Fresnel demonstration (S1)."""
@@ -653,12 +643,13 @@ def mimo_sar_kw_synthetic_demo(
         raise ValueError("shape must contain three dimensions >= 4")
     if not np.isfinite(coupling):
         raise ValueError("coupling must be finite")
-    z, y, x = np.mgrid[-1.0:1.0:complex(shape[0]),
-                       -1.0:1.0:complex(shape[1]),
-                       -1.0:1.0:complex(shape[2])]
-    volume = (
-        np.exp(-((x + 0.35) ** 2 + (y - 0.1) ** 2 + (z + 0.1) ** 2) / 0.08)
-        + 0.72 * np.exp(-((x - 0.28) ** 2 + (y + 0.25) ** 2 + (z - 0.25) ** 2) / 0.05)
+    z, y, x = np.mgrid[
+        -1.0 : 1.0 : complex(shape[0]),
+        -1.0 : 1.0 : complex(shape[1]),
+        -1.0 : 1.0 : complex(shape[2]),
+    ]
+    volume = np.exp(-((x + 0.35) ** 2 + (y - 0.1) ** 2 + (z + 0.1) ** 2) / 0.08) + 0.72 * np.exp(
+        -((x - 0.28) ** 2 + (y + 0.25) ** 2 + (z - 0.25) ** 2) / 0.05
     )
     spectrum = np.fft.fftn(volume)
     kz = np.fft.fftfreq(shape[0]) * 2 * np.pi
@@ -667,9 +658,7 @@ def mimo_sar_kw_synthetic_demo(
     coupled_spectrum = spectrum * phase
     decoupled_spectrum = coupled_spectrum * np.conj(phase)
     reconstruction = np.fft.ifftn(decoupled_spectrum)
-    relative_error = float(
-        np.linalg.norm(reconstruction.real - volume) / np.linalg.norm(volume)
-    )
+    relative_error = float(np.linalg.norm(reconstruction.real - volume) / np.linalg.norm(volume))
     fft_complexity_proxy = float(np.prod(shape) * np.log2(np.prod(shape)))
     return {
         "evidence": "S1 - synthetic 3-D volume; not a 0.1 THz radar benchmark",
@@ -683,8 +672,12 @@ def mimo_sar_kw_synthetic_demo(
 
 
 def oam_fresnel_modes(
-    *, modes: tuple[int, ...] = (0, 2, -4), distances_m: tuple[float, ...] = (0.1, 0.11, 0.12),
-    size: int = 96, wavelength_m: float = 1.0e-3, pixel_pitch_m: float = 0.25e-3,
+    *,
+    modes: tuple[int, ...] = (0, 2, -4),
+    distances_m: tuple[float, ...] = (0.1, 0.11, 0.12),
+    size: int = 96,
+    wavelength_m: float = 1.0e-3,
+    pixel_pitch_m: float = 0.25e-3,
 ) -> dict[str, Any]:
     """Propagate ideal aperture-limited OAM modes at the three requested distances."""
     if size < 16:

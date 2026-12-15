@@ -125,16 +125,13 @@ def test_oam_modes_cover_requested_planes() -> None:
         assert set(result["fields"][mode]) == {0.1, 0.11, 0.12}
 
 
-
 def test_scene_manifest_and_transition_have_exact_time_budget() -> None:
     import json
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1]
     scene = json.loads(
-        (root / "production/manifests/pelicula_41m36/scenes/SC11.json").read_text(
-            encoding="utf-8"
-        )
+        (root / "production/manifests/pelicula_41m36/scenes/SC11.json").read_text(encoding="utf-8")
     )
     transition = json.loads(
         (root / "production/manifests/pelicula_41m36/transitions/SC11.json").read_text(
