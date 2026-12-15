@@ -10,7 +10,6 @@ from dft_studio.production.procedural_audio_v4_4 import (
     synthesize_music_chunk,
 )
 
-
 TEST_DURATIONS = {scene_id: 258.0 for scene_id in SCENE_IDS}
 
 
