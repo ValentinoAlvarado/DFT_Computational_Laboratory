@@ -51,6 +51,13 @@ class Scene04PeriodogramWelch1Bit(ThreeDScene):
         elif frames:
             self.wait(duration)
 
+    def _move_camera_frames(self, frames: int, **camera_kwargs) -> None:
+        """Animate a 3D camera move while accounting for the exact frame budget."""
+        if isinstance(frames, bool) or not isinstance(frames, int) or frames <= 0:
+            raise ValueError("camera movement frames must be a positive integer")
+        self._scheduled_frames += frames
+        self.move_camera(run_time=frames / FPS, **camera_kwargs)
+
     @staticmethod
     def _db(values: np.ndarray) -> np.ndarray:
         # The display floor prevents log(0); raw PSD arrays remain unaltered.
@@ -142,7 +149,7 @@ class Scene04PeriodogramWelch1Bit(ThreeDScene):
         for layer in layers:
             self._play_frames(300, Create(layer))
         self._play_frames(100, Create(theory))
-        self._play_frames(320)
+        self._move_camera_frames(320, theta=-33 * DEGREES)
         self._play_frames(
             140,
             FadeOut(
