@@ -98,7 +98,7 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
         self.camera.background_color = BG
         # E10.1 uses a deliberate high-angle view; subsequent engineering plots
         # reset to a true front-facing orthographic composition.
-        self.set_camera_orientation(phi=42 * np.pi / 180, theta=-55 * np.pi / 180)
+        self.set_camera_orientation(phi=28 * np.pi / 180, theta=-90 * np.pi / 180)
         self._shot_e10_1_shipboard_microgrid_drift(duration=44.0)
         self._shot_e10_2_wind_farm_mallat_am_fm(duration=40.0)
         self._shot_e10_3_fbg_370mva_and_pmsm_chirp_nls(duration=42.0)
@@ -109,13 +109,13 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
         """E10.1 — four 3D spectra under 60→64 Hz drift."""
         data = simulate_microgrid_drift_stfft()
         self.camera.background_color = BG
-        heading = _title("MICRO-RED NAVAL · DERIVA 60 → 64 Hz", size=29).to_edge(UP)
+        heading = _title("MICRO-RED NAVAL · DERIVA 60 → 64 Hz", size=27).to_edge(UP)
         subheading = _label(
-            "f_s = 100 kHz · t_d = 0.18 s · t_resp = 0.025 s", size=16
+            "f_s = 100 kHz · t_d = 0.18 s · t_resp = 0.025 s", size=14
         )
-        dft_note = _label("DFT estándar = 12 ciclos · open-loop", size=15)
-        dft_note.next_to(subheading, DOWN, buff=0.08)
+        dft_note = _label("DFT estándar = 12 ciclos · open-loop", size=13)
         subheading.next_to(heading, DOWN, buff=0.10)
+        dft_note.next_to(subheading, DOWN, buff=0.08)
 
         methods = (
             ("MPM · esquemático", "mpm_schematic", VIOLET, -2.55, 1.02),
@@ -132,11 +132,22 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
             normalized = np.clip((values - peak + 48.0) / 48.0, 0.0, 1.0)
 
             def surface_point(u: float, v: float, z_data=normalized, ox=x0, oy=y0) -> np.ndarray:
-                col = min(z_data.shape[1] - 1, max(0, int(u * (z_data.shape[1] - 1))))
-                row = min(z_data.shape[0] - 1, max(0, int(v * (z_data.shape[0] - 1))))
-                # Keep the spectral relief shallow: the information is in the
-                # frequency-time topology, not in exaggerated vertical columns.
-                z = float(z_data[row, col]) * 0.24
+                # Bilinear sampling avoids a blocky surface; compress the
+                # dynamic range so isolated spectral peaks remain subordinate
+                # to the shared frequency/time geometry.
+                col_f = float(np.clip(u, 0.0, 1.0)) * (z_data.shape[1] - 1)
+                row_f = float(np.clip(v, 0.0, 1.0)) * (z_data.shape[0] - 1)
+                c0, r0 = int(np.floor(col_f)), int(np.floor(row_f))
+                c1 = min(c0 + 1, z_data.shape[1] - 1)
+                r1 = min(r0 + 1, z_data.shape[0] - 1)
+                dc, dr = col_f - c0, row_f - r0
+                z00, z01 = float(z_data[r0, c0]), float(z_data[r0, c1])
+                z10, z11 = float(z_data[r1, c0]), float(z_data[r1, c1])
+                z_norm = (
+                    (1.0 - dr) * ((1.0 - dc) * z00 + dc * z01)
+                    + dr * ((1.0 - dc) * z10 + dc * z11)
+                )
+                z = 0.055 * z_norm**1.35
                 return np.array([ox + (u - 0.5) * 2.85, oy + (v - 0.5) * 1.02, z])
 
             surface = Surface(
@@ -147,7 +158,7 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
                 fill_opacity=0.72,
                 checkerboard_colors=[color, color],
                 stroke_color=color,
-                stroke_width=0.45,
+                stroke_width=0.22,
             )
             surfaces.add(surface)
             panel_frames.add(
@@ -173,10 +184,10 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
         frequency_display = always_redraw(
             lambda: Text(
                 f"f(t) = {60.0 + 4.0 * drift.get_value():.2f} Hz",
-                font_size=21,
+                font_size=19,
                 color=ADAPTIVE,
                 weight="BOLD",
-            ).move_to([4.75, 2.36, 0])
+            ).move_to([4.85, 1.92, 0])
         )
         self.add_fixed_in_frame_mobjects(frequency_display)
 
@@ -323,8 +334,8 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
             r"\hat f_r=" + r",\,".join(f"{f:.0f}" for f in data.fitted_resonance_frequencies_hz)
             + r"\,\mathrm{Hz};\quad RMSE_{NLS}=" + f"{data.chirp_nls_rmse:.1e}",
             color=TEXT,
-        ).scale(0.60)
-        chirp_note.move_to([3.35, 1.32, 0])
+        ).scale(0.52)
+        chirp_note.move_to([3.35, 1.57, 0])
         sweep_hz = ValueTracker(0.0)
         sweep_cursor = always_redraw(lambda: Line(
             chirp_axes.c2p(sweep_hz.get_value(), 0.0),
@@ -394,15 +405,15 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
         bar_rows = VGroup()
         for index, (name, value) in enumerate(published.items()):
             y = 1.15 - index * 0.62
-            bar_rows.add(_label(name, size=16, color=TEXT).move_to([2.55, y, 0]))
+            bar_rows.add(_label(name, size=15, color=TEXT).move_to([2.18, y, 0]))
             bar_rows.add(Rectangle(width=value / 17.0, height=0.22, color=ADAPTIVE,
-                                   fill_opacity=0.78, stroke_width=0).move_to([4.55, y, 0]))
-            bar_rows.add(_label(f"{value:.1f}%", size=16, color=ADAPTIVE).move_to([6.15, y, 0]))
-        published_note = _label(
-            "VALORES PUBLICADOS · NO SON SALIDAS DE LA SIMULACIÓN S1",
-            size=13, color=AMBER,
-        )
-        published_note.move_to([4.3, -1.65, 0])
+                                   fill_opacity=0.78, stroke_width=0).move_to([4.12, y, 0]))
+            bar_rows.add(_label(f"{value:.1f}%", size=15, color=ADAPTIVE).move_to([5.88, y, 0]))
+        published_note = VGroup(
+            _label("RESULTADOS REPORTADOS EN LA PUBLICACIÓN", size=11, color=AMBER),
+            _label("No son salidas de la simulación S1", size=11, color=AMBER),
+        ).arrange(DOWN, buff=0.04)
+        published_note.move_to([3.95, -1.75, 0])
         self.add_fixed_in_frame_mobjects(heading)
         self.play(FadeIn(heading), run_time=1.0)
         self.play(
@@ -474,11 +485,11 @@ class Scene10FrontierEnergyMachinesControl(ThreeDScene):
 
         def moving_kspace() -> VGroup:
             group = VGroup()
-            center = np.array([-3.5, -1.75, 0.0])
+            center = np.array([-3.5, -2.36, 0.0])
             angle = phase.get_value() * 0.12
             for j in range(12):
                 theta = angle + j * np.pi / 12.0
-                end = center + np.array([0.72*np.cos(theta), 0.43*np.sin(theta), 0.0])
+                end = center + np.array([0.50*np.cos(theta), 0.24*np.sin(theta), 0.0])
                 group.add(Line(center, end, color=VIOLET, stroke_width=1.1))
             return group
 
