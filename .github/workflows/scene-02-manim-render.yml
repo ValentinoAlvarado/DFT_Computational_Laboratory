@@ -61,7 +61,7 @@ jobs:
         run: |
           uv run manim \
             --renderer=cairo \
-            --quality=high_quality \
+            --quality=h \
             --fps=60 \
             --disable_caching \
             --media_dir outputs/manim_scene02 \
