@@ -132,6 +132,7 @@ def evanescent_wave_numbers(omega, depth, count, gravity=9.81):
         left = (n + 0.5) * np.pi / depth
         right = (n + 1.0) * np.pi / depth
         lo, hi = left + 1e-10 / depth, right - 1e-10 / depth
+
         def residual(kappa):
             return -gravity * kappa * np.tan(kappa * depth) - omega**2
 
