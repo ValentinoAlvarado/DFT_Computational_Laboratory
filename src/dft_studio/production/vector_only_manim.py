@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 import numpy as np
-from manim import Axes, VMobject, VGroup
+from manim import Axes, VGroup, VMobject
 
 from dft_studio.visualization.phasor_dynamics import (
     aggregate_phasor_vectors,

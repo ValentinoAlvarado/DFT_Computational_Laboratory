@@ -10,7 +10,6 @@ import numpy as np
 from manim import (
     BLUE_C,
     GREEN_C,
-    TAU,
     TEAL_C,
     UP,
     WHITE,
@@ -28,11 +27,11 @@ from manim import (
     Rectangle,
     Scene,
     TracedPath,
-    always_redraw,
-    ValueTracker,
     Transform,
+    ValueTracker,
     VGroup,
     VMobject,
+    always_redraw,
     linear,
 )
 
