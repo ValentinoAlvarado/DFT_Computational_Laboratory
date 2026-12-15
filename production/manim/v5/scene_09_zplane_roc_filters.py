@@ -91,7 +91,10 @@ class Scene09ZPlaneROCFilters(MovingCameraScene):
         expected_frames = int(self.duration_s * self.fps)
         actual_frames = round(self.time * self.fps)
         if actual_frames != expected_frames:
-            raise RuntimeError(f"Scene 09 frame budget mismatch: {actual_frames} != {expected_frames}")
+            raise RuntimeError(
+                f"Scene 09 frame budget mismatch: {actual_frames} != {expected_frames} "
+                f"(time={self.time:.9f}s; frame_clock={self.time * self.fps:.9f})"
+            )
 
     def _shot_start(self) -> float:
         return float(self.time)
@@ -99,17 +102,15 @@ class Scene09ZPlaneROCFilters(MovingCameraScene):
     def _close_shot(self, start: float, duration: float, drift: np.ndarray | None = None) -> None:
         """Close each shot on an integer frame boundary to prevent cumulative drift."""
         target_frame = round((start + duration) * self.fps)
-        elapsed_frame = round(float(self.time) * self.fps)
+        elapsed_frame = int(np.floor(float(self.time) * self.fps + 1e-7))
         remaining_frames = target_frame - elapsed_frame
         if remaining_frames < 0:
             raise RuntimeError(
-                f"Shot exceeded its {duration:.3f}s frame budget by {-remaining_frames} frames"
+                f"Shot exceeded its {duration:.3f}s frame budget by {-remaining_frames} frames "
+                f"(elapsed={self.time * self.fps:.9f} frames)"
             )
         if remaining_frames:
-            # Keep the requested duration infinitesimally below the frame boundary.
-            # Manim's frame scheduler rounds partial intervals upward; the epsilon
-            # prevents a binary-float tail from turning N frames into N+1.
-            remaining = remaining_frames / self.fps - 1e-9
+            remaining = remaining_frames / self.fps
             if drift is None:
                 self.wait(remaining)
             else:
@@ -118,6 +119,10 @@ class Scene09ZPlaneROCFilters(MovingCameraScene):
                     run_time=remaining,
                     rate_func=lambda alpha: alpha,
                 )
+        print(
+            f"[Scene09 frame-lock] target={target_frame} "
+            f"elapsed={self.time * self.fps:.9f} frames"
+        )
 
     def _shot_e9_1_mobius_map(self) -> None:
         start = self._shot_start()
