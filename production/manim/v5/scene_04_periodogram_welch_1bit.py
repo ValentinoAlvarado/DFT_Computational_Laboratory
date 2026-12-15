@@ -146,7 +146,7 @@ class Scene04PeriodogramWelch1Bit(ThreeDScene):
         dither = rng.uniform(-1, 1, size=x.size)
         y = np.where(x + dither >= 0, 1.0, -1.0)
         time_axes = Axes(
-            x_range=[0, 95, 16], y_range=[-1.3, 1.3, 0.5], x_length=5.8, y_length=3.3,
+            x_range=[0, 95, 16], y_range=[-2.0, 2.0, 0.5], x_length=5.8, y_length=3.3,
             tips=False, axis_config={"color": "#64748B"},
         ).shift(LEFT * 3.1 + DOWN * 0.15)
         mean_axes = Axes(
