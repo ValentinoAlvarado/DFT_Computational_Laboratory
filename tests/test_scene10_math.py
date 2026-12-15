@@ -58,9 +58,7 @@ def test_fbg_and_direct_drive_are_synthetic_and_bounded() -> None:
     assert result.fbg_features.shape == (12, 4)
     assert result.fbg_cluster_labels_synthetic.shape == (12,)
     assert result.fbg_silhouette_synthetic > 0.8
-    assert np.array_equal(
-        result.fbg_cluster_labels_synthetic, result.fbg_labels_synthetic
-    )
+    assert np.array_equal(result.fbg_cluster_labels_synthetic, result.fbg_labels_synthetic)
     assert result.fbg_psd_by_regime.shape == (2, 512)
     assert np.all(np.isfinite(result.fbg_psd_by_regime))
     assert result.resonance_frequencies_hz.size == 3

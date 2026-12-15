@@ -318,7 +318,6 @@ def _resonant_response(
     return response
 
 
-
 def _kmeans_with_silhouette(
     features: FloatArray, clusters: int = 2, seed: int = 42
 ) -> tuple[NDArray[np.int64], float]:
@@ -366,9 +365,7 @@ def _kmeans_with_silhouette(
 
     # Silhouette score, O(n^2), is inexpensive for twelve sensors.
     pairwise = np.sqrt(
-        np.maximum(
-            np.sum((standardized[:, None, :] - standardized[None, :, :]) ** 2, axis=2), 0.0
-        )
+        np.maximum(np.sum((standardized[:, None, :] - standardized[None, :, :]) ** 2, axis=2), 0.0)
     )
     silhouettes = np.zeros(values.shape[0], dtype=np.float64)
     for index, label in enumerate(best_labels):
@@ -459,6 +456,7 @@ def constrained_nls_resonance_fit(
     fitted_frequencies = np.sort(theta[:3]).astype(np.float64)
     fitted_damping = theta[3:6].astype(np.float64)
     return fitted_frequencies, fitted_damping, float(np.sqrt(objective / f.size))
+
 
 def simulate_fbg_and_pmsm(
     *,
@@ -584,7 +582,6 @@ def _band_energy(values: FloatArray, fs: float, band_hz: tuple[float, float]) ->
     return float(np.sum(spectrum[selected]))
 
 
-
 def _simulate_closed_loop_quarter_car(
     road: FloatArray,
     fs: float,
@@ -641,6 +638,7 @@ def _simulate_closed_loop_quarter_car(
         xu[index] = xu[index - 1] + dt * vu[index]
         acceleration[index] = a_s
     return xs, xu, acceleration, damping
+
 
 def simulate_2dof_suspension_fdc(
     road_profile: ArrayLike | None = None,
@@ -701,8 +699,7 @@ def simulate_2dof_suspension_fdc(
     xu_map = {name: result[1] for name, result in states.items()}
     acc_map = {name: result[2] for name, result in states.items()}
     rms_acc = {
-        name: float(np.sqrt(np.mean(value[int(fs) :] ** 2)))
-        for name, value in acc_map.items()
+        name: float(np.sqrt(np.mean(value[int(fs) :] ** 2))) for name, value in acc_map.items()
     }
     rms_sws = {
         name: float(np.sqrt(np.mean((xs_map[name][int(fs) :] - xu_map[name][int(fs) :]) ** 2)))
