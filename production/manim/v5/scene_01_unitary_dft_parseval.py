@@ -190,10 +190,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         pointer = Dot(plane.n2p(1 + 0j), radius=0.075, color=WHITE)
         clockwise_orbit = VMobject()
         clockwise_orbit.set_points_smoothly(
-            [
-                plane.n2p(np.exp(-2j * np.pi * parameter))
-                for parameter in np.linspace(0.0, 1.0, 129)
-            ]
+            [plane.n2p(np.exp(-2j * np.pi * parameter)) for parameter in np.linspace(0.0, 1.0, 129)]
         )
 
         sample_axes = Axes(
@@ -287,9 +284,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
                     fill_color=phase_color,
                     fill_opacity=0.94,
                 ).move_to(center)
-                direction = np.array(
-                    [np.cos(np.angle(value)), np.sin(np.angle(value)), 0.0]
-                )
+                direction = np.array([np.cos(np.angle(value)), np.sin(np.angle(value)), 0.0])
                 phasor = Arrow(
                     center - 0.115 * direction,
                     center + 0.115 * direction,
@@ -323,9 +318,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
                 ).move_to(center)
                 magnitude = float(abs(value)) / maximum if maximum else 0.0
                 length = 0.035 + 0.105 * magnitude
-                direction = np.array(
-                    [np.cos(np.angle(value)), np.sin(np.angle(value)), 0.0]
-                )
+                direction = np.array([np.cos(np.angle(value)), np.sin(np.angle(value)), 0.0])
                 phasor = Arrow(
                     center - 0.5 * length * direction,
                     center + 0.5 * length * direction,
@@ -340,11 +333,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
                     color="#A8BACB",
                 ).move_to([x_center + 0.23, y_center, 0.0])
                 column.add(square, phasor, index_label)
-            title = (
-                MathTex(label, color=WHITE)
-                .scale(0.76)
-                .move_to([x_center, 1.85, 0.0])
-            )
+            title = MathTex(label, color=WHITE).scale(0.76).move_to([x_center, 1.85, 0.0])
             return column, title
 
         spectrum_column, spectrum_title = complex_vector_column(
@@ -588,11 +577,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
             axis_config={"color": GRID, "stroke_width": 0.9},
         ).move_to([2.15, -1.30, 0.0])
         off_circle = Circle(
-            radius=float(
-                np.linalg.norm(
-                    off_diagonal_axes.c2p(1, 0) - off_diagonal_axes.c2p(0, 0)
-                )
-            ),
+            radius=float(np.linalg.norm(off_diagonal_axes.c2p(1, 0) - off_diagonal_axes.c2p(0, 0))),
             color="#496075",
             stroke_width=0.8,
         ).move_to(off_diagonal_axes.c2p(0, 0))
@@ -627,26 +612,10 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
             )
             for index in range(8)
         ]
-        diagonal_label = (
-            MathTex(r"m=n=2", color=GREEN)
-            .scale(0.68)
-            .move_to([2.15, 2.27, 0.0])
-        )
-        off_diagonal_label = (
-            MathTex(r"m=1,\quad n=2", color=CYAN)
-            .scale(0.68)
-            .move_to([2.15, -0.12, 0.0])
-        )
-        diagonal_formula = (
-            MathTex(r"\sum_{k=0}^{7}1=8", color=GREEN)
-            .scale(0.63)
-            .move_to([2.15, 0.68, 0.0])
-        )
-        off_diagonal_formula = (
-            MathTex(r"\sum_{k=0}^{7}W_8^k=0", color=CYAN)
-            .scale(0.63)
-            .move_to([2.15, -2.43, 0.0])
-        )
+        diagonal_label = MathTex(r"m=n=2", color=GREEN).scale(0.68).move_to([2.15, 2.27, 0.0])
+        off_diagonal_label = MathTex(r"m=1,\quad n=2", color=CYAN).scale(0.68).move_to([2.15, -0.12, 0.0])
+        diagonal_formula = MathTex(r"\sum_{k=0}^{7}1=8", color=GREEN).scale(0.63).move_to([2.15, 0.68, 0.0])
+        off_diagonal_formula = MathTex(r"\sum_{k=0}^{7}W_8^k=0", color=CYAN).scale(0.63).move_to([2.15, -2.43, 0.0])
         derivation = (
             MathTex(
                 r"\sum_{k=0}^{7}r^k"
