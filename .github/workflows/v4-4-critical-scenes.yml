@@ -630,35 +630,77 @@ jobs:
           from pathlib import Path
 
           manifest = json.loads(Path("production/manifests/scene_manifest_v4_4.json").read_text())
-          expected = len(manifest["shots"])
+          shots = manifest["shots"]
+          expected = len(shots)
+          expected_classes = {shot["manim_class"] for shot in shots}
+          if len(expected_classes) != expected:
+              raise SystemExit("Manifest contains duplicate Manim class mappings.")
+
           video_root = Path("outputs/v4_4_media/videos")
+          videos = [
+              path for path in video_root.rglob("*.mp4")
+              if "partial_movie_files" not in path.parts
+          ]
           rendered = {
-              path.stem
-              for path in video_root.rglob("*.mp4")
-              if "partial_movie_files" not in path.parts and path.stat().st_size > 0
+              path.stem for path in videos
+              if path.is_file() and path.stat().st_size > 0
           }
-          expected_classes = {shot["manim_class"] for shot in manifest["shots"]}
           missing = sorted(expected_classes - rendered)
+          unexpected = sorted(rendered - expected_classes)
+
           contact_root = Path("outputs/v4_4_media/contact_sheets")
-          contact_sheets = {path.stem for path in contact_root.glob("*.png") if path.is_file() and path.stat().st_size > 0}
+          contact_files = list(contact_root.glob("*.png"))
+          contact_sheets = {
+              path.stem for path in contact_files
+              if path.is_file() and path.stat().st_size > 0
+          }
           missing_contact_sheets = sorted(expected_classes - contact_sheets)
+          empty_contact_sheets = sorted(
+              path.name for path in contact_files
+              if not path.is_file() or path.stat().st_size == 0
+          )
+
+          per_shot = []
+          for shot in shots:
+              class_name = shot["manim_class"]
+              candidates = [
+                  path for path in videos
+                  if path.stem == class_name and path.is_file() and path.stat().st_size > 0
+              ]
+              per_shot.append({
+                  "shot_id": shot["id"],
+                  "manim_class": class_name,
+                  "rendered": bool(candidates),
+                  "rendered_bytes": sum(path.stat().st_size for path in candidates),
+                  "contact_sheet": class_name in contact_sheets,
+              })
+
           report = {
               "expected": expected,
-              "rendered": len(rendered),
+              "rendered": len(rendered & expected_classes),
               "missing_classes": missing,
-              "contact_sheets": len(contact_sheets),
+              "unexpected_classes": unexpected,
+              "contact_sheets": len(contact_sheets & expected_classes),
               "contact_sheet_sampling": "up to 12 evenly spaced frames including first and last",
               "missing_contact_sheets": missing_contact_sheets,
-              "rendered_classes": sorted(rendered),
+              "empty_contact_sheets": empty_contact_sheets,
+              "rendered_classes": sorted(rendered & expected_classes),
+              "shots": per_shot,
           }
           output = Path("outputs/v4_4_media/render_coverage.json")
           output.parent.mkdir(parents=True, exist_ok=True)
-          output.write_text(json.dumps(report, indent=2) + "\n")
+          output.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
           print(json.dumps(report, indent=2))
-          if missing:
-              raise SystemExit(f"Render coverage incomplete: {len(missing)} missing scene(s)")
-          if missing_contact_sheets:
-              raise SystemExit(f"Contact sheet coverage incomplete: {len(missing_contact_sheets)} missing sheet(s)")
+          if missing or unexpected or len(rendered & expected_classes) != expected:
+              raise SystemExit(
+                  f"Render coverage incomplete: {len(missing)} missing, "
+                  f"{len(unexpected)} unexpected, {len(rendered & expected_classes)}/{expected} rendered."
+              )
+          if missing_contact_sheets or empty_contact_sheets:
+              raise SystemExit(
+                  f"Contact-sheet coverage incomplete: {len(missing_contact_sheets)} missing, "
+                  f"{len(empty_contact_sheets)} empty."
+              )
           PY
 
       - name: Upload V4.4 preview renders and contact sheets
