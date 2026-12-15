@@ -15,19 +15,25 @@ from manim import (
     UP,
     Arrow,
     Axes,
+    Circle,
     Create,
     DashedLine,
+    Dot,
     FadeIn,
     FadeOut,
     GrowArrow,
+    Line,
     ManimColor,
     MathTex,
     Rectangle,
     Scene,
     Text,
+    TracedPath,
     VGroup,
     VMobject,
+    ValueTracker,
     Write,
+    always_redraw,
     linear,
 )
 
@@ -614,6 +620,24 @@ class Scene07SlepianDPSSConcentration(Scene):
                     map_group.add(square)
             mode_maps.add(map_group)
 
+        # The spatial domain is a square with a circular hole. Draw the true
+        # disk boundary explicitly; the dark cells alone are not an adequate
+        # geometric representation of the excluded set.
+        hole_geometry = VGroup()
+        for center_x, color in ((1.60, CYAN), (4.75, AMBER)):
+            hole_boundary = Circle(
+                radius=0.19 * map_width,
+                color=color,
+                stroke_width=1.7,
+            ).move_to([center_x, -0.18, 0.0])
+            hole_boundary.set_stroke(opacity=0.98)
+            hole_center = Dot(
+                [center_x, -0.18, 0.0],
+                radius=0.025,
+                color=color,
+            )
+            hole_geometry.add(hole_boundary, hole_center)
+
         evidence_note = Text(
             "S1: dominio/señal sintéticos; no se ajusta la constante geométrica del teorema 2D.",
             font_size=12,
@@ -639,6 +663,7 @@ class Scene07SlepianDPSSConcentration(Scene):
             FadeIn(interior_title),
             FadeIn(boundary_title),
             FadeIn(mode_maps),
+            FadeIn(hole_geometry),
         )
         self._play_for(3.0, Write(multitaper_formula), FadeIn(evidence_note))
         self._play_for(
@@ -657,6 +682,7 @@ class Scene07SlepianDPSSConcentration(Scene):
                     interior_title,
                     boundary_title,
                     mode_maps,
+                    hole_geometry,
                     evidence_note,
                     multitaper_formula,
                 )
@@ -665,26 +691,128 @@ class Scene07SlepianDPSSConcentration(Scene):
         self._finish_shot(SHOT_DURATIONS_SECONDS[3])
 
     def _shot_e7_5_arc_close_to_nautilus_contour(self) -> None:
-        """E7.5 · close the time–frequency arc on a source-derived 2-D contour."""
+        """E7.5 · reconstruct the source contour with rotating Fourier epicycles."""
         self._begin_shot()
         header = self._header(
             "DE LA CONCENTRACIÓN A LA GEOMETRÍA",
-            "La frontera Γ se convierte en el siguiente objeto de análisis de Fourier.",
+            "La frontera Γ se reconstruye como suma de círculos rotatorios de Fourier.",
         )
-        contour_points = [
-            np.array(
+        contour_points = np.asarray(
+            [
                 [
                     (float(point[0]) - 0.5) * 8.3,
                     (0.5 - float(point[1])) * 5.4,
-                    0.0,
                 ]
-            )
-            for point in self.contour.points
-        ]
+                for point in self.contour.points
+            ],
+            dtype=np.float64,
+        )
         contour_path = VMobject()
-        contour_path.set_points_as_corners(contour_points + [contour_points[0]])
-        contour_path.set_stroke(color=CYAN, width=2.6, opacity=0.98)
-        start_point = contour_points[0]
+        contour_path.set_points_as_corners(
+            [np.array([point[0], point[1], 0.0]) for point in contour_points]
+            + [np.array([contour_points[0, 0], contour_points[0, 1], 0.0])]
+        )
+        contour_path.set_stroke(color=SLATE, width=1.35, opacity=0.62)
+
+        # Fourier coefficients of the ordered, uniformly sampled closed contour.
+        # Each coefficient becomes one rotating radius and one visible circle.
+        complex_samples = contour_points[:, 0] + 1j * contour_points[:, 1]
+        origin = complex(np.mean(complex_samples))
+        centered_samples = complex_samples - origin
+        all_coefficients = np.fft.fft(centered_samples) / centered_samples.size
+        all_frequencies = np.rint(
+            np.fft.fftfreq(centered_samples.size, d=1.0 / centered_samples.size)
+        ).astype(np.int64)
+        candidates = np.flatnonzero(
+            (all_frequencies != 0) & (np.abs(all_coefficients) > 1e-6)
+        )
+        strongest = sorted(
+            candidates,
+            key=lambda index: float(abs(all_coefficients[index])),
+            reverse=True,
+        )[:36]
+        selected = sorted(
+            strongest,
+            key=lambda index: (
+                abs(int(all_frequencies[index])),
+                int(all_frequencies[index]),
+            ),
+        )
+        if len(selected) < 8:
+            raise RuntimeError("The source contour did not yield enough Fourier harmonics.")
+
+        frequencies = all_frequencies[selected]
+        coefficients = all_coefficients[selected]
+        radii = np.abs(coefficients)
+        origin_point = np.array([origin.real, origin.imag, 0.0])
+        phase = ValueTracker(0.0)
+
+        def epicycle_positions() -> list[np.ndarray]:
+            """Return the chained centers and tips at the current Fourier phase."""
+            current_phase = phase.get_value()
+            positions = [origin_point.copy()]
+            for frequency, coefficient in zip(
+                frequencies, coefficients, strict=True
+            ):
+                rotating_term = coefficient * np.exp(
+                    2j * np.pi * int(frequency) * current_phase
+                )
+                displacement = np.array(
+                    [rotating_term.real, rotating_term.imag, 0.0]
+                )
+                positions.append(positions[-1] + displacement)
+            return positions
+
+        def epicycle_geometry() -> VGroup:
+            """Draw the rotating circles and radius vectors for the current phase."""
+            positions = epicycle_positions()
+            circles = VGroup()
+            vectors = VGroup()
+            for index, (center, tip, radius) in enumerate(
+                zip(positions[:-1], positions[1:], radii, strict=True)
+            ):
+                if float(radius) < 0.015:
+                    continue
+                circle_color = (CYAN, GREEN, AMBER)[index % 3]
+                ring = Circle(
+                    radius=float(radius),
+                    color=circle_color,
+                    stroke_width=0.85,
+                ).move_to(center)
+                ring.set_stroke(opacity=0.48)
+                circles.add(ring)
+                vector = Line(
+                    center,
+                    tip,
+                    color=AMBER if index == len(radii) - 1 else WHITE_BLUE,
+                    stroke_width=1.25,
+                )
+                vectors.add(vector)
+            return VGroup(circles, vectors)
+
+        epicycle_system = always_redraw(epicycle_geometry)
+        epicycle_tip = always_redraw(
+            lambda: Dot(
+                epicycle_positions()[-1],
+                radius=0.055,
+                color=AMBER,
+            )
+        )
+        epicycle_trace = TracedPath(
+            lambda: epicycle_positions()[-1],
+            stroke_color=WHITE_BLUE,
+            stroke_width=2.4,
+            dissipating_time=None,
+        )
+        epicycle_caption = Text(
+            f"{len(selected)} EPICICLOS · DFT DE LA FRONTERA",
+            font_size=16,
+            color=CYAN,
+        ).move_to([-2.15, 2.02, 0.0])
+
+        start_point = np.array(
+            [contour_points[0, 0], contour_points[0, 1], 0.0]
+        )
         tangent = np.array(
             [float(self.contour.first_tangent[0]), -float(self.contour.first_tangent[1]), 0.0]
         )
@@ -709,23 +837,29 @@ class Scene07SlepianDPSSConcentration(Scene):
             stroke_width=3.0,
             max_tip_length_to_length_ratio=0.18,
         )
-        gamma_label = MathTex(r"\Gamma\subset\mathbb{R}^2\cong\mathbb{C}", color=WHITE_BLUE)
-        gamma_label.scale(0.74).move_to([4.55, 1.58, 0.0])
+        gamma_label = MathTex(
+            r"\Gamma\subset\mathbb{R}^2\cong\mathbb{C}",
+            color=WHITE_BLUE,
+        ).scale(0.74).move_to([4.55, 1.58, 0.0])
         source_label = Text(
-            "SVG exterior · 1500 × 1024 px",
+            f"{len(selected)} círculos rotatorios · DFT",
             font_size=14,
             color=CYAN,
         ).move_to([4.20, 0.88, 0.0])
+        fourier_formula = MathTex(
+            r"\Gamma(t)\simeq\sum_{k\in\mathcal{K}}c_ke^{2\pi i kt}",
+            color=WHITE_BLUE,
+        ).scale(0.48).move_to([4.20, 0.28, 0.0])
         frame_label = Text(
             "T: tangente   ·   N: normal",
             font_size=14,
             color=MUTED,
-        ).move_to([4.20, -0.78, 0.0])
+        ).move_to([4.20, -0.48, 0.0])
         projection_note = Text(
             "Proyección 2D; sin inferir volumen interno",
             font_size=12,
             color=MUTED,
-        ).move_to([4.20, -1.20, 0.0])
+        ).move_to([4.20, -0.90, 0.0])
         tangent_label = (
             MathTex(r"\mathbf{T}", color=GREEN)
             .scale(0.7)
@@ -743,12 +877,25 @@ class Scene07SlepianDPSSConcentration(Scene):
         ).to_edge(DOWN, buff=0.28)
 
         self._play_for(3.0, FadeIn(header))
-        self._play_for(15.0, Create(contour_path), rate_func=linear)
-        self._play_for(5.0, GrowArrow(tangent_arrow), GrowArrow(normal_arrow))
+        self._play_for(
+            4.0,
+            FadeIn(contour_path),
+            FadeIn(epicycle_system),
+            FadeIn(epicycle_tip),
+            FadeIn(epicycle_caption),
+        )
+        self.add(epicycle_trace)
+        self._play_for(16.0, phase.animate.set_value(1.0), rate_func=linear)
+        self._play_for(
+            5.0,
+            GrowArrow(tangent_arrow),
+            GrowArrow(normal_arrow),
+        )
         self._play_for(
             5.0,
             Write(gamma_label),
             FadeIn(source_label),
+            Write(fourier_formula),
             FadeIn(frame_label),
             FadeIn(projection_note),
             FadeIn(tangent_label),
@@ -756,6 +903,6 @@ class Scene07SlepianDPSSConcentration(Scene):
         )
         self._play_for(4.0, FadeIn(handoff))
         self._finish_shot(SHOT_DURATIONS_SECONDS[4])
-        # Keep the closed contour and first Frenet frame visible as the outgoing state.
+        # The outgoing frame intentionally retains the circles, radius vectors,
+        # reconstructed trace, source contour, and Frenet frame for Scene 08.
         self._wait_for(0.0)
-
