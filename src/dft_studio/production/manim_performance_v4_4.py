@@ -1,12 +1,21 @@
 from __future__ import annotations
 
 import os
-from typing import Any, Iterable
+from collections.abc import Iterable
+from typing import Any
 
 import numpy as np
 from manim import (
-    Circumscribe, Create, Dot, FadeIn, LaggedStart, MoveAlongPath,
-    TracedPath, Write, linear, smooth,
+    Circumscribe,
+    Create,
+    Dot,
+    FadeIn,
+    LaggedStart,
+    MoveAlongPath,
+    TracedPath,
+    Write,
+    linear,
+    smooth,
 )
 
 FPS = 60
