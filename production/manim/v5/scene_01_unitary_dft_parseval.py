@@ -98,10 +98,7 @@ def _polyline(
     if component not in {"real", "imag"}:
         raise ValueError("component must be 'real' or 'imag'.")
     ordinate = np.real if component == "real" else np.imag
-    points = [
-        axes.c2p(float(index), float(ordinate(value)))
-        for index, value in enumerate(values)
-    ]
+    points = [axes.c2p(float(index), float(ordinate(value))) for index, value in enumerate(values)]
     curve = VMobject()
     curve.set_points_as_corners(points)
     curve.set_stroke(color=color, width=width, opacity=opacity)
@@ -501,12 +498,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
             axis_config={"color": GRID, "stroke_width": 0.9},
         ).move_to([2.15, -1.45, 0.0])
         off_circle = Circle(
-            radius=float(
-                np.linalg.norm(
-                    off_diagonal_axes.c2p(1, 0)
-                    - off_diagonal_axes.c2p(0, 0)
-                )
-            ),
+            radius=float(np.linalg.norm(off_diagonal_axes.c2p(1, 0) - off_diagonal_axes.c2p(0, 0))),
             color="#496075",
             stroke_width=0.8,
         ).move_to(off_diagonal_axes.c2p(0, 0))
@@ -892,19 +884,12 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
             .scale(0.52)
             .move_to([3.2, 2.45, 0.0])
         )
-        component_legend = (
-            Text(
-                "Re: magenta  |  Im: cyan  |  faint: original",
-                font_size=12,
-                color=WHITE,
-            )
-            .move_to([3.2, 2.02, 0.0])
-        )
-        mode_label = (
-            MathTex(r"K=1", color=WHITE)
-            .scale(0.7)
-            .move_to([3.2, -2.25, 0.0])
-        )
+        component_legend = Text(
+            "Re: magenta  |  Im: cyan  |  faint: original",
+            font_size=12,
+            color=WHITE,
+        ).move_to([3.2, 2.02, 0.0])
+        mode_label = MathTex(r"K=1", color=WHITE).scale(0.7).move_to([3.2, -2.25, 0.0])
         metrics = Text(
             (
                 f"R_F(8)={experiment_8.energy_ratio_unnormalized:.6f}  "
