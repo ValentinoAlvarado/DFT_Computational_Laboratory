@@ -9,7 +9,6 @@ import pytest
 
 from dft_studio.production import feature_film_v4_4 as feature
 
-
 ROOT = Path(__file__).resolve().parents[1]
 TIMELINE_PATH = ROOT / "production" / "manifests" / "timeline_v4_4_draft.json"
 
