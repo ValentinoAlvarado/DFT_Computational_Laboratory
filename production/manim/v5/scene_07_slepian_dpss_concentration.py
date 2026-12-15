@@ -27,9 +27,10 @@ from manim import (
     VGroup,
     VMobject,
     Write,
-    interpolate_color,
     linear,
 )
+
+from manim.utils.color.core import ManimColor
 
 from dft_studio.experiments.scene_07_slepian_dpss_concentration import (
     SCENE_DURATION_SECONDS,
@@ -182,7 +183,9 @@ class Scene07SlepianDPSSConcentration(Scene):
                     height=cell,
                     stroke_color=GRID,
                     stroke_width=0.18,
-                    fill_color=interpolate_color(SLATE, CYAN, min(1.0, magnitude)),
+                    fill_color=ManimColor(SLATE).interpolate(
+                        ManimColor(CYAN), min(1.0, magnitude)
+                    ),
                     fill_opacity=0.96,
                 )
                 square.move_to(
@@ -604,7 +607,9 @@ class Scene07SlepianDPSSConcentration(Scene):
                     if position is not None:
                         amplitude = abs(float(vector[position])) / max_amplitude
                         square.set_fill(
-                            interpolate_color(SLATE, color, min(1.0, amplitude)),
+                            ManimColor(SLATE).interpolate(
+                                ManimColor(color), min(1.0, amplitude)
+                            ),
                             opacity=0.95,
                         )
                     map_group.add(square)
