@@ -18,8 +18,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: dft-studio-scene-07-${{ github.ref }}
-  cancel-in-progress: true
+  group: dft-studio-scene-07-master-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   render-scene-07-master:
