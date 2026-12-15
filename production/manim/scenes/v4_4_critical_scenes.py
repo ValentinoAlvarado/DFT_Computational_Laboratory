@@ -52,6 +52,9 @@ from PIL import Image
 from dft_studio.production.manim_pacing_v4_4 import (
     install_timed_scene_pacing,
 )
+from dft_studio.production.complex_plane_ambience_v4_4 import (
+    build_complex_plane_ambient_vectors,
+)
 from dft_studio.production.manim_performance_v4_4 import perform_analytic_scene
 
 from dft_studio.production.v4_4_models import (
@@ -175,6 +178,13 @@ class M25BilateralEllipses(MovingCameraScene):
             3.0,
         )
         phase = ValueTracker(0.0)
+        ambient_basis = build_complex_plane_ambient_vectors(
+            axes,
+            phase,
+            grid_coordinates=(-3.4, 0.0, 3.4),
+            vector_length=0.34,
+            opacity=0.11,
+        )
 
         def positive_endpoint() -> np.ndarray:
             value = c_positive * np.exp(1j * phase.get_value())
@@ -234,7 +244,16 @@ class M25BilateralEllipses(MovingCameraScene):
             font_size=12,
             color=AXIS,
         ).move_to([1.8, -3.20, 0])
-        self.add(title, axes, ellipse, major_axis, coefficients, geometry, explanation)
+        self.add(
+            title,
+            axes,
+            ambient_basis,
+            ellipse,
+            major_axis,
+            coefficients,
+            geometry,
+            explanation,
+        )
         self.add(first_vector, second_vector, endpoint, epistemic_note)
         self.play(phase.animate.set_value(2.0 * np.pi), run_time=5.0, rate_func=linear)
         self.wait(0.5)
@@ -1854,6 +1873,13 @@ class M24ComplexFasorChain(MovingCameraScene):
             tips=False,
             axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
         ).move_to([-2.4, -0.05, 0])
+        ambient_basis = build_complex_plane_ambient_vectors(
+            axes,
+            parameter,
+            grid_coordinates=(-1.2, 0.0, 1.2),
+            vector_length=0.14,
+            opacity=0.12,
+        )
         vectors = VGroup()
         radii = VGroup()
         for index, harmonic in enumerate(harmonics):
@@ -1932,7 +1958,17 @@ class M24ComplexFasorChain(MovingCameraScene):
             font_size=12,
             color=AXIS,
         ).move_to([2.8, -2.1, 0])
-        self.add(title, axes, radii, vectors, endpoint, formula, interpretation, note)
+        self.add(
+            title,
+            axes,
+            ambient_basis,
+            radii,
+            vectors,
+            endpoint,
+            formula,
+            interpretation,
+            note,
+        )
         self.play(parameter.animate.set_value(2.0 * np.pi), run_time=7.0, rate_func=linear)
         self.wait(0.5)
 
