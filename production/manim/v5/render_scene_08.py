@@ -6,6 +6,7 @@ separate audio track under the film's production specification.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
 import subprocess
@@ -85,7 +86,9 @@ def render(quality: str = "h") -> Path:
         shutil.rmtree(media_dir)
     run(
         [
-            sys.executable, "-m", "manim", f"-q{quality}",
+            sys.executable, "-m", "manim",
+            "--renderer=cairo",
+            "--resolution", "1920,1080" if quality == "h" else "1280,720",
             "--fps", str(EXPECTED_FPS), "--disable_caching",
             "--media_dir", str(media_dir), str(SCENE_FILE), SCENE_CLASS,
         ]
@@ -101,14 +104,21 @@ def render(quality: str = "h") -> Path:
     shutil.copy2(candidates[0], output)
     metadata = probe(output)
     validate(metadata, quality)
+    manim_version = subprocess.run(
+        [sys.executable, "-m", "manim", "--version"],
+        cwd=ROOT, check=True, capture_output=True, text=True,
+    ).stdout.strip()
     report = {
         "scene": "SC08",
         "class": SCENE_CLASS,
+        "renderer": "Manim Community Edition / Cairo",
+        "manim_version": manim_version,
         "target_seconds": EXPECTED_SECONDS,
         "target_fps": EXPECTED_FPS,
         "target_frames": EXPECTED_FRAMES,
         "render": metadata,
         "video": str(output.relative_to(ROOT)),
+        "sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
         "narration": "separate voiceover track; picture master intentionally silent",
     }
     (OUTPUT_DIR / "render_report.json").write_text(

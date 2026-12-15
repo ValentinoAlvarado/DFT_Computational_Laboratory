@@ -289,11 +289,11 @@ class Scene08NautilusComplexEpicycles(Scene):
             MathTex(rf"L_{{SVG}}={model.perimeter:,.2f}\;\mathrm{{px}}", color=IVORY).scale(0.47),
             MathTex(rf"c_{{\partial}}=({model.boundary_centroid_xy[0]:.2f},{model.boundary_centroid_xy[1]:.2f})", color=AMBER).scale(0.42),
             MathTex(rf"c_A=({model.area_centroid_xy[0]:.2f},{model.area_centroid_xy[1]:.2f})", color=CYAN).scale(0.42),
-            MathTex(rf"\Delta c={model.centroid_separation_px:.2f}\;\mathrm{{px}}", color=WHITE).scale(0.48),
+            MathTex(rf"\Delta c={model.centroid_separation_px:.2f}\;\mathrm{{px}}", color=IVORY).scale(0.48),
             MathTex(rf"\Delta\theta_{{I}}={model.inertia_axis_difference_deg:.2f}^\circ", color=AMBER).scale(0.45),
             MathTex(rf"N=4096,\quad \Delta s={model.ds:.3f}\;\mathrm{{px}}", color=EMERALD).scale(0.44),
             MathTex(rf"\text{{rayos múltiples}}:\;c_\partial={100*np.mean(model.polar_rays_boundary>1):.2f}\%,\quad c_A={100*np.mean(model.polar_rays_area>1):.2f}\%", color=CORAL).scale(0.38),
-            MathTex(r"z(s)=x(s)-iy(s),\quad s\in[0,L)", color=WHITE).scale(0.5),
+            MathTex(r"z(s)=x(s)-iy(s),\quad s\in[0,L)", color=IVORY).scale(0.5),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.12).move_to(RIGHT * 3.0 + DOWN * 0.1)
         source_note = Text("Valores calculados desde el SVG simplificado, no desde la máscara binaria.", font_size=11, color=MUTED).next_to(panel, DOWN, buff=0.18)
         self.add(heading, outline, boundary_dot, area_dot)
@@ -344,7 +344,7 @@ class Scene08NautilusComplexEpicycles(Scene):
         formula = MathTex(
             r"T=\frac{z'}{|z'|},\quad N=iT,\quad"
             r"\kappa=\frac{\Im(\overline{z'}z'')}{|z'|^3}",
-            color=WHITE,
+            color=IVORY,
         ).scale(0.49).to_corner(UL, buff=0.28)
         gaussian = MathTex(r"z_\sigma=\mathcal F^{-1}\{e^{-\sigma^2\omega^2/2}\mathcal F\{z\}\}", color=EMERALD).scale(0.45).next_to(formula, DOWN, aligned_edge=LEFT, buff=0.14)
         warning = Text("Truncar duro en K=32 no equivale a regularizar la curvatura.", font_size=12, color=CORAL).to_edge(DOWN, buff=0.15)
@@ -373,7 +373,7 @@ class Scene08NautilusComplexEpicycles(Scene):
         plus_vector = Arrow(LEFT * 2.6, LEFT * 2.6 + np.array([0.0029*c_plus.real, 0.0029*c_plus.imag, 0.0]), buff=0, color=CYAN, stroke_width=2.0)
         minus_vector = Arrow(LEFT * 2.6, LEFT * 2.6 + np.array([0.0029*c_minus.real, 0.0029*c_minus.imag, 0.0]), buff=0, color=AMBER, stroke_width=2.0)
         ellipse_text = VGroup(
-            MathTex(rf"|c_{{+1}}|={abs(c_plus):.2f}\;\mathrm{{px}},\quad |c_{{-1}}|={abs(c_minus):.2f}\;\mathrm{{px}}", color=WHITE).scale(0.40),
+            MathTex(rf"|c_{{+1}}|={abs(c_plus):.2f}\;\mathrm{{px}},\quad |c_{{-1}}|={abs(c_minus):.2f}\;\mathrm{{px}}", color=IVORY).scale(0.40),
             MathTex(rf"a={semimajor:.2f},\quad b={semiminor:.2f}\;\mathrm{{px}},\quad\theta={np.degrees(theta):.1f}^\circ", color=EMERALD).scale(0.40),
             MathTex(rf"|c_{{+10}}|={abs(index[10]):.2f}<|c_{{-10}}|={abs(index[-10]):.2f}", color=AMBER).scale(0.40),
             MathTex(r"c_k=\frac1N\sum_{n=0}^{N-1}z[n]e^{-i2\pi kn/N},\quad c_k\neq\overline{c_{-k}}", color=CYAN).scale(0.40),
@@ -440,7 +440,7 @@ class Scene08NautilusComplexEpicycles(Scene):
         imaginary_axis = DashedLine(plane_axes.c2p(0, -1.8), plane_axes.c2p(0, 1.8), color=CYAN, stroke_width=2.0)
         plane_label = MathTex(r"\Re(s)<0", color=CYAN).scale(0.62).next_to(plane_axes, UP, buff=0.16)
         handoff = Text("ESCENA 9  →  MAPEO CONFORME AL DISCO UNITARIO", font_size=15, color=AMBER).to_edge(DOWN, buff=0.18)
-        final_note = MathTex(r"s\text{-plane}\quad\longrightarrow\quad\text{disco }|z|<1", color=WHITE).scale(0.54).move_to(RIGHT * 2.4 + DOWN * 2.55)
+        final_note = MathTex(r"s\text{-plane}\quad\longrightarrow\quad\text{disco }|z|<1", color=IVORY).scale(0.54).move_to(RIGHT * 2.4 + DOWN * 2.55)
         self._play_for(5.0, Create(unit_circle), FadeIn(unit_label))
         self._play_for(8.0, Create(plane_axes), FadeIn(left_region), Create(imaginary_axis), Write(plane_label))
         self._play_for(5.0, Write(final_note))
