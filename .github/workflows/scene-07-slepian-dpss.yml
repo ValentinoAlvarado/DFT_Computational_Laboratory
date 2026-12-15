@@ -19,7 +19,7 @@ permissions:
 
 concurrency:
   group: dft-studio-scene-07-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   render-scene-07-master:
