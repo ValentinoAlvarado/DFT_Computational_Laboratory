@@ -1,4 +1,5 @@
 name: Scene 06 — native Manim QFT master
+run-name: SC06 Manim master — 205 s / 1080p60
 
 on:
   push:
@@ -55,11 +56,54 @@ jobs:
         run: |
           VIDEO="outputs/scene06_manim/videos/scene_06_qft_stokes_bearings/1080p60/SCENE06_QFT_STOKES_BEARINGS_205s_1080p60.mp4"
           ffmpeg -v error -i "$VIDEO" -f null -
+      - name: Build contact sheet from native Manim output
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          import subprocess
+
+          from PIL import Image, ImageDraw, ImageFont
+
+          video = Path("outputs/scene06_manim/videos/scene_06_qft_stokes_bearings/1080p60/SCENE06_QFT_STOKES_BEARINGS_205s_1080p60.mp4")
+          output = Path("outputs/scene06_manim/SCENE06_QFT_STOKES_BEARINGS_CONTACT.png")
+          output.parent.mkdir(parents=True, exist_ok=True)
+          timestamps = [8, 28, 48, 68, 88, 108, 128, 148, 168, 190]
+          tiles = []
+          with TemporaryDirectory() as temporary:
+              for index, timestamp in enumerate(timestamps, start=1):
+                  frame_path = Path(temporary) / f"frame_{index:02d}.png"
+                  subprocess.run(
+                      [
+                          "ffmpeg", "-hide_banner", "-loglevel", "error",
+                          "-ss", str(timestamp), "-i", str(video),
+                          "-frames:v", "1", "-vf", "scale=480:270",
+                          "-y", str(frame_path),
+                      ],
+                      check=True,
+                  )
+                  frame = Image.open(frame_path).convert("RGB")
+                  tile = Image.new("RGB", (480, 302), "#0B101B")
+                  tile.paste(frame, (0, 0))
+                  draw = ImageDraw.Draw(tile)
+                  draw.text((12, 278), f"Frame {index:02d}  |  t = {timestamp:03d} s", fill="#F8FAFC")
+                  tiles.append(tile)
+          sheet = Image.new("RGB", (960, 1510), "#0B101B")
+          for index, tile in enumerate(tiles):
+              x = (index % 2) * 480
+              y = (index // 2) * 302
+              sheet.paste(tile, (x, y))
+          sheet.save(output, format="PNG", optimize=True)
+          print(f"Contact sheet: {output} ({output.stat().st_size} bytes)")
+          PY
       - name: Upload native Manim MP4
         uses: actions/upload-artifact@v4
         with:
           name: SCENE06-QFT-STOKES-BEARINGS-MANIM-1080p60-205s
-          path: outputs/scene06_manim/videos/scene_06_qft_stokes_bearings/1080p60/SCENE06_QFT_STOKES_BEARINGS_205s_1080p60.mp4
+          path: |
+            outputs/scene06_manim/videos/scene_06_qft_stokes_bearings/1080p60/SCENE06_QFT_STOKES_BEARINGS_205s_1080p60.mp4
+            outputs/scene06_manim/SCENE06_QFT_STOKES_BEARINGS_CONTACT.png
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
