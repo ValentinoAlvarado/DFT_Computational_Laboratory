@@ -88,10 +88,7 @@ def _sample_stems(axes: Axes, values: np.ndarray) -> VGroup:
 
 
 def _polyline(axes: Axes, values: np.ndarray, color: str) -> VMobject:
-    points = [
-        axes.c2p(float(index), float(value.real))
-        for index, value in enumerate(values)
-    ]
+    points = [axes.c2p(float(index), float(value.real)) for index, value in enumerate(values)]
     curve = VMobject()
     curve.set_points_as_corners(points)
     curve.set_stroke(color=color, width=2.8, opacity=0.98)
@@ -116,10 +113,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         self._shot_e1_6_bin_coherence_transition()
 
         if abs(self._elapsed - SCENE_DURATION_SECONDS) > 1e-9:
-            raise RuntimeError(
-                f"Scene timeline is {self._elapsed:.6f}s; "
-                f"expected {SCENE_DURATION_SECONDS}s."
-            )
+            raise RuntimeError(f"Scene timeline is {self._elapsed:.6f}s; expected {SCENE_DURATION_SECONDS}s.")
 
     def _begin_shot(self) -> None:
         self._shot_start = self._elapsed
@@ -162,14 +156,9 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         ).move_to(LEFT * 3.25 + DOWN * 0.15)
         origin = plane.n2p(0j)
         radius = float(np.linalg.norm(plane.n2p(1 + 0j) - origin))
-        unit_circle = Circle(radius=radius, color=AMBER, stroke_width=2.2).move_to(
-            origin
-        )
+        unit_circle = Circle(radius=radius, color=AMBER, stroke_width=2.2).move_to(origin)
 
-        roots = [
-            np.exp(-2j * np.pi * index / 8.0)
-            for index in range(8)
-        ]
+        roots = [np.exp(-2j * np.pi * index / 8.0) for index in range(8)]
         root_vectors = VGroup(
             *[
                 Arrow(
@@ -201,9 +190,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         ).move_to(RIGHT * 3.0 + DOWN * 0.1)
         sample_graph = _sample_stems(sample_axes, experiment.samples)
         labels = VGroup(
-            MathTex(r"\mathbb{C}", color=WHITE).scale(0.75).move_to(
-                LEFT * 3.25 + UP * 2.55
-            ),
+            MathTex(r"\mathbb{C}", color=WHITE).scale(0.75).move_to(LEFT * 3.25 + UP * 2.55),
             MathTex(r"x[n]\in\mathbb{C},\quad n=0,\ldots,7", color=WHITE)
             .scale(0.57)
             .move_to(RIGHT * 3.0 + UP * 2.35),
@@ -268,8 +255,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
             for column in range(8):
                 value = np.exp(-2j * np.pi * row * column / 8.0)
                 phase_index = int(
-                    ((np.angle(value) + np.pi) / (2.0 * np.pi))
-                    * len(PHASE_PALETTE)
+                    ((np.angle(value) + np.pi) / (2.0 * np.pi)) * len(PHASE_PALETTE)
                 ) % len(PHASE_PALETTE)
                 cell = Square(
                     side_length=cell_size,
@@ -288,35 +274,51 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
                 matrix_cells.add(cell)
             matrix_rows.append(row_group)
 
-        matrix_formula = MathTex(
-            r"\mathbf{X}=\mathbf{F}_8\mathbf{x}",
-            color=WHITE,
-        ).scale(0.9).move_to([2.55, 1.35, 0])
-        entry_formula = MathTex(
-            r"(\mathbf{F}_8)_{k,n}=W_8^{kn}",
-            color=CYAN,
-        ).scale(0.72).move_to([2.55, 0.45, 0])
-        coefficient_formula = MathTex(
-            r"X[k]=\sum_{n=0}^{7}x[n]W_8^{kn}",
-            color=WHITE,
-        ).scale(0.68).move_to([2.55, -0.55, 0])
-        vector_label = MathTex(
-            r"\mathbf{x}\in\mathbb{C}^8,\quad\mathbf{X}\in\mathbb{C}^8",
-            color=AMBER,
-        ).scale(0.6).move_to([2.55, -1.55, 0])
+        matrix_formula = (
+            MathTex(
+                r"\mathbf{X}=\mathbf{F}_8\mathbf{x}",
+                color=WHITE,
+            )
+            .scale(0.9)
+            .move_to([2.55, 1.35, 0])
+        )
+        entry_formula = (
+            MathTex(
+                r"(\mathbf{F}_8)_{k,n}=W_8^{kn}",
+                color=CYAN,
+            )
+            .scale(0.72)
+            .move_to([2.55, 0.45, 0])
+        )
+        coefficient_formula = (
+            MathTex(
+                r"X[k]=\sum_{n=0}^{7}x[n]W_8^{kn}",
+                color=WHITE,
+            )
+            .scale(0.68)
+            .move_to([2.55, -0.55, 0])
+        )
+        vector_label = (
+            MathTex(
+                r"\mathbf{x}\in\mathbb{C}^8,\quad\mathbf{X}\in\mathbb{C}^8",
+                color=AMBER,
+            )
+            .scale(0.6)
+            .move_to([2.55, -1.55, 0])
+        )
         column_labels = VGroup(
             *[
-                MathTex(rf"{index}", color=WHITE).scale(0.34).move_to(
-                    [left + (index - 3.5) * cell_size, 2.0, 0]
-                )
+                MathTex(rf"{index}", color=WHITE)
+                .scale(0.34)
+                .move_to([left + (index - 3.5) * cell_size, 2.0, 0])
                 for index in range(8)
             ]
         )
         row_labels = VGroup(
             *[
-                MathTex(rf"{index}", color=WHITE).scale(0.34).move_to(
-                    [-4.55, top - (index - 3.5) * cell_size, 0]
-                )
+                MathTex(rf"{index}", color=WHITE)
+                .scale(0.34)
+                .move_to([-4.55, top - (index - 3.5) * cell_size, 0])
                 for index in range(8)
             ]
         )
@@ -330,8 +332,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         def coefficient_readout(row: int) -> Text:
             coefficient = experiment.spectrum[row]
             return Text(
-                f"k={row}  |X[k]|={abs(coefficient):.3f}  "
-                f"arg={np.angle(coefficient):+.3f} rad",
+                f"k={row}  |X[k]|={abs(coefficient):.3f}  arg={np.angle(coefficient):+.3f} rad",
                 font_size=14,
                 color=CYAN,
             ).move_to([2.55, -2.45, 0])
@@ -442,22 +443,38 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
             )
             for index in range(8)
         ]
-        left_label = MathTex(
-            r"m\ne n",
-            color=CYAN,
-        ).scale(0.95).move_to(LEFT * 3.0 + UP * 2.1)
-        right_label = MathTex(
-            r"m=n",
-            color=GREEN,
-        ).scale(0.95).move_to(RIGHT * 2.65 + UP * 2.1)
-        off_formula = MathTex(
-            r"\sum_{k=0}^{7}W_8^k=0",
-            color=CYAN,
-        ).scale(0.78).move_to(LEFT * 3.0 + DOWN * 2.25)
-        diag_formula = MathTex(
-            r"\sum_{k=0}^{7}1=8",
-            color=GREEN,
-        ).scale(0.78).move_to(RIGHT * 2.65 + DOWN * 2.25)
+        left_label = (
+            MathTex(
+                r"m\ne n",
+                color=CYAN,
+            )
+            .scale(0.95)
+            .move_to(LEFT * 3.0 + UP * 2.1)
+        )
+        right_label = (
+            MathTex(
+                r"m=n",
+                color=GREEN,
+            )
+            .scale(0.95)
+            .move_to(RIGHT * 2.65 + UP * 2.1)
+        )
+        off_formula = (
+            MathTex(
+                r"\sum_{k=0}^{7}W_8^k=0",
+                color=CYAN,
+            )
+            .scale(0.78)
+            .move_to(LEFT * 3.0 + DOWN * 2.25)
+        )
+        diag_formula = (
+            MathTex(
+                r"\sum_{k=0}^{7}1=8",
+                color=GREEN,
+            )
+            .scale(0.78)
+            .move_to(RIGHT * 2.65 + DOWN * 2.25)
+        )
 
         self._play_for(
             3.0,
@@ -480,20 +497,29 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         )
         self._play_for(3.0, Write(off_formula), Write(diag_formula))
 
-        derivation = MathTex(
-            r"\sum_{k=0}^{7}r^k"
-            r"=\frac{1-r^8}{1-r}"
-            r"=0\quad(r^8=1,\ r\ne1)",
-            color=WHITE,
-        ).scale(0.72).move_to([0.0, 2.65, 0.0])
-        self._play_for(37.0 / 15.0, FadeIn(derivation))
-        self._play_for(37.0 / 15.0, Transform(
-            derivation,
+        derivation = (
             MathTex(
-                r"\mathbf{F}_8^H\mathbf{F}_8=8\mathbf{I}_8",
-                color=GREEN,
-            ).scale(0.82).move_to([0.0, 2.65, 0.0]),
-        ))
+                r"\sum_{k=0}^{7}r^k"
+                r"=\frac{1-r^8}{1-r}"
+                r"=0\quad(r^8=1,\ r\ne1)",
+                color=WHITE,
+            )
+            .scale(0.72)
+            .move_to([0.0, 2.65, 0.0])
+        )
+        self._play_for(37.0 / 15.0, FadeIn(derivation))
+        self._play_for(
+            37.0 / 15.0,
+            Transform(
+                derivation,
+                MathTex(
+                    r"\mathbf{F}_8^H\mathbf{F}_8=8\mathbf{I}_8",
+                    color=GREEN,
+                )
+                .scale(0.82)
+                .move_to([0.0, 2.65, 0.0]),
+            ),
+        )
         self._finish_shot(SHOT_DURATIONS_SECONDS[2])
         self._shot_3_objects = VGroup(
             off_axes,
@@ -548,16 +574,24 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
             target.move_to([coordinate, coordinate, 0.25])
             targets.append(target)
 
-        gram_formula = MathTex(
-            r"\mathbf{F}_8^H\mathbf{F}_8=8\mathbf{I}_8",
-            color=WHITE,
-        ).scale(0.82).to_edge(UP, buff=0.28)
-        unitary_formula = MathTex(
-            r"\mathbf{U}_8^H\mathbf{U}_8="
-            r"\frac{1}{8}\mathbf{F}_8^H\mathbf{F}_8"
-            r"=\mathbf{I}_8",
-            color=CYAN,
-        ).scale(0.75).to_edge(DOWN, buff=0.28)
+        gram_formula = (
+            MathTex(
+                r"\mathbf{F}_8^H\mathbf{F}_8=8\mathbf{I}_8",
+                color=WHITE,
+            )
+            .scale(0.82)
+            .to_edge(UP, buff=0.28)
+        )
+        unitary_formula = (
+            MathTex(
+                r"\mathbf{U}_8^H\mathbf{U}_8="
+                r"\frac{1}{8}\mathbf{F}_8^H\mathbf{F}_8"
+                r"=\mathbf{I}_8",
+                color=CYAN,
+            )
+            .scale(0.75)
+            .to_edge(DOWN, buff=0.28)
+        )
         self.add_fixed_in_frame_mobjects(gram_formula, unitary_formula)
 
         self._play_for(3.0, Create(axes), FadeIn(floor_grid))
@@ -574,10 +608,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         self._play_for(
             6.0,
             LaggedStart(
-                *[
-                    Transform(source, target)
-                    for source, target in zip(bars, targets, strict=True)
-                ],
+                *[Transform(source, target) for source, target in zip(bars, targets, strict=True)],
                 lag_ratio=0.08,
             ),
             FadeIn(unitary_formula),
@@ -620,9 +651,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         ]
         energy_colors = [AMBER, CYAN, AMBER, CYAN]
         energy_bars = VGroup()
-        for index, (value, color) in enumerate(
-            zip(energy_values, energy_colors, strict=True)
-        ):
+        for index, (value, color) in enumerate(zip(energy_values, energy_colors, strict=True)):
             x_value = float(index) + 0.5
             energy_bars.add(
                 Polygon(
@@ -638,18 +667,20 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
             )
         energy_labels = VGroup(
             *[
-                Text(label, font_size=15, color=WHITE).move_to(
-                    energy_axes.c2p(index + 0.5, -5.0)
-                )
+                Text(label, font_size=15, color=WHITE).move_to(energy_axes.c2p(index + 0.5, -5.0))
                 for index, label in enumerate(("F8", "U8", "F64", "U64"))
             ]
         )
-        energy_equations = MathTex(
-            r"\|\mathbf{F}_N\mathbf{x}\|_2^2=N\|\mathbf{x}\|_2^2",
-            r"\qquad",
-            r"\|\mathbf{U}_N\mathbf{x}\|_2^2=\|\mathbf{x}\|_2^2",
-            color=WHITE,
-        ).scale(0.55).move_to(LEFT * 3.25 + UP * 2.2)
+        energy_equations = (
+            MathTex(
+                r"\|\mathbf{F}_N\mathbf{x}\|_2^2=N\|\mathbf{x}\|_2^2",
+                r"\qquad",
+                r"\|\mathbf{U}_N\mathbf{x}\|_2^2=\|\mathbf{x}\|_2^2",
+                color=WHITE,
+            )
+            .scale(0.55)
+            .move_to(LEFT * 3.25 + UP * 2.2)
+        )
 
         reconstruction_axes = Axes(
             x_range=[0, 7, 1],
@@ -665,13 +696,15 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
             initial_values,
             MAGENTA,
         )
-        reconstruction_equation = MathTex(
-            r"\hat{x}_K[n]=\frac{1}{8}\sum_{k=0}^{K-1}X[k]W_8^{-kn}",
-            color=MAGENTA,
-        ).scale(0.58).move_to(RIGHT * 3.0 + UP * 2.15)
-        mode_label = MathTex(r"K=1", color=WHITE).scale(0.7).move_to(
-            RIGHT * 3.0 + DOWN * 2.1
+        reconstruction_equation = (
+            MathTex(
+                r"\hat{x}_K[n]=\frac{1}{8}\sum_{k=0}^{K-1}X[k]W_8^{-kn}",
+                color=MAGENTA,
+            )
+            .scale(0.58)
+            .move_to(RIGHT * 3.0 + UP * 2.15)
         )
+        mode_label = MathTex(r"K=1", color=WHITE).scale(0.7).move_to(RIGHT * 3.0 + DOWN * 2.1)
         metrics = Text(
             (
                 f"R_F(8)={experiment_8.energy_ratio_unnormalized:.6f}   "
@@ -704,10 +737,14 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
                 partial_idft_reconstruction(experiment_8, modes),
                 MAGENTA,
             )
-            next_label = MathTex(
-                rf"K={modes}",
-                color=WHITE,
-            ).scale(0.7).move_to(RIGHT * 3.0 + DOWN * 2.1)
+            next_label = (
+                MathTex(
+                    rf"K={modes}",
+                    color=WHITE,
+                )
+                .scale(0.7)
+                .move_to(RIGHT * 3.0 + DOWN * 2.1)
+            )
             self._play_for(
                 5.0 / 3.0,
                 Transform(reconstruction_curve, next_curve),
@@ -764,19 +801,31 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         dynamic_bars = always_redraw(
             lambda: self._build_db_spectrum(spectrum_axes, alpha.get_value())
         )
-        spectrum_formula = MathTex(
-            r"20\log_{10}\left(\frac{|X_\alpha[k]|}{N}\right)",
-            color=WHITE,
-        ).scale(0.85).to_edge(UP, buff=0.28)
-        tone_formula = MathTex(
-            r"X_\alpha[k]=\sum_{n=0}^{N-1}"
-            r"e^{i2\pi(\alpha-k)n/N}",
-            color=CYAN,
-        ).scale(0.68).to_edge(DOWN, buff=0.32)
-        frequency_label = MathTex(
-            r"\alpha:2.00\longrightarrow2.50",
-            color=AMBER,
-        ).scale(0.72).move_to(UP * 2.45)
+        spectrum_formula = (
+            MathTex(
+                r"20\log_{10}\left(\frac{|X_\alpha[k]|}{N}\right)",
+                color=WHITE,
+            )
+            .scale(0.85)
+            .to_edge(UP, buff=0.28)
+        )
+        tone_formula = (
+            MathTex(
+                r"X_\alpha[k]=\sum_{n=0}^{N-1}"
+                r"e^{i2\pi(\alpha-k)n/N}",
+                color=CYAN,
+            )
+            .scale(0.68)
+            .to_edge(DOWN, buff=0.32)
+        )
+        frequency_label = (
+            MathTex(
+                r"\alpha:2.00\longrightarrow2.50",
+                color=AMBER,
+            )
+            .scale(0.72)
+            .move_to(UP * 2.45)
+        )
 
         self._play_for(
             3.0,
