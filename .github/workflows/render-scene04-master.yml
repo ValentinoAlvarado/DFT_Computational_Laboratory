@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dft-studio-sc04-master
+  group: dft-studio-sc04-master-recovery
   cancel-in-progress: false
 
 jobs:
@@ -44,12 +44,23 @@ jobs:
           enable-cache: true
 
       - name: Install native ManimCE dependencies
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            ffmpeg pkg-config libcairo2-dev libpango1.0-dev \
-            dvisvgm texlive-latex-extra texlive-fonts-recommended \
-            texlive-science
+          set -euo pipefail
+          PACKAGES=(ffmpeg pkg-config libcairo2-dev libpango1.0-dev dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science)
+
+          # GitHub's Ubuntu image usually has a populated apt index and many of
+          # these libraries already installed. Try that fast path first.
+          if ! sudo apt-get install -y --no-install-recommends "${PACKAGES[@]}"; then
+            echo "Refreshing apt indexes once because a required package was unavailable."
+            sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update
+            sudo apt-get install -y --no-install-recommends "${PACKAGES[@]}"
+          fi
+
+          pkg-config --modversion cairo pangocairo
+          command -v ffmpeg
+          command -v latex
+          command -v dvisvgm
 
       - name: Install the locked project cinema extra (ManimCE 0.22.1)
         run: uv sync --locked --extra dev --extra cinema
