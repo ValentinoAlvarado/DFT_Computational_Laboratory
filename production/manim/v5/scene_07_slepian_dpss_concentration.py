@@ -47,7 +47,7 @@ from dft_studio.experiments.scene_07_slepian_dpss_concentration import (
     synthetic_multitaper_signal,
 )
 
-BACKGROUND = "#07111D"
+BACKGROUND = "#0B101B"
 GRID = "#26394C"
 WHITE_BLUE = "#D9E2EA"
 CYAN = "#38BDF8"
@@ -90,7 +90,7 @@ class Scene07SlepianDPSSConcentration(Scene):
         self.contour = load_source_contour(SOURCE_CONTOUR, sample_count=720)
         self.mode_spectra = {
             index: frequency_response_db(self.prolate.eigenvectors[:, index], nfft=4096)
-            for index in (0, 1, 2, 244, 250, 300)
+            for index in (0, 250, 300)
         }
 
         self._shot_e7_1_variational_prolate_matrix()
@@ -161,15 +161,12 @@ class Scene07SlepianDPSSConcentration(Scene):
         return graph
 
     def _shot_e7_1_variational_prolate_matrix(self) -> None:
-        """E7.1 · expose the sinc concentration operator and its top mode."""
+        """E7.1 · unfold the inherited sinc matrix into the prolate operator."""
         self._begin_shot()
         header = self._header(
-            "EL OPERADOR DE CONCENTRACIÓN",
-            "Una ventana temporal finita y una banda frecuencial definen la matriz prolata.",
+            "EL OPERADOR PROLATO DE SLEPIAN",
+            "Una ventana temporal finita y una banda frecuencial definen la matriz de concentración.",
         )
-
-        # A decimated view of the exact N=1000 reference matrix is used only for
-        # screen composition; no matrix entries are fabricated.
         display_indices = np.linspace(0, REFERENCE_N - 1, 34, dtype=int)
         matrix_view = self.prolate.matrix[np.ix_(display_indices, display_indices)]
         matrix_max = float(np.max(np.abs(matrix_view)))
@@ -179,30 +176,26 @@ class Scene07SlepianDPSSConcentration(Scene):
         for row in range(matrix_view.shape[0]):
             for column in range(matrix_view.shape[1]):
                 magnitude = abs(float(matrix_view[row, column])) / matrix_max
-                color = interpolate_color(SLATE, CYAN, min(1.0, magnitude))
                 square = Rectangle(
                     width=cell,
                     height=cell,
                     stroke_color=GRID,
                     stroke_width=0.18,
-                    fill_color=color,
+                    fill_color=interpolate_color(SLATE, CYAN, min(1.0, magnitude)),
                     fill_opacity=0.96,
                 )
                 square.move_to(
                     left_center
-                    + np.array(
-                        [
-                            (column - 16.5) * cell,
-                            (16.5 - row) * cell,
-                            0.0,
-                        ]
-                    )
+                    + np.array([(column - 16.5) * cell, (16.5 - row) * cell, 0.0])
                 )
                 heatmap.add(square)
-
         heatmap_label = Text("B[m,n] · núcleo sinc", font_size=19, color=CYAN)
         heatmap_label.move_to([-3.35, 2.02, 0.0])
-        mode_frequencies, mode_db = self.mode_spectra[0]
+        support_note = Text(
+            "Soporte temporal: n = 0, …, N−1", font_size=16, color=WHITE_BLUE
+        ).move_to([-3.35, -2.35, 0.0])
+
+        frequencies, response_db = self.mode_spectra[0]
         spectrum_axes = Axes(
             x_range=[-0.5, 0.5, 0.25],
             y_range=[-90, 0, 30],
@@ -211,168 +204,193 @@ class Scene07SlepianDPSSConcentration(Scene):
             tips=False,
             axis_config={"color": GRID, "stroke_width": 1.0},
         ).move_to([2.75, -0.20, 0.0])
+        band_a = spectrum_axes.c2p(-REFERENCE_W, -90)
+        band_b = spectrum_axes.c2p(REFERENCE_W, 0)
+        band_region = Rectangle(
+            width=abs(float(band_b[0] - band_a[0])),
+            height=abs(float(band_b[1] - band_a[1])),
+            stroke_width=0,
+            fill_color=AMBER,
+            fill_opacity=0.12,
+        ).move_to([(band_a[0] + band_b[0]) / 2, (band_a[1] + band_b[1]) / 2, 0])
         spectrum_graph = self._plot(
-            spectrum_axes,
-            mode_frequencies[::2],
-            mode_db[::2],
-            color=CYAN,
-            stroke_width=2.8,
+            spectrum_axes, frequencies[::2], response_db[::2],
+            color=CYAN, stroke_width=2.8
         )
-        band_lines = VGroup(
-            *[
-                DashedLine(
-                    spectrum_axes.c2p(edge, -90),
-                    spectrum_axes.c2p(edge, 0),
-                    color=AMBER,
-                    dash_length=0.07,
-                    stroke_width=1.6,
-                )
-                for edge in (-REFERENCE_W, REFERENCE_W)
-            ]
-        )
+        band_edges = VGroup(*[
+            DashedLine(
+                spectrum_axes.c2p(edge, -90), spectrum_axes.c2p(edge, 0),
+                color=AMBER, dash_length=0.07, stroke_width=1.6
+            )
+            for edge in (-REFERENCE_W, REFERENCE_W)
+        ])
         spectrum_label = Text("DTFT del modo principal · dB", font_size=19, color=CYAN)
         spectrum_label.move_to([2.75, 2.02, 0.0])
-
+        band_note = Text(
+            "Banda admisible: |f| ≤ W = 1/8", font_size=16, color=AMBER
+        ).move_to([2.75, -2.35, 0.0])
         formula = MathTex(
             r"B[m,n]=2W\,\operatorname{sinc}(2W(m-n)),\quad"
             r"B\,s_k=\lambda_k s_k,\quad"
             r"\sum_k\lambda_k=\operatorname{tr}(B)=2NW",
             color=WHITE_BLUE,
         ).scale(0.60).to_edge(DOWN, buff=0.28)
-        band_note = Text(
-            "Banda útil: [−W, W]   ·   W = 1/8   ·   N = 1000",
-            font_size=16,
-            color=AMBER,
-        ).move_to([2.75, -2.35, 0.0])
 
-        self._play_for(3.0, FadeIn(header))
-        self._play_for(9.0, FadeIn(heatmap), FadeIn(heatmap_label))
-        self._play_for(9.5, Create(spectrum_axes), Create(spectrum_graph), FadeIn(band_lines))
-        self._play_for(4.0, FadeIn(spectrum_label), Write(formula), FadeIn(band_note))
+        # The matrix appears first to continue the visual state from Scene 06.
+        self._play_for(4.5, FadeIn(heatmap), FadeIn(heatmap_label), FadeIn(support_note))
+        self._play_for(2.5, FadeIn(header))
+        self._play_for(
+            9.0, Create(spectrum_axes), FadeIn(band_region),
+            Create(spectrum_graph), FadeIn(band_edges)
+        )
+        self._play_for(
+            4.0, FadeIn(spectrum_label), FadeIn(band_note), Write(formula)
+        )
         self._play_for(
             1.5,
-            FadeOut(
-                VGroup(
-                    header,
-                    heatmap,
-                    heatmap_label,
-                    spectrum_axes,
-                    spectrum_graph,
-                    band_lines,
-                    spectrum_label,
-                    formula,
-                    band_note,
-                )
-            ),
+            FadeOut(VGroup(
+                header, heatmap, heatmap_label, support_note, spectrum_axes,
+                band_region, spectrum_graph, band_edges, spectrum_label,
+                band_note, formula
+            )),
         )
         self._finish_shot(SHOT_DURATIONS_SECONDS[0])
 
     def _shot_e7_2_eigenvalue_step(self) -> None:
-        """E7.2 · compare selected DPSS modes and reveal the 244/12/744 step."""
+        """E7.2 · compare s_0, s_250 and s_300 in time and frequency."""
         self._begin_shot()
         header = self._header(
-            "LA BASE ORTONORMAL DE SLEPIAN",
-            "Tres modos revelan la relación entre forma temporal y energía espectral confinada.",
+            "LA ESCALERA DE AUTOVALORES DPSS",
+            "Tres modos muestran concentración, transición y fuga espectral.",
         )
+        temporal_title = Text("FORMAS TEMPORALES · n", font_size=16, color=WHITE_BLUE)
+        temporal_title.move_to([-3.05, 2.36, 0.0])
+        spectral_title = Text("DTFT · dB   (banda sombreada)", font_size=16, color=CYAN)
+        spectral_title.move_to([2.58, 2.36, 0.0])
+        gallery_modes = (0, 250, 300)
+        row_centers = (1.45, 0.50, -0.45)
+        colors = {0: CYAN, 250: AMBER, 300: SLATE}
+        sample_indices = np.arange(0, REFERENCE_N, 4, dtype=np.float64)
         mode_rows = VGroup()
-        gallery_modes = (0, 1, 2, 244, 250, 300)
-        for row, mode_index in enumerate(gallery_modes):
-            y_center = 1.43 - row * 0.47
-            mode_color = (
-                CYAN
-                if mode_index in (0, 1, 2, 244)
-                else AMBER
-                if mode_index == 250
-                else SLATE
-            )
-            waveform_axes = Axes(
+
+        for mode_index, y_center in zip(gallery_modes, row_centers, strict=True):
+            mode_color = colors[mode_index]
+            time_axes = Axes(
                 x_range=[0, 1000, 500],
-                y_range=[-0.12, 0.12, 0.12],
-                x_length=3.35,
-                y_length=0.30,
+                y_range=[-0.075, 0.075, 0.075],
+                x_length=3.45,
+                y_length=0.48,
                 tips=False,
-                axis_config={"color": GRID, "stroke_width": 0.65},
-            ).move_to([-3.60, y_center, 0.0])
-            sample_indices = np.arange(0, REFERENCE_N, 4, dtype=np.float64)
-            sample_values = self.prolate.eigenvectors[::4, mode_index]
-            waveform = self._plot(
-                waveform_axes,
-                sample_indices,
-                sample_values,
-                color=mode_color,
-                stroke_width=1.35,
+                axis_config={"color": GRID, "stroke_width": 0.7},
+            ).move_to([-3.05, y_center, 0.0])
+            time_graph = self._plot(
+                time_axes, sample_indices, self.prolate.eigenvectors[::4, mode_index],
+                color=mode_color, stroke_width=1.8
             )
             frequencies, response_db = self.mode_spectra[mode_index]
             spectral_axes = Axes(
                 x_range=[-0.5, 0.5, 0.5],
                 y_range=[-90, 0, 45],
-                x_length=3.65,
-                y_length=0.30,
+                x_length=3.55,
+                y_length=0.48,
                 tips=False,
-                axis_config={"color": GRID, "stroke_width": 0.65},
-            ).move_to([2.48, y_center, 0.0])
+                axis_config={"color": GRID, "stroke_width": 0.7},
+            ).move_to([2.58, y_center, 0.0])
+            band_a = spectral_axes.c2p(-REFERENCE_W, -90)
+            band_b = spectral_axes.c2p(REFERENCE_W, 0)
+            band_region = Rectangle(
+                width=abs(float(band_b[0] - band_a[0])),
+                height=abs(float(band_b[1] - band_a[1])),
+                stroke_width=0,
+                fill_color=AMBER,
+                fill_opacity=0.13,
+            ).move_to([(band_a[0] + band_b[0]) / 2, (band_a[1] + band_b[1]) / 2, 0])
+            band_edges = VGroup(*[
+                DashedLine(
+                    spectral_axes.c2p(edge, -90), spectral_axes.c2p(edge, 0),
+                    color=AMBER, dash_length=0.045, stroke_width=1.0
+                )
+                for edge in (-REFERENCE_W, REFERENCE_W)
+            ])
             spectral_graph = self._plot(
-                spectral_axes,
-                frequencies[::4],
-                response_db[::4],
-                color=mode_color,
-                stroke_width=1.35,
+                spectral_axes, frequencies[::4], response_db[::4],
+                color=mode_color, stroke_width=1.8
             )
             eigenvalue = float(self.prolate.eigenvalues[mode_index])
-            label = MathTex(
-                rf"s_{{{mode_index}}}\;({eigenvalue:.3f})",
-                color=mode_color,
-            ).scale(0.40).move_to([-6.02, y_center, 0.0])
-            mode_rows.add(waveform_axes, waveform, spectral_axes, spectral_graph, label)
+            mode_label = MathTex(
+                rf"\mathbf{{s}}_{{{mode_index}}}", color=mode_color
+            ).scale(0.68).move_to([-5.95, y_center, 0.0])
+            lambda_label = Text(
+                f"λ = {eigenvalue:.3f}", font_size=15, color=mode_color
+            ).move_to([5.70, y_center, 0.0])
+            mode_rows.add(
+                time_axes, time_graph, spectral_axes, band_region, band_edges,
+                spectral_graph, mode_label, lambda_label
+            )
 
         profile_axes = Axes(
             x_range=[0, 400, 100],
             y_range=[0, 1, 0.5],
-            x_length=11.75,
-            y_length=0.78,
+            x_length=11.50,
+            y_length=0.55,
             tips=False,
             axis_config={"color": GRID, "stroke_width": 0.9},
-        ).move_to([0.0, -2.53, 0.0])
-        profile_x = np.arange(401, dtype=np.float64)
-        profile = self.prolate.eigenvalues[:401]
+        ).move_to([0.0, -2.00, 0.0])
+        values = self.prolate.eigenvalues[:401]
+        concentrated = self._plot(
+            profile_axes, np.arange(0, 244, dtype=np.float64), values[:244],
+            color=CYAN, stroke_width=2.5
+        )
+        transition = self._plot(
+            profile_axes, np.arange(244, 256, dtype=np.float64), values[244:256],
+            color=AMBER, stroke_width=3.2
+        )
+        low = self._plot(
+            profile_axes, np.arange(256, 401, dtype=np.float64), values[256:401],
+            color=SLATE, stroke_width=2.5
+        )
+        lower = profile_axes.c2p(243.5, 0)
+        upper = profile_axes.c2p(255.5, 1)
         transition_box = Rectangle(
-            width=abs(profile_axes.c2p(256, 0)[0] - profile_axes.c2p(244, 0)[0]),
-            height=1.06,
-            stroke_color=AMBER,
-            stroke_width=1.1,
-            fill_color=AMBER,
-            fill_opacity=0.13,
-        ).move_to(profile_axes.c2p(250, 0.5))
-        profile_graph = self._plot(profile_axes, profile_x, profile, color=CYAN, stroke_width=2.2)
-        counts_text = Text(
-            "244 concentrados     ·     12 en transición     ·     744 poco concentrados",
-            font_size=16,
-            color=WHITE_BLUE,
-        ).move_to([0.0, -3.35, 0.0])
-        threshold_text = MathTex(
-            r"\lambda_k\geq 1-\varepsilon\;|\;"
-            r"\varepsilon<\lambda_k<1-\varepsilon\;|\;"
+            width=abs(float(upper[0] - lower[0])),
+            height=abs(float(upper[1] - lower[1])),
+            stroke_color=AMBER, stroke_width=1.0,
+            fill_color=AMBER, fill_opacity=0.12
+        ).move_to([(lower[0] + upper[0]) / 2, (lower[1] + upper[1]) / 2, 0])
+        profile_title = Text(
+            "PERFIL COMPLETO DE AUTOVALORES · λₖ",
+            font_size=15, color=WHITE_BLUE
+        ).move_to([0.0, -1.53, 0.0])
+        thresholds = MathTex(
+            r"\lambda_k\geq1-\varepsilon\quad|\quad"
+            r"\varepsilon<\lambda_k<1-\varepsilon\quad|\quad"
             r"\lambda_k\leq\varepsilon",
-            color=AMBER,
-        ).scale(0.43).move_to([0.0, -1.92, 0.0])
+            color=AMBER
+        ).scale(0.40).move_to([0.0, -2.77, 0.0])
+        counts = Text(
+            "244 concentrados  ·  12 en transición  ·  744 poco concentrados",
+            font_size=16, color=WHITE_BLUE
+        ).move_to([0.0, -3.20, 0.0])
+        reference = MathTex(
+            r"N=1000,\quad W=\frac18,\quad \varepsilon=10^{-3},\quad"
+            r"\operatorname{tr}(B)=2NW=250",
+            color=MUTED
+        ).scale(0.48).move_to([0.0, -3.58, 0.0])
 
         self._play_for(3.0, FadeIn(header))
-        self._play_for(15.0, FadeIn(mode_rows))
-        self._play_for(10.0, Create(profile_axes), FadeIn(transition_box), Create(profile_graph))
-        self._play_for(6.0, Write(threshold_text), FadeIn(counts_text))
+        self._play_for(16.0, FadeIn(temporal_title), FadeIn(spectral_title), FadeIn(mode_rows))
+        self._play_for(
+            9.5, Create(profile_axes), FadeIn(transition_box), FadeIn(profile_title),
+            Create(VGroup(concentrated, transition, low))
+        )
+        self._play_for(5.0, Write(thresholds), FadeIn(counts), Write(reference))
         self._play_for(
             1.5,
-            FadeOut(
-                VGroup(
-                    header,
-                    mode_rows,
-                    profile_axes,
-                    transition_box,
-                    profile_graph,
-                    counts_text,
-                    threshold_text,
-                )
-            ),
+            FadeOut(VGroup(
+                header, temporal_title, spectral_title, mode_rows, profile_axes,
+                concentrated, transition, low, transition_box, profile_title,
+                thresholds, counts, reference
+            )),
         )
         self._finish_shot(SHOT_DURATIONS_SECONDS[1])
 

@@ -5,6 +5,10 @@ import pytest
 from scipy.signal.windows import dpss
 
 from dft_studio.experiments.scene_07_slepian_dpss_concentration import (
+    SCENE_DURATION_SECONDS,
+    SCENE_FRAME_COUNT,
+    SCENE_FRAME_RATE,
+    SHOT_DURATIONS_SECONDS,
     concentration_counts,
     dtft_energy_ratio,
     krd_bounds,
@@ -172,3 +176,10 @@ def test_psd_db_accepts_shared_reference_for_comparisons() -> None:
         psd_to_db(second, reference_peak=reference),
         [-90.0, -3.0102999566, -6.9897000434],
     )
+
+  
+def test_scene_07_master_timeline_is_exact() -> None:
+    assert SHOT_DURATIONS_SECONDS == (34.0, 40.0, 45.0, 42.0, 44.0)
+    assert sum(SHOT_DURATIONS_SECONDS) == SCENE_DURATION_SECONDS == 205.0
+    assert SCENE_FRAME_RATE == 60
+    assert SCENE_FRAME_COUNT == 12_300

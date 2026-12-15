@@ -33,8 +33,8 @@ La concentración de cada DPSS se contrasta con una integración numérica indep
 
 | Plano | Timecode | Duración | Imagen y acción | Dato / HUD |
 |---|---:|---:|---|---|
-| E7.1 | 20:31–21:05 | 34 s | La ventana finita y la banda de la escena 6 se abren como matriz prolata; mapa de calor de B y DTFT del modo principal. | \(Bs_k=\lambda_k s_k\); \(\operatorname{tr}(B)=2NW\). Caso base N=1000, W=1/8. |
-| E7.2 | 21:05–21:45 | 40 s | Galería sincronizada s₀, s₁, s₂, s₂₄₄, s₂₅₀, s₃₀₀: formas temporales y espectros dB; perfil escalonado. | 244 concentrados, 12 intermedios, 744 poco concentrados; tr(B)=250. |
+| E7.1 | 20:31–21:05 | 34 s | La matriz sinc heredada de E6.5 se despliega primero como operador prolato; después aparecen el mapa de calor de B y la DTFT principal con la banda admisible sombreada. | \(Bs_k=\lambda_k s_k\); \(\operatorname{tr}(B)=2NW\). Caso base N=1000, W=1/8. |
+| E7.2 | 21:05–21:45 | 40 s | Comparación legible de s₀, s₂₅₀ y s₃₀₀: forma temporal a la izquierda, DTFT en dB a la derecha y banda [−W,W] sombreada; perfil completo con los 12 índices de transición resaltados. | 244 concentrados, 12 intermedios, 744 poco concentrados; tr(B)=250. |
 | E7.3 | 21:45–22:30 | 45 s | Barrido numérico de NW y comparación de cotas previas frente a KRD. | N=1000, W=1/8, ε=10⁻³: Zhu–Wakin 1806, Boulsane et al. 1000, Slepian rápido 185, KRD T1 14, T2 23; conteo DPSS 12. |
 | E7.4 | 22:30–23:12 | 42 s | Señal S1 y siete periodogramas multitaper con promedio; modos propios de operador 2D sobre un cuadrado con hueco circular. | \(\widehat P_{MT}(f)=K^{-1}\sum_k|X_k(f)|^2\). La visual 2D se rotula S1. |
 | E7.5 | 23:12–23:56 | 44 s | El plano se despeja hasta el contorno vectorial exterior del Nautilus ya presente en el repositorio; aparecen tangente y normal. | \(\Gamma\subset\mathbb R^2\cong\mathbb C\); proyección 2D. Handoff a Scene 08. |
@@ -58,7 +58,7 @@ La cota del Teorema 2 se evalúa primero como cota real (≈23.2870282). Al ser 
 
 ## Dirección visual
 
-Fondo #07111D; retícula #26394C; modos concentrados en cian #38BDF8; transición en ámbar #F59E0B; modos bajos en #475569; KRD T1 en #10B981 y T2 en #F43F5E. Ecuaciones legibles, sin superposición. La pista de voz es independiente y el MP4 Manim permanece sin audio incrustado.
+Fondo #0B101B; retícula #26394C; modos concentrados en cian #38BDF8; transición en ámbar #F59E0B; modos bajos en #475569; KRD T1 en #10B981 y T2 en #F43F5E. Ecuaciones legibles, sin superposición. La pista de voz es independiente y el MP4 Manim permanece sin audio incrustado.
 
 ## Recursos y continuidad
 
@@ -75,10 +75,10 @@ uv sync --locked --extra dev --extra cinema
 uv pip install --python .venv/bin/python "scipy==1.17.0"
 uv run pytest tests/test_scene07_math.py -q
 uv run ruff check src/dft_studio/experiments/scene_07_slepian_dpss_concentration.py tests/test_scene07_math.py production/manim/v5/scene_07_slepian_dpss_concentration.py
-uv run manim -ql --fps 15 --resolution 854,480 production/manim/v5/scene_07_slepian_dpss_concentration.py Scene07SlepianDPSSConcentration
+uv run manim --renderer=cairo --resolution 1920,1080 --fps 60 --disable_caching --media_dir outputs/scene07_master production/manim/v5/scene_07_slepian_dpss_concentration.py Scene07SlepianDPSSConcentration
 ```
 
-El preview 480p15 es una prueba técnica, no un máster. El máster requiere 1920×1080, 60 FPS, H.264/yuv420p, validación de los 12 300 frames y revisión visual de los cinco planos.
+La entrega aceptable es el render nativo de ManimCE a 1920×1080 y 60 FPS: H.264/yuv420p, 205.000 s y 12 300 fotogramas. Un montaje reescalado, con fotogramas duplicados o generado fuera de Manim no constituye el máster.
 
 ## Fuentes
 

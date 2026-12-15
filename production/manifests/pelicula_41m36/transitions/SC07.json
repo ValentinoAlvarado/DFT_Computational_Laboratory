@@ -66,7 +66,7 @@
         "motion": "fixed during the final contour hold"
       },
       "palette": {
-        "background": "#07111D",
+        "background": "#0B101B",
         "contour": "#38BDF8",
         "tangent": "#10B981",
         "normal": "#F59E0B",
@@ -89,7 +89,7 @@
     "ownership": "Scene 07 supplies the closed source-derived contour and the initial T/N frame; it does not implement Scene 08 mask extraction or Fourier epicycles."
   },
   "continuity_colours_and_composition": {
-    "background": "#07111D",
+    "background": "#0B101B",
     "grid": "#26394C",
     "concentrated_modes": "#38BDF8",
     "transition_modes": "#F59E0B",

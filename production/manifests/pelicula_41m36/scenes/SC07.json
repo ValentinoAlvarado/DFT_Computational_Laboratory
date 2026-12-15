@@ -19,7 +19,11 @@
     "resolution": "1920x1080",
     "codec": "H.264",
     "pixel_format": "yuv420p",
-    "narration": "independent_voiceover_track"
+    "narration": "independent_voiceover_track",
+    "renderer": "ManimCE Cairo",
+    "frame_rate": 60,
+    "frame_count": 12300,
+    "duration_seconds": 205
   },
   "implementation": {
     "manim_class": "Scene07SlepianDPSSConcentration",
@@ -123,7 +127,8 @@
   "status": {
     "math_tests": "implemented; targeted tests run locally",
     "ruff": "CI validation configured",
-    "manim_preview": "CI render configured at 480p15",
-    "master_render": "not rendered; preview is not the 1080p60 master"
+    "manim_preview": "non-Manim montage retired and removed",
+    "master_render": "pending native Manim render and ffprobe acceptance",
+    "manim_master": "native 1920x1080 at 60 FPS configured in GitHub Actions"
   }
 }
