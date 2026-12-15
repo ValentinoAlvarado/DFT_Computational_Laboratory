@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0.0",
+  "transition_id": "SC06-SC07-SC08",
+  "scene_id": "SC07",
+  "incoming": {
+    "from_scene": "SC06",
+    "boundary_timecode": "20:31",
+    "boundary_frame": 73860,
+    "visual_state": {
+      "objects": [
+        "finite temporal window",
+        "frequency band centered at zero",
+        "sinc-kernel concentration matrix inherited from E6.5"
+      ],
+      "required_action": "The sinc matrix unfolds in place as the discrete prolate concentration operator B; no unrelated opening graphic or title card is inserted.",
+      "equation": "B[m,n] = sin(2πW(m−n))/(π(m−n)); B[m,m]=2W",
+      "coordinate_frame": "time index m,n and normalized frequency f in cycles/sample",
+      "camera": {
+        "projection": "2D orthographic composition",
+        "position": [0, 0, 0],
+        "orientation": "front-facing",
+        "motion_at_boundary": "hold inherited matrix center and scale during the first reveal"
+      }
+    },
+    "transition_duration_seconds": 0,
+    "budget_policy": "Entry is the first action of E7.1 and is included in its 34-second allocation."
+  },
+  "outgoing": {
+    "to_scene": "SC08",
+    "boundary_timecode": "23:56",
+    "boundary_frame_exclusive": 86160,
+    "visual_state": {
+      "objects": [
+        "closed vector contour Γ from the existing source-derived Nautilus SVG",
+        "first tangent vector T",
+        "first normal vector N"
+      ],
+      "source_asset": "assets/digital-twin/nautilus/nautilus_outer_silhouette_v3.svg",
+      "source_dimensions_px": [1500, 1024],
+      "coordinate_frame_source": {
+        "origin": "top-left",
+        "x_axis": "right",
+        "y_axis": "down",
+        "normalization": "x/1500, y/1024"
+      },
+      "manim_mapping": {
+        "x_world": "(x_normalized − 0.5) × 8.3",
+        "y_world": "(0.5 − y_normalized) × 5.4",
+        "z_world": 0
+      },
+      "camera": {
+        "projection": "2D orthographic",
+        "position": [0, 0, 0],
+        "orientation": "front-facing",
+        "motion": "fixed during the final contour hold"
+      },
+      "palette": {
+        "background": "#07111D",
+        "contour": "#38BDF8",
+        "tangent": "#10B981",
+        "normal": "#F59E0B",
+        "labels": "#D9E2EA"
+      },
+      "motion": {
+        "contour_reveal": "progressive closed-path draw during E7.5",
+        "tangent_normal": "two short arrows appear at the initial boundary point",
+        "final_state": "retain Γ, T and N without a fade to black"
+      }
+    },
+    "transition_duration_seconds": 0,
+    "budget_policy": "Outgoing state is held at the end of E7.5; no extra transition frames are appended."
+  },
+  "handoff_contract": {
+    "next_scene_responsibility": "SC08 may validate/extract its binary mask and contour overlay, then establish arc-length parameterization and the Frenet frame.",
+    "expected_raster": "nautilus_source_original.webp",
+    "raster_status": "not found at that exact path/name on the audited main branch; available candidate assets/digital-twin/nautilus/nautilus_source_primary.webp.b64 must be provenance-checked and decoded or mapped before overlay.",
+    "explicit_prohibition": "Do not infer the Nautilus's internal septa, chamber volume, or 3D anatomy from the 2D projection.",
+    "ownership": "Scene 07 supplies the closed source-derived contour and the initial T/N frame; it does not implement Scene 08 mask extraction or Fourier epicycles."
+  },
+  "continuity_colours_and_composition": {
+    "background": "#07111D",
+    "grid": "#26394C",
+    "concentrated_modes": "#38BDF8",
+    "transition_modes": "#F59E0B",
+    "low_concentration_modes": "#475569",
+    "krd_t1": "#10B981",
+    "krd_t2": "#F43F5E"
+  },
+  "duration_integrity": {
+    "scene_duration_seconds": 205,
+    "frame_rate": 60,
+    "frame_count": 12300,
+    "entry_and_exit_included": true
+  }
+}
