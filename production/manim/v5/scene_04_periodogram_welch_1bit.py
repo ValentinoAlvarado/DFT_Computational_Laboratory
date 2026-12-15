@@ -254,8 +254,7 @@ class Scene04PeriodogramWelch1Bit(ThreeDScene):
             for i in events
         ])
         event_formula = MathTex(
-            r"Y_w[k]=y[0]W_k(0)+\sum_i\Delta y_iW_k(t_i),\quad"
-            r"W_k(t)=\sum_{n=t}^{N-1}w[n]e^{-j2\pi kn/N}", color=THEORY,
+            r"Y_w[k]=y[0]W_k(0)+\sum_i\Delta y_iW_k(t_i),\qquad W_k(t)=\sum_{n=t}^{N-1}w[n]e^{-j2\pi kn/N}", color=THEORY,
         ).scale(0.55).shift(DOWN * 0.85)
         warning = MathTex(
             r"\mathbb E\{y\mid x\}=x/A\;\not\Rightarrow\;P_{yy}=P_{xx}/A^2",
