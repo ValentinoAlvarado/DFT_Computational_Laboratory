@@ -73,12 +73,16 @@
       "exit_state": "Two concentric 64-cell modular index rings, outer amber and inner cyan, shared centre; both handed to Scene 3."
     },
     "render": {
-      "status": "not_rendered",
-      "reason": "Not rendered locally: Manim CE is not installed in the execution environment; no scene-specific GitHub Actions render job is configured or present yet.",
-      "preview_quality": null,
-      "master_rendered": false,
-      "contact_sheet_status": "generated_numerical_reference_only_not_manim_render",
-      "visual_review_status": "numerical_contact_sheet_inspected; full Manim render review pending"
+      "status": "rendered",
+      "renderer": "Manim Community Edition 0.22.1 / Cairo",
+      "master_path": "production/renders/pelicula_41m36/SC02_210s_1080p60.mp4",
+      "duration_seconds": 210.0,
+      "frame_count": 12600,
+      "frame_rate_fps": 60,
+      "resolution": "1920x1080",
+      "codec": "H.264 / yuv420p",
+      "validation": "ffprobe_exact_duration_and_frame_count_passed",
+      "source_workflow_run_id": 49626252321
     },
     "validation": {
       "unit_tests": "passed",
@@ -141,4 +145,4 @@
       "dft_studio.signals.fourier.spectral.make_window"
     ]
   }
-}
+}\n
