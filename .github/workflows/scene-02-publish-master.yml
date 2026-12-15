@@ -48,6 +48,34 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: outputs/scene_02_final
 
+      - name: Generate a 12-frame contact sheet from the Manim master
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python - <<'PY'
+          import subprocess
+          from pathlib import Path
+
+          video = Path("outputs/scene_02_final/SC02_210s_1080p60.mp4")
+          output = Path("outputs/scene_02_final/SC02_Manim_contact_sheet.png")
+          frames = [round(index * 12599 / 11) for index in range(12)]
+          selection = "+".join(f"eq(n,{frame})" for frame in frames)
+          subprocess.run(
+              [
+                  "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                  "-i", str(video),
+                  "-vf",
+                  f"select='{selection}',scale=480:270:flags=lanczos,"
+                  "tile=4x3:padding=10:margin=10:color=0x07111D",
+                  "-frames:v", "1", "-update", "1", str(output),
+              ],
+              check=True,
+          )
+          if not output.is_file() or output.stat().st_size < 100_000:
+              raise SystemExit("Manim contact sheet was not generated correctly.")
+          print(f"Contact sheet: {output}; sampled frame indices: {frames}")
+          PY
+
       - name: Re-verify the downloaded Manim master
         shell: bash
         run: |
@@ -99,7 +127,8 @@ jobs:
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$destination/SC02_210s_1080p60.mp4" production/manifests/pelicula_41m36/scenes/SC02.json
+          cp outputs/scene_02_final/SC02_Manim_contact_sheet.png "$destination/SC02_Manim_contact_sheet.png"
+          git add "$destination/SC02_210s_1080p60.mp4" "$destination/SC02_Manim_contact_sheet.png" production/manifests/pelicula_41m36/scenes/SC02.json
           git diff --cached --check
           git commit -m "Publish verified Manim Scene 02 master at exact 210 seconds"
           pushed=0
