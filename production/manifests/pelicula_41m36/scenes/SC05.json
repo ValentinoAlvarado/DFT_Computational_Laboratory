@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0.0",
+  "scene_id": "SC05",
+  "title": "Corrección analítica de fuga en polarimetría MSE del tokamak DIII-D",
+  "branch": "production/dft-studio-v4-4-render-audit",
+  "start_timecode": "13:36",
+  "end_timecode": "17:06",
+  "duration_seconds": 210,
+  "target": {
+    "resolution": "1920x1080",
+    "fps": 60,
+    "total_frames": 12600,
+    "codec": "H.264",
+    "audio": "separate_voiceover"
+  },
+  "shots": [
+    {
+      "id": "E5.1",
+      "start": "13:36",
+      "duration_seconds": 32
+    },
+    {
+      "id": "E5.2",
+      "start": "14:08",
+      "duration_seconds": 40
+    },
+    {
+      "id": "E5.3",
+      "start": "14:48",
+      "duration_seconds": 42
+    },
+    {
+      "id": "E5.4",
+      "start": "15:30",
+      "duration_seconds": 42
+    },
+    {
+      "id": "E5.5",
+      "start": "16:12",
+      "duration_seconds": 32
+    },
+    {
+      "id": "E5.6",
+      "start": "16:44",
+      "duration_seconds": 22
+    }
+  ],
+  "evidence_class": "S1_synthetic_calibration_with_published_context",
+  "source": {
+    "authors": "Makowski & Victor",
+    "doi": "10.1063/5.0043325"
+  },
+  "notes": [
+    "Synthetic f1, f2, gamma and phases are not DIII-D measurements.",
+    "The 18x5 resolution dictionary and constrained 18x2 fit matrix are reported separately.",
+    "The film render must not claim experimental reproduction unless original source parameters/data are independently recovered."
+  ],
+  "renderer": "Manim Community (native ThreeDScene)",
+  "render_status": "source_ready_not_rendered_in_current_environment",
+  "picture_master": {
+    "resolution": "1920x1080",
+    "fps": 60,
+    "duration_seconds": 210,
+    "total_frames": 12600,
+    "audio": "separate_voiceover"
+  },
+  "shot_seconds": [
+    32,
+    40,
+    42,
+    42,
+    32,
+    22
+  ],
+  "validation": [
+    "native Manim scene source committed",
+    "time budget invariant is checked by the scene at runtime",
+    "numerical model tests: 10 passed",
+    "render remains pending a runtime with Manim and its native dependencies",
+    "final editorial hold: 5 seconds",
+    "no static-card MP4 accepted as a deliverable"
+  ],
+  "acceptance": {
+    "required_master": "1920x1080 H.264 yuv420p at 60 FPS; 12600 frames; 210.0 s",
+    "final_master_generated": false,
+    "render_command": "bash production/manim/v5/render_scene05.sh",
+    "manim_scene": "Scene05MSEDIIIDLeakageFit",
+    "last_frame_hold_seconds": 5,
+    "note": "No image-card video or non-Manim preview is accepted as render evidence."
+  }
+}

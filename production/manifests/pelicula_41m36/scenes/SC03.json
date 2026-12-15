@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0.0",
+  "production_id": "pelicula_41m36_v5",
+  "agent_id": "PELICULA-03",
+  "scene_id": "SC03",
+  "title": "Convolución Circular vs. Lineal (OLA/OLS) y Factorización Radix-2 (FFT)",
+  "timecode": {
+    "start": "06:46",
+    "end": "10:16",
+    "start_seconds_global": 406,
+    "end_seconds_global": 616,
+    "duration_seconds": 210,
+    "start_frame_global": 24360,
+    "end_frame_global_exclusive": 36960,
+    "frame_count": 12600,
+    "frame_rate": 60
+  },
+  "render_target": {
+    "resolution": "1920x1080",
+    "frame_rate": 60,
+    "codec": "H.264",
+    "pixel_format": "yuv420p",
+    "audio": "independent_voiceover_and_sfx_tracks"
+  },
+  "implementation": {
+    "manim_file": "production/manim/v5/scene_03_circular_conv_ola_ols_fft.py",
+    "manim_class": "Scene03CircularConvOlaOlsFFT",
+    "experiment_module": "src/dft_studio/experiments/scene_03_circular_conv_ola_ols_fft.py",
+    "test_file": "tests/test_scene03_math.py",
+    "storyboard": "production/storyboard/SCENE_03_CIRCULAR_CONV_OLA_OLS_FFT.md",
+    "evidence_class": "S1_synthetic_reproducible",
+    "render_status": "rendered"
+  },
+  "shots": [
+    {
+      "id": "E3.1",
+      "start": "06:46",
+      "end": "07:18",
+      "duration_seconds": 32,
+      "duration_frames": 1920,
+      "topic": "Circular convolution on Z_N and temporal wrap-around",
+      "data": "N=8; N1=7; N2=4; linear support length=10",
+      "visual_contract": "Two concentric eight-position rings indexed clockwise; tail folds to bins 0 and 1"
+    },
+    {
+      "id": "E3.2",
+      "start": "07:18",
+      "end": "07:52",
+      "duration_seconds": 34,
+      "duration_frames": 2040,
+      "topic": "Sufficient zero-padding and linear-convolution recovery",
+      "data": "N_min=10; radix-2 working length=16",
+      "visual_contract": "Both sequences receive zero guard cells; green inactive support"
+    },
+    {
+      "id": "E3.3",
+      "start": "07:52",
+      "end": "08:32",
+      "duration_seconds": 40,
+      "duration_frames": 2400,
+      "topic": "Overlap-Add and Overlap-Save block convolution",
+      "data": "S1 micro-example: 20 input samples, L=5, M=4, NFFT=8; OLS flushes M-1 tail samples",
+      "visual_contract": "Parallel OLA/OLS lanes converge to the same full linear-convolution output"
+    },
+    {
+      "id": "E3.4",
+      "start": "08:32",
+      "end": "09:12",
+      "duration_seconds": 40,
+      "duration_frames": 2400,
+      "topic": "Cooley-Tukey decimation-in-time radix-2 butterfly",
+      "data": "N=8; three butterfly stages; bit-reversed input to natural-order output",
+      "visual_contract": "Animated butterfly graph; cyan even branches; amber odd/twiddle branches"
+    },
+    {
+      "id": "E3.5",
+      "start": "09:12",
+      "end": "09:50",
+      "duration_seconds": 38,
+      "duration_frames": 2280,
+      "topic": "Operation-count scaling of dense DFT vs radix-2 FFT",
+      "data": "N=2^20; dense DFT N^2; radix-2 butterfly twiddle slots (N/2)log2N",
+      "visual_contract": "Log-log comparison and explicit caveat about cache, memory and parallelism"
+    },
+    {
+      "id": "E3.6",
+      "start": "09:50",
+      "end": "10:16",
+      "duration_seconds": 26,
+      "duration_frames": 1560,
+      "topic": "Numerical verification and stochastic handoff",
+      "data": "S1 noise seed=2026; length 64 to 256; rFFT magnitude with 129 bins",
+      "visual_contract": "Rough, unsmoothed spectrum is handed to the first 3D periodogram layer of SC04"
+    }
+  ],
+  "validation": {
+    "reference_convolution": "numpy.convolve(mode='full')",
+    "reference_dft": "explicit Vandermonde DFT matrix and numpy.fft.fft",
+    "required_absolute_tolerance": 1e-13,
+    "duration_control": "per-shot time budgets plus explicit closure at exactly frame 12600",
+    "automated_tests": "30 tests passed in pytest"
+  },
+  "scientific_notes": [
+    "FFT is an algorithm for the DFT, not a different transform.",
+    "Both sequences must be padded to N >= N1 + N2 - 1 for alias-free linear convolution.",
+    "The OLS final flush retains the full FIR tail.",
+    "Arithmetic counts are not wall-clock benchmarks.",
+    "All scene-specific demonstration arrays are classified S1, not R2."
+  ],
+  "render": {
+    "status": "rendered",
+    "renderer": "Manim Community Edition / Cairo",
+    "manim_version": "0.22.1",
+    "source_run_id": 49628987544,
+    "master_path": "production/renders/pelicula_41m36/SC03_210s_1080p60.mp4",
+    "contact_sheet_path": "production/renders/pelicula_41m36/SC03_contact_sheet.png",
+    "duration_seconds": 210.0,
+    "frame_count": 12600,
+    "frame_rate_fps": 60,
+    "resolution": "1920x1080",
+    "codec": "H.264",
+    "pixel_format": "yuv420p",
+    "audio": "silent picture master; voiceover and sound design remain independent tracks",
+    "sha256": "768806b97614b89eff7f385f4137767e1137cd53e4f2c3cb6ce6d4bf9d0b24dc",
+    "validation": "30 numerical tests; Python compilation; FFprobe exact-frame contract; full video decode passed"
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0.0",
+  "contract_id": "TR-SC10",
+  "scene_id": "SC10",
+  "timeline": {
+    "start_timecode": "30:51",
+    "end_timecode": "34:21",
+    "start_frame": 111060,
+    "end_frame_exclusive": 123660,
+    "duration_seconds": 210,
+    "fps": 60
+  },
+  "entry": {
+    "from_scene": "SC09",
+    "timecode": "30:51",
+    "time_seconds": 1851,
+    "frame": 111060,
+    "visual_state": "fullscreen naval microgrid spectrum, frequency drifting 60→64 Hz",
+    "inherited_objects": [
+      "frequency spectrum",
+      "harmonic peaks",
+      "interharmonic leakage floor"
+    ],
+    "camera": {
+      "projection": "3D spectral overview, near-front isometric",
+      "center": "origin of inherited spectrum",
+      "orientation": "preserve source pose; open to a 2x2 comparison grid during E10.1",
+      "scale": "full-screen spectral object"
+    },
+    "palette": {
+      "background": "#0B101B",
+      "grid": "subtle orthogonal",
+      "leakage": "#F43F5E",
+      "adaptive": "#10B981",
+      "frequency": "#38BDF8"
+    },
+    "entry_motion": "inherit spectrum at its current drift state; do not reset frequency to 60 Hz"
+  },
+  "exit": {
+    "to_scene": "SC11",
+    "timecode": "34:21",
+    "time_seconds": 2061,
+    "frame": 123660,
+    "visual_state": "four-quadrant board with SSVEP quadrant emphasized but not yet expanded",
+    "quadrants": [
+      {
+        "id": "Q1",
+        "subject": "EEG / SSVEP",
+        "frequency_grid_hz": [
+          11.6,
+          11.8,
+          12.0
+        ],
+        "position": "upper-left",
+        "handoff": "expand this exact panel to fullscreen at E11.1"
+      },
+      {
+        "id": "Q2",
+        "subject": "stochastic one-bit quantization",
+        "symbol": "y[n]∈{-1,+1}",
+        "position": "upper-right"
+      },
+      {
+        "id": "Q3",
+        "subject": "MRI k-space",
+        "position": "lower-left"
+      },
+      {
+        "id": "Q4",
+        "subject": "THz spectral imaging",
+        "position": "lower-right"
+      }
+    ],
+    "camera": {
+      "projection": "2D orthographic composition after dolly-back",
+      "center": "four-panel board",
+      "orientation": "front-facing",
+      "scale": "all four quadrants legible; Q1 selected by thin cyan/white outline"
+    },
+    "palette": {
+      "background": "#0B101B",
+      "Q1": "#38BDF8",
+      "Q2": "#F59E0B",
+      "Q3": "#A78BFA",
+      "Q4": "#10B981"
+    },
+    "exit_motion": "slow dolly-back into the four-quadrant board; hold Q1 as the next scene's transform source"
+  },
+  "transition_budget": {
+    "included_in_scene_duration": true,
+    "entry_transition_seconds": 0,
+    "exit_hold_seconds": 0,
+    "scene_duration_seconds": 210,
+    "overrun_seconds": 0
+  },
+  "cross_scene_constraints": [
+    "SC10 must not implement SC11.",
+    "SC11 must preserve the exact Q1 coordinates and cyan edge at frame 123659.",
+    "Do not add unbudgeted transition frames or audio to the visual master."
+  ],
+  "storyboard_mapping": {
+    "entry": "SCENE_10_FRONTIER_ENERGY_MACHINES_CONTROL.md#E10.1",
+    "exit": "SCENE_10_FRONTIER_ENERGY_MACHINES_CONTROL.md#E10.5"
+  }
+}

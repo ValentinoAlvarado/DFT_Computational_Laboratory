@@ -1,0 +1,47 @@
+name: format-canonical-v44
+
+on:
+  push:
+    branches:
+      - production/dft-studio-v4-4-render-audit
+
+permissions:
+  contents: write
+
+concurrency:
+  group: format-canonical-v44
+  cancel-in-progress: false
+
+jobs:
+  format:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out canonical production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/dft-studio-v4-4-render-audit
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned formatter
+        run: python -m pip install ruff==0.17.6
+
+      - name: Format repository
+        run: ruff format .
+
+      - name: Commit formatting changes
+        run: |
+          if git diff --quiet; then
+            echo "Repository is already formatted."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u
+          git commit -m "style: apply pinned Ruff formatting"
+          git push origin HEAD:production/dft-studio-v4-4-render-audit

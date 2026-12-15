@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.0.0",
+  "production_id": "pelicula_41m36_v5",
+  "scene_id": "SC03",
+  "timebase": {
+    "frame_rate": 60,
+    "scene_duration_seconds": 210,
+    "scene_frame_count": 12600,
+    "global_start_frame": 24360,
+    "global_end_frame_exclusive": 36960
+  },
+  "incoming": {
+    "from_scene": "SC02",
+    "to_scene": "SC03",
+    "boundary_timecode": "06:46",
+    "boundary_global_seconds": 406,
+    "boundary_global_frame": 24360,
+    "transition_duration_seconds": 0,
+    "transition_type": "match_cut_and_center_zoom_continuation",
+    "visual_state": {
+      "background_hex": "#0B101B",
+      "grid_hex": "#334155",
+      "grid_opacity": 0.18,
+      "coordinate_system": "screen_xy",
+      "center_xy": [0.0, -0.1],
+      "camera": {
+        "projection": "orthographic_2d",
+        "center_xy": [0.0, -0.1],
+        "scale": 1.0,
+        "orientation_degrees": 0
+      },
+      "rings": [
+        {
+          "id": "x1_ring",
+          "sample_count": 8,
+          "radius_scene_units": 2.28,
+          "color_hex": "#38BDF8",
+          "index_zero_angle_degrees": -90,
+          "index_direction": "clockwise",
+          "values": [1.0, 0.6, 0.0, 0.0, 0.0, 0.5, 0.8, 0.0],
+          "role": "first circular-convolution operand"
+        },
+        {
+          "id": "x2_ring",
+          "sample_count": 8,
+          "radius_scene_units": 1.28,
+          "color_hex": "#F59E0B",
+          "index_zero_angle_degrees": -90,
+          "index_direction": "clockwise",
+          "values": [1.0, -0.5, 0.25, 0.4, 0.0, 0.0, 0.0, 0.0],
+          "role": "second circular-convolution operand"
+        }
+      ],
+      "active_equation": "y_circ[n] = sum_m x1[m] x2[(n-m) mod N]",
+      "motion": "Both rings are already visible at the boundary; the inner operand begins its rotation only after the cut."
+    },
+    "handoff_notes": [
+      "Scene 02 should finish on the two concentric N=8 rings rather than fading to black.",
+      "Keep the same dark technical background, low-opacity grid, center, radii, colors and angular origin.",
+      "The arrays above are the deterministic S1 sequence state consumed by E3.1; no silent reindexing is permitted."
+    ]
+  },
+  "outgoing": {
+    "from_scene": "SC03",
+    "to_scene": "SC04",
+    "boundary_timecode": "10:16",
+    "boundary_global_seconds": 616,
+    "boundary_global_frame_exclusive": 36960,
+    "transition_duration_seconds": 0,
+    "transition_type": "spectrum_plate_to_3d_periodogram_layer",
+    "visual_state": {
+      "background_hex": "#0B101B",
+      "camera": {
+        "projection": "orthographic_2d",
+        "center_xy": [0.0, 0.0],
+        "orientation_degrees": 0,
+        "scale": 1.0
+      },
+      "dominant_object": "single_sided_raw_fft_magnitude",
+      "source_signal": {
+        "module": "dft_studio.experiments.scene_03_circular_conv_ola_ols_fft",
+        "callable": "run_scene03_experiment(seed=2026)",
+        "field": "stochastic_signal",
+        "sample_count": 256,
+        "previous_visual_length": 64,
+        "length_multiplier": 4,
+        "seed": 2026,
+        "generator": "numpy.random.default_rng",
+        "evidence_class": "S1_synthetic_reproducible"
+      },
+      "spectrum": {
+        "field": "stochastic_spectrum",
+        "calculation": "abs(numpy.fft.rfft(stochastic_signal))",
+        "bin_count": 129,
+        "frequency_axis": "nonnegative DFT bin index k; physical Hz scale is not assigned without a sample-rate contract",
+        "normalization": "raw magnitude, unaveraged",
+        "smoothing": false,
+        "color_hex": "#38BDF8",
+        "line_width": 1.8
+      },
+      "motion": "The 256-sample waveform has completed its fourfold extension; the jagged spectrum remains unsmoothed and fills the receiving frame."
+    },
+    "handoff_notes": [
+      "Scene 04 must use the same 256-sample signal and 129-bin spectrum as its first E4.1 layer.",
+      "Do not smooth, average, renormalize or replace the spectrum at the boundary.",
+      "Scene 04 may reproject the existing spectrum into 3D, but its data and bin order must remain unchanged.",
+      "Any physical frequency axis requires an explicit sample rate; this contract provides bin index only."
+    ]
+  },
+  "continuity_validation": {
+    "required_input_rings": 2,
+    "required_ring_length": 8,
+    "required_output_samples": 256,
+    "required_output_spectrum_bins": 129,
+    "boundary_frames_are_exclusive_at_scene_end": true,
+    "no_added_transition_seconds": true
+  }
+}

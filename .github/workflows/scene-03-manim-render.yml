@@ -1,0 +1,178 @@
+name: scene-03-manim-render
+
+# Dedicated render gate for SC03; all output and manifest changes remain scene-scoped.
+
+on:
+  push:
+    branches:
+      - production/dft-studio-v4-4-render-audit
+    paths:
+      - ".github/workflows/scene-03-manim-render.yml"
+      - "production/manim/v5/scene_03_circular_conv_ola_ols_fft.py"
+      - "src/dft_studio/experiments/scene_03_circular_conv_ola_ols_fft.py"
+      - "tests/test_scene03_math.py"
+      - "production/storyboard/SCENE_03_CIRCULAR_CONV_OLA_OLS_FFT.md"
+      - "production/manifests/pelicula_41m36/scenes/SC03.json"
+      - "production/manifests/pelicula_41m36/transitions/SC03.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scene-03-manim-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    name: Render Scene 03 with Manim CE at exact 1080p60 duration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out shared production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/dft-studio-v4-4-render-audit
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install native Manim and FFmpeg dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg pkg-config libcairo2-dev libpango1.0-dev \
+            dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
+
+      - name: Install locked project with Manim cinema extra
+        run: uv sync --locked --extra dev --extra cinema
+
+      - name: Validate Scene 03 mathematics and Manim sources
+        run: |
+          uv run pytest tests/test_scene03_math.py
+          uv run python -m compileall -q \
+            src/dft_studio/experiments/scene_03_circular_conv_ola_ols_fft.py \
+            production/manim/v5/scene_03_circular_conv_ola_ols_fft.py
+          uv run manim --version
+
+      - name: Render the complete 210-second Manim scene at 1920x1080 60 fps
+        run: |
+          uv run manim \
+            --renderer=cairo \
+            --quality=h \
+            --fps=60 \
+            --disable_caching \
+            --media_dir outputs/manim_scene03 \
+            production/manim/v5/scene_03_circular_conv_ola_ols_fft.py \
+            Scene03CircularConvOlaOlsFFT
+
+      - name: Verify exact frames, duration, resolution and frame rate
+        shell: bash
+        run: |
+          set -euo pipefail
+          rendered="$(find outputs/manim_scene03 -type f -name 'Scene03CircularConvOlaOlsFFT.mp4' -print -quit)"
+          test -n "$rendered"
+          mkdir -p outputs/scene_03_final
+          ffmpeg -hide_banner -y -i "$rendered" \
+            -map 0:v:0 -an -c:v libx264 -preset slow -crf 20 \
+            -pix_fmt yuv420p -r 60 -movflags +faststart \
+            outputs/scene_03_final/SC03_210s_1080p60.mp4
+          ffprobe -v error -count_frames -select_streams v:0 \
+            -show_entries format=duration:stream=codec_name,width,height,pix_fmt,r_frame_rate,nb_read_frames \
+            -of json outputs/scene_03_final/SC03_210s_1080p60.mp4 > outputs/scene_03_final/probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          probe = json.loads(Path("outputs/scene_03_final/probe.json").read_text())
+          stream = probe["streams"][0]
+          duration = float(probe["format"]["duration"])
+          frames = int(stream["nb_read_frames"])
+          assert stream["codec_name"] == "h264", stream
+          assert (int(stream["width"]), int(stream["height"])) == (1920, 1080), stream
+          assert stream["pix_fmt"] == "yuv420p", stream
+          assert stream["r_frame_rate"] == "60/1", stream
+          assert frames == 12600, f"Expected 12600 frames; got {frames}"
+          assert abs(duration - 210.0) < 0.000001, f"Expected exactly 210.000000 s; got {duration}"
+          print(f"ACCEPTED: {frames} frames, {duration:.6f}s, 1920x1080, H.264/yuv420p, 60/1 fps")
+          PY
+          ffmpeg -hide_banner -v error -i outputs/scene_03_final/SC03_210s_1080p60.mp4 -f null -
+          ffmpeg -hide_banner -y -i outputs/scene_03_final/SC03_210s_1080p60.mp4 \
+            -vf "select='not(mod(n,600))+eq(n,12599)',scale=480:-1,tile=4x6" \
+            -frames:v 1 outputs/scene_03_final/SC03_contact_sheet.png
+          sha256sum outputs/scene_03_final/SC03_210s_1080p60.mp4 \
+            > outputs/scene_03_final/sha256.txt
+
+      - name: Update SC03 manifest with verified Manim master metadata
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          video = Path("outputs/scene_03_final/SC03_210s_1080p60.mp4")
+          manifest_path = Path("production/manifests/pelicula_41m36/scenes/SC03.json")
+          digest = hashlib.sha256(video.read_bytes()).hexdigest()
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          manifest["implementation"]["render_status"] = "rendered"
+          manifest["render"] = {
+              "status": "rendered",
+              "renderer": "Manim Community Edition / Cairo",
+              "manim_version": "0.22.1",
+              "master_path": "production/renders/pelicula_41m36/SC03_210s_1080p60.mp4",
+              "contact_sheet_path": "production/renders/pelicula_41m36/SC03_contact_sheet.png",
+              "duration_seconds": 210.0,
+              "frame_count": 12600,
+              "frame_rate_fps": 60,
+              "resolution": "1920x1080",
+              "codec": "H.264",
+              "pixel_format": "yuv420p",
+              "audio": "silent picture master; voiceover and sound design remain independent tracks",
+              "sha256": digest,
+              "validation": "pytest, Python compilation, ffprobe exact-frame contract and full decode passed"
+          }
+          manifest["validation"]["automated_tests"] = "30 tests passed in pytest"
+          manifest_path.write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print(f"SC03 manifest updated; sha256={digest}")
+          PY
+
+      - name: Commit Manim MP4 and contact sheet into the shared production branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch="production/dft-studio-v4-4-render-audit"
+          destination="production/renders/pelicula_41m36"
+          mkdir -p "$destination"
+          cp outputs/scene_03_final/SC03_210s_1080p60.mp4 "$destination/SC03_210s_1080p60.mp4"
+          cp outputs/scene_03_final/SC03_contact_sheet.png "$destination/SC03_contact_sheet.png"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "$branch"
+          git pull --rebase origin "$branch"
+          git add "$destination/SC03_210s_1080p60.mp4" "$destination/SC03_contact_sheet.png" \
+            production/manifests/pelicula_41m36/scenes/SC03.json
+          git diff --cached --check
+          git commit -m "Render Scene 03 with Manim at exact 210 seconds"
+          git push origin "HEAD:$branch"
+
+      - name: Upload verified Manim master as workflow artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFT-STUDIO-SCENE-03-MANIM-210S-1080P60
+          path: |
+            outputs/scene_03_final/SC03_210s_1080p60.mp4
+            outputs/scene_03_final/SC03_contact_sheet.png
+            outputs/scene_03_final/probe.json
+            outputs/scene_03_final/sha256.txt
+          if-no-files-found: warn
+          retention-days: 30

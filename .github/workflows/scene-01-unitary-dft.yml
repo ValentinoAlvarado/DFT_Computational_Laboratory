@@ -1,0 +1,171 @@
+name: scene-01-unitary-dft-master
+
+on:
+  push:
+    branches:
+      - production/dft-studio-v4-4-render-audit
+    paths:
+      - ".github/workflows/scene-01-unitary-dft.yml"
+      - "src/dft_studio/experiments/unitary_dft.py"
+      - "tests/test_dft_unitarity_experiment.py"
+      - "production/manim/v5/scene_01_unitary_dft_parseval.py"
+      - "production/storyboard/SCENE_01_UNITARY_DFT_PARSEVAL.md"
+      - "pyproject.toml"
+      - "uv.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scene-01-unitary-dft-master
+  cancel-in-progress: false
+
+jobs:
+  render-scene-01:
+    name: ManimCE Scene 01 — native 1920x1080 — 60 FPS — 196 s
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out the shared production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/dft-studio-v4-4-render-audit
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install native Manim, LaTeX and FFmpeg dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg pkg-config libcairo2-dev libpango1.0-dev \
+            dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
+
+      - name: Install the locked project and Manim Community Edition
+        run: uv sync --locked --extra dev --extra cinema
+
+      - name: Verify ManimCE and the exact scene class
+        run: |
+          uv run manim --version
+          uv run python - <<'PY'
+          from manim import ThreeDScene
+          from dft_studio.experiments.unitary_dft import (
+              SCENE_DURATION_SECONDS,
+              SHOT_DURATIONS_SECONDS,
+          )
+          from production.manim.v5.scene_01_unitary_dft_parseval import (
+              Scene01UnitaryDFTParseval,
+          )
+
+          assert issubclass(Scene01UnitaryDFTParseval, ThreeDScene)
+          assert sum(SHOT_DURATIONS_SECONDS) == SCENE_DURATION_SECONDS == 196
+          assert SCENE_DURATION_SECONDS * 60 == 11_760
+          print("Native Manim ThreeDScene verified.")
+          print("Shot durations:", SHOT_DURATIONS_SECONDS)
+          print("Target: 196 seconds / 11,760 frames / 1920x1080 / 60 FPS.")
+          PY
+
+      - name: Run mathematical regression tests
+        run: uv run pytest -q tests/test_dft_unitarity_experiment.py
+
+      - name: Compile the numerical model and Manim scene
+        run: |
+          uv run python -m py_compile \
+            src/dft_studio/experiments/unitary_dft.py \
+            production/manim/v5/scene_01_unitary_dft_parseval.py
+
+      - name: Render the actual Scene01UnitaryDFTParseval with ManimCE
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p outputs/scene_01/master
+          uv run manim \
+            --renderer=cairo \
+            -qh \
+            --fps 60 \
+            --resolution 1920,1080 \
+            --media_dir outputs/scene_01/manim \
+            --output_file SCENE01_UNITARY_DFT_PARSEVAL_MASTER_1080P60 \
+            --disable_caching \
+            production/manim/v5/scene_01_unitary_dft_parseval.py \
+            Scene01UnitaryDFTParseval 2>&1 | tee outputs/scene_01/master/manim-render.log
+
+          mapfile -t rendered < <(find outputs/scene_01/manim/videos -type f \
+            -name 'SCENE01_UNITARY_DFT_PARSEVAL_MASTER_1080P60.mp4')
+          test "${#rendered[@]}" -eq 1
+          cp "${rendered[0]}" \
+            outputs/scene_01/master/SCENE01_UNITARY_DFT_PARSEVAL_MASTER_1080P60.mp4
+          test -s outputs/scene_01/master/SCENE01_UNITARY_DFT_PARSEVAL_MASTER_1080P60.mp4
+
+      - name: Verify codec, resolution, frame rate, frame count and duration
+        shell: bash
+        run: |
+          set -euo pipefail
+          MASTER="outputs/scene_01/master/SCENE01_UNITARY_DFT_PARSEVAL_MASTER_1080P60.mp4"
+          ffprobe -v error -count_frames -select_streams v:0 \
+            -show_entries stream=codec_name,width,height,pix_fmt,r_frame_rate,avg_frame_rate,nb_read_frames \
+            -show_entries format=duration,size \
+            -of json "$MASTER" > outputs/scene_01/master/ffprobe.json
+
+          uv run python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(
+              Path("outputs/scene_01/master/ffprobe.json").read_text(encoding="utf-8")
+          )
+          stream = report["streams"][0]
+          duration = float(report["format"]["duration"])
+          frames = int(stream["nb_read_frames"])
+          checks = {
+              "codec_h264": stream["codec_name"] == "h264",
+              "resolution_1920x1080": (stream["width"], stream["height"]) == (1920, 1080),
+              "pixel_format_yuv420p": stream["pix_fmt"] == "yuv420p",
+              "nominal_fps_60": stream["r_frame_rate"] == "60/1",
+              "average_fps_60": stream["avg_frame_rate"] == "60/1",
+              "exact_frame_count": frames == 11_760,
+              "duration_196_seconds": abs(duration - 196.0) <= (1.0 / 60.0),
+          }
+          result = {
+              "render_engine": "Manim Community Edition",
+              "scene_class": "Scene01UnitaryDFTParseval",
+              "duration_seconds": duration,
+              "frame_count": frames,
+              "resolution": [stream["width"], stream["height"]],
+              "fps": stream["r_frame_rate"],
+              "pixel_format": stream["pix_fmt"],
+              "checks": checks,
+              "acceptance": "passed" if all(checks.values()) else "failed",
+          }
+          Path("outputs/scene_01/master/render_report.json").write_text(
+              json.dumps(result, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(result, indent=2))
+          if not all(checks.values()):
+              raise SystemExit("Scene 1 master verification failed.")
+          PY
+
+      - name: Generate a full-scene contact sheet from the native master
+        run: |
+          ffmpeg -hide_banner -loglevel error -y \
+            -i outputs/scene_01/master/SCENE01_UNITARY_DFT_PARSEVAL_MASTER_1080P60.mp4 \
+            -vf "fps=16/196,scale=480:270:flags=lanczos,tile=4x4:padding=12:margin=12:color=0x07111D" \
+            -frames:v 1 -update 1 \
+            outputs/scene_01/master/SCENE01_UNITARY_DFT_PARSEVAL_MASTER_CONTACT.png
+          test -s outputs/scene_01/master/SCENE01_UNITARY_DFT_PARSEVAL_MASTER_CONTACT.png
+
+      - name: Upload native ManimCE master and QA evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: SCENE01-MANIMCE-MASTER-1080P60-196S
+          path: outputs/scene_01/master
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,81 @@
+name: Scene 06 — native Manim QFT master
+run-name: SC06 Manim master — 205 s / 1080p60
+
+on:
+  push:
+    branches:
+      - production/dft-studio-v4-4-render-audit
+    paths:
+      - .github/workflows/scene06-qft-manim.yml
+      - production/manim/v5/scene_06_qft_stokes_bearings.py
+      - src/dft_studio/experiments/scene_06_qft_stokes_bearings.py
+      - production/manifests/pelicula_41m36/scenes/SC06.json
+      - production/manifests/pelicula_41m36/transitions/SC06.json
+      - tests/test_scene06_math.py
+      - tests/test_scene06_manim_timing.py
+      - scripts/render_scene06.sh
+      - scripts/validate_scene06.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scene06-qft-manim-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render-scene06:
+    name: Render SC06 Manim 1080p60 / 205.000 s
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        name: Checkout shared branch
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install native Manim dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg pkg-config libcairo2-dev libpango1.0-dev \
+            dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
+      - name: Install locked project and ManimCE
+        run: uv sync --locked --extra dev --extra cinema
+      - name: Run numerical and exact-timing tests
+        run: |
+          uv run pytest -q tests/test_scene06_math.py tests/test_scene06_manim_timing.py
+          uv run python -m compileall -q src/dft_studio/experiments/scene_06_qft_stokes_bearings.py production/manim/v5/scene_06_qft_stokes_bearings.py
+      - name: Render complete native Manim scene
+        run: bash scripts/render_scene06.sh
+      - name: Fully decode and verify master
+        shell: bash
+        run: |
+          VIDEO="outputs/scene06_manim/videos/scene_06_qft_stokes_bearings/1080p60/SCENE06_QFT_STOKES_BEARINGS_205s_1080p60.mp4"
+          ffmpeg -v error -i "$VIDEO" -f null -
+      - name: Build contact sheet from native Manim output
+        shell: bash
+        run: |
+          set -euo pipefail
+          VIDEO="outputs/scene06_manim/videos/scene_06_qft_stokes_bearings/1080p60/SCENE06_QFT_STOKES_BEARINGS_205s_1080p60.mp4"
+          CONTACT="outputs/scene06_manim/SCENE06_QFT_STOKES_BEARINGS_CONTACT.png"
+          mkdir -p "$(dirname "$CONTACT")"
+          ffmpeg -hide_banner -loglevel error -y \
+            -i "$VIDEO" \
+            -vf "fps=1/20,scale=480:270:flags=lanczos,tile=2x5" \
+            -frames:v 1 "$CONTACT"
+          test -s "$CONTACT"
+          echo "Native Manim contact sheet: $CONTACT ($(stat -c%s "$CONTACT") bytes)"
+      - name: Upload native Manim MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: SCENE06-QFT-STOKES-BEARINGS-MANIM-1080p60-205s
+          path: |
+            outputs/scene06_manim/videos/scene_06_qft_stokes_bearings/1080p60/SCENE06_QFT_STOKES_BEARINGS_205s_1080p60.mp4
+            outputs/scene06_manim/SCENE06_QFT_STOKES_BEARINGS_CONTACT.png
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

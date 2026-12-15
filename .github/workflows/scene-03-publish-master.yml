@@ -1,0 +1,160 @@
+name: scene-03-publish-master
+
+on:
+  push:
+    branches:
+      - production/dft-studio-v4-4-render-audit
+    paths:
+      - ".github/workflows/scene-03-publish-master.yml"
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: scene-03-publish-manm-master-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish verified Manim Scene 03 master to shared branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out latest shared production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/dft-studio-v4-4-render-audit
+          fetch-depth: 0
+
+      - name: Download the successful Manim render artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: DFT-STUDIO-SCENE-03-MANIM-210S-1080P60
+          run-id: 49628987544
+          repository: ${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: outputs/scene_03_final
+
+      - name: Install FFmpeg tools for independent publication verification
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Re-verify the original Manim master with FFprobe and SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s outputs/scene_03_final/SC03_210s_1080p60.mp4
+          test -s outputs/scene_03_final/SC03_contact_sheet.png
+          test -s outputs/scene_03_final/probe.json
+          test -s outputs/scene_03_final/sha256.txt
+          python - <<'PY'
+          import hashlib
+          import json
+          import subprocess
+          from pathlib import Path
+
+          root = Path("outputs/scene_03_final")
+          video = root / "SC03_210s_1080p60.mp4"
+          expected_hash = (root / "sha256.txt").read_text().split()[0]
+          actual_hash = hashlib.sha256(video.read_bytes()).hexdigest()
+          assert actual_hash == expected_hash, (actual_hash, expected_hash)
+
+          result = subprocess.run(
+              [
+                  "ffprobe", "-v", "error", "-count_frames",
+                  "-select_streams", "v:0",
+                  "-show_entries",
+                  "format=duration:stream=codec_name,width,height,pix_fmt,r_frame_rate,nb_read_frames",
+                  "-of", "json", str(video),
+              ],
+              check=True, capture_output=True, text=True,
+          )
+          probe = json.loads(result.stdout)
+          stream = probe["streams"][0]
+          duration = float(probe["format"]["duration"])
+          frames = int(stream["nb_read_frames"])
+          assert (int(stream["width"]), int(stream["height"])) == (1920, 1080), stream
+          assert stream["codec_name"] == "h264", stream
+          assert stream["pix_fmt"] == "yuv420p", stream
+          assert stream["r_frame_rate"] == "60/1", stream
+          assert frames == 12600, frames
+          assert abs(duration - 210.0) < 1e-6, duration
+
+          subprocess.run(
+              ["ffmpeg", "-hide_banner", "-v", "error", "-i", str(video), "-f", "null", "-"],
+              check=True,
+          )
+          print(
+              f"ACCEPTED original Manim artifact: {frames} frames; "
+              f"{duration:.6f}s; 1920x1080; H.264/yuv420p; 60/1 fps; "
+              f"sha256={actual_hash}"
+          )
+          PY
+
+      - name: Update SC03 render manifest
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          video = Path("outputs/scene_03_final/SC03_210s_1080p60.mp4")
+          digest = hashlib.sha256(video.read_bytes()).hexdigest()
+          path = Path("production/manifests/pelicula_41m36/scenes/SC03.json")
+          manifest = json.loads(path.read_text(encoding="utf-8"))
+          manifest["implementation"]["render_status"] = "rendered"
+          manifest["render"] = {
+              "status": "rendered",
+              "renderer": "Manim Community Edition / Cairo",
+              "manim_version": "0.22.1",
+              "source_run_id": 49628987544,
+              "master_path": "production/renders/pelicula_41m36/SC03_210s_1080p60.mp4",
+              "contact_sheet_path": "production/renders/pelicula_41m36/SC03_contact_sheet.png",
+              "duration_seconds": 210.0,
+              "frame_count": 12600,
+              "frame_rate_fps": 60,
+              "resolution": "1920x1080",
+              "codec": "H.264",
+              "pixel_format": "yuv420p",
+              "audio": "silent picture master; voiceover and sound design remain independent tracks",
+              "sha256": digest,
+              "validation": "30 numerical tests; Python compilation; FFprobe exact-frame contract; full video decode passed"
+          }
+          path.write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print(f"Updated SC03 manifest; sha256={digest}")
+          PY
+
+      - name: Commit and publish only SC03 deliverables
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch="production/dft-studio-v4-4-render-audit"
+          destination="production/renders/pelicula_41m36"
+          mkdir -p "$destination"
+          cp outputs/scene_03_final/SC03_210s_1080p60.mp4 "$destination/SC03_210s_1080p60.mp4"
+          cp outputs/scene_03_final/SC03_contact_sheet.png "$destination/SC03_contact_sheet.png"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$destination/SC03_210s_1080p60.mp4" "$destination/SC03_contact_sheet.png" \
+            production/manifests/pelicula_41m36/scenes/SC03.json
+          git diff --cached --check
+          git commit -m "Publish verified Manim Scene 03 master"
+          git fetch origin "$branch"
+          git rebase "origin/$branch"
+          git push origin "HEAD:$branch"
+
+      - name: Upload publication verification record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFT-STUDIO-SCENE-03-PUBLICATION-VERIFICATION
+          path: |
+            outputs/scene_03_final/probe.json
+            outputs/scene_03_final/sha256.txt
+          if-no-files-found: ignore
+          retention-days: 30

@@ -126,7 +126,7 @@ def render(quality: str, fps: int) -> Path:
     run(
         [
             "ffmpeg", "-hide_banner", "-y", "-i", str(final),
-            "-vf", "fps=1/2,scale=640:-1:flags=lanczos,tile=4x:padding=12:margin=12",
+            "-vf", "fps=1/2,scale=640:-1:flags=lanczos,tile=4x4:padding=12:margin=12",
             "-frames:v", "1", str(contact),
         ],
         env,

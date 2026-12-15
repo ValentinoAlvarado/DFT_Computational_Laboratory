@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "transition_id": "SC10_SC11_SC12",
+  "scene_id": "SC11",
+  "duration_included_in_scene": true,
+  "entry": {
+    "from_scene": "SC10",
+    "boundary_timecode": "34:21",
+    "boundary_seconds": 2061,
+    "inherited_composition": "2x2 quadrants: upper-left SSVEP/EEG; upper-right stochastic 1-bit; lower-left MRI k-space; lower-right THz image",
+    "camera": {
+      "projection": "2D frontal",
+      "frame": "full 16:9 composition",
+      "movement": "continuous push-in to upper-left SSVEP quadrant"
+    },
+    "visual_objects": [
+      "ssvep_psd_panel",
+      "binary_sign_train_icon",
+      "undersampled_kspace_icon",
+      "thz_image_icon"
+    ],
+    "palette": {
+      "background": "#0B101B",
+      "spectral": "#38BDF8",
+      "binary": "#A78BFA",
+      "kspace": "#10B981",
+      "thz": "#F59E0B"
+    },
+    "variables": {
+      "ssvep_frequencies_hz": [11.6, 11.8, 12.0],
+      "sample_rate_hz": 250,
+      "window_duration_s": 0.5,
+      "native_sample_count": 125
+    },
+    "duration_seconds": 4,
+    "correspondence": "E11.1 first two seconds: inherited four-cell mosaic; next two seconds: selected quadrant takes over"
+  },
+  "exit": {
+    "to_scene": "SC12",
+    "boundary_timecode": "37:51",
+    "boundary_seconds": 2271,
+    "outgoing_composition": "wide 2x2 board of four mathematical nodes",
+    "camera": {
+      "projection": "frontal 2D board",
+      "movement": "slow pull-back and settle",
+      "final_pose": "all four nodes legible and connected; no perspective tilt"
+    },
+    "visual_objects": [
+      {
+        "id": "NLSE",
+        "formula": "i partial_t psi = -(1/2) partial_xx psi + kappa |psi|^2 psi",
+        "position": "upper-left"
+      },
+      {
+        "id": "DRUDE",
+        "formula": "epsilon(omega)=epsilon_inf-omega_p^2/(omega^2+i gamma omega)",
+        "position": "upper-right"
+      },
+      {
+        "id": "VON_NEUMANN",
+        "formula": "|G(xi)| <= 1",
+        "position": "lower-left"
+      },
+      {
+        "id": "DIRECTED_GRAPH",
+        "formula": "A -> F_G(omega)",
+        "position": "lower-right"
+      }
+    ],
+    "variables": {
+      "handoff_node_count": 4,
+      "next_scene_opening": "NLSE cubic 1D and finite-difference/von-Neumann analysis"
+    },
+    "palette": {
+      "NLSE": "#38BDF8",
+      "DRUDE": "#F59E0B",
+      "VON_NEUMANN": "#10B981",
+      "DIRECTED_GRAPH": "#A78BFA",
+      "equations": "#F8FAFC",
+      "background": "#0B101B"
+    },
+    "duration_seconds": 4,
+    "correspondence": "E11.5 final board; Scene 12 receives the same four objects and may animate the NLSE first"
+  },
+  "timing": {
+    "scene_start": "34:21",
+    "scene_end": "37:51",
+    "scene_duration_seconds": 210,
+    "scene_frame_count_at_60fps": 12600,
+    "transition_seconds_are_inside_shot_budgets": true
+  },
+  "integration_notes": [
+    "No scene-10 implementation file was available at the protocol's declared v5 path during the repository audit; the visual entry contract is taken from the supplied master document.",
+    "No scene-12 animation is implemented here; only its four-node initial state is emitted.",
+    "The integration branch currently describes a separate 49:00/10-scene production manifest. This scene contract follows the supplied 41:36/12-scene master and must not be mixed with that legacy timeline."
+  ]
+}

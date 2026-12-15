@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "production": {
+    "title": "EL ESPECTRO Y EL PLANO COMPLEJO",
+    "version": "pelicula_41m36_v5",
+    "target_duration_seconds": 2496,
+    "target_timecode": "41:36",
+    "master_resolution": "1920x1080",
+    "frame_rate_fps": 60,
+    "codec": "H.264 / yuv420p",
+    "screen_language": "mathematical_objects_equations_symbols_units_short_labels",
+    "narration_track": "independent",
+    "source_of_truth": "PELICULA.docx"
+  },
+  "scene": {
+    "id": "SC02",
+    "agent": "PELICULA-02",
+    "title": "Truncamiento, Núcleo Sinc, Fuga Espectral y el Límite del Zero-Padding",
+    "timecode_start": "03:16",
+    "timecode_end": "06:46",
+    "start_seconds_absolute": 196,
+    "end_seconds_absolute": 406,
+    "duration_seconds": 210,
+    "frame_rate_fps": 60,
+    "frame_count": 12600,
+    "start_frame_absolute": 11760,
+    "end_frame_absolute_exclusive": 24360,
+    "local_start_frame": 0,
+    "local_end_frame_exclusive": 12600,
+    "shot_order": [
+      "E2.1",
+      "E2.2",
+      "E2.3",
+      "E2.4",
+      "E2.5",
+      "E2.6"
+    ],
+    "shot_durations_seconds": [
+      30,
+      40,
+      40,
+      40,
+      36,
+      24
+    ],
+    "shot_count": 6,
+    "manim_class": "Scene02LeakageWindowsZeroPadding",
+    "manim_file": "production/manim/v5/scene_02_leakage_windows_zeropadding.py",
+    "experiment_module": "src/dft_studio/experiments/scene_02_leakage_windows_zeropadding.py",
+    "test_file": "tests/test_scene02_math.py",
+    "storyboard": "production/storyboard/SCENE_02_LEAKAGE_WINDOWS_ZEROPADDING.md",
+    "transition_contract": "production/manifests/pelicula_41m36/transitions/SC02.json",
+    "evidence_classes": {
+      "synthetic_experiments": "S1",
+      "published_ssmvep_metrics": "published_reported_values_not_reproduced",
+      "raw_eeg_data_used": false
+    },
+    "source_metrics": {
+      "source": "Gao et al. (2022)",
+      "doi": "10.3389/fnhum.2022.815163",
+      "dataset": "SSMVEP",
+      "window_seconds": 0.7,
+      "zpf_dcnn_accuracy_percent": 89.84,
+      "zpf_dcnn_itr_bits_per_minute": 198.64,
+      "mstrca_accuracy_percent": 84.5,
+      "mstrca_itr_bits_per_minute": 178.49
+    },
+    "continuity": {
+      "input_scene": "SC01",
+      "output_scene": "SC03",
+      "entry_state": "Scene 1 actual implementation: N=32, alpha=2.5, 32 DFT bars, dB axis [-36,0], background #07111D.",
+      "entry_specification_deviation": "PELICULA.docx describes a linear-to-dB morph, but the inspected Scene 1 implementation already outputs a dB spectrum. Scene 2 preserves that actual state, then expands the display floor to -70 dB.",
+      "exit_state": "Two concentric 64-cell modular index rings, outer amber and inner cyan, shared centre; both handed to Scene 3."
+    },
+    "render": {
+      "status": "rendered",
+      "renderer": "Manim Community Edition 0.22.1 / Cairo",
+      "master_path": "production/renders/pelicula_41m36/SC02_210s_1080p60.mp4",
+      "duration_seconds": 210.0,
+      "frame_count": 12600,
+      "frame_rate_fps": 60,
+      "resolution": "1920x1080",
+      "codec": "H.264 / yuv420p",
+      "validation": "ffprobe_exact_duration_and_frame_count_passed",
+      "source_workflow_run_id": 49626252321
+    },
+    "validation": {
+      "unit_tests": "passed",
+      "unit_test_count": 21,
+      "ruff": "not_run",
+      "python_compile": "passed",
+      "frame_budget_assertion": "passed",
+      "numerical_limits": {
+        "zero_padding_dtft_max_abs_error": 1e-12,
+        "two_tone_peak_band_hz": [
+          9.8,
+          11
+        ]
+      },
+      "local_test_harness_note": "Tests were run with temporary test-only modules mirroring the inspected shared project fractional_bin_dft and make_window functions. Those helpers are not included in the repository patch."
+    },
+    "branch": "production/dft-studio-v4-4-render-audit",
+    "target_integration_branch": "production/dft-studio-v4-4-render-audit",
+    "remote_branch_created": true,
+    "shot_frames": [
+      {
+        "shot": "E2.1",
+        "start_frame": 0,
+        "end_frame_exclusive": 1800,
+        "duration_seconds": 30
+      },
+      {
+        "shot": "E2.2",
+        "start_frame": 1800,
+        "end_frame_exclusive": 4200,
+        "duration_seconds": 40
+      },
+      {
+        "shot": "E2.3",
+        "start_frame": 4200,
+        "end_frame_exclusive": 6600,
+        "duration_seconds": 40
+      },
+      {
+        "shot": "E2.4",
+        "start_frame": 6600,
+        "end_frame_exclusive": 9000,
+        "duration_seconds": 40
+      },
+      {
+        "shot": "E2.5",
+        "start_frame": 9000,
+        "end_frame_exclusive": 11160,
+        "duration_seconds": 36
+      },
+      {
+        "shot": "E2.6",
+        "start_frame": 11160,
+        "end_frame_exclusive": 12600,
+        "duration_seconds": 24
+      }
+    ],
+    "shared_dependencies": [
+      "dft_studio.experiments.unitary_dft.fractional_bin_dft",
+      "dft_studio.signals.fourier.spectral.make_window"
+    ]
+  }
+}

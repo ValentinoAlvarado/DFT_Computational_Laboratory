@@ -1,0 +1,120 @@
+name: DFT-STUDIO Scene 08 — Nautilus ManimCE master # dedicated Manim render trigger
+
+on:
+  push:
+    branches:
+      - production/dft-studio-v4-4-render-audit
+    paths:
+      - "src/dft_studio/experiments/scene_08_nautilus.py"
+      - "production/manim/v5/scene_08_nautilus_complex_epicycles.py"
+      - "production/manim/v5/render_scene_08.py"
+      - "production/storyboard/SCENE_08_NAUTILUS_COMPLEX_EPICYCLES.md"
+      - "tests/test_scene08_math.py"
+      - "assets/digital-twin/nautilus/nautilus_outer_silhouette_v3.svg"
+      - "assets/digital-twin/nautilus/nautilus_source_primary.webp.b64"
+      - ".github/workflows/scene-08-nautilus-master.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dft-studio-scene-08-master-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  render-scene-08-master:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[SC08_RENDER]')
+    name: Native ManimCE render — 1920x1080 / 60 FPS / 205 s
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Check out the shared production branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install native Manim and LaTeX dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libcairo2-dev libpango1.0-dev \
+            dvisvgm texlive-latex-base texlive-latex-extra
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+
+      - name: Install locked project, ManimCE and development dependencies
+        run: |
+          uv sync --locked --extra dev --extra cinema
+          uv run python -c "import manim; print('ManimCE', manim.__version__)"
+
+      - name: Validate source image, mathematical model and timeline
+        run: |
+          uv run python - <<'PY'
+          import base64
+          import io
+          from pathlib import Path
+          from PIL import Image
+
+          asset = Path("assets/digital-twin/nautilus/nautilus_source_primary.webp.b64")
+          payload = base64.b64decode(b"".join(asset.read_bytes().split()), validate=True)
+          image = Image.open(io.BytesIO(payload))
+          image.load()
+          if image.size != (1500, 1024):
+              raise SystemExit(f"Expected source image 1500x1024; found {image.size}")
+          print(f"Source WebP verified: {image.format}, {image.size}")
+          PY
+          uv run ruff check \
+            src/dft_studio/experiments/scene_08_nautilus.py \
+            production/manim/v5/scene_08_nautilus_complex_epicycles.py \
+            production/manim/v5/render_scene_08.py \
+            tests/test_scene08_math.py
+          uv run pytest -q tests/test_scene08_math.py
+          uv run python -m compileall -q \
+            src/dft_studio/experiments/scene_08_nautilus.py \
+            production/manim/v5/scene_08_nautilus_complex_epicycles.py \
+            production/manim/v5/render_scene_08.py
+
+      - name: Render the actual Scene08NautilusComplexEpicycles with ManimCE Cairo
+        run: |
+          uv run python production/manim/v5/render_scene_08.py --quality h
+
+      - name: Generate five-shot visual contact sheet from the Manim MP4
+        run: |
+          set -euo pipefail
+          video="outputs/scene_08_nautilus/SC08_NAUTILUS_1920x1080_60fps_205s.mp4"
+          frames="outputs/scene_08_nautilus/contact_frames"
+          mkdir -p "$frames"
+          for item in "01_e81:18" "02_e82:58" "03_e83:100" "04_e84:145" "05_e85:187"; do
+            name="${item%%:*}"
+            second="${item##*:}"
+            ffmpeg -hide_banner -loglevel error -y -ss "$second" -i "$video" \
+              -frames:v 1 -vf "scale=640:360:flags=lanczos" "$frames/$name.png"
+          done
+          ffmpeg -hide_banner -loglevel error -y \
+            -pattern_type glob -i "$frames/*.png" \
+            -vf "tile=3x2:padding=16:margin=16:color=0x0B101B" \
+            -frames:v 1 outputs/scene_08_nautilus/SC08_CONTACT_SHEET.png
+
+      - name: Upload the native Manim MP4, FFprobe report and contact sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFT-STUDIO-SCENE-08-NAUTILUS-MANIMCE-MASTER-1080P60
+          path: |
+            outputs/scene_08_nautilus/SC08_NAUTILUS_1920x1080_60fps_205s.mp4
+            outputs/scene_08_nautilus/render_report.json
+            outputs/scene_08_nautilus/SC08_CONTACT_SHEET.png
+            outputs/scene_08_nautilus/contact_frames/*.png
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,153 @@
+name: scene-02-manim-render
+
+on:
+  push:
+    branches:
+      - production/dft-studio-v4-4-render-audit
+    paths:
+      - "production/manim/v5/scene_02_leakage_windows_zeropadding.py"
+      - "src/dft_studio/experiments/scene_02_leakage_windows_zeropadding.py"
+      - "tests/test_scene02_math.py"
+      - "production/storyboard/SCENE_02_LEAKAGE_WINDOWS_ZEROPADDING.md"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scene-02-manim-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    name: Render Scene 02 with Manim CE at exact 1080p60 duration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out shared production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/dft-studio-v4-4-render-audit
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install native Manim and FFmpeg dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg pkg-config libcairo2-dev libpango1.0-dev \
+            dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
+
+      - name: Install locked project with Manim cinema extra
+        run: uv sync --locked --extra dev --extra cinema
+
+      - name: Validate Scene 02 mathematics and Python sources
+        run: |
+          uv run pytest tests/test_scene02_math.py
+          uv run python -m compileall -q \
+            src/dft_studio/experiments/scene_02_leakage_windows_zeropadding.py \
+            production/manim/v5/scene_02_leakage_windows_zeropadding.py
+          uv run manim --version
+
+      - name: Render the complete 210-second Manim scene at 1920x1080 60 fps
+        run: |
+          uv run manim \
+            --renderer=cairo \
+            --quality=h \
+            --fps=60 \
+            --disable_caching \
+            --media_dir outputs/manim_scene02 \
+            production/manim/v5/scene_02_leakage_windows_zeropadding.py \
+            Scene02LeakageWindowsZeroPadding
+
+      - name: Verify exact frames, duration, resolution and frame rate
+        shell: bash
+        run: |
+          set -euo pipefail
+          rendered="$(find outputs/manim_scene02 -type f -name 'Scene02LeakageWindowsZeroPadding.mp4' -print -quit)"
+          test -n "$rendered"
+          mkdir -p outputs/scene_02_final
+          ffmpeg -hide_banner -y -i "$rendered" \
+            -map 0:v:0 -an -c:v libx264 -preset slow -crf 20 \
+            -pix_fmt yuv420p -r 60 -movflags +faststart \
+            outputs/scene_02_final/SC02_210s_1080p60.mp4
+          ffprobe -v error -count_frames -select_streams v:0 \
+            -show_entries format=duration:stream=width,height,r_frame_rate,nb_read_frames \
+            -of json outputs/scene_02_final/SC02_210s_1080p60.mp4 > outputs/scene_02_final/probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          probe = json.loads(Path("outputs/scene_02_final/probe.json").read_text())
+          stream = probe["streams"][0]
+          duration = float(probe["format"]["duration"])
+          frames = int(stream["nb_read_frames"])
+          assert (int(stream["width"]), int(stream["height"])) == (1920, 1080), stream
+          assert stream["r_frame_rate"] == "60/1", stream
+          assert frames == 12600, f"Expected 12600 frames; got {frames}"
+          assert abs(duration - 210.0) < 0.000001, f"Expected exactly 210.000000 s; got {duration}"
+          print(f"ACCEPTED: {frames} frames, {duration:.6f}s, 1920x1080, 60/1 fps")
+          PY
+
+      - name: Commit Manim MP4 into the shared production branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch="production/dft-studio-v4-4-render-audit"
+          destination="production/renders/pelicula_41m36"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "$branch"
+          git pull --rebase origin "$branch"
+          mkdir -p "$destination"
+          cp outputs/scene_02_final/SC02_210s_1080p60.mp4 "$destination/SC02_210s_1080p60.mp4"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("production/manifests/pelicula_41m36/scenes/SC02.json")
+          manifest = json.loads(path.read_text(encoding="utf-8"))
+          manifest["scene"]["render"] = {
+              "status": "rendered",
+              "renderer": "Manim Community Edition 0.22.1 / Cairo",
+              "master_path": "production/renders/pelicula_41m36/SC02_210s_1080p60.mp4",
+              "duration_seconds": 210.0,
+              "frame_count": 12600,
+              "frame_rate_fps": 60,
+              "resolution": "1920x1080",
+              "codec": "H.264 / yuv420p",
+              "validation": "ffprobe_exact_duration_and_frame_count_passed"
+          }
+          path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
+          PY
+          git add "$destination/SC02_210s_1080p60.mp4" production/manifests/pelicula_41m36/scenes/SC02.json
+          git diff --cached --check
+          git commit -m "Render Scene 02 with Manim at exact 210 seconds"
+          pushed=0
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:$branch"; then
+              pushed=1
+              break
+            fi
+            git fetch origin "$branch"
+            git rebase "origin/$branch"
+          done
+          test "$pushed" -eq 1
+
+      - name: Upload verified Manim master as workflow artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFT-STUDIO-SCENE-02-MANIM-210S-1080P60
+          path: |
+            outputs/scene_02_final/SC02_210s_1080p60.mp4
+            outputs/scene_02_final/probe.json
+          if-no-files-found: warn
+          retention-days: 30

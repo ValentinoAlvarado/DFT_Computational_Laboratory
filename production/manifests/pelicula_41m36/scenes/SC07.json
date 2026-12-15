@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "scene_id": "SC07",
+  "identification": "PELICULA-07",
+  "title": "Concentración espectral óptima: Slepian / DPSS y cota de Karnik–Romberg–Davenport",
+  "act": "ARC-III",
+  "timecode": {
+    "start": "20:31",
+    "end": "23:56",
+    "start_seconds": 1231,
+    "end_seconds_exclusive": 1436,
+    "duration_seconds": 205,
+    "start_frame": 73860,
+    "end_frame_exclusive": 86160,
+    "frame_count": 12300,
+    "frame_rate": 60
+  },
+  "render": {
+    "resolution": "1920x1080",
+    "codec": "H.264",
+    "pixel_format": "yuv420p",
+    "narration": "independent_voiceover_track",
+    "renderer": "ManimCE Cairo",
+    "frame_rate": 60,
+    "frame_count": 12300,
+    "duration_seconds": 205
+  },
+  "implementation": {
+    "manim_class": "Scene07SlepianDPSSConcentration",
+    "manim_file": "production/manim/v5/scene_07_slepian_dpss_concentration.py",
+    "experiment_module": "src/dft_studio/experiments/scene_07_slepian_dpss_concentration.py",
+    "test_file": "tests/test_scene07_math.py",
+    "storyboard": "production/storyboard/SCENE_07_SLEPIAN_DPSS_CONCENTRATION.md",
+    "branch": "production/dft-studio-v4-4-render-audit"
+  },
+  "shots": [
+    {
+      "id": "E7.1",
+      "start": "20:31",
+      "end": "21:05",
+      "duration_seconds": 34,
+      "purpose": "variational prolate operator and sinc kernel"
+    },
+    {
+      "id": "E7.2",
+      "start": "21:05",
+      "end": "21:45",
+      "duration_seconds": 40,
+      "purpose": "DPSS gallery and eigenvalue step 244/12/744"
+    },
+    {
+      "id": "E7.3",
+      "start": "21:45",
+      "end": "22:30",
+      "duration_seconds": 45,
+      "purpose": "transition bounds and KRD theorems"
+    },
+    {
+      "id": "E7.4",
+      "start": "22:30",
+      "end": "23:12",
+      "duration_seconds": 42,
+      "purpose": "synthetic multitaper and discrete nonconvex 2D operator"
+    },
+    {
+      "id": "E7.5",
+      "start": "23:12",
+      "end": "23:56",
+      "duration_seconds": 44,
+      "purpose": "closed source-derived contour and Frenet handoff"
+    }
+  ],
+  "reference_case": {
+    "n_points": 1000,
+    "half_bandwidth": 0.125,
+    "epsilon": 0.001,
+    "time_bandwidth_product_NW": 125,
+    "trace_2NW": 250,
+    "eigenvalue_counts": {
+      "concentrated_lambda_ge_1_minus_epsilon": 244,
+      "transition_epsilon_lt_lambda_lt_1_minus_epsilon": 12,
+      "unconcentrated_lambda_le_epsilon": 744
+    },
+    "transition_bounds": {
+      "zhu_wakin": 1806,
+      "boulsane_et_al": 1000,
+      "fast_slepian": 185,
+      "krd_theorem_1": 14,
+      "krd_theorem_2": 23
+    },
+    "provenance": "R2: numerical reimplementation of the documented finite prolate operator and KRD bounds; not laboratory measurements"
+  },
+  "synthetic_demonstrations": [
+    {
+      "id": "S1-MT",
+      "description": "Two-tone signal with deterministic coloured noise and seven symmetric DPSS tapers.",
+      "claim_limit": "Synthetic illustration only; no empirical performance claim."
+    },
+    {
+      "id": "S1-2D",
+      "description": "Discrete periodic square-minus-disk spatial domain and square frequency mask.",
+      "claim_limit": "Illustrates interior/boundary modes; does not reproduce the implicit geometric constant in Marceca et al. (2024)."
+    }
+  ],
+  "continuity": {
+    "incoming_scene": "SC06",
+    "outgoing_scene": "SC08",
+    "incoming_visual": "Finite temporal window coupled to a frequency band; the inherited sinc-kernel matrix opens directly into the prolate concentration operator.",
+    "outgoing_visual": "Closed 2D Nautilus outer contour in normalized image coordinates, with initial tangent and normal vectors visible.",
+    "source_contour": "assets/digital-twin/nautilus/nautilus_outer_silhouette_v3.svg",
+    "source_contour_dimensions": "1500x1024",
+    "raster_overlay_expected_by_scene_08": "nautilus_source_original.webp",
+    "raster_overlay_status": "not present under this exact filename in the audited branch; Scene 08 must verify the available nautilus_source_primary.webp.b64 and its provenance before raster overlay"
+  },
+  "scientific_sources": [
+    {
+      "citation": "Karnik, Romberg & Davenport (2021)",
+      "doi": "10.1016/j.acha.2021.04.002",
+      "use": "finite prolate operator, eigenvalue transition and non-asymptotic bounds"
+    },
+    {
+      "citation": "Marceca, Romero & Speckbacher (2024)",
+      "doi": "10.1007/s00205-024-01979-9",
+      "use": "time-frequency concentration on general multidimensional domains"
+    }
+  ],
+  "status": {
+    "math_tests": "implemented; targeted tests run locally",
+    "ruff": "CI validation configured",
+    "manim_preview": "non-Manim montage retired and removed",
+    "master_render": "pending native Manim render and ffprobe acceptance",
+    "manim_master": "native 1920x1080 at 60 FPS configured in GitHub Actions"
+  }
+}

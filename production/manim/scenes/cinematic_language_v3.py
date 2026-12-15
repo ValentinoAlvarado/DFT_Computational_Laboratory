@@ -301,21 +301,21 @@ class V3CinematicSequence(MovingCameraScene):
         # Partial sums use M odd terms; K denotes the highest retained harmonic.
         wave1 = curve_from_points(
             sample_function(
-                lambda q: fourier_square_sum(1, q), -np.pi, np.pi, len(x)
+                lambda q: fourier_square_sum(1, q), -np.pi, np.pi
             ),
             color=POS,
             width=1.22,
         )
         wave3 = curve_from_points(
             sample_function(
-                lambda q: fourier_square_sum(3, q), -np.pi, np.pi, len(x)
+                lambda q: fourier_square_sum(3, q), -np.pi, np.pi
             ),
             color=POS,
             width=1.22,
         )
         wave15 = curve_from_points(
             sample_function(
-                lambda q: fourier_square_sum(15, q), -np.pi, np.pi, len(x)
+                lambda q: fourier_square_sum(15, q), -np.pi, np.pi
             ),
             color=RESULT,
             width=1.42,
@@ -853,7 +853,7 @@ class V3CinematicSequence(MovingCameraScene):
         # Final cut: the full derived contour survives; labels and construction vanish.
         # Preserve the source-aligned 4096-sample full Fourier contour.
         surrounding = sequence[:5] + sequence[6:]
-        self.play(FadeOut(VGroup(*surrounding)), run_time=0.6)
+        self.play(*[FadeOut(mobject) for mobject in surrounding], run_time=0.6)
         self.play(
             self.camera.frame.animate.set(width=10.5).move_to([0.0, -0.55, 0]),
             run_time=1.4,

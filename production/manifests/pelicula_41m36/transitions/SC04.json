@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0.0",
+  "production_id": "pelicula_41m36_v5",
+  "transition_id": "SC03_SC04_SC05",
+  "scene_id": "SC04",
+  "from_scene": "SC03",
+  "to_scene": "SC05",
+  "scene_start": {
+    "timecode": "10:16",
+    "global_frame": 36960,
+    "state_name": "SC03_stochastic_fft_rough_spectrum",
+    "expected_visual": {
+      "composition": "the exact 129-bin raw magnitude is the first cyan layer at z=0 of the SC04 3D periodogram waterfall",
+      "source_module": "src/dft_studio/experiments/scene_03_circular_conv_ola_ols_fft.py",
+      "source_callable": "run_scene03_experiment(seed=2026)",
+      "source_signal_field": "stochastic_signal",
+      "sample_count": 256,
+      "sample_rate_hz_in_SC03_contract": null,
+      "spectrum_field": "stochastic_spectrum",
+      "spectrum_calculation": "abs(numpy.fft.rfft(stochastic_signal))",
+      "spectrum_bin_count": 129,
+      "spectrum_order": "nonnegative DFT bins k=0..128",
+      "spectrum_normalization": "raw magnitude; no averaging, smoothing, scaling or renormalization",
+      "receiving_display_frequency_axis_hz": {
+        "sample_rate_hz": 1000,
+        "mapping": "f_k=k*fs/256"
+      },
+      "colour": "#38BDF8",
+      "camera": {
+        "projection": "3D oblique",
+        "phi_degrees": 68,
+        "theta_degrees": -48,
+        "zoom": 0.82
+      }
+    },
+    "implementation_status": "exact_seed_contract_reconstruction_verified",
+    "dependency_note": "SC04 regenerates the exact SC03 NumPy default_rng(2026) 256-sample record and raw rFFT magnitude. test_sc03_boundary_state_is_preserved_bit_for_bit asserts array equality. The SC03 input values and 129-bin magnitude are not changed; fs=1000 Hz is assigned only by SC04 as the receiving display/process sample rate."
+  },
+  "scene_end": {
+    "timecode": "13:36",
+    "global_frame_exclusive": 48960,
+    "local_frame_exclusive": 12000,
+    "state_name": "SC04_clean_spectrum_to_short_off_grid_window",
+    "visual_state": {
+      "spectral_reference": "two synthetic resonances at 120 Hz and 165 Hz over a controlled noise floor",
+      "window": {
+        "sample_count": 115,
+        "sample_rate_hz": 500000,
+        "observation_duration_seconds": 0.00023,
+        "nominal_bin_spacing_hz": 4347.826086956522
+      },
+      "mixing_components": {
+        "count": 5,
+        "labels": [
+          "f_1",
+          "f_2",
+          "f_3",
+          "f_4",
+          "f_5"
+        ],
+        "grid_relation": "off-grid",
+        "numeric_frequencies": null,
+        "status": "symbolic_handoff_only",
+        "note": "Do not invent or imply actual DIII-D mixing frequencies in SC04; SC05 supplies the physical model and validated frequencies. Schematic marker positions are not on a calibrated frequency axis.",
+        "numeric_phases": null
+      },
+      "camera": {
+        "projection": "front orthographic 2D composition",
+        "phi_degrees": 0,
+        "theta_degrees": -90,
+        "zoom": 1.0
+      },
+      "palette": {
+        "background": "#0B101B",
+        "clean_welch": "#38BDF8",
+        "one_bit_corrected": "#10B981",
+        "mixing_markers": "#F59E0B",
+        "theoretical_reference": "#F8FAFC"
+      }
+    }
+  },
+  "transition_budget": {
+    "start_timecode": "13:28",
+    "end_timecode": "13:36",
+    "duration_seconds": 8,
+    "frames": 480,
+    "included_in_scene_e4_5": true,
+    "extra_frames_outside_scene": 0
+  },
+  "handoff_instructions_for_scene05": {
+    "receive_state": "clean two-peak spectrum, short-window metadata, and symbolic five-component off-grid frequency structure",
+    "do_not_reset": [
+      "background palette",
+      "front camera composition",
+      "spectrum axis hierarchy"
+    ],
+    "expected_first_operation": "move both spectral peaks outside the inherited frequency-bin grid while compressing the signal to M=115 samples at fs=500 kHz",
+    "continue_with": "five mixing-frequency components from the DIII-D MSE model; values and phases must come from SC05's validated source specification, not from this schematic",
+    "files_to_consume": [
+      "production/manifests/pelicula_41m36/scenes/SC04.json",
+      "production/manifests/pelicula_41m36/transitions/SC04.json",
+      "production/storyboard/SCENE_04_PERIODOGRAM_WELCH_1BIT.md"
+    ]
+  },
+  "continuity_contract": {
+    "frame_convention": "local frame intervals are start-inclusive and end-exclusive",
+    "scene_frame_count": 12000,
+    "entry_frame_local": 0,
+    "last_rendered_frame_local": 11999,
+    "scene_end_frame_exclusive": 12000,
+    "cross_scene_transition_duration_is_inside_assigned_runtime": true
+  }
+}

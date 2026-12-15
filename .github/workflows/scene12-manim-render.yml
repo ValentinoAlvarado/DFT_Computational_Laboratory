@@ -1,0 +1,136 @@
+name: scene12-manim-render
+
+on:
+  push:
+    branches:
+      - production/dft-studio-v4-4-render-audit
+    paths:
+      - ".github/workflows/scene12-manim-render.yml"
+      - "production/manim/v5/scene_12_pdes_metamaterials_graphs_finale.py"
+      - "src/dft_studio/experiments/scene_12_pdes_metamaterials_graphs.py"
+      - "tests/test_scene12_math.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scene12-manim-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    name: Render Scene 12 with Manim CE — native 1080p60 / 225 s
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out the shared production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/dft-studio-v4-4-render-audit
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install Manim native, Cairo, Pango, LaTeX and video dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg pkg-config libcairo2-dev libpango1.0-dev \
+            dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science
+
+      - name: Install the locked project with the Manim cinema extra
+        run: uv sync --locked --extra dev --extra cinema
+
+      - name: Verify Manim CE, compile the scene and run mathematical tests
+        run: |
+          uv run manim --version
+          uv run python -m py_compile \
+            src/dft_studio/experiments/scene_12_pdes_metamaterials_graphs.py \
+            production/manim/v5/scene_12_pdes_metamaterials_graphs_finale.py
+          uv run pytest -q tests/test_scene12_math.py
+
+      - name: Render the complete Scene12PDEsMetamaterialsGraphsFinale with Manim CE
+        run: |
+          uv run manim \
+            --renderer=cairo \
+            -qh \
+            --fps 60 \
+            --disable_caching \
+            --media_dir outputs/SC12_MANIM_CE \
+            production/manim/v5/scene_12_pdes_metamaterials_graphs_finale.py \
+            Scene12PDEsMetamaterialsGraphsFinale
+
+      - name: Verify the untouched Manim MP4 with FFprobe and decode it
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p outputs/SC12_DELIVERY
+          rendered="$(find outputs/SC12_MANIM_CE -type f -name 'Scene12PDEsMetamaterialsGraphsFinale.mp4' -print -quit)"
+          test -n "$rendered"
+          test -s "$rendered"
+          cp "$rendered" outputs/SC12_DELIVERY/SC12-225s-1080p60-MANIM-CE.mp4
+
+          ffprobe -v error -count_frames -select_streams v:0 \
+            -show_entries format=duration:stream=width,height,r_frame_rate,avg_frame_rate,nb_read_frames \
+            -of json outputs/SC12_DELIVERY/SC12-225s-1080p60-MANIM-CE.mp4 \
+            > outputs/SC12_DELIVERY/SC12-RENDER-REPORT.json
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report_path = Path("outputs/SC12_DELIVERY/SC12-RENDER-REPORT.json")
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          stream = report["streams"][0]
+          duration = float(report["format"]["duration"])
+          frames = int(stream["nb_read_frames"])
+          width, height = int(stream["width"]), int(stream["height"])
+          fps = stream["avg_frame_rate"]
+          checks = {
+              "renderer": "Manim Community Edition / Cairo",
+              "resolution": f"{width}x{height}",
+              "frame_rate": fps,
+              "frame_count": frames,
+              "duration_seconds": duration,
+          }
+          assert (width, height) == (1920, 1080), checks
+          assert fps == "60/1" and stream["r_frame_rate"] == "60/1", checks
+          assert frames == 13_500, checks
+          assert abs(duration - 225.0) <= 1e-6, checks
+          assert Path("outputs/SC12_DELIVERY/SC12-225s-1080p60-MANIM-CE.mp4").stat().st_size > 100_000
+          report["verification"] = "PASS — original Manim CE render; 13,500 decoded frames; 225.000000 s"
+          report["renderer"] = "Manim Community Edition v0.22.1 / Cairo"
+          report_path.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+          print(json.dumps(report, indent=2))
+          PY
+
+          ffmpeg -hide_banner -loglevel error \
+            -i outputs/SC12_DELIVERY/SC12-225s-1080p60-MANIM-CE.mp4 \
+            -f null -
+
+      - name: Build contact sheet from rendered Manim frames
+        run: |
+          ffmpeg -hide_banner -loglevel error -y \
+            -i outputs/SC12_DELIVERY/SC12-225s-1080p60-MANIM-CE.mp4 \
+            -vf "fps=1/15,scale=480:-1,tile=5x3:padding=10:margin=10:color=0x0B101B" \
+            -frames:v 1 outputs/SC12_DELIVERY/SC12-CONTACT-SHEET.jpg
+          test -s outputs/SC12_DELIVERY/SC12-CONTACT-SHEET.jpg
+
+      - name: Upload verified native Manim master and contact sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: SC12-MANIM-CE-225S-1080P60
+          path: |
+            outputs/SC12_DELIVERY/SC12-225s-1080p60-MANIM-CE.mp4
+            outputs/SC12_DELIVERY/SC12-CONTACT-SHEET.jpg
+            outputs/SC12_DELIVERY/SC12-RENDER-REPORT.json
+          if-no-files-found: error
+          retention-days: 30

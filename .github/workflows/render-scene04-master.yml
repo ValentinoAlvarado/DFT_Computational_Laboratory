@@ -1,0 +1,159 @@
+name: SC04 ManimCE master render
+
+on:
+  push:
+    branches:
+      - production/dft-studio-v4-4-render-audit
+    paths:
+      - ".github/workflows/render-scene04-master.yml"
+      - "production/manim/v5/render_scene04_master.sh"
+      - "production/manim/v5/scene_04_periodogram_welch_1bit.py"
+      - "src/dft_studio/experiments/scene_04_periodogram_welch.py"
+      - "src/dft_studio/signals/fourier/spectral.py"
+      - "tests/test_scene04_math.py"
+      - "production/manifests/pelicula_41m36/scenes/SC04.json"
+      - "production/manifests/pelicula_41m36/transitions/SC04.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dft-studio-sc04-master-recovery
+  cancel-in-progress: false
+
+jobs:
+  render-sc04:
+    name: Render SC04 with ManimCE at 1080p60
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out the exact shared-branch commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install native ManimCE dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          PACKAGES=(ffmpeg pkg-config libcairo2-dev libpango1.0-dev dvisvgm texlive-latex-extra texlive-fonts-recommended texlive-science)
+
+          # GitHub's Ubuntu image usually has a populated apt index and many of
+          # these libraries already installed. Try that fast path first.
+          if ! sudo apt-get install -y --no-install-recommends "${PACKAGES[@]}"; then
+            echo "Refreshing apt indexes once because a required package was unavailable."
+            sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update
+            sudo apt-get install -y --no-install-recommends "${PACKAGES[@]}"
+          fi
+
+          pkg-config --modversion cairo pangocairo
+          command -v ffmpeg
+          command -v latex
+          command -v dvisvgm
+
+      - name: Install the locked project cinema extra (ManimCE 0.22.1)
+        run: uv sync --locked --extra dev --extra cinema
+
+      - name: Verify the actual ManimCE installation
+        run: |
+          uv run manim --version
+          uv run python -c "import manim; print('ManimCE module:', manim.__file__)"
+
+      - name: Run SC04 mathematical regression tests
+        run: uv run pytest -q tests/test_scene04_math.py
+
+      - name: Compile the SC04 numerical model and Manim scene
+        run: |
+          uv run python -m py_compile \
+            src/dft_studio/experiments/scene_04_periodogram_welch.py \
+            production/manim/v5/scene_04_periodogram_welch_1bit.py
+          bash -n production/manim/v5/render_scene04_master.sh
+
+      - name: Render the actual ManimCE class and verify the 200-second master
+        run: bash production/manim/v5/render_scene04_master.sh
+
+      - name: Generate the contact sheet from the rendered Manim master
+        shell: bash
+        run: |
+          set -euo pipefail
+          MASTER="outputs/SC04_MASTER_1080p60.mp4"
+          CONTACT="outputs/SC04_CONTACT_SHEET.png"
+          test -s "$MASTER"
+
+          # Sample one frame every 20 seconds from the verified ManimCE MP4.
+          # FFmpeg is used only to extract and tile contact frames, never to animate.
+          ffmpeg -hide_banner -loglevel error -y -i "$MASTER" \
+            -vf "fps=1/20,scale=480:270,tile=5x2:padding=18:margin=18:color=0x0B101B" \
+            -frames:v 1 -update 1 "$CONTACT"
+          test -s "$CONTACT"
+
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          master = Path("outputs/SC04_MASTER_1080p60.mp4")
+          contact = Path("outputs/SC04_CONTACT_SHEET.png")
+          probe = subprocess.run(
+              [
+                  "ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+                  "-show_entries", "stream=width,height,r_frame_rate,nb_read_frames",
+                  "-show_entries", "format=duration", "-of", "json", str(master),
+              ],
+              capture_output=True, text=True, check=True,
+          )
+          metadata = json.loads(probe.stdout)
+          stream = metadata["streams"][0]
+          duration = float(metadata["format"]["duration"])
+          frames = int(stream["nb_read_frames"])
+          if (stream["width"], stream["height"]) != (1920, 1080):
+              raise SystemExit("SC04 master is not 1920x1080")
+          if stream["r_frame_rate"] != "60/1" or frames != 12_000:
+              raise SystemExit("SC04 master does not contain exactly 12,000 frames at 60 FPS")
+          if abs(duration - 200.0) > 0.001:
+              raise SystemExit(f"SC04 duration is {duration:.6f}, expected exactly 200.000 s")
+          if not contact.is_file() or contact.stat().st_size < 10_000:
+              raise SystemExit("SC04 contact sheet is missing or unexpectedly small")
+
+          report = {
+              "render_engine": "Manim Community Edition 0.22.1",
+              "scene_class": "Scene04PeriodogramWelch1Bit",
+              "master": str(master),
+              "contact_sheet": str(contact),
+              "duration_seconds": duration,
+              "resolution": [stream["width"], stream["height"]],
+              "fps": stream["r_frame_rate"],
+              "frame_count": frames,
+              "master_bytes": master.stat().st_size,
+              "contact_sheet_bytes": contact.stat().st_size,
+              "contact_frames": 10,
+              "contact_sampling_seconds": list(range(0, 200, 20)),
+              "acceptance": "passed",
+          }
+          Path("outputs/SC04_RENDER_REPORT.json").write_text(
+              json.dumps(report, indent=2) + "\\n", encoding="utf-8"
+          )
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Upload the ManimCE MP4, contact sheet and render report
+        uses: actions/upload-artifact@v4
+        with:
+          name: SC04-MANIMCE-MASTER-1080P60
+          path: |
+            outputs/SC04_MASTER_1080p60.mp4
+            outputs/SC04_CONTACT_SHEET.png
+            outputs/SC04_RENDER_REPORT.json
+          if-no-files-found: error
+          retention-days: 30
