@@ -1930,7 +1930,7 @@ class M24ComplexFasorChain(MovingCameraScene):
             color=SIGNAL,
         ).scale(0.58).move_to([2.8, 1.45, 0])
         interpretation = VGroup(
-            MathTex(r"|c_k|\;\text{módulo}", color=THERMAL).scale(0.52),
+            MathTex(r"|c_k|\;\text{modulo}", color=THERMAL).scale(0.52),
             MathTex(r"\arg(c_k)\;\text{fase inicial}", color=GEM_COLOR).scale(0.52),
             MathTex(r"k\omega_0\;\text{velocidad angular}", color=MODE_COLORS[2]).scale(0.52),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.8, 0.0, 0])
