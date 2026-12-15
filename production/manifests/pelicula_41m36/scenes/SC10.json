@@ -22,8 +22,7 @@
     "test_file": "tests/test_scene10_math.py",
     "storyboard": "production/storyboard/SCENE_10_FRONTIER_ENERGY_MACHINES_CONTROL.md"
   },
-  "branch": "production/pelicula-v5/scene-10",
-  "integration_branch": "production/pelicula-41m36-v5-integration",
+  "branch": "production/dft-studio-v4-4-render-audit",
   "shots": [
     {
       "id": "E10.1",
