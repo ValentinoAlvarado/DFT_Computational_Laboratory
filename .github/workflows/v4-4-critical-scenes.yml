@@ -689,7 +689,7 @@ jobs:
           }
           output = Path("outputs/v4_4_media/render_coverage.json")
           output.parent.mkdir(parents=True, exist_ok=True)
-          output.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+          output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(report, indent=2))
           if missing or unexpected or len(rendered & expected_classes) != expected:
               raise SystemExit(
