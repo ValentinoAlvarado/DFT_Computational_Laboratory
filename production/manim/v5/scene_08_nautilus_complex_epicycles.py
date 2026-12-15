@@ -17,6 +17,7 @@ from manim import (
     DOWN,
     LEFT,
     RIGHT,
+    UL,
     UP,
     Arrow,
     Axes,
@@ -387,7 +388,7 @@ class Scene08NautilusComplexEpicycles(Scene):
         # snapshots make the counter-rotation legible without faking the endpoint path.
         chain_center = RIGHT * 2.6 + DOWN * 0.75
         current_chain = None
-        for step, phase in enumerate((0.0, 0.25, 0.50, 0.75)):
+        for phase in (0.0, 0.25, 0.50, 0.75):
             next_chain, endpoint = _epicycle_snapshot(
                 model,
                 parameter=phase,
