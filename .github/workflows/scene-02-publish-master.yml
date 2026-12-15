@@ -53,14 +53,12 @@ jobs:
         run: |
           set -euo pipefail
           test -s outputs/scene_02_final/SC02_210s_1080p60.mp4
-          ffprobe -v error -count_frames -select_streams v:0 \
-            -show_entries format=duration:stream=width,height,r_frame_rate,nb_read_frames \
-            -of json outputs/scene_02_final/SC02_210s_1080p60.mp4 > outputs/scene_02_final/probe_publish.json
+          # Reuse the exact ffprobe report emitted and uploaded by the Manim render job.
           python - <<'PY'
           import json
           from pathlib import Path
 
-          probe = json.loads(Path("outputs/scene_02_final/probe_publish.json").read_text())
+          probe = json.loads(Path("outputs/scene_02_final/probe.json").read_text())
           stream = probe["streams"][0]
           duration = float(probe["format"]["duration"])
           frames = int(stream["nb_read_frames"])
