@@ -54,5 +54,28 @@
     "Synthetic f1, f2, gamma and phases are not DIII-D measurements.",
     "The 18x5 resolution dictionary and constrained 18x2 fit matrix are reported separately.",
     "The film render must not claim experimental reproduction unless original source parameters/data are independently recovered."
+  ],
+  "renderer": "Manim Community (native ThreeDScene)",
+  "render_status": "source_rebuilt_render_not_run_in_current_environment",
+  "picture_master": {
+    "resolution": "1920x1080",
+    "fps": 60,
+    "duration_seconds": 210,
+    "total_frames": 12600,
+    "audio": "separate_voiceover"
+  },
+  "shot_seconds": [
+    32,
+    40,
+    42,
+    42,
+    32,
+    22
+  ],
+  "validation": [
+    "native Manim scene source committed",
+    "time budget invariant is checked by the scene at runtime",
+    "numerical model tests: 10 passed",
+    "render remains pending a runtime with Manim and its native dependencies"
   ]
 }

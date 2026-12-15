@@ -26,3 +26,8 @@ Fondo #0B101B; portadoras cian #38BDF8 y verde #10B981; mezcla ámbar #F59E0B; a
 
 ## Salida hacia SC06
 La esfera de Stokes y su vector permanecen visibles al final. Los ejes se reorientan para convertirse en el plano/basis de Concordia del inicio de SC06.
+
+
+## Implementación Manim y estado de render
+
+La escena está implementada como `ThreeDScene` nativa en `production/manim/v5/scene_05_mse_diii_d_leakage_fit.py`. Sus seis métodos son animaciones Manim (Create, Transform, Rotate, FadeIn/FadeOut, Arrow3D y geometría 3D), no una secuencia de paneles rasterizados. Los presupuestos son 32 + 40 + 42 + 42 + 32 + 22 = 210 s = 12 600 frames a 60 FPS. El propio `construct()` comprueba el total al terminar. El render real todavía no se ejecutó: la sesión de construcción carece del paquete Manim y no pudo acceder al índice de paquetes; no se etiqueta ninguna previsualización previa como máster.
