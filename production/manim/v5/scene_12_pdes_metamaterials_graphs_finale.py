@@ -1,8 +1,9 @@
 """Scene 12: dispersive PDEs, Drude media, directed graphs and orbital finale.
 
 Render command:
-    uv run manim -qh production/manim/v5/scene_12_pdes_metamaterials_graphs_finale.py
-    Scene12PDEsMetamaterialsGraphsFinale
+    uv run manim -qh \
+        production/manim/v5/scene_12_pdes_metamaterials_graphs_finale.py \
+        Scene12PDEsMetamaterialsGraphsFinale
 Target: 1920x1080, 60 FPS, exactly 225 seconds / 13,500 frames.
 """
 from __future__ import annotations
@@ -31,6 +32,7 @@ from manim import (
     VMobject,
     config,
 )
+
 
 import numpy as np
 
