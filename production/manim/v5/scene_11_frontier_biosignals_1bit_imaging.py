@@ -21,6 +21,7 @@ from manim import (
     Dot,
     FadeIn,
     FadeOut,
+    Group,
     ImageMobject,
     Line,
     MathTex,
@@ -463,9 +464,9 @@ class Scene11FrontierBiosignals1BitImaging(ThreeDScene):
             0.36, IVORY
         ).to_edge(DOWN, buff=0.22)
         self.play(Write(note), run_time=6.0)
-        self.play(FadeOut(VGroup(panels, k_image, folded, left_labels, block_matrix,
-                                 bayes_image, bayes_note, bgrappa, grappa, metric, phase_metric,
-                                 voronoi, nf, noise, bayes_error, note)), run_time=2.0)
+        self.play(FadeOut(Group(panels, k_image, folded, left_labels, block_matrix,
+                                bayes_image, bayes_note, bgrappa, grappa, metric, phase_metric,
+                                voronoi, nf, noise, bayes_error, note)), run_time=2.0)
 
     def _shot_e11_4_mimosar_thz_deconv_oam(self, *, duration: float) -> None:
         if duration != SHOT_DURATIONS[3]:
@@ -535,7 +536,7 @@ class Scene11FrontierBiosignals1BitImaging(ThreeDScene):
         )
 
         oam_fields = self.oam["fields"]
-        oam_images = VGroup()
+        oam_images = Group()
         oam_modes = tuple(self.oam["modes"])
         oam_distances = tuple(self.oam["distances_m"])
         for row, mode in enumerate(oam_modes):
@@ -567,10 +568,10 @@ class Scene11FrontierBiosignals1BitImaging(ThreeDScene):
                 for index in range(2)
             ]
         )
-        base_composition = VGroup(
+        base_composition = Group(
             panels, pipeline, time_axes, flops, sar_source_note, source_image
         )
-        complete_composition = VGroup(
+        complete_composition = Group(
             base_composition,
             pipeline_arrows,
             bars,
