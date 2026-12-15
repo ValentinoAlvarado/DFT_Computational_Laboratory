@@ -433,7 +433,7 @@ class Scene03CircularConvOlaOlsFFT(Scene):
             np.array([1.75, 1.75, 0.0])
         )
         equation = MathTex(
-            r"N\geq N_1+N_2-1\quad\Longrightarrow\quad"
+            r"N\geq N_1+N_2-1\quad\Longrightarrow\quad{}"
             r"y_{\mathrm{circ}}[n]=y_{\mathrm{lin}}[n]",
             color=IVORY,
         ).scale(0.73).to_edge(DOWN, buff=0.7)
@@ -550,7 +550,7 @@ class Scene03CircularConvOlaOlsFFT(Scene):
             color=AMBER,
         ).scale(0.66)
         combine = MathTex(
-            r"X[k]=E[k]+W_N^kO[k],\quad"
+            r"X[k]=E[k]+W_N^kO[k],\quad{}"
             r"X[k+N/2]=E[k]-W_N^kO[k]",
             color=IVORY,
         ).scale(0.66)
