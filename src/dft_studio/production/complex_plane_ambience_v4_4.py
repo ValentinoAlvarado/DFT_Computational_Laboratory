@@ -57,12 +57,7 @@ def build_complex_plane_ambient_vectors(
     from manim import Arrow, VGroup, always_redraw
 
     vectors = VGroup()
-    anchors = [
-        (x, y)
-        for x in grid_coordinates
-        for y in grid_coordinates
-        if abs(x) + abs(y) > 1e-9
-    ]
+    anchors = [(x, y) for x in grid_coordinates for y in grid_coordinates if abs(x) + abs(y) > 1e-9]
 
     for x_anchor, y_anchor in anchors:
         for basis_index in (0, 1):
