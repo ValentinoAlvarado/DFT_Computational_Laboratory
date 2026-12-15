@@ -79,11 +79,7 @@ def test_dense_dtft_is_independent_of_padding_factor() -> None:
     frequency = result["dense_frequency_hz"]
     time_index = np.arange(result["sample_count"], dtype=np.float64)
     independent_dtft = (
-        np.exp(
-            -2j
-            * np.pi
-            * np.outer(frequency / result["sample_rate_hz"], time_index)
-        )
+        np.exp(-2j * np.pi * np.outer(frequency / result["sample_rate_hz"], time_index))
         @ result["signal"]
     )
     assert result["dense_dtft"].shape == (16384,)

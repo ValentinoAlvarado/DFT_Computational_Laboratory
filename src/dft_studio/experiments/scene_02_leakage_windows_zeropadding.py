@@ -136,9 +136,12 @@ def _window_samples(name: str, n_points: int) -> FloatArray:
 
 def _local_minimum_indices(values: FloatArray) -> NDArray[np.int64]:
     """Return strict interior local minima of a one-dimensional array."""
-    return np.flatnonzero(
-        (values[1:-1] <= values[:-2]) & (values[1:-1] <= values[2:])
-    ).astype(np.int64) + 1
+    return (
+        np.flatnonzero((values[1:-1] <= values[:-2]) & (values[1:-1] <= values[2:])).astype(
+            np.int64
+        )
+        + 1
+    )
 
 
 def _window_metric(
@@ -205,10 +208,7 @@ def compute_window_metrics(
         raise ValueError("db_floor must be finite and negative.")
 
     names = ("Rectangular", "Hann", "Hamming", "Blackman")
-    metrics = {
-        name: _window_metric(name, n_points, oversampling, db_floor)
-        for name in names
-    }
+    metrics = {name: _window_metric(name, n_points, oversampling, db_floor) for name in names}
     compact = {
         name: {
             "enbw_bins": metric.enbw_bins,
@@ -248,9 +248,7 @@ def _direct_dtft(
     sample_rate_hz: float,
 ) -> ComplexArray:
     sample_index = np.arange(signal.size, dtype=np.float64)
-    phase = np.exp(
-        -2j * np.pi * np.outer(frequencies_hz / sample_rate_hz, sample_index)
-    )
+    phase = np.exp(-2j * np.pi * np.outer(frequencies_hz / sample_rate_hz, sample_index))
     return np.asarray(phase @ signal, dtype=np.complex128)
 
 
@@ -262,15 +260,13 @@ def _local_maxima_in_band(
     """Find local maxima first, then retain maxima inside the requested band."""
     if magnitudes.size < 3:
         return ()
-    indices = np.flatnonzero(
-        (magnitudes[1:-1] > magnitudes[:-2])
-        & (magnitudes[1:-1] >= magnitudes[2:])
-    ) + 1
+    indices = (
+        np.flatnonzero((magnitudes[1:-1] > magnitudes[:-2]) & (magnitudes[1:-1] >= magnitudes[2:]))
+        + 1
+    )
     low, high = band_hz
     return tuple(
-        float(frequencies_hz[index])
-        for index in indices
-        if low <= frequencies_hz[index] <= high
+        float(frequencies_hz[index]) for index in indices if low <= frequencies_hz[index] <= high
     )
 
 
@@ -298,11 +294,10 @@ def compute_two_tone_zeropadding(
         or not all(np.isfinite(value) for value in tone_frequencies_hz)
         or not 0 < tone_frequencies_hz[0] < tone_frequencies_hz[1] < sample_rate_hz / 2
     ):
-        raise ValueError("tone_frequencies_hz must contain two ordered, positive tones below Nyquist.")
-    if (
-        len(peak_band_hz) != 2
-        or not 0 <= peak_band_hz[0] < peak_band_hz[1] <= sample_rate_hz / 2
-    ):
+        raise ValueError(
+            "tone_frequencies_hz must contain two ordered, positive tones below Nyquist."
+        )
+    if len(peak_band_hz) != 2 or not 0 <= peak_band_hz[0] < peak_band_hz[1] <= sample_rate_hz / 2:
         raise ValueError("peak_band_hz must be an ordered band within [0, Nyquist].")
     factors = tuple(zp_factors)
     if not factors or len(set(factors)) != len(factors):
@@ -397,9 +392,7 @@ def compute_coherence_sweep(
         ],
         dtype=np.complex128,
     )
-    sweep_db = 20.0 * np.log10(
-        np.maximum(np.abs(sweep_spectra) / n_points, 10.0 ** (-70.0 / 20.0))
-    )
+    sweep_db = 20.0 * np.log10(np.maximum(np.abs(sweep_spectra) / n_points, 10.0 ** (-70.0 / 20.0)))
 
     time_energy = float(np.sum(np.abs(off_bin_signal) ** 2))
     spectral_energy = float(np.sum(np.abs(off_bin_spectrum) ** 2) / n_points)
@@ -457,18 +450,12 @@ def compute_ssvep_zero_padding_demo(
         phase = 0.17 * channel_index
         amplitude = 1.0 + 0.04 * (channel_index % 3)
         noise = rng.normal(0.0, 0.10, size=sample_count)
-        channels[channel_index] = (
-            amplitude * np.sin(2.0 * np.pi * tone_hz * time + phase) + noise
-        )
+        channels[channel_index] = amplitude * np.sin(2.0 * np.pi * tone_hz * time + phase) + noise
 
     original_transform = np.fft.rfft(channels, n=sample_count, axis=1)
     padded_transform = np.fft.rfft(channels, n=nfft_padded, axis=1)
-    original_power = np.abs(original_transform) ** 2 / (
-        sample_rate_hz * sample_count
-    )
-    padded_power = np.abs(padded_transform) ** 2 / (
-        sample_rate_hz * sample_count
-    )
+    original_power = np.abs(original_transform) ** 2 / (sample_rate_hz * sample_count)
+    padded_power = np.abs(padded_transform) ** 2 / (sample_rate_hz * sample_count)
     original_frequency = np.fft.rfftfreq(sample_count, d=1.0 / sample_rate_hz)
     padded_frequency = np.fft.rfftfreq(nfft_padded, d=1.0 / sample_rate_hz)
 
@@ -490,7 +477,6 @@ def compute_ssvep_zero_padding_demo(
         padded_grid_step_hz=sample_rate_hz / nfft_padded,
         evidence_class="S1 synthetic; not EEG recordings",
     )
-
 
 
 def compute_scene1_handoff_spectrum(
@@ -525,6 +511,7 @@ def compute_scene1_handoff_spectrum(
         "db_floor": db_floor,
         "classification": "S1 deterministic Scene 1 continuity handoff",
     }
+
 
 def frame_budget_report() -> dict[str, Any]:
     """Return a machine-checkable report of the 210-second frame budget."""
