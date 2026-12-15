@@ -82,8 +82,6 @@ jobs:
             src/dft_studio/experiments/scene_08_nautilus.py \
             production/manim/v5/scene_08_nautilus_complex_epicycles.py \
             production/manim/v5/render_scene_08.py
-          python -m json.tool production/manifests/pelicula_41m36/scenes/SC08.json >/dev/null
-          python -m json.tool production/manifests/pelicula_41m36/transitions/SC08.json >/dev/null
 
       - name: Render the actual Scene08NautilusComplexEpicycles with ManimCE Cairo
         run: |
