@@ -14,8 +14,8 @@ from dft_studio.experiments.scene_07_slepian_dpss_concentration import (
     krd_bounds,
     multitaper_psd,
     nonconvex_2d_concentration,
-    psd_to_db,
     prolate_matrix,
+    psd_to_db,
     slepian_eigensystem,
     synthetic_multitaper_signal,
 )

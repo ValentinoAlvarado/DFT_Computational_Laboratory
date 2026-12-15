@@ -165,7 +165,8 @@ class Scene07SlepianDPSSConcentration(Scene):
         self._begin_shot()
         header = self._header(
             "EL OPERADOR PROLATO DE SLEPIAN",
-            "Una ventana temporal finita y una banda frecuencial definen la matriz de concentración.",
+            "Una ventana temporal finita y una banda frecuencial "
+            "definen la matriz de concentración.",
         )
         display_indices = np.linspace(0, REFERENCE_N - 1, 34, dtype=int)
         matrix_view = self.prolate.matrix[np.ix_(display_indices, display_indices)]
