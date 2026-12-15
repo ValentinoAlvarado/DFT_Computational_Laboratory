@@ -1,5 +1,8 @@
 """Scene 2: spectral leakage, finite windows and the physical limit of zero-padding.
 
+Rendered through .github/workflows/scene-02-manim-render.yml using Manim CE.
+Production target: exactly 210 seconds / 12,600 frames at 1920x1080 and 60 fps.
+
 Rendering target: 1920x1080 at 60 fps, exactly 210 seconds / 12,600 frames.
 All plotted data are supplied by the numerical experiment module.
 """
