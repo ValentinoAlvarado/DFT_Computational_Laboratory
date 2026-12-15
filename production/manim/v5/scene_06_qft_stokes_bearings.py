@@ -39,8 +39,9 @@ from manim import (
     VGroup,
     Write,
     config,
-    interpolate_color,
 )
+
+from manim.utils.color.core import ManimColor
 
 from dft_studio.experiments.scene_06_qft_stokes_bearings import (
     SOURCE_REPORTED_METRICS,
@@ -433,7 +434,7 @@ class Scene06QFTStokesBearings(ThreeDScene):
             for col in range(confusion.shape[1]):
                 strength = float(normalized[row, col])
                 cell = Square(side_length=cell_size, stroke_width=0.28, stroke_color=MUTED)
-                cell.set_fill(interpolate_color(BACKGROUND, GREEN, strength), opacity=0.98)
+                cell.set_fill(ManimColor(BACKGROUND).interpolate(ManimColor(GREEN), strength), opacity=0.98)
                 cell.move_to(matrix_origin + np.array([col * cell_size, -row * cell_size, 0]))
                 matrix_group.add(cell)
         matrix_label = Text("S1 · matriz 12 × 12", font_size=16, color=IVORY).move_to(
@@ -515,7 +516,7 @@ class Scene06QFTStokesBearings(ThreeDScene):
         for row in range(kernel.shape[0]):
             for col in range(kernel.shape[1]):
                 value = float(kernel[row, col])
-                color = interpolate_color(VIOLET, CYAN, 0.5 + 0.5 * value / maximum)
+                color = ManimColor(VIOLET).interpolate(ManimColor(CYAN), 0.5 + 0.5 * value / maximum)
                 cell = Square(side_length=cell_size, stroke_width=0.22, stroke_color=MUTED)
                 cell.set_fill(color, opacity=0.92)
                 cell.move_to(np.array([(col - 8.5) * cell_size, (8.5 - row) * cell_size - 0.05, 0]))
