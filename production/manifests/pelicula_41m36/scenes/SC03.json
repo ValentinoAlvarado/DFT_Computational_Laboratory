@@ -29,7 +29,7 @@
     "test_file": "tests/test_scene03_math.py",
     "storyboard": "production/storyboard/SCENE_03_CIRCULAR_CONV_OLA_OLS_FFT.md",
     "evidence_class": "S1_synthetic_reproducible",
-    "render_status": "not_rendered_in_authoring_environment"
+    "render_status": "rendered"
   },
   "shots": [
     {
@@ -106,5 +106,22 @@
     "The OLS final flush retains the full FIR tail.",
     "Arithmetic counts are not wall-clock benchmarks.",
     "All scene-specific demonstration arrays are classified S1, not R2."
-  ]
+  ],
+  "render": {
+    "status": "rendered",
+    "renderer": "Manim Community Edition / Cairo",
+    "manim_version": "0.22.1",
+    "source_run_id": 49628987544,
+    "master_path": "production/renders/pelicula_41m36/SC03_210s_1080p60.mp4",
+    "contact_sheet_path": "production/renders/pelicula_41m36/SC03_contact_sheet.png",
+    "duration_seconds": 210.0,
+    "frame_count": 12600,
+    "frame_rate_fps": 60,
+    "resolution": "1920x1080",
+    "codec": "H.264",
+    "pixel_format": "yuv420p",
+    "audio": "silent picture master; voiceover and sound design remain independent tracks",
+    "sha256": "768806b97614b89eff7f385f4137767e1137cd53e4f2c3cb6ce6d4bf9d0b24dc",
+    "validation": "30 numerical tests; Python compilation; FFprobe exact-frame contract; full video decode passed"
+  }
 }
