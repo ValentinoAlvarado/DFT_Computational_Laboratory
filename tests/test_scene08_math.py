@@ -6,8 +6,8 @@ import numpy as np
 
 from dft_studio.experiments.scene_08_nautilus import (
     SCENE_DURATION_SECONDS,
-    SCENE_FRAME_COUNT,
     SCENE_FPS,
+    SCENE_FRAME_COUNT,
     SHOT_DURATIONS_SECONDS,
     SHOT_FRAME_COUNTS,
     analyze_nautilus_contour,
