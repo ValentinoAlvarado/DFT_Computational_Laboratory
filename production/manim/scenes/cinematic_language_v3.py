@@ -301,21 +301,21 @@ class V3CinematicSequence(MovingCameraScene):
         # Partial sums use M odd terms; K denotes the highest retained harmonic.
         wave1 = curve_from_points(
             sample_function(
-                lambda q: fourier_square_sum(1, q), -np.pi, np.pi, len(x)
+                lambda q: fourier_square_sum(1, q), -np.pi, np.pi
             ),
             color=POS,
             width=1.22,
         )
         wave3 = curve_from_points(
             sample_function(
-                lambda q: fourier_square_sum(3, q), -np.pi, np.pi, len(x)
+                lambda q: fourier_square_sum(3, q), -np.pi, np.pi
             ),
             color=POS,
             width=1.22,
         )
         wave15 = curve_from_points(
             sample_function(
-                lambda q: fourier_square_sum(15, q), -np.pi, np.pi, len(x)
+                lambda q: fourier_square_sum(15, q), -np.pi, np.pi
             ),
             color=RESULT,
             width=1.42,
