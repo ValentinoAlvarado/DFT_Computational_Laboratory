@@ -137,8 +137,8 @@ class Scene09ZPlaneROCFilters(MovingCameraScene):
         ).move_to(z_axes.c2p(0, 0))
         exponential_map = MathTex(r"z=e^{sT_s}", color=CYAN_ACCENT).scale(0.68).move_to(ORIGIN + UP * 3.12)
         mapping = MathTex(
-            r"s=\frac{2}{T_s}\frac{z-1}{z+1}\quad\Longleftrightarrow\quad"
-            r"z=\frac{1+\frac{T_s}{2}s}{1-\frac{T_s}{2}s}",
+            r"s=\frac{2}{T_s}\frac{z-1}{z+1}"
+            r"\quad{}\Longleftrightarrow\quad{}z=\frac{1+\frac{T_s}{2}s}{1-\frac{T_s}{2}s}",
             color=AMBER_ACCENT,
         ).scale(0.62).move_to(ORIGIN + UP * 2.55)
         axis_map = MathTex(r"\Re(s)<0\;\longrightarrow\;|z|<1", color=GREEN_ACCENT).scale(0.68).move_to(ORIGIN + DOWN * 2.78)
