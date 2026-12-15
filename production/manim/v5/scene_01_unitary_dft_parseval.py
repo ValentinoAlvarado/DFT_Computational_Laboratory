@@ -717,7 +717,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
         self.set_camera_orientation(
             phi=72 * DEGREES,
             theta=-48 * DEGREES,
-            zoom=0.68,
+            zoom=0.52,
         )
 
         axes = ThreeDAxes(
@@ -810,7 +810,7 @@ class Scene01UnitaryDFTParseval(ThreeDScene):
             8.0,
             phi=66 * DEGREES,
             theta=18 * DEGREES,
-            zoom=0.68,
+            zoom=0.52,
         )
         self._play_for(
             6.0,
