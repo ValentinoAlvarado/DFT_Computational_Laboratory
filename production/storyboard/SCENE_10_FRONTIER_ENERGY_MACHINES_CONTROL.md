@@ -5,7 +5,7 @@
 **Ventana:** 210.0 s · 12 600 frames @ 60 FPS  
 **Clase:** Scene10FrontierEnergyMachinesControl(ThreeDScene)  
 **Render target:** 1920×1080, 60 FPS, H.264/yuv420p; narración en pista independiente.  
-**Rama:** production/pelicula-v5/scene-10
+**Rama compartida:** `production/dft-studio-v4-4-render-audit`
 
 ## Criterio científico y estado de evidencia
 
