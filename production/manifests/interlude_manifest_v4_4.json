@@ -58,7 +58,7 @@
       "class_name": "D05ProgressiveReconstruction",
       "kind": "demonstration",
       "duration_seconds": 48,
-      "description": "Progressive bilateral Fourier contour reconstruction",
+      "description": "Lissajous contour: Fourier vector chain, real/imaginary time projections and slider-crank kinematics",
       "output_file": "DEMO-05.mp4"
     },
     {

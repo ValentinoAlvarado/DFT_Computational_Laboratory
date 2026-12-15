@@ -56,6 +56,11 @@ from dft_studio.production.complex_plane_ambience_v4_4 import (
     build_complex_plane_ambient_vectors,
 )
 from dft_studio.production.manim_performance_v4_4 import perform_analytic_scene
+from dft_studio.production.vector_only_manim import build_vector_only_phasor_chain
+from dft_studio.visualization.phasor_dynamics import (
+    damped_oscillator_state,
+    dft_phasor_blocks,
+)
 
 from dft_studio.production.v4_4_models import (
     alias_frequency_hz,
@@ -1083,6 +1088,17 @@ class M82RocBiboCrossing(MovingCameraScene):
                 color=RED_C,
             )
         )
+        pole_vector = always_redraw(
+            lambda: Line(
+                origin,
+                axes.c2p(
+                    pole_radius.get_value() * np.cos(pole_angle),
+                    pole_radius.get_value() * np.sin(pole_angle),
+                ),
+                color=THERMAL,
+                stroke_width=1.7,
+            ).set_opacity(0.86)
+        )
         radius_label = always_redraw(
             lambda: MathTex(
                 rf"r_p={pole_radius.get_value():.2f}",
@@ -1122,6 +1138,7 @@ class M82RocBiboCrossing(MovingCameraScene):
             circle_label,
             roc_boundary,
             pole,
+            pole_vector,
             radius_label,
             stability,
             roc_formula,
@@ -1494,7 +1511,7 @@ class M64SpectralLeakageWindows(MovingCameraScene):
 
 
 class M61DftConjugateSymmetry(MovingCameraScene):
-    """M6.1 — sample the unit circle and expose conjugate DFT bins for real data."""
+    """M6.1 — real-signal conjugacy and an exact, block-aggregated DFT phasor sum."""
 
     def construct(self) -> None:
         self.camera.background_color = BG
@@ -1503,6 +1520,11 @@ class M61DftConjugateSymmetry(MovingCameraScene):
         sample_index = np.arange(size)
         sequence = np.cos(2.0 * np.pi * harmonic * sample_index / size)
         spectrum = discrete_fourier_transform(sequence)
+        block_vectors = dft_phasor_blocks(
+            sequence.astype(np.complex128),
+            harmonic,
+            block_count=8,
+        ) / size
 
         title = Text(
             "M6.1  |  DFT Y SIMETRÍA CONJUGADA",
@@ -1517,7 +1539,7 @@ class M61DftConjugateSymmetry(MovingCameraScene):
             tips=False,
             axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
         ).move_to([-3.0, 0.0, 0])
-        unit_circle = Circle(radius=1.55, color=GRID, stroke_width=1.5)
+        unit_circle = Circle(radius=1.55, color=GRID, stroke_width=1.3)
         roots = VGroup()
         for k in range(size):
             angle = 2.0 * np.pi * k / size
@@ -1525,14 +1547,24 @@ class M61DftConjugateSymmetry(MovingCameraScene):
             roots.add(
                 Dot(
                     [1.55 * np.cos(angle) - 3.0, 1.55 * np.sin(angle), 0],
-                    radius=0.055 if k in (harmonic, size - harmonic) else 0.032,
+                    radius=0.052 if k in (harmonic, size - harmonic) else 0.028,
                     color=color,
                 )
             )
+        phasor_chain = build_vector_only_phasor_chain(
+            circle_axes,
+            block_vectors,
+            width=1.65,
+            opacity=0.82,
+            max_vectors=16,
+            positive_color=GEM_COLOR,
+            negative_color=THERMAL,
+            neutral_color=SIGNAL,
+        )
         bins_label = MathTex(
-            r"\Omega_k=\frac{2\pi k}{N}",
+            r"\Omega_k=\frac{2\pi k}{N},\qquad \frac{X[3]}{N}=0.5",
             color=SIGNAL,
-        ).scale(0.58).move_to([-3.0, -2.55, 0])
+        ).scale(0.52).move_to([-3.0, -2.55, 0])
 
         spectrum_axes = Axes(
             x_range=[0, size - 1, 2],
@@ -1565,12 +1597,12 @@ class M61DftConjugateSymmetry(MovingCameraScene):
             color=SIGNAL,
         ).scale(0.62).move_to([0.0, -3.05, 0])
         note = Text(
-            "N = 16 · tono coherente k = 3 · los bins 3 y 13 son conjugados",
-            font_size=14,
+            "N = 16 · tono coherente k = 3 · la cadena suma los 16 términos en 8 bloques exactos",
+            font_size=13,
             color=AXIS,
         ).to_edge(DOWN, buff=0.12)
         self.add(title, circle_axes, unit_circle, roots, spectrum_axes)
-        self.play(*[FadeIn(bar) for bar in bars], run_time=1.0)
+        self.play(*[FadeIn(bar) for bar in bars], Create(phasor_chain), run_time=1.0)
         self.play(FadeIn(bins_label), FadeIn(symmetry), FadeIn(note), run_time=0.7)
         self.wait(0.6)
 
@@ -1846,7 +1878,7 @@ class M13DirichletAndGibbs(MovingCameraScene):
 
 
 class M24ComplexFasorChain(MovingCameraScene):
-    """M2.4 — a finite complex spectrum becomes a head-to-tail epicycle chain."""
+    """M2.4 — a dense harmonic spectrum rendered as a vector-only phasor chain."""
 
     def construct(self) -> None:
         self.camera.background_color = BG
@@ -1858,11 +1890,11 @@ class M24ComplexFasorChain(MovingCameraScene):
             2: 0.31 * np.exp(-1j * 0.9),
             3: 0.16 * np.exp(1j * 1.2),
         }
-        harmonics = sorted(coefficients, key=lambda k: (abs(k), k < 0))
+        harmonics = tuple(sorted(coefficients, key=lambda k: (abs(k), k < 0)))
         parameter = ValueTracker(0.0)
         title = Text(
-            "M2.4  |  ANATOMÍA DEL FASOR Y CADENA ARTICULADA",
-            font_size=22,
+            "M2.4  |  CADENA DE FASORES: SOLO COMPONENTES VECTORIALES",
+            font_size=21,
             color=SIGNAL,
         ).to_edge(UP, buff=0.25)
         axes = Axes(
@@ -1871,77 +1903,26 @@ class M24ComplexFasorChain(MovingCameraScene):
             x_length=6.0,
             y_length=6.0,
             tips=False,
-            axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
+            axis_config={"color": AXIS, "stroke_width": 0.8, "include_numbers": False},
         ).move_to([-2.4, -0.05, 0])
         ambient_basis = build_complex_plane_ambient_vectors(
             axes,
             parameter,
             grid_coordinates=(-1.2, 0.0, 1.2),
             vector_length=0.14,
-            opacity=0.12,
+            opacity=0.10,
         )
-        vectors = VGroup()
-        radii = VGroup()
-        for index, harmonic in enumerate(harmonics):
-            def cumulative(k: int, include: bool) -> complex:
-                limit = harmonics.index(k)
-                selected = harmonics[: limit + 1] if include else harmonics[:limit]
-                return sum(
-                    coefficients[j] * np.exp(1j * j * parameter.get_value())
-                    for j in selected
-                )
-
-            def start(k: int = harmonic) -> np.ndarray:
-                z = cumulative(k, False)
-                return axes.c2p(float(z.real), float(z.imag))
-
-            def end(k: int = harmonic) -> np.ndarray:
-                z = cumulative(k, True)
-                return axes.c2p(float(z.real), float(z.imag))
-
-            def center(k: int = harmonic) -> np.ndarray:
-                z = cumulative(k, False)
-                return axes.c2p(float(z.real), float(z.imag))
-
-            color = MODE_COLORS[index % len(MODE_COLORS)]
-            vectors.add(
-                always_redraw(
-                    lambda s=start, e=end, col=color: Arrow(
-                        s(),
-                        e(),
-                        buff=0,
-                        color=col,
-                        stroke_width=2.7,
-                        max_tip_length_to_length_ratio=0.2,
-                    )
-                )
-            )
-            radii.add(
-                always_redraw(
-                    lambda ctr=center, k=harmonic, col=color: DashedVMobject(
-                        Circle(
-                            radius=abs(coefficients[k]) * axes.x_length / 3.6,
-                            color=col,
-                            stroke_width=0.75,
-                        ).move_to(ctr()),
-                        num_dashes=32,
-                    )
-                )
-            )
-        endpoint = always_redraw(
-            lambda: Dot(
-                axes.c2p(
-                    float(complex_fourier_partial_sum(
-                        coefficients,
-                        np.array([parameter.get_value()]),
-                    )[0].real),
-                    float(complex_fourier_partial_sum(
-                        coefficients,
-                        np.array([parameter.get_value()]),
-                    )[0].imag),
-                ),
-                radius=0.07,
-                color=WHITE,
+        vectors = always_redraw(
+            lambda: build_vector_only_phasor_chain(
+                axes,
+                [
+                    coefficients[k] * np.exp(1j * k * parameter.get_value())
+                    for k in harmonics
+                ],
+                harmonics=harmonics,
+                width=1.75,
+                opacity=0.94,
+                max_vectors=32,
             )
         )
         formula = MathTex(
@@ -1949,26 +1930,16 @@ class M24ComplexFasorChain(MovingCameraScene):
             color=SIGNAL,
         ).scale(0.58).move_to([2.8, 1.45, 0])
         interpretation = VGroup(
-            MathTex(r"|c_k|\;\text{radio}", color=THERMAL).scale(0.52),
+            MathTex(r"|c_k|\;\text{módulo}", color=THERMAL).scale(0.52),
             MathTex(r"\arg(c_k)\;\text{fase inicial}", color=GEM_COLOR).scale(0.52),
             MathTex(r"k\omega_0\;\text{velocidad angular}", color=MODE_COLORS[2]).scale(0.52),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([2.8, 0.0, 0])
         note = Text(
-            "S1 · coeficientes finitos elegidos para visualizar la cadena de fasores",
+            "Segmentos agrupados; el vector resultante conserva la suma exacta.",
             font_size=12,
             color=AXIS,
         ).move_to([2.8, -2.1, 0])
-        self.add(
-            title,
-            axes,
-            ambient_basis,
-            radii,
-            vectors,
-            endpoint,
-            formula,
-            interpretation,
-            note,
-        )
+        self.add(title, axes, ambient_basis, vectors, formula, interpretation, note)
         self.play(parameter.animate.set_value(2.0 * np.pi), run_time=7.0, rate_func=linear)
         self.wait(0.5)
 
@@ -2420,7 +2391,7 @@ class M33FourierOperationalProperties(MovingCameraScene):
 
 
 class M34LtiComplexEigenfunction(MovingCameraScene):
-    """M3.4 — a complex exponential is an eigenfunction of a causal LTI system."""
+    """M3.4 — a damped ODE, its complex eigenfunction and moving input/output phasors."""
 
     def construct(self) -> None:
         self.camera.background_color = BG
@@ -2429,50 +2400,117 @@ class M34LtiComplexEigenfunction(MovingCameraScene):
         eigenvalue = causal_exponential_lti_eigenvalue(np.array([s]), decay_rate=1.0)[0]
         input_signal = np.exp(s * time)
         output_signal = eigenvalue * input_signal
+
+        omega_n = np.sqrt(4.04)
+        damping_ratio = 0.2 / omega_n
+        ode_position, _ = damped_oscillator_state(
+            time,
+            natural_frequency=omega_n,
+            damping_ratio=damping_ratio,
+            initial_displacement=1.0,
+            initial_velocity=-0.2,
+        )
+        if not np.allclose(ode_position, input_signal.real, atol=2e-13):
+            raise RuntimeError("The ODE solution and real complex-exponential projection disagree.")
+
         title = Text(
-            "M3.4  |  SISTEMAS LTI Y AUTOFUNCIONES COMPLEJAS",
-            font_size=23,
+            "M3.4  |  EDO, AUTOFUNCIÓN COMPLEJA Y SISTEMAS LTI",
+            font_size=22,
             color=SIGNAL,
         ).to_edge(UP, buff=0.25)
         axes = Axes(
             x_range=[0, 8, 2],
             y_range=[-1.2, 1.2, 0.5],
-            x_length=9.5,
+            x_length=7.0,
             y_length=2.8,
             tips=False,
             axis_config={"color": AXIS, "stroke_width": 1.0, "include_numbers": False},
-        ).move_to([0.0, 0.55, 0])
+        ).move_to([-1.25, 0.55, 0])
         input_curve = _curve(axes, time, input_signal.real, THERMAL, 2.4)
         output_curve = _curve(axes, time, output_signal.real, GEM_COLOR, 2.4)
+
+        phasor_axes = Axes(
+            x_range=[-1.1, 1.1, 1.0],
+            y_range=[-1.1, 1.1, 1.0],
+            x_length=2.35,
+            y_length=2.35,
+            tips=False,
+            axis_config={"color": AXIS, "stroke_width": 0.8, "include_numbers": False},
+        ).move_to([3.55, 0.55, 0])
+        phase_time = ValueTracker(0.0)
+        phase_driver = Dot(ORIGIN, radius=0.001, color=BG).set_opacity(0.0)
+        phase_driver.add_updater(
+            lambda _mob, dt: phase_time.set_value(
+                min(8.0, phase_time.get_value() + 0.65 * dt)
+            )
+        )
+        phasor_origin = phasor_axes.c2p(0.0, 0.0)
+
+        def phasor_line(value: complex, color: str) -> Line:
+            return Line(
+                phasor_origin,
+                phasor_axes.c2p(float(value.real), float(value.imag)),
+                color=color,
+                stroke_width=2.25,
+            )
+
+        input_phasor = always_redraw(
+            lambda: phasor_line(np.exp(s * phase_time.get_value()), THERMAL)
+        )
+        output_phasor = always_redraw(
+            lambda: phasor_line(
+                eigenvalue * np.exp(s * phase_time.get_value()),
+                GEM_COLOR,
+            )
+        )
+        phasor_heading = Text(
+            "FASORES MÓVILES",
+            font_size=14,
+            color=AXIS,
+        ).move_to([3.55, 2.05, 0])
+        phasor_legend = VGroup(
+            MathTex(r"e^{st}", color=THERMAL).scale(0.48),
+            MathTex(r"H(s)e^{st}", color=GEM_COLOR).scale(0.48),
+        ).arrange(RIGHT, buff=0.30).move_to([3.55, -1.05, 0])
+
         impulse_response = MathTex(
             r"h(t)=e^{-t}u(t),\quad H(s)=\frac1{1+s}",
             color=SIGNAL,
-        ).scale(0.66).move_to([0.0, 2.05, 0])
+        ).scale(0.66).move_to([-0.3, 2.05, 0])
         eigen_relation = MathTex(
             r"x(t)=e^{st}\quad\Longrightarrow\quad{}"
             rf"y(t)={abs(eigenvalue):.3f}e^{{-0.2t}}\cos(2t{np.angle(eigenvalue):+.3f})",
             color=GEM_COLOR,
-        ).scale(0.54).move_to([0.0, -1.55, 0])
+        ).scale(0.50).move_to([-0.3, -1.55, 0])
+        oscillator_equation = MathTex(
+            r"\ddot{x}+0.4\dot{x}+4.04x=0,\quad x(0)=1,\quad \dot{x}(0)=-0.2",
+            color=THERMAL,
+        ).scale(0.48).move_to([-0.3, -2.28, 0])
         transfer = MathTex(
             rf"H(s)=\frac1{{1+s}}={eigenvalue.real:.3f}{eigenvalue.imag:+.3f}i",
             color=THERMAL,
-        ).scale(0.57).move_to([0.0, -2.30, 0])
+        ).scale(0.55).move_to([-0.3, -2.92, 0])
         labels = VGroup(
-            MathTex(r"\Re\{x(t)\}", color=THERMAL).scale(0.48),
-            MathTex(r"\Re\{y(t)\}", color=GEM_COLOR).scale(0.48),
-        ).arrange(RIGHT, buff=0.45).move_to([0.0, -3.0, 0])
+            MathTex(r"\Re\{x(t)\}", color=THERMAL).scale(0.46),
+            MathTex(r"\Re\{y(t)\}", color=GEM_COLOR).scale(0.46),
+        ).arrange(RIGHT, buff=0.45).move_to([-0.3, -3.38, 0])
         note = Text(
-            "La exponencial compleja mantiene su forma; el sistema modifica ganancia y fase.",
-            font_size=13,
+            "La proyección real es la solución de la EDO; H(s) modifica módulo y fase.",
+            font_size=12,
             color=AXIS,
-        ).to_edge(DOWN, buff=0.1)
+        ).to_edge(DOWN, buff=0.08)
         perform_analytic_scene(
-            self, "M3.4", title=title, axes=(axes,),
+            self,
+            "M3.4",
+            title=title,
+            axes=(axes, phasor_axes),
             paths=(input_curve, output_curve),
-            equations=(impulse_response, eigen_relation, transfer),
-            labels=(labels,), notes=(note,), accent=GEM_COLOR,
+            visuals=(input_phasor, output_phasor, phase_driver),
+            equations=(impulse_response, eigen_relation, oscillator_equation, transfer),
+            labels=(labels, phasor_heading, phasor_legend),
+            notes=(note,),
+            accent=GEM_COLOR,
         )
-
 
 
 def _nautilus_assets() -> tuple[np.ndarray, np.ndarray]:

@@ -25,12 +25,22 @@ from manim import (
     Line,
     MathTex,
     MoveAlongPath,
+    Rectangle,
     Scene,
     TracedPath,
+    always_redraw,
+    ValueTracker,
     Transform,
     VGroup,
     VMobject,
     linear,
+)
+
+from dft_studio.production.vector_only_manim import build_vector_only_phasor_chain
+from dft_studio.visualization.phasor_dynamics import (
+    crank_slider_displacement,
+    lissajous_curve,
+    lissajous_fourier_coefficients,
 )
 
 BACKGROUND = "#07111D"
@@ -368,47 +378,250 @@ class D04DispersiveWavePacket(Scene):
 
 
 class D05ProgressiveReconstruction(Scene):
-    """Forty-eight-second finite Fourier reconstruction of a closed contour."""
+    """Forty-eight-second Lissajous → Fourier vectors → signals → slider-crank study."""
 
     def construct(self) -> None:
         self.camera.background_color = BACKGROUND
-        axes = Axes(
-            x_range=[-2.2, 2.2, 1],
-            y_range=[-2.2, 2.2, 1],
-            x_length=6.0,
-            y_length=6.0,
-            axis_config={"color": BLUE_C},
+        amplitude_x, amplitude_y = 1.0, 0.78
+        frequency_x, frequency_y = 3, 2
+        phase_x, phase_y = np.pi / 4.0, 0.13
+        coefficients = lissajous_fourier_coefficients(
+            amplitude_x=amplitude_x,
+            amplitude_y=amplitude_y,
+            frequency_x=frequency_x,
+            frequency_y=frequency_y,
+            phase_x=phase_x,
+            phase_y=phase_y,
+        )
+        harmonics = tuple(sorted(coefficients, key=lambda k: (abs(k), k < 0)))
+        parameters = np.linspace(0.0, 1.0, 1600, endpoint=False)
+        contour_values = lissajous_curve(
+            parameters,
+            amplitude_x=amplitude_x,
+            amplitude_y=amplitude_y,
+            frequency_x=frequency_x,
+            frequency_y=frequency_y,
+            phase_x=phase_x,
+            phase_y=phase_y,
+        )
+
+        title = MathTex(
+            r"\text{LISSAJOUS}\;\longleftrightarrow\;\text{FOURIER}\;\longleftrightarrow\;\text{TIEMPO}",
+            color=WHITE,
+            font_size=34,
+        ).to_edge(UP, buff=0.28)
+        plane_axes = Axes(
+            x_range=[-1.4, 1.4, 0.7],
+            y_range=[-1.2, 1.2, 0.6],
+            x_length=4.35,
+            y_length=4.0,
+            tips=False,
+            axis_config={"color": BLUE_C, "stroke_width": 1.0, "include_numbers": False},
+        ).move_to([-3.35, 0.35, 0])
+        contour_points = [
+            plane_axes.c2p(float(value.real), float(value.imag))
+            for value in contour_values
+        ]
+        contour_points.append(contour_points[0])
+        contour = VMobject()
+        contour.set_points_as_corners(contour_points)
+        contour.set_stroke(color=TEAL_C, width=2.4, opacity=0.30)
+
+        phase = ValueTracker(0.0)
+
+        def current_contour_point() -> complex:
+            return complex(
+                lissajous_curve(
+                    np.asarray([phase.get_value() % 1.0]),
+                    amplitude_x=amplitude_x,
+                    amplitude_y=amplitude_y,
+                    frequency_x=frequency_x,
+                    frequency_y=frequency_y,
+                    phase_x=phase_x,
+                    phase_y=phase_y,
+                )[0]
+            )
+
+        moving_point = always_redraw(
+            lambda: Dot(
+                plane_axes.c2p(
+                    float(current_contour_point().real),
+                    float(current_contour_point().imag),
+                ),
+                radius=0.045,
+                color=WHITE,
+            )
+        )
+        vector_chain = always_redraw(
+            lambda: build_vector_only_phasor_chain(
+                plane_axes,
+                [
+                    coefficients[k]
+                    * np.exp(2j * np.pi * k * (phase.get_value() % 1.0))
+                    for k in harmonics
+                ],
+                harmonics=harmonics,
+                width=1.65,
+                opacity=0.92,
+                max_vectors=32,
+            )
         )
         formula = MathTex(
-            r"z_N(t)=\sum_{k\in K_N}c_ke^{jkt}",
+            r"z(\tau)=A_x\cos(2\pi p\tau+\phi_x)"
+            r"+jA_y\sin(2\pi q\tau+\phi_y)",
             color=WHITE,
-            font_size=38,
-        ).to_edge(UP)
-        coefficients = (
-            (1, 0.9 + 0.0j),
-            (-2, 0.35 * np.exp(0.4j)),
-            (3, 0.22 * np.exp(-0.8j)),
-            (-4, 0.14 * np.exp(1.1j)),
-            (5, 0.08 * np.exp(-0.3j)),
+            font_size=29,
+        ).scale(0.75).move_to([-3.25, -2.55, 0])
+
+        self.play(Create(plane_axes), FadeIn(title), FadeIn(formula), run_time=4.0)
+        self.play(Create(contour), run_time=5.0)
+        self.add(moving_point)
+        self.play(
+            Create(vector_chain),
+            phase.animate.set_value(1.0),
+            run_time=10.0,
+            rate_func=linear,
         )
-        samples = np.linspace(0.0, TAU, 1200)
 
-        def contour(terms: int) -> VMobject:
-            values = np.zeros_like(samples, dtype=np.complex128)
-            for frequency, coefficient in coefficients[:terms]:
-                values += coefficient * np.exp(1j * frequency * samples)
-            points = [
-                axes.c2p(float(value.real), float(value.imag))
-                for value in values
+        time_axes = Axes(
+            x_range=[0.0, 1.0, 0.25],
+            y_range=[-1.1, 1.1, 0.55],
+            x_length=5.05,
+            y_length=1.85,
+            tips=False,
+            axis_config={"color": BLUE_C, "stroke_width": 0.9, "include_numbers": False},
+        ).move_to([3.25, 1.45, 0])
+        x_projection = VMobject()
+        x_projection.set_points_as_corners(
+            [
+                time_axes.c2p(float(t), float(value))
+                for t, value in zip(parameters, contour_values.real, strict=True)
             ]
-            curve = VMobject()
-            curve.set_points_smoothly(points)
-            curve.set_stroke(color=TEAL_C, width=2.8)
-            return curve
+        )
+        x_projection.set_stroke(color=YELLOW_C, width=2.0, opacity=0.95)
+        y_projection = VMobject()
+        y_projection.set_points_as_corners(
+            [
+                time_axes.c2p(float(t), float(value))
+                for t, value in zip(parameters, contour_values.imag, strict=True)
+            ]
+        )
+        y_projection.set_stroke(color=GREEN_C, width=2.0, opacity=0.95)
+        projection_formula = MathTex(
+            r"x(\tau)=\Re z(\tau),\qquad y(\tau)=\Im z(\tau)",
+            color=WHITE,
+            font_size=25,
+        ).scale(0.75).move_to([3.25, 2.65, 0])
+        time_cursor = always_redraw(
+            lambda: VGroup(
+                Line(
+                    time_axes.c2p(phase.get_value() % 1.0, -1.1),
+                    time_axes.c2p(phase.get_value() % 1.0, 1.1),
+                    color=WHITE,
+                    stroke_width=1.0,
+                ).set_opacity(0.65),
+                Dot(
+                    time_axes.c2p(
+                        phase.get_value() % 1.0,
+                        float(current_contour_point().real),
+                    ),
+                    radius=0.035,
+                    color=YELLOW_C,
+                ),
+                Dot(
+                    time_axes.c2p(
+                        phase.get_value() % 1.0,
+                        float(current_contour_point().imag),
+                    ),
+                    radius=0.035,
+                    color=GREEN_C,
+                ),
+            )
+        )
+        self.play(
+            Create(time_axes),
+            Create(x_projection),
+            Create(y_projection),
+            FadeIn(projection_formula),
+            run_time=5.0,
+        )
+        self.add(time_cursor)
+        self.play(
+            phase.animate.set_value(2.0),
+            run_time=8.0,
+            rate_func=linear,
+        )
 
-        self.play(Create(axes), FadeIn(formula), run_time=3.0)
-        curve = contour(1)
-        self.play(Create(curve), run_time=3.0)
-        for terms in (2, 3, 4, 5):
-            self.play(Transform(curve, contour(terms)), run_time=8.0)
-        _trace_path(self, curve, 10.0, YELLOW_C)
+        crank_center = np.array([2.45, -2.15, 0.0])
+        crank_radius = 0.48
+        rod_length = 1.55
+        rail = Line(
+            crank_center + np.array([0.30, -0.34, 0.0]),
+            crank_center + np.array([2.10, -0.34, 0.0]),
+            color=BLUE_C,
+            stroke_width=1.5,
+        )
+        rotor_center = Dot(crank_center, radius=0.045, color=WHITE)
+
+        def crank_pin() -> np.ndarray:
+            angle = 2.0 * np.pi * (phase.get_value() % 1.0)
+            return crank_center + crank_radius * np.array(
+                [np.cos(angle), np.sin(angle), 0.0]
+            )
+
+        def slider_pin() -> np.ndarray:
+            angle = 2.0 * np.pi * (phase.get_value() % 1.0)
+            displacement = crank_slider_displacement(
+                angle,
+                crank_radius=crank_radius,
+                rod_length=rod_length,
+            )
+            return crank_center + np.array([float(displacement), 0.0, 0.0])
+
+        crank = always_redraw(
+            lambda: Line(
+                crank_center,
+                crank_pin(),
+                color=YELLOW_C,
+                stroke_width=2.4,
+            )
+        )
+        connecting_rod = always_redraw(
+            lambda: Line(
+                crank_pin(),
+                slider_pin(),
+                color=GREEN_C,
+                stroke_width=2.4,
+            )
+        )
+        slider = always_redraw(
+            lambda: Rectangle(
+                width=0.38,
+                height=0.28,
+                stroke_color=WHITE,
+                stroke_width=1.0,
+                fill_color=WHITE,
+                fill_opacity=0.12,
+            ).move_to(slider_pin())
+        )
+        crank_pin_marker = always_redraw(
+            lambda: Dot(crank_pin(), radius=0.04, color=YELLOW_C)
+        )
+        piston_formula = MathTex(
+            r"x_p(\theta)=r\cos\theta+\sqrt{\ell^2-r^2\sin^2\theta}",
+            color=WHITE,
+            font_size=26,
+        ).scale(0.7).move_to([3.65, -3.25, 0])
+        self.play(
+            Create(rail),
+            FadeIn(rotor_center),
+            FadeIn(piston_formula),
+            run_time=3.0,
+        )
+        self.add(crank, connecting_rod, slider, crank_pin_marker)
+        self.play(
+            phase.animate.set_value(3.0),
+            run_time=10.0,
+            rate_func=linear,
+        )
+        self.wait(3.0)

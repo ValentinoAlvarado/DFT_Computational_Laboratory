@@ -853,7 +853,7 @@ class V3CinematicSequence(MovingCameraScene):
         # Final cut: the full derived contour survives; labels and construction vanish.
         # Preserve the source-aligned 4096-sample full Fourier contour.
         surrounding = sequence[:5] + sequence[6:]
-        self.play(FadeOut(VGroup(*surrounding)), run_time=0.6)
+        self.play(*[FadeOut(mobject) for mobject in surrounding], run_time=0.6)
         self.play(
             self.camera.frame.animate.set(width=10.5).move_to([0.0, -0.55, 0]),
             run_time=1.4,
