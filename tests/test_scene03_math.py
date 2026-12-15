@@ -50,9 +50,7 @@ def test_zero_padding_threshold_recovers_linear_convolution() -> None:
         rtol=0.0,
         atol=1e-13,
     )
-    assert np.max(
-        np.abs(circular_convolution(x, h, n_points=8) - linear[:8])
-    ) > 1e-2
+    assert np.max(np.abs(circular_convolution(x, h, n_points=8) - linear[:8])) > 1e-2
 
 
 def test_circular_convolution_refuses_silent_truncation() -> None:

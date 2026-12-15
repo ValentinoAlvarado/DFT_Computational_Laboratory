@@ -105,14 +105,10 @@ def circular_convolution(
     """
     signal = _as_1d_nonempty(x, "x")
     kernel = _as_1d_nonempty(h, "h")
-    n = max(signal.size, kernel.size) if n_points is None else _positive_int(
-        n_points, "n_points"
-    )
+    n = max(signal.size, kernel.size) if n_points is None else _positive_int(n_points, "n_points")
     if n < max(signal.size, kernel.size):
         raise ValueError("n_points cannot be shorter than either input sequence")
-    result = np.fft.ifft(
-        np.fft.fft(signal, n=n) * np.fft.fft(kernel, n=n), n=n
-    )
+    result = np.fft.ifft(np.fft.fft(signal, n=n) * np.fft.fft(kernel, n=n), n=n)
     return np.asarray(result, dtype=np.complex128)
 
 
@@ -175,9 +171,7 @@ def convolve_ols(
     overlap = kernel_size - 1
     n_fft = next_power_of_two(block_size + overlap)
     output_length = signal.size + overlap
-    extended = np.concatenate(
-        (signal, np.zeros(overlap, dtype=np.complex128))
-    )
+    extended = np.concatenate((signal, np.zeros(overlap, dtype=np.complex128)))
     history = np.zeros(overlap, dtype=np.complex128)
     output = np.zeros(output_length, dtype=np.complex128)
     details: list[tuple[NDArray[np.generic], NDArray[np.generic]]] = []
@@ -276,8 +270,10 @@ def _lowpass_fir(num_taps: int, cutoff_cycles_per_sample: float) -> FloatArray:
         raise ValueError("cutoff_cycles_per_sample must lie in (0, 0.5)")
     positions = np.arange(num_taps, dtype=np.float64)
     center = (num_taps - 1) / 2.0
-    ideal = 2.0 * cutoff_cycles_per_sample * np.sinc(
-        2.0 * cutoff_cycles_per_sample * (positions - center)
+    ideal = (
+        2.0
+        * cutoff_cycles_per_sample
+        * np.sinc(2.0 * cutoff_cycles_per_sample * (positions - center))
     )
     windowed = ideal * np.hamming(num_taps)
     return np.asarray(windowed / np.sum(windowed), dtype=np.float64)
@@ -305,9 +301,7 @@ def run_scene03_experiment(seed: int = 2026) -> Scene03Experiment:
         folded[index % circular_length] += value
     if not np.allclose(circular_output, folded, rtol=0.0, atol=1e-13):
         raise ArithmeticError("circular convolution does not match modular folding")
-    insufficient_error = float(
-        np.max(np.abs(circular_output - linear_output[:circular_length]))
-    )
+    insufficient_error = float(np.max(np.abs(circular_output - linear_output[:circular_length])))
     padded_length = next_power_of_two(circular_x.size + circular_h.size - 1)
     padded_output = circular_convolution(circular_x, circular_h, padded_length)[
         : linear_output.size
@@ -360,9 +354,7 @@ def run_scene03_experiment(seed: int = 2026) -> Scene03Experiment:
     # to 256 samples.  Its raw FFT magnitude is intentionally jagged (S1).
     rng = np.random.default_rng(seed)
     stochastic_signal = np.asarray(rng.normal(0.0, 1.0, size=256), dtype=np.float64)
-    stochastic_spectrum = np.asarray(
-        np.abs(np.fft.rfft(stochastic_signal)), dtype=np.float64
-    )
+    stochastic_spectrum = np.asarray(np.abs(np.fft.rfft(stochastic_signal)), dtype=np.float64)
 
     return Scene03Experiment(
         circular_x=circular_x,
